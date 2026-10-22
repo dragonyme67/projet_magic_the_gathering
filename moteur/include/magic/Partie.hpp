@@ -8,7 +8,7 @@
 #include "magic/ArbitreChr.hpp"
 #include "magic/Carte.hpp"
 #include "magic/Etat.hpp"
-#include "magic/Evenement.hpp"
+#include "magic/Journal.hpp"
 
 namespace magic {
 
@@ -19,7 +19,18 @@ struct Resultat {
 };
 
 class Partie {
-public:
+    
+    private:
+        
+    
+        int tirer(int max);  // 0 .. max-1
+        void melanger(std::vector<ObjetId>& cartes);
+    
+        Etat etat_;
+        Journal journal_;
+        std::unique_ptr<Arbitre> arbitre_;
+    
+    public:
     // un joueur par deck ; même graine = même mélange
     Partie(const std::vector<Deck>& decks, unsigned graine,
            std::unique_ptr<Arbitre> arbitre = std::make_unique<ArbitreChr>(),
@@ -28,25 +39,8 @@ public:
     Resultat appliquer(JoueurId joueur, const Action& action);
 
     const Etat& etat() const { return etat_; }
-    const std::vector<Evenement>& journal() const { return journal_; }
+    const std::vector<Evenement>& journal() const { return journal_.evenements; }
 
-private:
-    // "" = fait, sinon la raison du refus
-    std::string executer(JoueurId joueur, const Action& action);
-    std::string executerPiocher(JoueurId joueur);
-    std::string executerDeplacer(JoueurId joueur, const Action& action);
-    std::string executerEngager(JoueurId joueur, const Action& action, bool engage);
-    std::string executerChangerVie(const Action& action);
-    std::string executerFinDuTour(JoueurId joueur);
-
-    int noter(const std::string& regle, const std::string& texte, int cause = -1);
-
-    int tirer(int max);  // 0 .. max-1
-    void melanger(std::vector<ObjetId>& cartes);
-
-    Etat etat_;
-    std::vector<Evenement> journal_;
-    std::unique_ptr<Arbitre> arbitre_;
 };
 
 }

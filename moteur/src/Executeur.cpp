@@ -1,0 +1,67 @@
+#include "magic/Executeur.hpp"
+
+namespace magic {
+
+static std::string executerPiocher(Etat& etat, Journal& journal, JoueurId joueur) {
+    const ObjetId objet = etat.piocher(joueur);
+    if (objet == kAucunObjet) return "La bibliothèque est vide.";
+
+    journal.noter("piocher", etat.joueurs[joueur].nom + " pioche " + etat.objets[objet].carte->nomAffiche() + ".");
+    return "";
+}
+
+static std::string executerDeplacer(Etat& etat, Journal& journal, JoueurId joueur, const Action& action) {
+    if (!etat.objetValide(action.objet)) return "Carte inconnue.";
+    if (action.zone == Zone::Nombre) return "Zone inconnue.";
+
+    const Objet& objet = etat.objets[action.objet];
+    const Zone origine = objet.zone;
+    etat.deplacer(action.objet, action.zone);
+    journal.noter("deplacer", etat.joueurs[joueur].nom + " déplace " + objet.carte->nomAffiche() + " : " +
+                                  nomZone(origine) + " → " + nomZone(action.zone) + ".");
+    return "";
+}
+
+static std::string executerEngager(Etat& etat, Journal& journal, JoueurId joueur, const Action& action, bool engage) {
+    if (!etat.objetValide(action.objet)) return "Carte inconnue.";
+
+    etat.engager(action.objet, engage);
+    const std::string verbe = engage ? " engage " : " dégage ";
+    journal.noter("engager", etat.joueurs[joueur].nom + verbe + etat.objets[action.objet].carte->nomAffiche() + ".");
+    return "";
+}
+
+static std::string executerChangerVie(Etat& etat, Journal& journal, const Action& action) {
+    if (!etat.joueurValide(action.cible)) return "Joueur inconnu.";
+
+    etat.changerVie(action.cible, action.delta);
+    const Joueur& cible = etat.joueurs[action.cible];
+    std::string texte = cible.nom;
+    if (action.delta >= 0) texte += " gagne " + std::to_string(action.delta);
+    else texte += " perd " + std::to_string(-action.delta);
+    texte += " points de vie (" + std::to_string(cible.vie) + ").";
+    journal.noter("changer_vie", texte);
+    return "";
+}
+
+static std::string executerFinDuTour(Etat& etat, Journal& journal, JoueurId joueur) {
+    const std::string sortant = etat.joueurs[joueur].nom;
+    etat.finDuTour();
+    journal.noter("fin_du_tour", "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
+                                     etat.joueurs[etat.joueurActif].nom + " joue.");
+    return "";
+}
+
+std::string executer(Etat& etat, Journal& journal, JoueurId joueur, const Action& action) {
+    switch (action.type) {
+        case TypeAction::Piocher:    return executerPiocher(etat, journal, joueur);
+        case TypeAction::Deplacer:   return executerDeplacer(etat, journal, joueur, action);
+        case TypeAction::Engager:    return executerEngager(etat, journal, joueur, action, true);
+        case TypeAction::Degager:    return executerEngager(etat, journal, joueur, action, false);
+        case TypeAction::ChangerVie: return executerChangerVie(etat, journal, action);
+        case TypeAction::FinDuTour:  return executerFinDuTour(etat, journal, joueur);
+    }
+    return "Action inconnue.";
+}
+
+}

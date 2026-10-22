@@ -1,4 +1,5 @@
 #include "magic/Partie.hpp"
+#include "magic/Executeur.hpp"
 
 #include <cstdlib>
 #include <utility>
@@ -25,14 +26,14 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         while (piochees < mainInitiale && etat_.piocher(id) != kAucunObjet) {
             ++piochees;
         }
-        noter("mise_en_place", decks[id].joueur + " mélange son deck et pioche " +
+        journal_.noter("mise_en_place", decks[id].joueur + " mélange son deck et pioche " +
                                    std::to_string(piochees) + " cartes.");
     }
 }
 
 Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     Resultat resultat;
-    const int debut = journal_.size();
+    const int debut = journal_.evenements.size();
 
     if (!etat_.joueurValide(joueur)) {
         resultat.refus = "Joueur inconnu.";
@@ -40,95 +41,20 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     }
 
     std::string refus = arbitre_->valider(etat_, joueur, action);
-    if (refus.empty()) refus = executer(joueur, action);
+    if (refus.empty()) refus = executer(etat_, journal_, joueur, action);
     if (!refus.empty()) {
         resultat.refus = refus;
         return resultat;
     }
 
     resultat.accepte = true;
-    const int fin = journal_.size();
+    const int fin = journal_.evenements.size();
     for (int i = debut; i < fin; ++i) {
-        resultat.evenements.push_back(journal_[i]);
+        resultat.evenements.push_back(journal_.evenements.at(i));
     }
     return resultat;
 }
 
-// --- Actions (sans règle : appel direct des opérations de Etat) ---
-
-std::string Partie::executer(JoueurId joueur, const Action& action) {
-    switch (action.type) {
-        case TypeAction::Piocher:    return executerPiocher(joueur);
-        case TypeAction::Deplacer:   return executerDeplacer(joueur, action);
-        case TypeAction::Engager:    return executerEngager(joueur, action, true);
-        case TypeAction::Degager:    return executerEngager(joueur, action, false);
-        case TypeAction::ChangerVie: return executerChangerVie(action);
-        case TypeAction::FinDuTour:  return executerFinDuTour(joueur);
-    }
-    return "Action inconnue.";
-}
-
-std::string Partie::executerPiocher(JoueurId joueur) {
-    const ObjetId objet = etat_.piocher(joueur);
-    if (objet == kAucunObjet) return "La bibliothèque est vide.";
-
-    noter("piocher", etat_.joueurs[joueur].nom + " pioche " + etat_.objets[objet].carte->nomAffiche() + ".");
-    return "";
-}
-
-std::string Partie::executerDeplacer(JoueurId joueur, const Action& action) {
-    if (!etat_.objetValide(action.objet)) return "Carte inconnue.";
-    if (action.zone == Zone::Nombre) return "Zone inconnue.";
-
-    const Objet& objet = etat_.objets[action.objet];
-    const Zone origine = objet.zone;
-    etat_.deplacer(action.objet, action.zone);
-    noter("deplacer", etat_.joueurs[joueur].nom + " déplace " + objet.carte->nomAffiche() + " : " +
-                          nomZone(origine) + " → " + nomZone(action.zone) + ".");
-    return "";
-}
-
-std::string Partie::executerEngager(JoueurId joueur, const Action& action, bool engage) {
-    if (!etat_.objetValide(action.objet)) return "Carte inconnue.";
-
-    etat_.engager(action.objet, engage);
-    const std::string verbe = engage ? " engage " : " dégage ";
-    noter("engager", etat_.joueurs[joueur].nom + verbe + etat_.objets[action.objet].carte->nomAffiche() + ".");
-    return "";
-}
-
-std::string Partie::executerChangerVie(const Action& action) {
-    if (!etat_.joueurValide(action.cible)) return "Joueur inconnu.";
-
-    etat_.changerVie(action.cible, action.delta);
-    const Joueur& cible = etat_.joueurs[action.cible];
-    std::string texte = cible.nom;
-    if (action.delta >= 0) texte += " gagne " + std::to_string(action.delta);
-    else texte += " perd " + std::to_string(-action.delta);
-    texte += " points de vie (" + std::to_string(cible.vie) + ").";
-    noter("changer_vie", texte);
-    return "";
-}
-
-std::string Partie::executerFinDuTour(JoueurId joueur) {
-    const std::string sortant = etat_.joueurs[joueur].nom;
-    etat_.finDuTour();
-    noter("fin_du_tour", "Fin du tour de " + sortant + ". Tour " + std::to_string(etat_.tour) + " : " +
-                             etat_.joueurs[etat_.joueurActif].nom + " joue.");
-    return "";
-}
-
-int Partie::noter(const std::string& regle, const std::string& texte, int cause) {
-    Evenement evenement;
-    evenement.id = journal_.size();
-    evenement.cause = cause;
-    evenement.regle = regle;
-    evenement.texte = texte;
-    journal_.push_back(evenement);
-    return evenement.id;
-}
-
-// --- Hasard ---
 
 int Partie::tirer(int max) {
     return std::rand() % max;

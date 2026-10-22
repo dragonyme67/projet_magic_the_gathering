@@ -19,6 +19,7 @@ add_custom_command(
 add_library(magic_core STATIC
     src/ArbitreChr.cpp
     src/Etat.cpp
+    src/Executeur.cpp
     src/Game.cpp
     src/Partie.cpp
     regles/Tools.cpp
@@ -39,3 +40,10 @@ add_executable(console_moteur
     console/Console.cpp
 )
 target_link_libraries(console_moteur PRIVATE magic_io)
+
+
+# Tests du moteur, sans serveur
+enable_testing()
+add_executable(test_moteur test/test_moteur.cpp)
+target_link_libraries(test_moteur PRIVATE magic_core)
+add_test(NAME moteur COMMAND test_moteur)
