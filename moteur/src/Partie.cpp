@@ -26,8 +26,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         while (piochees < mainInitiale && etat_.piocher(id) != kAucunObjet) {
             ++piochees;
         }
-        journal_.noter("mise_en_place", decks[id].joueur + " mélange son deck et pioche " +
-                                   std::to_string(piochees) + " cartes.");
+        journal_.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}}, decks[id].joueur + " mélange son deck et pioche " + std::to_string(piochees) + " cartes.");
     }
 }
 

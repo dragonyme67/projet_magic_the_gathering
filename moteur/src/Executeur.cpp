@@ -6,7 +6,7 @@ static std::string executerPiocher(Etat& etat, Journal& journal, JoueurId joueur
     const ObjetId objet = etat.piocher(joueur);
     if (objet == kAucunObjet) return "La bibliothèque est vide.";
 
-    journal.noter("piocher", etat.joueurs[joueur].nom + " pioche " + etat.objets[objet].carte->nomAffiche() + ".");
+    journal.noter("piocher", {{"joueur", joueur}, {"objet", objet}}, etat.joueurs[joueur].nom + " pioche " + etat.objets[objet].carte->nomAffiche() + ".");
     return "";
 }
 
@@ -17,7 +17,8 @@ static std::string executerDeplacer(Etat& etat, Journal& journal, JoueurId joueu
     const Objet& objet = etat.objets[action.objet];
     const Zone origine = objet.zone;
     etat.deplacer(action.objet, action.zone);
-    journal.noter("deplacer", etat.joueurs[joueur].nom + " déplace " + objet.carte->nomAffiche() + " : " +
+    journal.noter("deplacer", {{"joueur", joueur}, {"objet", action.objet},
+                           {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(action.zone)}}, etat.joueurs[joueur].nom + " déplace " + objet.carte->nomAffiche() + " : " +
                                   nomZone(origine) + " → " + nomZone(action.zone) + ".");
     return "";
 }
@@ -27,7 +28,7 @@ static std::string executerEngager(Etat& etat, Journal& journal, JoueurId joueur
 
     etat.engager(action.objet, engage);
     const std::string verbe = engage ? " engage " : " dégage ";
-    journal.noter("engager", etat.joueurs[joueur].nom + verbe + etat.objets[action.objet].carte->nomAffiche() + ".");
+    journal.noter("engager", {{"joueur", joueur}, {"objet", action.objet}, {"engage", engage ? 1 : 0}}, etat.joueurs[joueur].nom + verbe + etat.objets[action.objet].carte->nomAffiche() + ".");
     return "";
 }
 
@@ -40,14 +41,14 @@ static std::string executerChangerVie(Etat& etat, Journal& journal, const Action
     if (action.delta >= 0) texte += " gagne " + std::to_string(action.delta);
     else texte += " perd " + std::to_string(-action.delta);
     texte += " points de vie (" + std::to_string(cible.vie) + ").";
-    journal.noter("changer_vie", texte);
+    journal.noter("changer_vie", {{"cible", action.cible}, {"variation", action.delta}, {"vie", cible.vie}}, texte);
     return "";
 }
 
 static std::string executerFinDuTour(Etat& etat, Journal& journal, JoueurId joueur) {
     const std::string sortant = etat.joueurs[joueur].nom;
     etat.finDuTour();
-    journal.noter("fin_du_tour", "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
+    journal.noter("fin_du_tour", {{"joueur", joueur}, {"tour", etat.tour}, {"joueurActif", etat.joueurActif}}, "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
                                      etat.joueurs[etat.joueurActif].nom + " joue.");
     return "";
 }

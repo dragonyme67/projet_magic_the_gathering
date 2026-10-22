@@ -37,6 +37,7 @@ static void testMiseEnPlace() {
     }
     verifier(partie.journal().size() == 2, "un événement de mise en place par joueur");
     verifier(partie.journal()[0].regle == "mise_en_place", "règle de l'événement de mise en place");
+    verifier(partie.journal()[0].parametres.at("cartes") == 7, "paramètre cartes : 7 cartes piochées");
 }
 
 static void testPiocherAccepte() {
@@ -50,6 +51,7 @@ static void testPiocherAccepte() {
     verifier(resultat.evenements[0].regle == "piocher", "règle de l'événement");
     verifier(alice.zone(magic::Zone::Main).size() == 8, "la main passe à 8 cartes");
     verifier(alice.zone(magic::Zone::Bibliotheque).size() == 2, "la bibliothèque passe à 2 cartes");
+    verifier(resultat.evenements[0].parametres.at("objet") == alice.zone(magic::Zone::Main).back(), "paramètre objet : la carte piochée");
 }
 
 static void testPiocherDeuxFois() {
@@ -95,6 +97,7 @@ static void testFinDuTour() {
 
     verifier(!partie.appliquer(0, magic::Action::piocher()).accepte, "Alice ne peut plus piocher");
     verifier(partie.appliquer(1, magic::Action::piocher()).accepte, "Bob peut piocher");
+    verifier(fin.evenements[0].parametres.at("joueurActif") == 1, "paramètre joueurActif : Bob");
 }
 
 static void testEngagerDegager() {
@@ -113,6 +116,8 @@ static void testEngagerDegager() {
     magic::Resultat inconnue = partie.appliquer(0, magic::Action::engager(999));
     verifier(!inconnue.accepte, "une carte inconnue est refusée");
     verifier(inconnue.refus == "Carte inconnue.", "message de refus");
+    verifier(engage.evenements[0].parametres.at("engage") == 1, "paramètre engage : 1");
+verifier(degage.evenements[0].parametres.at("engage") == 0, "paramètre engage : 0");
 }
 
 static void testDeplacer() {
@@ -134,6 +139,7 @@ static void testDeplacer() {
 
     magic::Resultat inconnue = partie.appliquer(0, magic::Action::deplacer(999, magic::Zone::Main));
     verifier(!inconnue.accepte && inconnue.refus == "Carte inconnue.", "carte inconnue refusée");
+    verifier(deplace.evenements[0].parametres.at("arrivee") == static_cast<int>(magic::Zone::ChampDeBataille), "paramètre arrivee : champ de bataille");
 }
 
 static void testChangerVie() {
@@ -146,6 +152,7 @@ static void testChangerVie() {
 
     magic::Resultat inconnu = partie.appliquer(0, magic::Action::changerVie(5, -1));
     verifier(!inconnu.accepte && inconnu.refus == "Joueur inconnu.", "joueur inconnu refusé");
+    verifier(resultat.evenements[0].parametres.at("variation") == -3, "paramètre variation : -3");
 }
 
 int main() {
