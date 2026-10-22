@@ -13,19 +13,83 @@ static void verifier(bool condition, const std::string& message) {
     }
 }
 
-
-static std::vector<magic::Deck> creerDecks(int cartesParDeck = 10) {
+static std::vector<magic::Deck> creerDecks(int cartesParDeck = 10, const std::string& ligneType = "") {
     std::vector<magic::Deck> decks(2);
     decks[0].joueur = "Alice";
     decks[1].joueur = "Bob";
     for (int i = 0; i < cartesParDeck; ++i) {
         magic::Carte carte;
         carte.nom = "Carte" + std::to_string(i);
+        carte.ligneType = ligneType;
         decks[0].cartes.push_back(carte);
         decks[1].cartes.push_back(carte);
+
     }
     return decks;
 }
+
+static void testJouerTerrain() {
+    magic::Partie partie(creerDecks(10, "Basic Land — Plains"), 1);
+    const magic::Joueur& alice = partie.etat().joueurs[0];
+    const magic::ObjetId premier = alice.zone(magic::Zone::Main)[0];
+    const magic::ObjetId second = alice.zone(magic::Zone::Main)[1];
+
+    magic::Resultat resultat = partie.appliquer(0, magic::Action::jouerTerrain(premier));
+    verifier(resultat.accepte, "jouer un terrain est accepté");
+    verifier(resultat.evenements.size() == 1 && resultat.evenements[0].regle == "jouer_terrain", "événement jouer_terrain");
+    verifier(partie.etat().objets[premier].zone == magic::Zone::ChampDeBataille, "le terrain arrive sur le champ de bataille");
+    verifier(alice.zone(magic::Zone::Main).size() == 6, "la main perd une carte");
+    verifier(alice.terrainsJoues == 1, "un terrain joué ce tour-ci");
+
+    magic::Resultat deuxieme = partie.appliquer(0, magic::Action::jouerTerrain(second));
+    verifier(!deuxieme.accepte, "un seul terrain par tour");
+    verifier(deuxieme.refus == "Vous avez déjà joué un terrain ce tour-ci.", "message de refus");
+
+    partie.appliquer(0, magic::Action::finDuTour());  // tour de Bob
+    partie.appliquer(1, magic::Action::finDuTour());  // tour d'Alice
+    verifier(alice.terrainsJoues == 0, "le compteur est remis à zéro");
+    verifier(partie.appliquer(0, magic::Action::jouerTerrain(second)).accepte, "un nouveau terrain au tour suivant");
+}
+
+static void testJouerTerrainRefuse() {
+    magic::Partie partie(creerDecks(10, "Creature — Bear"), 1);
+    const magic::Joueur& alice = partie.etat().joueurs[0];
+    const magic::ObjetId creature = alice.zone(magic::Zone::Main)[0];
+    const magic::ObjetId enBibliotheque = alice.zone(magic::Zone::Bibliotheque)[0];
+    const magic::ObjetId carteDeBob = partie.etat().joueurs[1].zone(magic::Zone::Main)[0];
+
+    magic::Resultat pasUnTerrain = partie.appliquer(0, magic::Action::jouerTerrain(creature));
+    verifier(!pasUnTerrain.accepte && pasUnTerrain.refus == "Cette carte n'est pas un terrain.", "une créature n'est pas un terrain");
+
+    magic::Resultat pasEnMain = partie.appliquer(0, magic::Action::jouerTerrain(enBibliotheque));
+    verifier(!pasEnMain.accepte && pasEnMain.refus == "Ce terrain n'est pas dans votre main.", "une carte de la bibliothèque est refusée");
+
+    magic::Resultat autreMain = partie.appliquer(0, magic::Action::jouerTerrain(carteDeBob));
+    verifier(!autreMain.accepte && autreMain.refus == "Ce terrain n'est pas dans votre main.", "la carte de l'adversaire est refusée");
+
+    magic::Resultat inconnue = partie.appliquer(0, magic::Action::jouerTerrain(999));
+    verifier(!inconnue.accepte && inconnue.refus == "Ce terrain n'est pas dans votre main.", "une carte inconnue est refusée");
+
+    verifier(alice.zone(magic::Zone::Main).size() == 7, "la main ne change pas");
+    verifier(alice.terrainsJoues == 0, "aucun terrain n'est compté");
+    verifier(partie.journal().size() == 2, "le journal ne change pas");
+}
+
+static void testTerrainHorsPhase() {
+    magic::Etat etat;
+    etat.joueurs.resize(2);
+    magic::Carte plaine;
+    plaine.ligneType = "Basic Land — Plains";
+    const magic::ObjetId terrain = etat.creerObjet(std::make_shared<const magic::Carte>(plaine), 0, magic::Zone::Main);
+    magic::ArbitreChr arbitre;
+
+    verifier(arbitre.valider(etat, 0, magic::Action::jouerTerrain(terrain)).empty(), "un terrain se joue en phase principale");
+    etat.phase = magic::Phase::Attaquants;
+    verifier(arbitre.valider(etat, 0, magic::Action::jouerTerrain(terrain)) == "On ne joue un terrain qu'en phase principale.",
+             "un terrain ne se joue pas hors des phases principales");
+}
+
+
 
 static void testDegagementAuDebutDuTour() {
     magic::Partie partie(creerDecks(), 1);
@@ -167,7 +231,30 @@ static void testChangerVie() {
     verifier(resultat.evenements[0].parametres.at("variation") == -3, "paramètre variation : -3");
 }
 
+static void testTypesDeCartes() {
+    magic::Carte plaine;
+    plaine.ligneType = "Basic Land — Plains";
+    magic::Carte terrainLegendaire;
+    terrainLegendaire.ligneType = "Legendary Land";
+    magic::Carte nain;
+    nain.ligneType = "Creature — Dwarf Soldier";
+    magic::Carte vehicule;
+    vehicule.ligneType = "Artifact — Vehicle";
+    magic::Carte eclair;
+    eclair.ligneType = "Instant";
+
+    verifier(plaine.estTerrain() && !plaine.estCreature(), "un terrain de base est un terrain");
+    verifier(terrainLegendaire.estTerrain(), "un terrain légendaire est un terrain");
+    verifier(nain.estCreature() && !nain.estTerrain(), "une créature n'est pas un terrain");
+    verifier(!vehicule.estCreature(), "un véhicule n'est pas une créature tant qu'il n'est pas piloté");
+    verifier(!eclair.estTerrain() && !eclair.estCreature(), "un éphémère n'est ni terrain ni créature");
+}
+
+
 int main() {
+    testTerrainHorsPhase();
+    testJouerTerrainRefuse();
+    testJouerTerrain();
     testMiseEnPlace();
     testPiocherManuelleRefusee();
     testPasSonTour();
@@ -177,6 +264,7 @@ int main() {
     testEngagerDegager();
     testDeplacer();
     testChangerVie();
+    testTypesDeCartes();
     if (echecs == 0) std::cout << "Tous les tests passent." << std::endl;
     return echecs == 0 ? 0 : 1;
 }

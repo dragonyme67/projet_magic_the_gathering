@@ -10,8 +10,13 @@ namespace {
 std::string translate(const std::string& regle) {
     if (regle == "pas_son_tour") return "Ce n'est pas votre tour.";
     if (regle == "pioche_manuelle") return "La pioche se fait au début du tour.";
+    if (regle == "terrain_hors_phase") return "On ne joue un terrain qu'en phase principale.";
+    if (regle == "terrain_pas_en_main") return "Ce terrain n'est pas dans votre main.";
+    if (regle == "terrain_pas_un_terrain") return "Cette carte n'est pas un terrain.";
+    if (regle == "terrain_deja_joue") return "Vous avez déjà joué un terrain ce tour-ci.";
     return "Action refusée (règle " + regle + ").";
 }
+
 
 }
 
@@ -24,14 +29,11 @@ ArbitreChr::ArbitreChr() : impl_(std::make_unique<Impl>()) {}
 ArbitreChr::~ArbitreChr() = default;
 
 std::string ArbitreChr::valider(const Etat& etat, JoueurId joueur, const Action& action) const {
-    // 1. L'espace n'est créé QU'UNE SEULE FOIS (au premier coup de la partie) :
     if (!impl_->espace) {
         impl_->espace = ARBITRE::create(etat, impl_->verdict);
     }
-    // 2. On réinitialise le verdict du coup précédent :
     impl_->verdict.regle.clear();
-    // 3. On pose la contrainte dans le store EXISTANT :
-    impl_->espace->demande(static_cast<int>(joueur), static_cast<int>(action.type), etat.tour);
+    impl_->espace->demande(static_cast<int>(joueur), static_cast<int>(action.type), action.objet);
     if (impl_->verdict.regle.empty()) return "";
     return translate(impl_->verdict.regle);
 }

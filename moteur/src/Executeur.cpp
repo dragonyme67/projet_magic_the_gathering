@@ -52,6 +52,17 @@ static std::string executerChangerVie(Etat& etat, Journal& journal, const Action
     return "";
 }
 
+static std::string executerJouerTerrain(Etat& etat, Journal& journal, JoueurId joueur, const Action& action) {
+    if (!etat.objetValide(action.objet)) return "Carte inconnue.";
+
+    etat.deplacer(action.objet, Zone::ChampDeBataille);
+    ++etat.joueurs[joueur].terrainsJoues;
+    journal.noter("jouer_terrain", {{"joueur", joueur}, {"objet", action.objet}},
+                  etat.joueurs[joueur].nom + " joue " + etat.objets[action.objet].carte->nomAffiche() + ".");
+    return "";
+}
+
+
 static std::string executerFinDuTour(Etat& etat, Journal& journal, JoueurId joueur) {
     const std::string sortant = etat.joueurs[joueur].nom;
     etat.finDuTour();
@@ -77,6 +88,7 @@ std::string executer(Etat& etat, Journal& journal, JoueurId joueur, const Action
         case TypeAction::Degager:    return executerEngager(etat, journal, joueur, action, false);
         case TypeAction::ChangerVie: return executerChangerVie(etat, journal, action);
         case TypeAction::FinDuTour:  return executerFinDuTour(etat, journal, joueur);
+        case TypeAction::JouerTerrain: return executerJouerTerrain(etat, journal, joueur, action);
     }
     return "Action inconnue.";
 }

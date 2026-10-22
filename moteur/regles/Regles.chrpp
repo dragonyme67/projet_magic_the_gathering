@@ -5,5 +5,9 @@
 <CHR name="ARBITRE" parameters="const magic::Etat& etat, Verdict& verdict">
     <chr_constraint> demande(+int, +int, +int)
     pas_son_tour @ demande(J, _, _) <=> J != etat.joueurAttendu | refuser(verdict, "pas_son_tour");;
-    pioche_manuelle @ demande(_, T, _) <=> T == 0 | refuser(verdict, "pioche_manuelle");;
+    pioche_manuelle @ demande(_, T, _) <=> T == kActionPiocher | refuser(verdict, "pioche_manuelle");;
+    terrain_hors_phase @ demande(_, T, _) <=> T == kActionJouerTerrain && !phase_principale(etat) | refuser(verdict, "terrain_hors_phase");;
+    terrain_pas_en_main @ demande(J, T, O) <=> T == kActionJouerTerrain && !dans_la_main(etat, J, O) | refuser(verdict, "terrain_pas_en_main");;
+    terrain_pas_un_terrain @ demande(_, T, O) <=> T == kActionJouerTerrain && !est_un_terrain(etat, O) | refuser(verdict, "terrain_pas_un_terrain");;
+    terrain_deja_joue @ demande(J, T, _) <=> T == kActionJouerTerrain && terrains_joues(etat, J) >= 1 | refuser(verdict, "terrain_deja_joue");;
 </CHR>

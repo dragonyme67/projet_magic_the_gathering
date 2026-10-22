@@ -21,7 +21,9 @@ struct Carte {
     std::string endurance;
     std::string image;  // image_png
 
-    // français s'il existe, sinon anglais
+    bool estTerrain() const { return ligneType.find("Land") != std::string::npos; }
+    bool estCreature() const { return ligneType.find("Creature") != std::string::npos; }
+
     const std::string& nomAffiche() const { return nomImprime.empty() ? nom : nomImprime; }
     const std::string& typeAffiche() const { return ligneTypeImprimee.empty() ? ligneType : ligneTypeImprimee; }
     const std::string& texteAffiche() const { return texteImprime.empty() ? texteOracle : texteImprime; }

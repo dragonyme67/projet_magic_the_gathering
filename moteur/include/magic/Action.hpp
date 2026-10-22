@@ -4,7 +4,9 @@
 
 namespace magic {
 
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour };
+
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain };
+
 
 // Champs utilisés : Deplacer (objet, zone) · Engager/Degager (objet) · ChangerVie (cible, delta)
 struct Action {
@@ -50,6 +52,13 @@ struct Action {
         a.type = TypeAction::FinDuTour;
         return a;
     }
+    static Action jouerTerrain(ObjetId objet) {
+        Action a;
+        a.type = TypeAction::JouerTerrain;
+        a.objet = objet;
+        return a;
+    }
+
 };
 
 }

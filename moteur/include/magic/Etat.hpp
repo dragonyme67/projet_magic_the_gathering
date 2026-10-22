@@ -31,7 +31,7 @@ struct Objet {
 struct Joueur {
     std::string nom;
     int vie = 20;
-    // bibliothèque : le dessus est la fin du vecteur
+    int terrainsJoues = 0;
     std::array<std::vector<ObjetId>, kNbZones> zones;
 
     std::vector<ObjetId>& zone(Zone z) { return zones[static_cast<int>(z)]; }

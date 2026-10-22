@@ -68,6 +68,8 @@ void Etat::changerVie(JoueurId joueur, int delta) {
 void Etat::finDuTour() {
     joueurActif = (joueurActif + 1) % nbJoueurs();
     joueurAttendu = joueurActif;
+    for (Joueur& joueur : joueurs) 
+        joueur.terrainsJoues = 0;
     phase = Phase::Principale1;
     ++tour;
 }
