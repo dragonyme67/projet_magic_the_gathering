@@ -60,33 +60,18 @@ static void testMiseEnPlace() {
     verifier(partie.etat().joueurAttendu == 0, "Alice est attendue");
 }
 
-static void testPiocherAccepte() {
+static void testPiocherManuelleRefusee() {
     magic::Partie partie(creerDecks(), 1);
     const magic::Joueur& alice = partie.etat().joueurs[0];
 
     magic::Resultat resultat = partie.appliquer(0, magic::Action::piocher());
-    verifier(resultat.accepte, "la pioche est acceptée");
-    verifier(resultat.refus.empty(), "pas de refus");
-    verifier(resultat.evenements.size() == 1, "un événement");
-    verifier(resultat.evenements[0].regle == "piocher", "règle de l'événement");
-    verifier(alice.zone(magic::Zone::Main).size() == 8, "la main passe à 8 cartes");
-    verifier(alice.zone(magic::Zone::Bibliotheque).size() == 2, "la bibliothèque passe à 2 cartes");
-    verifier(resultat.evenements[0].parametres.at("objet") == alice.zone(magic::Zone::Main).back(), "paramètre objet : la carte piochée");
+    verifier(!resultat.accepte, "la pioche manuelle est refusée");
+    verifier(resultat.refus == "La pioche se fait au début du tour.", "message de refus");
+    verifier(resultat.evenements.empty(), "aucun événement");
+    verifier(alice.zone(magic::Zone::Main).size() == 7, "la main ne change pas");
+    verifier(partie.journal().size() == 2, "le journal ne change pas");
 }
 
-static void testPiocherDeuxFois() {
-    magic::Partie partie(creerDecks(), 1);
-    const magic::Joueur& alice = partie.etat().joueurs[0];
-
-    magic::Resultat premier = partie.appliquer(0, magic::Action::piocher());
-    verifier(premier.accepte, "la première pioche est acceptée");
-    verifier(alice.zone(magic::Zone::Main).size() == 8, "la main passe à 8 cartes");
-
-    magic::Resultat second = partie.appliquer(0, magic::Action::piocher());
-    verifier(!second.accepte, "la seconde pioche du même tour est refusée");
-    verifier(second.refus == "Vous avez déjà pioché ce tour-ci.", "message de refus");
-    verifier(alice.zone(magic::Zone::Main).size() == 8, "la main ne change pas");
-}
 
 static void testPasSonTour() {
     magic::Partie partie(creerDecks(), 1);
@@ -98,13 +83,15 @@ static void testPasSonTour() {
     verifier(bob.zone(magic::Zone::Main).size() == 7, "la main de Bob ne change pas");
 }
 
-static void testBibliothequeVide() {
-    magic::Partie partie(creerDecks(7), 1);
+static void testPiocheAutomatiqueBibliothequeVide() {
+    magic::Partie partie(creerDecks(7), 1);  // bibliothèques vides après la mise en place
 
-    magic::Resultat resultat = partie.appliquer(0, magic::Action::piocher());
-    verifier(!resultat.accepte, "on ne pioche pas dans une bibliothèque vide");
-    verifier(resultat.refus == "La bibliothèque est vide.", "message de refus");
+    magic::Resultat fin = partie.appliquer(0, magic::Action::finDuTour());
+    verifier(fin.accepte, "la fin du tour est acceptée");
+    verifier(fin.evenements.size() == 1, "pas de pioche : la bibliothèque de Bob est vide");
+    verifier(partie.etat().joueurs[1].zone(magic::Zone::Main).size() == 7, "la main de Bob ne change pas");
 }
+
 
 static void testFinDuTour() {
     magic::Partie partie(creerDecks(), 1);
@@ -119,10 +106,10 @@ static void testFinDuTour() {
     verifier(partie.etat().joueurActif == 1, "c'est au tour de Bob");
     verifier(partie.etat().tour == 2, "le tour passe à 2");
 
-    verifier(!partie.appliquer(0, magic::Action::piocher()).accepte, "Alice ne peut plus piocher");
-    verifier(partie.appliquer(1, magic::Action::piocher()).accepte, "Bob peut piocher");
+    verifier(!partie.appliquer(0, magic::Action::finDuTour()).accepte, "Alice ne peut plus terminer le tour");
     verifier(fin.evenements[0].parametres.at("joueurActif") == 1, "paramètre joueurActif : Bob");
     verifier(partie.etat().joueurAttendu == 1, "Bob est attendu");
+    verifier(partie.appliquer(1, magic::Action::finDuTour()).accepte, "Bob peut terminer son tour");
 }
 
 static void testEngagerDegager() {
@@ -182,10 +169,9 @@ static void testChangerVie() {
 
 int main() {
     testMiseEnPlace();
-    testPiocherAccepte();
-    testPiocherDeuxFois();
+    testPiocherManuelleRefusee();
     testPasSonTour();
-    testBibliothequeVide();
+    testPiocheAutomatiqueBibliothequeVide();
     testDegagementAuDebutDuTour();
     testFinDuTour();
     testEngagerDegager();
@@ -194,3 +180,4 @@ int main() {
     if (echecs == 0) std::cout << "Tous les tests passent." << std::endl;
     return echecs == 0 ? 0 : 1;
 }
+
