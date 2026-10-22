@@ -14,6 +14,7 @@ using ObjetId = int;   // indice dans Etat::objets
 
 const ObjetId kAucunObjet = -1;
 
+enum class Phase { Debut, Principale1, Attaquants, Bloqueurs, Degats, Principale2, Fin };
 enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Nombre };
 constexpr int kNbZones = static_cast<int>(Zone::Nombre);
 const char* nomZone(Zone zone);
@@ -43,6 +44,8 @@ struct Etat {
     std::vector<Objet> objets;  // indexé par ObjetId, jamais supprimé
     JoueurId joueurActif = 0;
     int tour = 1;
+    Phase phase = Phase::Principale1;
+    JoueurId joueurAttendu = 0;  
 
     int nbJoueurs() const { return static_cast<int>(joueurs.size()); }
     int nbObjets() const { return static_cast<int>(objets.size()); }
@@ -58,6 +61,7 @@ struct Etat {
     void engager(ObjetId id, bool engage);
     void changerVie(JoueurId joueur, int delta);
     void finDuTour();
+    int degagerTout(JoueurId joueur);
 };
 
 }

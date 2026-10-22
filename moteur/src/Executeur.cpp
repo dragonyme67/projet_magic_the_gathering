@@ -2,11 +2,18 @@
 
 namespace magic {
 
-static std::string executerPiocher(Etat& etat, Journal& journal, JoueurId joueur) {
-    const ObjetId objet = etat.piocher(joueur);
-    if (objet == kAucunObjet) return "La bibliothèque est vide.";
 
-    journal.noter("piocher", {{"joueur", joueur}, {"objet", objet}}, etat.joueurs[joueur].nom + " pioche " + etat.objets[objet].carte->nomAffiche() + ".");
+static ObjetId piocherEtNoter(Etat& etat, Journal& journal, JoueurId joueur, int cause) {
+    const ObjetId objet = etat.piocher(joueur);
+    if (objet == kAucunObjet) return kAucunObjet;
+
+    journal.noter("piocher", {{"joueur", joueur}, {"objet", objet}},
+                  etat.joueurs[joueur].nom + " pioche " + etat.objets[objet].carte->nomAffiche() + ".", cause);
+    return objet;
+}
+
+static std::string executerPiocher(Etat& etat, Journal& journal, JoueurId joueur) {
+    if (piocherEtNoter(etat, journal, joueur, -1) == kAucunObjet) return "La bibliothèque est vide.";
     return "";
 }
 
@@ -48,10 +55,19 @@ static std::string executerChangerVie(Etat& etat, Journal& journal, const Action
 static std::string executerFinDuTour(Etat& etat, Journal& journal, JoueurId joueur) {
     const std::string sortant = etat.joueurs[joueur].nom;
     etat.finDuTour();
-    journal.noter("fin_du_tour", {{"joueur", joueur}, {"tour", etat.tour}, {"joueurActif", etat.joueurActif}}, "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
-                                     etat.joueurs[etat.joueurActif].nom + " joue.");
+    const int fin = journal.noter("fin_du_tour", {{"joueur", joueur}, {"tour", etat.tour}, {"joueurActif", etat.joueurActif}},
+                                  "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
+                                      etat.joueurs[etat.joueurActif].nom + " joue.");
+    const JoueurId suivant = etat.joueurActif;
+    const int degagees = etat.degagerTout(suivant);
+    if (degagees > 0) {
+        journal.noter("degagement", {{"joueur", suivant}, {"cartes", degagees}},
+                      etat.joueurs[suivant].nom + " dégage " + std::to_string(degagees) + " carte(s).", fin);
+    }
+    piocherEtNoter(etat, journal, suivant, fin);
     return "";
 }
+
 
 std::string executer(Etat& etat, Journal& journal, JoueurId joueur, const Action& action) {
     switch (action.type) {
@@ -64,5 +80,6 @@ std::string executer(Etat& etat, Journal& journal, JoueurId joueur, const Action
     }
     return "Action inconnue.";
 }
+
 
 }

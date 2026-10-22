@@ -67,7 +67,21 @@ void Etat::changerVie(JoueurId joueur, int delta) {
 
 void Etat::finDuTour() {
     joueurActif = (joueurActif + 1) % nbJoueurs();
+    joueurAttendu = joueurActif;
+    phase = Phase::Principale1;
     ++tour;
 }
+
+int Etat::degagerTout(JoueurId joueur) {
+    int degagees = 0;
+    for (ObjetId id : joueurs.at(joueur).zone(Zone::ChampDeBataille)) {
+        if (objets[id].engage) {
+            objets[id].engage = false;
+            ++degagees;
+        }
+    }
+    return degagees;
+}
+
 
 }

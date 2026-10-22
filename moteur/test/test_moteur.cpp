@@ -27,6 +27,24 @@ static std::vector<magic::Deck> creerDecks(int cartesParDeck = 10) {
     return decks;
 }
 
+static void testDegagementAuDebutDuTour() {
+    magic::Partie partie(creerDecks(), 1);
+    partie.appliquer(0, magic::Action::finDuTour());  // tour de Bob
+    const magic::ObjetId carte = partie.etat().joueurs[1].zone(magic::Zone::Main)[0];
+    partie.appliquer(1, magic::Action::deplacer(carte, magic::Zone::ChampDeBataille));
+    partie.appliquer(1, magic::Action::engager(carte));
+    verifier(partie.etat().objets[carte].engage, "la carte de Bob est engagée");
+
+    partie.appliquer(1, magic::Action::finDuTour());  // tour d'Alice
+    verifier(partie.etat().objets[carte].engage, "elle reste engagée pendant le tour d'Alice");
+
+    magic::Resultat fin = partie.appliquer(0, magic::Action::finDuTour());  // tour de Bob
+    verifier(!partie.etat().objets[carte].engage, "elle est dégagée au début du tour de Bob");
+    verifier(fin.evenements.size() == 3 && fin.evenements[1].regle == "degagement", "événement de dégagement");
+    verifier(fin.evenements[1].parametres.at("cartes") == 1, "une carte dégagée");
+}
+
+
 static void testMiseEnPlace() {
     magic::Partie partie(creerDecks(), 1);
 
@@ -38,6 +56,8 @@ static void testMiseEnPlace() {
     verifier(partie.journal().size() == 2, "un événement de mise en place par joueur");
     verifier(partie.journal()[0].regle == "mise_en_place", "règle de l'événement de mise en place");
     verifier(partie.journal()[0].parametres.at("cartes") == 7, "paramètre cartes : 7 cartes piochées");
+    verifier(partie.etat().phase == magic::Phase::Principale1, "la partie démarre en phase principale 1");
+    verifier(partie.etat().joueurAttendu == 0, "Alice est attendue");
 }
 
 static void testPiocherAccepte() {
@@ -91,13 +111,18 @@ static void testFinDuTour() {
 
     magic::Resultat fin = partie.appliquer(0, magic::Action::finDuTour());
     verifier(fin.accepte, "la fin du tour est acceptée");
-    verifier(fin.evenements.size() == 1 && fin.evenements[0].regle == "fin_du_tour", "événement de fin du tour");
+    verifier(fin.evenements.size() == 2, "la fin du tour note aussi la pioche automatique de Bob");
+    verifier(fin.evenements[0].regle == "fin_du_tour", "premier événement : la fin du tour");
+    verifier(fin.evenements[1].regle == "piocher", "deuxième événement : la pioche de Bob");
+    verifier(fin.evenements[1].cause == fin.evenements[0].id, "la pioche a pour cause la fin du tour");
+    verifier(partie.etat().joueurs[1].zone(magic::Zone::Main).size() == 8, "Bob a pioché : 8 cartes en main");
     verifier(partie.etat().joueurActif == 1, "c'est au tour de Bob");
     verifier(partie.etat().tour == 2, "le tour passe à 2");
 
     verifier(!partie.appliquer(0, magic::Action::piocher()).accepte, "Alice ne peut plus piocher");
     verifier(partie.appliquer(1, magic::Action::piocher()).accepte, "Bob peut piocher");
     verifier(fin.evenements[0].parametres.at("joueurActif") == 1, "paramètre joueurActif : Bob");
+    verifier(partie.etat().joueurAttendu == 1, "Bob est attendu");
 }
 
 static void testEngagerDegager() {
@@ -161,6 +186,7 @@ int main() {
     testPiocherDeuxFois();
     testPasSonTour();
     testBibliothequeVide();
+    testDegagementAuDebutDuTour();
     testFinDuTour();
     testEngagerDegager();
     testDeplacer();
