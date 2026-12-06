@@ -27,6 +27,11 @@ public:
     // false si aucune partie
     bool etat(Json::Value& resultat);
 
+    // false si aucune partie
+    bool journal(Json::Value& resultat);
+    // chaîne de causes de l'événement, de la cause initiale à l'événement
+    bool explication(int id, Json::Value& resultat);
+
     // false si aucune partie ; refus du moteur : reponse.accepte == false
     bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
 

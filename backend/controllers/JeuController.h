@@ -10,6 +10,8 @@ public:
     METHOD_LIST_BEGIN
     ADD_METHOD_TO(JeuController::creer, "/api/jeu", drogon::Post);
     ADD_METHOD_TO(JeuController::etat, "/api/jeu", drogon::Get);
+    ADD_METHOD_TO(JeuController::journal, "/api/jeu/journal", drogon::Get);
+    ADD_METHOD_TO(JeuController::explication, "/api/jeu/explication", drogon::Get);
     ADD_METHOD_TO(JeuController::piocher, "/api/jeu/piocher", drogon::Post);
     ADD_METHOD_TO(JeuController::deplacer, "/api/jeu/deplacer", drogon::Post);
     ADD_METHOD_TO(JeuController::engager, "/api/jeu/engager", drogon::Post);
@@ -24,6 +26,10 @@ public:
     void creer( const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void etat( const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void journal( const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void explication( const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void piocher( const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);

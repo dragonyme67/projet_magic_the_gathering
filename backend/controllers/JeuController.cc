@@ -1,5 +1,7 @@
 #include "JeuController.h"
 
+#include <sstream>
+
 static drogon::HttpResponsePtr erreur(drogon::HttpStatusCode code, const std::string& message) {
     Json::Value json;
     json["error"] = message;
@@ -23,6 +25,15 @@ static bool lireEntier(const drogon::HttpRequestPtr& req, const char* cle, int& 
     if (!json[cle].isInt()) return false;
     valeur = json[cle].asInt();
     return true;
+}
+
+// false si le paramètre d'URL est absent ou n'est pas un entier
+static bool lireEntierRequete(const drogon::HttpRequestPtr& req, const char* cle, int& valeur) {
+    const std::string texte = req->getParameter(cle);
+    if (texte.empty()) return false;
+    std::istringstream flux(texte);
+    char reste;
+    return (flux >> valeur) && !(flux >> reste);
 }
 
 // false si le champ est absent ou n'est pas un texte
@@ -54,6 +65,43 @@ void JeuController::etat(
     try {
         Json::Value json;
         if (!service_.etat(json)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
+void JeuController::journal(
+    const drogon::HttpRequestPtr&,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        Json::Value json;
+        if (!service_.journal(json)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
+void JeuController::explication(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        int id = 0;
+        if (!lireEntierRequete(req, "id", id)) {
+            callback(erreur(drogon::k400BadRequest, "Paramètre attendu : ?id=<entier>"));
+            return;
+        }
+        Json::Value json;
+        if (!service_.explication(id, json)) {
             callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
             return;
         }

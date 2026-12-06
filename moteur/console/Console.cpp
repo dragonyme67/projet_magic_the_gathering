@@ -5,6 +5,7 @@
 #include <sstream>
 
 #include "Affichage.hpp"
+#include "magic/Explicateur.hpp"
 
 using namespace magic;
 
@@ -117,6 +118,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "carte" || commande == "c") carte(args);
     else if (commande == "voir" || commande == "v") voir(args);
     else if (commande == "journal") journal(args);
+    else if (commande == "expliquer" || commande == "x") expliquer(args);
     else std::cout << "Commande inconnue : " << commande << " (tapez « aide »)\n";
 
     return true;
@@ -246,15 +248,31 @@ void Console::journal(const std::vector<std::string>& args) {
     }
 }
 
+void Console::expliquer(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "expliquer <n° d'événement>")) return;
+
+    int id = 0;
+    const std::vector<Evenement>& evenements = jeu_.journal();
+    if (!lireEntier(args[0], id) || id < 0 || id >= static_cast<int>(evenements.size())) {
+        std::cout << "Événement inconnu : " << args[0] << '\n';
+        return;
+    }
+    for (int cause : Explicateur::chaine(evenements, id)) {
+        std::cout << "  [" << cause << "] " << evenements[cause].texte;
+        if (!evenements[cause].cr.empty()) std::cout << " (CR " << evenements[cause].cr << ")";
+        std::cout << '\n';
+    }
+}
+
 void Console::appliquer(const Action& action) {
     const JoueurId joueur = jeu_.etat().joueurAttendu;
     const Resultat resultat = jeu_.appliquer(joueur, action);
 
+    for (const Evenement& e : resultat.evenements) std::cout << "  [" << e.id << "] " << e.texte << '\n';
     if (!resultat.accepte) {
-        std::cout << "Refusé : " << resultat.refus << '\n';
+        std::cout << "Refusé (" << resultat.regle << ") : " << resultat.refus << '\n';
         return;
     }
-    for (const Evenement& e : resultat.evenements) std::cout << "  • " << e.texte << '\n';
     afficherEtat(std::cout, jeu_.etat());
 }
 

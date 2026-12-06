@@ -1,5 +1,7 @@
 #include "JeuService.h"
 #include <cstdlib>
+
+#include "magic/Explicateur.hpp"
 #include <vector>
 
 struct Participant {
@@ -56,8 +58,14 @@ static Json::Value evenementJson(const magic::Evenement& evenement) {
     Json::Value json;
     json["id"] = evenement.id;
     json["cause"] = evenement.cause;
+    json["source"] = evenement.source;
+    json["type"] = evenement.type;
     json["regle"] = evenement.regle;
+    json["cr"] = evenement.cr;
     json["texte"] = evenement.texte;
+    Json::Value parametres(Json::objectValue);
+    for (const auto& parametre : evenement.parametres) parametres[parametre.first] = parametre.second;
+    json["parametres"] = parametres;
     return json;
 }
 
@@ -126,6 +134,23 @@ bool JeuService::etat(Json::Value& resultat) {
     return true;
 }
 
+bool JeuService::journal(Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!jeu_) return false;
+    resultat = Json::Value(Json::arrayValue);
+    for (const magic::Evenement& evenement : jeu_->journal()) resultat.append(evenementJson(evenement));
+    return true;
+}
+
+bool JeuService::explication(int id, Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!jeu_) return false;
+    resultat = Json::Value(Json::arrayValue);
+    const std::vector<magic::Evenement>& evenements = jeu_->journal();
+    for (int cause : magic::Explicateur::chaine(evenements, id)) resultat.append(evenementJson(evenements[cause]));
+    return true;
+}
+
 bool JeuService::appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse) {
     std::lock_guard<std::mutex> verrou(mutex_);
     if (!jeu_) return false;
@@ -140,6 +165,9 @@ bool JeuService::appliquer(magic::JoueurId joueur, const magic::Action& action, 
         Json::Value parametres(Json::objectValue);
         for (const auto& parametre : resultat.parametres) parametres[parametre.first] = parametre.second;
         reponse.json["parametres"] = parametres;
+        Json::Value evenements(Json::arrayValue);
+        for (const magic::Evenement& evenement : resultat.evenements) evenements.append(evenementJson(evenement));
+        reponse.json["evenements"] = evenements;
         return true;
     }
 

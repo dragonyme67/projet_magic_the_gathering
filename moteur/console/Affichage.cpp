@@ -77,6 +77,7 @@ void afficherAide(std::ostream& sortie) {
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"
               "  journal [n]                     les n derniers événements (10 par défaut)\n"
+              "  expliquer <n°>             (x)  la chaîne de causes d'un événement du journal\n"
               "  etat                            réaffiche la partie\n"
               "  bac                             active ou désactive le bac à sable\n"
               "  aide                       (?)  cette aide\n"

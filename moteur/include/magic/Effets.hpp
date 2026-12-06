@@ -2,6 +2,7 @@
 
 #include <map>
 #include <string>
+#include <vector>
 
 #include "magic/Etat.hpp"
 #include "magic/Journal.hpp"
@@ -17,7 +18,13 @@ public:
     Journal& journal;
     int cause = -1;  // événement en cours, -1 = action du joueur
 
-    int noter(const std::string& regle, const std::map<std::string, int>& parametres, const std::string& texte);
+    // le texte et le numéro de règle viennent de l'Explicateur
+    int noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source);
+    // événement du moteur : type et règle identiques
+    int noter(const std::string& regle, const std::map<std::string, int>& parametres);
+
+    // règles des événements que les primitives écrivent
+    static std::vector<std::string> regles();
 
     // kAucunObjet si la bibliothèque est vide
     ObjetId piocher(JoueurId joueur);

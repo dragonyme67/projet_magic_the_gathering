@@ -1,28 +1,112 @@
 #include "magic/Explicateur.hpp"
 
+#include "Gabarits.hpp"
+
 namespace magic {
 
-std::string Explicateur::refus(const std::string& regle) {
-    if (regle == "joueur_inconnu") return "Joueur inconnu.";
-    if (regle == "objet_inconnu") return "Carte inconnue.";
-    if (regle == "zone_inconnue") return "Zone inconnue.";
-    if (regle == "action_debug") return "Cette action n'existe que dans le bac à sable.";
-    if (regle == "bibliotheque_vide") return "La bibliothèque est vide.";
-    if (regle == "pas_son_tour") return "Ce n'est pas votre tour.";
-    if (regle == "phase_non_terminable") return "Cette phase ne se termine pas par cette action.";
-    if (regle == "pioche_manuelle") return "La pioche se fait au début du tour.";
-    if (regle == "terrain_hors_phase") return "On ne joue un terrain qu'en phase principale.";
-    if (regle == "terrain_pas_en_main") return "Ce terrain n'est pas dans votre main.";
-    if (regle == "terrain_pas_un_terrain") return "Cette carte n'est pas un terrain.";
-    if (regle == "terrain_deja_joue") return "Vous avez déjà joué un terrain ce tour-ci.";
-    if (regle == "terrain_pas_en_jeu") return "Ce terrain n'est pas sur votre champ de bataille.";
-    if (regle == "terrain_deja_engage") return "Ce terrain est déjà engagé.";
-    if (regle == "mana_pas_en_jeu") return "Cette source de mana n'est pas sur votre champ de bataille.";
-    if (regle == "mana_aucune_capacite") return "Cette carte ne produit pas de mana.";
-    if (regle == "mana_deja_engage") return "Cette source de mana est déjà engagée.";
-    if (regle == "mana_a_choisir") return "Cette source produit plusieurs couleurs : choisissez-en une.";
-    if (regle == "mana_impossible") return "Cette source ne produit pas ce mana.";
-    return "Action refusée (règle " + regle + ").";
+// -1 si la règle n'a pas de gabarit
+static int trouver(const std::string& regle) {
+    for (int i = 0; i < kNbGabarits; ++i) {
+        if (regle == kGabarits[i].regle) return i;
+    }
+    return -1;
+}
+
+static const char* nomDeMana(int mana) {
+    if (mana < 0 || mana >= kNbMana) return "?";
+    return symboleMana(static_cast<Mana>(mana));
+}
+
+// genre vide = simple entier
+static std::string valeur(const Etat& etat, const std::string& genre, int v) {
+    if (genre == "joueur") return etat.joueurValide(v) ? etat.joueurs[v].nom : "?";
+    if (genre == "objet") return etat.objetValide(v) ? etat.objets[v].carte->nomAffiche() : "?";
+    if (genre == "zone") return v >= 0 && v < kNbZones ? nomZone(static_cast<Zone>(v)) : "?";
+    if (genre == "phase") return nomPhase(static_cast<Phase>(v));
+    if (genre == "mana") return std::string("{") + nomDeMana(v) + "}";
+    return std::to_string(v);
+}
+
+static std::string rendre(const Etat& etat, const std::string& gabarit, const std::map<std::string, int>& parametres) {
+    std::string texte;
+    const int taille = gabarit.size();
+    int i = 0;
+    while (i < taille) {
+        if (gabarit[i] != '{') {
+            texte += gabarit[i];
+            ++i;
+            continue;
+        }
+
+        int fin = i + 1;
+        while (fin < taille && gabarit[fin] != '}') ++fin;
+        const std::string marque = gabarit.substr(i + 1, fin - i - 1);
+
+        std::string cle = marque;
+        std::string genre;
+        const int taille_marque = marque.size();
+        for (int j = 0; j < taille_marque; ++j) {
+            if (marque[j] == ':') {
+                cle = marque.substr(0, j);
+                genre = marque.substr(j + 1);
+                break;
+            }
+        }
+
+        if (parametres.count(cle) == 0) texte += "?";
+        else texte += valeur(etat, genre, parametres.at(cle));
+        i = fin + 1;
+    }
+    return texte;
+}
+
+bool Explicateur::aUnGabarit(const std::string& regle) {
+    return trouver(regle) >= 0;
+}
+
+std::vector<std::string> Explicateur::reglesDecrites() {
+    std::vector<std::string> noms;
+    for (int i = 0; i < kNbGabarits; ++i) noms.push_back(kGabarits[i].regle);
+    return noms;
+}
+
+std::string Explicateur::phrase(const Etat& etat, const Evenement& evenement) {
+    const int rang = trouver(evenement.regle);
+    if (rang < 0) return "Événement sans gabarit : " + evenement.regle + ".";
+    return rendre(etat, kGabarits[rang].texte, evenement.parametres);
+}
+
+std::string Explicateur::texte(const std::string& regle) {
+    const int rang = trouver(regle);
+    if (rang < 0) return "Règle sans gabarit : " + regle + ".";
+    return kGabarits[rang].texte;
+}
+
+std::string Explicateur::cr(const std::string& regle) {
+    const int rang = trouver(regle);
+    return rang < 0 ? "" : kGabarits[rang].cr;
+}
+
+std::vector<int> Explicateur::chaine(const std::vector<Evenement>& evenements, int id) {
+    std::vector<int> remontee;
+    const int taille = evenements.size();
+    while (id >= 0 && id < taille && remontee.size() <= evenements.size()) {
+        remontee.push_back(id);
+        id = evenements[id].cause;
+    }
+
+    std::vector<int> ordre;
+    for (int i = static_cast<int>(remontee.size()) - 1; i >= 0; --i) ordre.push_back(remontee[i]);
+    return ordre;
+}
+
+std::string Explicateur::explication(const std::vector<Evenement>& evenements, int id) {
+    std::string texte;
+    for (int cause : chaine(evenements, id)) {
+        if (!texte.empty()) texte += " → ";
+        texte += evenements[cause].texte;
+    }
+    return texte;
 }
 
 }

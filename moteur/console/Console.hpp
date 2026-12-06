@@ -25,6 +25,7 @@ private:
     void carte(const std::vector<std::string>& args);
     void voir(const std::vector<std::string>& args);
     void journal(const std::vector<std::string>& args);
+    void expliquer(const std::vector<std::string>& args);
 
     void appliquer(const magic::Action& action);
 

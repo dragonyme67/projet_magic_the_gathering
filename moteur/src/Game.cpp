@@ -3,6 +3,8 @@
 #include <ctime>
 #include <stdexcept>
 
+#include "magic/Explicateur.hpp"
+
 namespace magic {
 
 Game::Game(const std::vector<Deck>& decks) : decks_(decks) {}
@@ -28,7 +30,8 @@ void Game::modeBac(bool actif) {
 Resultat Game::appliquer(JoueurId joueur, const Action& action) {
     if (!enCours()) {
         Resultat resultat;
-        resultat.refus = "Aucune partie en cours.";
+        resultat.regle = "aucune_partie";
+        resultat.refus = Explicateur::texte("aucune_partie");
         return resultat;
     }
     return partie_->appliquer(joueur, action);
@@ -45,7 +48,7 @@ const std::vector<Evenement>& Game::journal() const {
 }
 
 void Game::exigerPartie() const {
-    if (!enCours()) throw std::runtime_error("Aucune partie en cours.");
+    if (!enCours()) throw std::runtime_error(Explicateur::texte("aucune_partie"));
 }
 
 }

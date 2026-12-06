@@ -61,7 +61,8 @@ static void testJouerTerrainRefuse() {
 
     verifier(alice.zone(magic::Zone::Main).size() == 7, "la main ne change pas");
     verifier(alice.terrainsJoues == 0, "aucun terrain n'est compté");
-    verifier(partie.journal().size() == 2, "le journal ne change pas");
+    verifier(partie.journal().size() == 6, "seuls les 4 refus sont notés dans le journal");
+    verifier(partie.journal()[2].type == "refus" && partie.journal()[2].source == "arbitre", "un refus est un événement de l'arbitre");
 }
 
 int main() {

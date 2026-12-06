@@ -32,7 +32,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         while (piochees < mainInitiale && etat_.piocher(id) != kAucunObjet) {
             ++piochees;
         }
-        fx.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}}, decks[id].joueur + " mélange son deck et pioche " + std::to_string(piochees) + " cartes.");
+        fx.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}});
     }
 }
 
@@ -40,15 +40,19 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     Resultat resultat;
     const int debut = journal_.evenements.size();
 
+    Effets fx(etat_, journal_);
     const Verdict verdict = arbitre_->valider(etat_, joueur, action);
     if (verdict.refuse()) {
+        std::map<std::string, int> parametres = verdict.parametres;
+        if (etat_.joueurValide(joueur)) parametres["joueur"] = joueur;
+        const int id = fx.noter("refus", verdict.regle, parametres, "arbitre");
         resultat.regle = verdict.regle;
         resultat.parametres = verdict.parametres;
-        resultat.refus = Explicateur::refus(verdict.regle);
+        resultat.refus = journal_.evenements[id].texte;
+        resultat.evenements.push_back(journal_.evenements[id]);
         return resultat;
     }
 
-    Effets fx(etat_, journal_);
     executer(fx, joueur, action);
     stabiliser(fx, debut);
 
