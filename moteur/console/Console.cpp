@@ -119,6 +119,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
     else if (commande == "lancer" || commande == "l") lancer(args);
     else if (commande == "abandonner") appliquer(Action::abandonner());
+    else if (commande == "jusqua") jusqua(args);
     else if (commande == "mulligan") appliquer(Action::mulligan());
     else if (commande == "garder") appliquer(Action::garderMain());
     else if (commande == "sauvegarde") sauvegarde();
@@ -400,6 +401,22 @@ void Console::piloter(const std::vector<std::string>& args) {
 void Console::sauvegarde() {
     const Sauvegarde sauvegarde = jeu_.sauvegarde();
     std::cout << "graine " << sauvegarde.graine << " · " << sauvegarde.actions.size() << " action(s) jouée(s) : relancer avec cette graine et les mêmes actions redonne la même partie\n";
+}
+
+// jusqua <étape> : entretien, pioche, principale1, combat, attaquants, bloqueurs, degats, finc, principale2, fin
+void Console::jusqua(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "jusqua <entretien|pioche|principale1|combat|attaquants|bloqueurs|degats|finc|principale2|fin>")) return;
+
+    const std::string noms[] = {"entretien", "pioche", "principale1", "combat", "attaquants", "bloqueurs", "degats", "finc", "principale2", "fin"};
+    const Etape etapes[] = {Etape::Entretien, Etape::Pioche, Etape::Principale1, Etape::DebutCombat, Etape::Attaquants, Etape::Bloqueurs, Etape::Degats, Etape::FinCombat, Etape::Principale2, Etape::Fin};
+    for (int i = 0; i < 10; ++i) {
+        if (minuscules(args[0]) != noms[i]) continue;
+        const Resultat resultat = jeu_.avancerJusqua(etapes[i]);
+        for (const Evenement& e : resultat.evenements) std::cout << "  [" << e.id << "] " << e.texte << '\n';
+        afficherEtat(std::cout, jeu_.etat());
+        return;
+    }
+    std::cout << "Étape inconnue : " << args[0] << '\n';
 }
 
 void Console::bac() {

@@ -51,7 +51,9 @@ void JeuController::creer( const drogon::HttpRequestPtr& req, std::function<void
     try {
         const bool bac = req->getParameter("bac") == "1";
         const bool rapide = req->getParameter("rapide") == "1";
-        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac, rapide));
+        int graine = 0;
+        lireEntierRequete(req, "graine", graine);
+        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac, rapide, graine));
         reponse->setStatusCode(drogon::k201Created);
         callback(reponse);
     } catch (const std::invalid_argument& e) {
@@ -243,6 +245,27 @@ static bool lireLiens(const drogon::HttpRequestPtr& req, std::vector<magic::Lien
     return true;
 }
 
+void JeuController::avancer(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        std::string etape;
+        if (!lireTexte(req, "jusqua", etape)) {
+            callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"jusqua\": \"entretien|pioche|principale1|debut_combat|attaquants|bloqueurs|degats|fin_combat|principale2|fin\"}"));
+            return;
+        }
+        ReponseAction reponse;
+        if (!service_.avancer(etape, reponse)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours, ou étape inconnue."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(reponse.json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
 void JeuController::mulligan(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback
@@ -415,8 +438,10 @@ void JeuController::cibles(
             return;
         }
         lireEntierRequete(req, "mode", mode);
+        int capacite = -1;
+        lireEntierRequete(req, "capacite", capacite);
         Json::Value json;
-        if (!service_.cibles(joueur, objet, mode, json)) {
+        if (!service_.cibles(joueur, objet, mode, capacite, json)) {
             callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
             return;
         }

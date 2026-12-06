@@ -1,19 +1,79 @@
 import type { Carte } from "./Carte"
 
+export interface Capacite {
+  indice: number
+  genre: 'activee' | 'mana' | 'loyaute' | 'declenchee'
+  texte: string
+  supportee: boolean
+}
+
 export interface CarteEnJeu extends Carte {
   id: number
+  mana: string
   engage: boolean
+  degats: number
+  force: string
+  endurance: string
+  jeton: boolean
+  attacheA: number
+  controleur: number
+  compteurs: Record<string, number>
+  capacites: Capacite[]
+  ligneType: string
+  typeAffiche: string
+  estTerrain: boolean
+  estCreature: boolean
 }
 
 export interface JoueurPartie {
   nom: string
   vie: number
+  energie: number
+  perdu: boolean
   terrainsJoues: number
+  reserve: Record<string, number>
   bibliotheque: number
   main: CarteEnJeu[]
   champ_de_bataille: CarteEnJeu[]
   cimetiere: CarteEnJeu[]
   exil: CarteEnJeu[]
+}
+
+export interface Cible {
+  joueur: boolean
+  id: number
+  nom?: string
+}
+
+export interface ElementPile {
+  genre: 'sort' | 'capacite_activee' | 'capacite_declenchee'
+  controleur: number
+  source: CarteEnJeu
+  x: number
+  capacite: number
+  cibles: Cible[]
+}
+
+export interface Attaque {
+  attaquant: number
+  cible: Cible
+  bloqueurs: number[]
+}
+
+export interface ChoixEnAttente {
+  joueur: number
+  genre: 'defausse' | 'surveillance' | 'oui_non' | 'mode' | 'ordre' | 'legende' | 'fond'
+  min: number
+  max: number
+  source: number
+  options: number[]
+  cartes: CarteEnJeu[]
+}
+
+export interface DeclencheurEnAttente {
+  source: CarteEnJeu
+  controleur: number
+  texte: string
 }
 
 export interface Partie {
@@ -24,15 +84,38 @@ export interface Partie {
   joueurActif: number
   joueurAttendu: number
   joueurAvecPriorite: number
-  pile: { genre: string; controleur: number; source: CarteEnJeu }[]
+  passesConsecutives: number
   modeBac: boolean
+  partieTerminee: boolean
+  vainqueur: number
+  declaration: 'aucune' | 'attaquants' | 'bloqueurs'
+  combat: Attaque[]
+  choixEnAttente: ChoixEnAttente | null
+  miseEnPlace: { decideur: number; mulligans: number[] } | null
+  declencheursEnAttente: DeclencheurEnAttente[]
+  pile: ElementPile[]
   joueurs: JoueurPartie[]
+}
+
+export interface Evenement {
+  id: number
+  cause: number
+  source: string
+  type: string
+  regle: string
+  cr: string
+  texte: string
+  parametres: Record<string, number>
 }
 
 export interface ReponseAction {
   accepte?: boolean
   refus?: string
   regle?: string
+  parametres?: Record<string, number>
   error?: string
+  evenements?: Evenement[]
+  partieTerminee?: boolean
+  vainqueur?: number
   partie?: Partie
 }

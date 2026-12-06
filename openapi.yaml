@@ -8,10 +8,10 @@ info:
 paths:
   /api/cartes:
     get:
-      summary: Récupérer quelques cartes de test
+      summary: "Récupérer quelques cartes de test"
       responses:
         '200':
-          description: Liste des cartes
+          description: "Liste des cartes"
           content:
             application/json:
               schema:
@@ -29,7 +29,7 @@ paths:
                       type: string
                       example: Mythique
         '500':
-          description: Erreur lors de la récupération des cartes
+          description: "Erreur lors de la récupération des cartes"
           content:
             application/json:
               schema:
@@ -40,10 +40,10 @@ paths:
 
   /api/hello:
     get:
-      summary: Récupérer un message du serveur
+      summary: "Récupérer un message du serveur"
       responses:
         '200':
-          description: Message récupéré
+          description: "Message récupéré"
           content:
             application/json:
               schema:
@@ -54,3 +54,1251 @@ paths:
                   message:
                     type: string
                     example: Bonjour depuis Drogon !
+
+  /api/jeu:
+    post:
+      tags: [jeu]
+      summary: "Créer une partie (la précédente est remplacée)"
+      parameters:
+        - {name: rapide, in: query, schema: {type: string, enum: ['1']}, description: "Alice commence, pas de mulligan."}
+        - {name: bac, in: query, schema: {type: string, enum: ['1']}, description: Actions de bac à sable permises.}
+        - {name: graine, in: query, schema: {type: integer}, description: Graine du mélange (l'heure par défaut).}
+      responses:
+        '201':
+          description: "La partie créée"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Partie'}
+        '400':
+          description: "Deck invalide, avec l'explication"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Erreur'}
+    get:
+      tags: [jeu]
+      summary: "État de la partie en cours"
+      responses:
+        '200':
+          description: "La partie"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Partie'}
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Erreur'}
+
+  /api/jeu/journal:
+    get:
+      tags: [jeu]
+      summary: "Tous les événements de la partie"
+      responses:
+        '200':
+          description: "Les événements, du plus ancien au plus récent"
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Evenement'}
+
+  /api/jeu/explication:
+    get:
+      tags: [jeu]
+      summary: "Chaîne de causes d'un événement"
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: integer}}
+      responses:
+        '200':
+          description: "De la cause initiale (action du joueur) jusqu'à l'événement demandé"
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Evenement'}
+
+  /api/jeu/cibles:
+    get:
+      tags: [jeu]
+      summary: "Cibles légales de chaque « target » d'un sort ou d'une capacité"
+      parameters:
+        - {name: joueur, in: query, required: true, schema: {type: integer}}
+        - {name: objet, in: query, required: true, schema: {type: integer}}
+        - {name: mode, in: query, schema: {type: integer}, description: "Mode choisi (« Choose one »)."}
+        - {name: capacite, in: query, schema: {type: integer}, description: "Rang de la capacité ; absent ou -1 : le sort lui-même."}
+      responses:
+        '200':
+          description: "Un tableau de cibles possibles par « target » (vide si le sort n'a pas de cible)"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: array
+                  items: {$ref: '#/components/schemas/Cible'}
+
+  /api/jeu/sauvegarde:
+    get:
+      tags: [jeu]
+      summary: "Graine, réglages et actions jouées : de quoi rejouer la partie"
+      responses:
+        '200':
+          description: "La sauvegarde"
+          content:
+            application/json:
+              schema: {type: object}
+
+  /api/jeu/reprendre:
+    post:
+      tags: [jeu]
+      summary: "Reprendre une partie sauvegardée (rejoue ses actions)"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, description: "Le JSON de GET /api/jeu/sauvegarde"}
+      responses:
+        '200':
+          description: "La partie reprise"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Partie'}
+        '400':
+          description: "Sauvegarde invalide"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Erreur'}
+
+  /api/jeu/passer-priorite:
+    post:
+      tags: [jeu]
+      summary: "Passer la priorité"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Deux passes de suite : on résout le sommet de la pile ou on change d'étape.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/jouer-terrain:
+    post:
+      tags: [jeu]
+      summary: "Jouer un terrain de sa main"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/mana:
+    post:
+      tags: [jeu]
+      summary: "Engager une source de mana"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                mana:
+                  type: string
+                  enum: [W, U, B, R, G, C]
+                capacite:
+                  type: integer
+                  description: "Rang parmi les capacités de mana de la carte (0 par défaut)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/lancer:
+    post:
+      tags: [jeu]
+      summary: "Lancer un sort de sa main"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Les cibles légales viennent de GET /api/jeu/cibles.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                x:
+                  type: integer
+                mode:
+                  type: integer
+                cibles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Cible'
+                paiement:
+                  type: object
+                  description: "Mana dépensé par couleur ({\"R\":1}) ; absent = appariement automatique."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/activer-capacite:
+    post:
+      tags: [jeu]
+      summary: "Activer une capacité (activée, loyauté, équipement…)"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet, capacite]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                capacite:
+                  type: integer
+                  description: "Rang dans le tableau capacites de la carte."
+                x:
+                  type: integer
+                cibles:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Cible'
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/piloter:
+    post:
+      tags: [jeu]
+      summary: "Piloter un véhicule"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet, equipage]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                  description: "Le véhicule."
+                equipage:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/attaquer:
+    post:
+      tags: [jeu]
+      summary: "Déclarer les attaquants (liste vide : pas d'attaque)"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). vers : joueur attaqué si joueur vaut true, sinon planeswalker.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, liens]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                liens:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      de: {type: integer}
+                      joueur: {type: boolean}
+                      vers: {type: integer}
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/bloquer:
+    post:
+      tags: [jeu]
+      summary: "Déclarer les bloqueurs (liste vide : pas de blocage)"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). de : bloqueur, vers : attaquant bloqué.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, liens]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                liens:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      de: {type: integer}
+                      joueur: {type: boolean}
+                      vers: {type: integer}
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/repartir-degats:
+    post:
+      tags: [jeu]
+      summary: "Répartir les dégâts d'un attaquant bloqué avant l'étape des dégâts"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Un nombre par bloqueur, puis le surplus piétiné.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet, quantites]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                quantites:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/choisir:
+    post:
+      tags: [jeu]
+      summary: "Répondre au choix en attente (partie.choixEnAttente)"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Identifiants proposés dans choixEnAttente.options.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, choix]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                choix:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/mulligan:
+    post:
+      tags: [jeu]
+      summary: "Mise en place : nouvelle main de 7 cartes"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). 
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/garder-main:
+    post:
+      tags: [jeu]
+      summary: "Mise en place : garder sa main"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Si des mulligans ont été pris, un choix demande les cartes à remettre sous la bibliothèque.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/abandonner:
+    post:
+      tags: [jeu]
+      summary: "Abandonner la partie"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Permis même sans la priorité.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/avancer:
+    post:
+      tags: [jeu]
+      summary: "Passer la priorité des deux joueurs jusqu'à une étape"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). S'arrête avant si la pile n'est pas vide ou si une décision est attendue. Ne demande pas le champ joueur.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jusqua]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                jusqua:
+                  type: string
+                  enum: [entretien, pioche, principale1, debut_combat, attaquants, bloqueurs, degats, fin_combat, principale2, fin]
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/piocher:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Piocher"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable (regle action_debug).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/deplacer:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Déplacer une carte de zone"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet, zone]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+                zone:
+                  type: string
+                  enum: [bibliotheque, main, champ_de_bataille, cimetiere, exil]
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/engager:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Engager une carte sans mana"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/degager:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Dégager une carte"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/vie:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Changer la vie d'un joueur"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, cible, delta]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                cible:
+                  type: integer
+                delta:
+                  type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/fin-du-tour:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Terminer le tour"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/empiler:
+    post:
+      tags: [jeu]
+      summary: "(bac à sable) Mettre une carte sur la pile sans payer"
+      description: >-
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [joueur, objet]
+              properties:
+                joueur:
+                  type: integer
+                  description: "Numéro du joueur qui agit (0 ou 1)."
+                objet:
+                  type: integer
+      responses:
+        '200':
+          description: "Action acceptée"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '400':
+          description: "Corps de requête invalide"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '404':
+          description: "Aucune partie en cours"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
+        '409':
+          description: "Action refusée par l'arbitre (regle, parametres et refus expliquent pourquoi)"
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+
+components:
+  schemas:
+    Erreur:
+      type: object
+      properties:
+        error: {type: string}
+
+    Cible:
+      type: object
+      description: "Un joueur (joueur = true) ou un objet."
+      properties:
+        joueur: {type: boolean}
+        id: {type: integer}
+        nom: {type: string}
+
+    Capacite:
+      type: object
+      properties:
+        indice: {type: integer}
+        genre: {type: string, enum: [activee, mana, loyaute, declenchee]}
+        texte: {type: string}
+        supportee: {type: boolean}
+
+    Carte:
+      type: object
+      properties:
+        id: {type: integer}
+        nom: {type: string}
+        image: {type: string}
+        mana: {type: string, example: "{2}{R}"}
+        description: "{type: string}"
+        engage: {type: boolean}
+        degats: {type: integer}
+        force: {type: string}
+        endurance: {type: string}
+        jeton: {type: boolean}
+        attacheA: {type: integer, description: "-1 si rien"}
+        controleur: {type: integer}
+        compteurs: {type: object, additionalProperties: {type: integer}}
+        capacites: {type: array, items: {$ref: '#/components/schemas/Capacite'}}
+        ligneType: {type: string}
+        typeAffiche: {type: string}
+        estTerrain: {type: boolean}
+        estCreature: {type: boolean}
+
+    Joueur:
+      type: object
+      properties:
+        nom: {type: string}
+        vie: {type: integer}
+        energie: {type: integer}
+        perdu: {type: boolean}
+        terrainsJoues: {type: integer}
+        reserve: {type: object, additionalProperties: {type: integer}, description: "Mana par couleur : W, U, B, R, G, C."}
+        bibliotheque: {type: integer}
+        main: {type: array, items: {$ref: '#/components/schemas/Carte'}}
+        champ_de_bataille: {type: array, items: {$ref: '#/components/schemas/Carte'}}
+        cimetiere: {type: array, items: {$ref: '#/components/schemas/Carte'}}
+        exil: {type: array, items: {$ref: '#/components/schemas/Carte'}}
+
+    Partie:
+      type: object
+      properties:
+        graine: {type: integer}
+        tour: {type: integer}
+        phase: {type: string, enum: [debut, principale1, combat, principale2, fin]}
+        etape: {type: string, enum: [mise_en_place, degagement, entretien, pioche, principale1, debut_combat, attaquants, bloqueurs, degats_initiative, degats, fin_combat, principale2, fin, nettoyage]}
+        joueurActif: {type: integer}
+        joueurAttendu: {type: integer, description: "Le joueur qui doit agir : priorité, déclaration, choix ou décision de mise en place."}
+        joueurAvecPriorite: {type: integer}
+        passesConsecutives: {type: integer}
+        modeBac: {type: boolean}
+        partieTerminee: {type: boolean}
+        vainqueur: {type: integer, description: "-1 : pas de vainqueur"}
+        declaration: {type: string, enum: [aucune, attaquants, bloqueurs]}
+        combat:
+          type: array
+          items:
+            type: object
+            properties:
+              attaquant: {type: integer}
+              cible: {$ref: '#/components/schemas/Cible'}
+              bloqueurs: {type: array, items: {type: integer}}
+        choixEnAttente:
+          nullable: true
+          type: object
+          properties:
+            joueur: {type: integer}
+            genre: {type: string, enum: [defausse, surveillance, oui_non, mode, ordre, legende, fond]}
+            min: {type: integer}
+            max: {type: integer}
+            source: {type: integer}
+            options: {type: array, items: {type: integer}}
+            cartes: {type: array, items: {$ref: '#/components/schemas/Carte'}}
+        miseEnPlace:
+          nullable: true
+          type: object
+          properties:
+            decideur: {type: integer}
+            mulligans: {type: array, items: {type: integer}}
+        declencheursEnAttente:
+          type: array
+          items:
+            type: object
+            properties:
+              source: {$ref: '#/components/schemas/Carte'}
+              controleur: {type: integer}
+              texte: {type: string}
+        pile:
+          type: array
+          description: "Le sommet est le dernier élément."
+          items:
+            type: object
+            properties:
+              genre: {type: string, enum: [sort, capacite_activee, capacite_declenchee]}
+              controleur: {type: integer}
+              source: {$ref: '#/components/schemas/Carte'}
+              x: {type: integer}
+              capacite: {type: integer}
+              cibles: {type: array, items: {$ref: '#/components/schemas/Cible'}}
+        joueurs: {type: array, items: {$ref: '#/components/schemas/Joueur'}}
+
+    Evenement:
+      type: object
+      properties:
+        id: {type: integer}
+        cause: {type: integer, description: "Événement cause ; -1 : l'action du joueur."}
+        source: {type: string, enum: [moteur, arbitre]}
+        type: {type: string}
+        regle: {type: string, description: Identifiant de la règle ou du gabarit.}
+        cr: {type: string, description: Numéro de règle officielle (indicatif).}
+        texte: {type: string}
+        parametres: {type: object, additionalProperties: {type: integer}}
+
+    ReponseAction:
+      type: object
+      properties:
+        accepte: {type: boolean}
+        refus: {type: string, description: Le texte du refus (si accepte vaut false).}
+        regle: {type: string}
+        parametres: {type: object, additionalProperties: {type: integer}}
+        partieTerminee: {type: boolean}
+        vainqueur: {type: integer}
+        evenements: {type: array, items: {$ref: '#/components/schemas/Evenement'}}
+        partie: {$ref: '#/components/schemas/Partie', description: Présente si l'action est acceptée.}

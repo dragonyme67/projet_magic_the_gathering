@@ -32,13 +32,17 @@ public:
     void terminer();
     // sans partie : std::runtime_error
     void modeBac(bool actif);
-    std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const;
+    std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite = -1) const;
 
     bool enCours() const { return partie_ != nullptr; }
     unsigned graine() const { return graine_; }
 
     // sans partie : refus « Aucune partie en cours »
     Resultat appliquer(JoueurId joueur, const Action& action);
+
+    // Les joueurs passent la priorité l'un après l'autre jusqu'à l'étape voulue. S'arrête avant si la pile
+    // n'est pas vide, si une décision (choix, déclaration, mise en place) est attendue ou si la partie finit.
+    Resultat avancerJusqua(Etape etape);
 
     // sans partie : std::runtime_error
     const Etat& etat() const;

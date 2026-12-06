@@ -41,7 +41,8 @@ public:
     Resultat appliquer(JoueurId joueur, const Action& action);
 
     // pour chaque « target » du sort (mode choisi), les cibles légales ; vide si l'objet est inconnu
-    std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const;
+    // `capacite` >= 0 : cibles de cette capacité (rang dans lireCapacites) au lieu de celles du sort
+    std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite = -1) const;
 
     void modeBac(bool actif) { etat_.modeBac = actif; }
 

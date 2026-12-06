@@ -52,9 +52,9 @@ void Game::modeBac(bool actif) {
     partie_->modeBac(actif);
 }
 
-std::vector<std::vector<Cible>> Game::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const {
+std::vector<std::vector<Cible>> Game::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite) const {
     exigerPartie();
-    return partie_->ciblesPossibles(joueur, objet, mode);
+    return partie_->ciblesPossibles(joueur, objet, mode, capacite);
 }
 
 Resultat Game::appliquer(JoueurId joueur, const Action& action) {
@@ -65,6 +65,34 @@ Resultat Game::appliquer(JoueurId joueur, const Action& action) {
         return resultat;
     }
     return partie_->appliquer(joueur, action);
+}
+
+Resultat Game::avancerJusqua(Etape etape) {
+    Resultat total;
+    if (!enCours()) {
+        total.regle = "aucune_partie";
+        total.refus = Explicateur::texte("aucune_partie");
+        return total;
+    }
+
+    total.accepte = true;
+    for (int i = 0; i < 60; ++i) {
+        const Etat& e = partie_->etat();
+        const bool attend = e.partieTerminee || e.choix.actif || e.declaration != Declaration::Aucune || e.miseEnPlace.active || !e.pile.empty();
+        if (e.etape == etape || attend) break;
+
+        const Resultat passe = partie_->appliquer(e.joueurAttendu, Action::passerPriorite());
+        for (const Evenement& evenement : passe.evenements) total.evenements.push_back(evenement);
+        if (!passe.accepte) {
+            total.accepte = false;
+            total.regle = passe.regle;
+            total.refus = passe.refus;
+            break;
+        }
+    }
+    total.partieTerminee = partie_->etat().partieTerminee;
+    total.vainqueur = partie_->etat().vainqueur;
+    return total;
 }
 
 const Etat& Game::etat() const {

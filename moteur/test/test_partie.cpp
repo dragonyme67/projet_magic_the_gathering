@@ -154,6 +154,28 @@ static void testRejeu() {
     verifier(autre.etat().joueurs[0].zone(magic::Zone::Main) != premier.etat().joueurs[0].zone(magic::Zone::Main), "une autre graine donne une autre partie");
 }
 
+static void testAvancerJusqua() {
+    magic::Game jeu(creerDecks(40));
+    jeu.lancer(3, magic::Options());
+    magic::Resultat resultat = jeu.avancerJusqua(magic::Etape::Principale1);
+    verifier(resultat.accepte && jeu.etat().etape == magic::Etape::Principale1 && jeu.etat().joueurAttendu == 0, "on avance jusqu'à la phase principale 1");
+    verifier(resultat.evenements.size() > 4, "les événements des passes sont rendus");
+
+    jeu.avancerJusqua(magic::Etape::Principale1);
+    verifier(jeu.etat().etape == magic::Etape::Principale1, "déjà à l'étape : rien ne bouge");
+
+    jeu.modeBac(true);
+    jeu.appliquer(0, magic::Action::empiler(jeu.etat().joueurs[0].zone(magic::Zone::Main)[0]));
+    jeu.modeBac(false);
+    jeu.avancerJusqua(magic::Etape::Fin);
+    verifier(jeu.etat().etape == magic::Etape::Principale1, "la pile n'est pas vide : on s'arrête");
+
+    magic::Game mulligan(creerDecks(40));
+    mulligan.lancer(3, magic::Options::reglesCompletes());
+    mulligan.avancerJusqua(magic::Etape::Principale1);
+    verifier(mulligan.etat().miseEnPlace.active, "la mise en place attend les joueurs");
+}
+
 int main() {
     testPremierJoueurAuHasard();
     testGarderLaMain();
@@ -162,5 +184,6 @@ int main() {
     testMulliganDeBob();
     testValidationDesDecks();
     testRejeu();
+    testAvancerJusqua();
     return resumer();
 }

@@ -19,6 +19,7 @@ public:
     ADD_METHOD_TO(JeuController::changerVie, "/api/jeu/vie", drogon::Post);
     ADD_METHOD_TO(JeuController::finDuTour, "/api/jeu/fin-du-tour", drogon::Post);
     ADD_METHOD_TO(JeuController::passerPriorite, "/api/jeu/passer-priorite", drogon::Post);
+    ADD_METHOD_TO(JeuController::avancer, "/api/jeu/avancer", drogon::Post);
     ADD_METHOD_TO(JeuController::mulligan, "/api/jeu/mulligan", drogon::Post);
     ADD_METHOD_TO(JeuController::garderMain, "/api/jeu/garder-main", drogon::Post);
     ADD_METHOD_TO(JeuController::sauvegarde, "/api/jeu/sauvegarde", drogon::Get);
@@ -58,6 +59,8 @@ public:
     void finDuTour(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void passerPriorite(const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void avancer(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void mulligan(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);

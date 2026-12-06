@@ -31,6 +31,7 @@ private:
     void surveiller(const std::vector<std::string>& args);
     void empiler(const std::vector<std::string>& args);
     void mana(const std::vector<std::string>& args);
+    void jusqua(const std::vector<std::string>& args);
     void bac();
     void sauvegarde();
     void vie(const std::vector<std::string>& args);

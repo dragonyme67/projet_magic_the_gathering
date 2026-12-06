@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "Tools.hpp"
+#include "magic/Capacite.hpp"
 #include "magic/Executeur.hpp"
 #include "magic/Explicateur.hpp"
 
@@ -118,11 +119,18 @@ void Partie::stabiliser(Effets& fx, int curseur) {
     throw std::runtime_error("L'arbitre ne se stabilise pas.");
 }
 
-std::vector<std::vector<Cible>> Partie::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const {
+std::vector<std::vector<Cible>> Partie::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite) const {
     std::vector<std::vector<Cible>> resultat;
     if (!etat_.joueurValide(joueur) || !etat_.objetValide(objet)) return resultat;
 
-    for (const Exigence& exigence : lireExigences(*etat_.objets[objet].carte, mode)) {
+    std::vector<Exigence> exigences;
+    if (capacite < 0) {
+        exigences = lireExigences(*etat_.objets[objet].carte, mode);
+    } else {
+        const std::vector<Capacite> capacites = lireCapacites(*etat_.objets[objet].carte);
+        if (capacite < static_cast<int>(capacites.size())) exigences = lireExigencesDeLEffet(capacites[capacite].effet);
+    }
+    for (const Exigence& exigence : exigences) {
         resultat.push_back(cibles_possibles(etat_, joueur, objet, exigence));
     }
     return resultat;

@@ -1,0 +1,63 @@
+import { useState } from "react"
+import type { CarteEnJeu } from "../interfaces/Partie"
+
+interface CarteJeuProps {
+  carte: CarteEnJeu
+  onClick?: () => void
+  selectionnee?: boolean
+  dos?: boolean
+  etiquette?: string
+}
+
+const DOS = "https://media.wizards.com/2022/images/daily/en_7C0yERSDK6.png"
+
+function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: CarteJeuProps) {
+  const [survolee, setSurvolee] = useState(false)
+  const compteurs = Object.entries(carte.compteurs).filter(([, quantite]) => quantite !== 0)
+  const estCreature = carte.estCreature || carte.force !== ''
+
+  return (
+    <>
+      <div
+        className={`relative flex h-full min-h-0 min-w-0 items-center justify-center ${onClick ? 'cursor-pointer' : ''}`}
+        onClick={onClick}
+        onMouseEnter={() => setSurvolee(true)}
+        onMouseLeave={() => setSurvolee(false)}
+      >
+        <img
+          src={dos ? DOS : carte.image}
+          alt={dos ? 'Carte cachée' : carte.nom}
+          className={`block h-full object-contain rounded-xl transition duration-150 hover:brightness-110
+            ${carte.engage ? 'rotate-6 opacity-70 grayscale-[40%]' : ''}
+            ${selectionnee ? 'ring-4 ring-[#e4d194]' : ''}`}
+        />
+        {!dos && (
+          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-center gap-1 text-xs font-bold">
+            {estCreature && carte.force !== '' && (
+              <span className="rounded bg-[#10241c]/85 px-1 text-[#f2efe4]">{carte.force}/{carte.endurance}</span>
+            )}
+            {carte.degats > 0 && <span className="rounded bg-[#a63d2f] px-1 text-white">-{carte.degats}</span>}
+            {compteurs.map(([nom, quantite]) => (
+              <span key={nom} className="rounded bg-[#e4d194] px-1 text-[#35281a]">{nom === 'loyaute' ? `loyauté ${quantite}` : `${quantite} ${nom}`}</span>
+            ))}
+            {carte.jeton && <span className="rounded bg-[#41705b] px-1 text-white">jeton</span>}
+            {carte.attacheA >= 0 && <span className="rounded bg-[#6b4b32] px-1 text-white">attaché</span>}
+            {etiquette && <span className="rounded bg-[#d8c27c] px-1 text-[#35281a]">{etiquette}</span>}
+          </div>
+        )}
+      </div>
+      {survolee && !dos && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center gap-4 bg-[#10241c]/55">
+          <img src={carte.image} alt={carte.nom} className="w-64 rounded-xl shadow-2xl ring-1 ring-white/20" />
+          <div className="w-72 rotate-1 rounded-[3px_8px_4px_9px] border-2 border-[#6b4b32] bg-[#eee2c3] p-4 text-sm leading-relaxed text-[#35281a] shadow-[5px_5px_0_rgba(0,0,0,0.45)]">
+            <p className="mb-1 border-b-2 border-dashed border-[#6b4b32]/50 pb-1 font-titre text-lg font-bold text-[#4a2f18]">{carte.nom}</p>
+            <p className="mb-2 text-xs italic">{carte.typeAffiche} {carte.mana}</p>
+            <p className="whitespace-pre-line">{carte.description}</p>
+          </div>
+        </div>
+      )}
+    </>
+  )
+}
+
+export default CarteJeuComponent

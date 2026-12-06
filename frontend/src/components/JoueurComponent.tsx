@@ -1,60 +1,107 @@
-import type { CarteEnJeu } from "../interfaces/Partie"
-import ListeCarteComponent from '../components/ListeCarteComponent';
-import BibliothequeComponent from '../components/BibliothequeComponent';
-import PileFaceVisibleComponent from '../components/PileFaceVisibleComponent';
+import { useState } from "react"
+import type { CarteEnJeu, JoueurPartie } from "../interfaces/Partie"
+import CarteJeuComponent from "./CarteJeuComponent"
+import ModalComponent from "./ModalComponent"
 
-interface JoueurComponentProps {
-    joueur: number
-    actif?: boolean
-    main: CarteEnJeu[];
-    bibliotheque: number;
-    cimetiere: CarteEnJeu[];
-    exil: CarteEnJeu[];
-    champDeBataille: CarteEnJeu[];
+export type ZoneClic = 'main' | 'champ' | 'cimetiere' | 'exil'
+
+interface JoueurProps {
+  joueur: JoueurPartie
+  indice: number
+  enBas: boolean
+  actif: boolean
+  attendu: boolean
+  mainVisible: boolean
+  selection: number[]
+  etiquettes: Record<number, string>
+  onCarte: (carte: CarteEnJeu, zone: ZoneClic, proprietaire: number) => void
 }
 
+const SYMBOLES = ['W', 'U', 'B', 'R', 'G', 'C']
+const COULEURS: Record<string, string> = { W: '#f3ecc8', U: '#7db3e6', B: '#8a7f8c', R: '#e87c63', G: '#7bc27f', C: '#d9d9d9' }
 
-function JoueurComponent({ joueur, main, bibliotheque, cimetiere, exil, champDeBataille }: JoueurComponentProps) {
-    return (
-        <>
-            <div className={`flex flex-1 min-h-0 flex-col overflow-hidden gap-2 ${joueur === 0 ? 'flex-col-reverse' : 'flex-col'}`}>
-                {/* Champ de bataille du joueur */}
-                <div className="flex flex-1 shrink-0 overflow-hidden border-y border-gray-400 p-2 bg-gray-500">
-                    <ListeCarteComponent cartes={champDeBataille} joueur={joueur}/>
-                </div>
-                <div className="flex flex-1 min-h-0 flex-col overflow-hidden">
-                    <div className="flex h-full w-full justify-around gap-2">
-                        <div className="flex flex-col w-1/10 items-center justify-center gap-2 h-full shrink-0 overflow-hidden p-2 bg-gray-500">
-                            {/* Exil du joueur */}
-                            <div>
-                                Exil
-                            </div>
-                            <PileFaceVisibleComponent cartes={exil} joueur={joueur}/>
-                        </div>
+function PileComponent({ nom, cartes, onOuvrir }: { nom: string; cartes: CarteEnJeu[]; onOuvrir: () => void }) {
+  const dessus = cartes[cartes.length - 1]
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col items-center gap-1 overflow-hidden">
+      <span className="text-sm">{nom} ({cartes.length})</span>
+      <div className="min-h-0 flex-1 cursor-pointer" onClick={onOuvrir}>
+        {dessus ? <CarteJeuComponent carte={dessus} /> : <div className="flex h-full items-center rounded-xl border border-dashed border-[#cfe0d0]/35 px-2 text-sm italic opacity-60">vide</div>}
+      </div>
+    </div>
+  )
+}
 
-                        {/* Main du joueur */}
-                        <div className="h-full w-3/5 shrink-0 overflow-hidden border-y border-gray-400 p-2 bg-red-200">
-                            <ListeCarteComponent cartes={main} joueur={joueur}/>
-                        </div>
-                        <div className="flex flex-col w-1/10 items-center justify-center gap-2 h-full shrink-0 overflow-hidden p-2 bg-gray-500">
-                            {/* Bibliothèque du joueur */}
-                            <div>
-                                Bibliothèque
-                            </div>
-                            <BibliothequeComponent nb_cartes={bibliotheque}/>
-                        </div>
-                        <div className="flex flex-col w-1/10 items-center justify-center gap-2 h-full shrink-0 overflow-hidden p-2 bg-gray-500">
-                            {/* Cimetière du joueur */}
-                            <div>
-                                Cimetière
-                            </div>
-                            <PileFaceVisibleComponent cartes={cimetiere} joueur={joueur}/>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </>
-    );
+function JoueurComponent({ joueur, indice, enBas, actif, attendu, mainVisible, selection, etiquettes, onCarte }: JoueurProps) {
+  const [ouverte, setOuverte] = useState<ZoneClic | null>(null)
+
+  const entete = (
+    <div className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-1 ${attendu ? 'border-[#d8c27c] bg-[#41705b]/70' : 'border-[#cfe0d0]/25 bg-[#2a4d3f]/50'}`}>
+      <span className="font-titre text-lg font-bold">{joueur.nom}{actif ? ' ▶' : ''}{joueur.perdu ? ' (a perdu)' : ''}</span>
+      <span className="font-bold tabular-nums">{joueur.vie} PV</span>
+      <span className="text-sm">énergie {joueur.energie}</span>
+      <span className="flex items-center gap-1 text-sm">
+        réserve
+        {SYMBOLES.map((s) => (joueur.reserve[s] ?? 0) > 0 && (
+          <span key={s} className="rounded-full px-2 font-bold text-[#10241c]" style={{ backgroundColor: COULEURS[s] }}>{joueur.reserve[s]}{s}</span>
+        ))}
+        {SYMBOLES.every((s) => (joueur.reserve[s] ?? 0) === 0) && <span className="opacity-60">vide</span>}
+      </span>
+      <span className="text-sm opacity-80">bibliothèque {joueur.bibliotheque}</span>
+    </div>
+  )
+
+  const champ = (
+    <div className="min-h-0 flex-[3] overflow-hidden rounded-lg border-y border-gray-400 bg-gray-500 p-2">
+      <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1">
+        {joueur.champ_de_bataille.map((carte) => (
+          <CarteJeuComponent
+            key={carte.id}
+            carte={carte}
+            selectionnee={selection.includes(carte.id)}
+            etiquette={etiquettes[carte.id]}
+            onClick={() => onCarte(carte, 'champ', indice)}
+          />
+        ))}
+      </div>
+    </div>
+  )
+
+  const bas = (
+    <div className="flex min-h-0 flex-[2] gap-2">
+      <div className="w-24 shrink-0 rounded-lg bg-gray-500 p-1"><PileComponent nom="Exil" cartes={joueur.exil} onOuvrir={() => setOuverte('exil')} /></div>
+      <div className="min-w-0 flex-1 overflow-hidden rounded-lg border-y border-gray-400 bg-red-200 p-2">
+        <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1">
+          {joueur.main.map((carte) => (
+            <CarteJeuComponent
+              key={carte.id}
+              carte={carte}
+              dos={!mainVisible}
+              selectionnee={selection.includes(carte.id)}
+              onClick={mainVisible ? () => onCarte(carte, 'main', indice) : undefined}
+            />
+          ))}
+        </div>
+      </div>
+      <div className="w-24 shrink-0 rounded-lg bg-gray-500 p-1"><PileComponent nom="Cimetière" cartes={joueur.cimetiere} onOuvrir={() => setOuverte('cimetiere')} /></div>
+    </div>
+  )
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-1">
+      {entete}
+      {enBas ? <>{champ}{bas}</> : <>{bas}{champ}</>}
+      {ouverte && (
+        <ModalComponent titre={`${ouverte === 'exil' ? 'Exil' : 'Cimetière'} de ${joueur.nom}`} onFermer={() => setOuverte(null)}>
+          <div className="grid grid-cols-6 gap-2">
+            {(ouverte === 'exil' ? joueur.exil : joueur.cimetiere).map((carte) => (
+              <div key={carte.id} className="h-48"><CarteJeuComponent carte={carte} /></div>
+            ))}
+          </div>
+        </ModalComponent>
+      )}
+    </div>
+  )
 }
 
 export default JoueurComponent

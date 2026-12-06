@@ -24,7 +24,11 @@ public:
 
     // bac : actions de bac à sable autorisées ; rapide : Alice commence et pas de mulligan.
     // Un deck invalide : std::invalid_argument avec l'explication
-    Json::Value creer(bool bac, bool rapide);
+    Json::Value creer(bool bac, bool rapide, unsigned graine);
+
+    // passe la priorité jusqu'à l'étape (clé : entretien, pioche, principale1, debut_combat, attaquants, bloqueurs, degats, fin_combat, principale2, fin)
+    // false si aucune partie ou clé inconnue
+    bool avancer(const std::string& cle, ReponseAction& reponse);
 
     // false si aucune partie
     bool sauvegarde(Json::Value& resultat);
@@ -40,7 +44,7 @@ public:
     bool explication(int id, Json::Value& resultat);
 
     // pour chaque « target » du sort, les cibles légales ; false si aucune partie
-    bool cibles(magic::JoueurId joueur, magic::ObjetId objet, int mode, Json::Value& resultat);
+    bool cibles(magic::JoueurId joueur, magic::ObjetId objet, int mode, int capacite, Json::Value& resultat);
 
     // false si aucune partie ; refus du moteur : reponse.accepte == false
     bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
