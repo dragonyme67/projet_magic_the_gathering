@@ -1,0 +1,19 @@
+titre Lancer une créature : mana, pile, résolution, mal d'invocation
+carte Montagne | Basic Land — Mountain | | ({T}: Add {R}.) | |
+carte Ours | Creature — Bear | {1}{R} | | 2 | 2
+carte Elfe | Creature — Elf Druid | {R} | {T}: Add {G}. | 1 | 1
+place alice Montagne champ
+place alice Ours main
+place alice Elfe main
+aller principale1
+alice lancer Ours => refus mana_insuffisant
+alice mana Montagne
+alice lancer Ours => refus mana_insuffisant
+verifier zone Ours alice = main
+alice lancer Elfe
+verifier zone Elfe alice = pile
+verifier pile = 1
+alice passer
+bob passer
+verifier zone Elfe alice = champ
+alice mana Elfe => refus mana_mal_d_invocation

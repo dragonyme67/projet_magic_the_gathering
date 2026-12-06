@@ -1,0 +1,16 @@
+titre Un terrain par tour, seulement en phase principale
+carte Montagne | Basic Land — Mountain | | ({T}: Add {R}.) | |
+carte Plaine | Basic Land — Plains | | ({T}: Add {W}.) | |
+place alice Montagne main
+place alice Plaine main
+alice terrain Montagne => refus terrain_hors_phase
+aller principale1
+alice terrain Montagne
+verifier zone Montagne alice = champ
+verifier evenement jouer_terrain
+verifier texte Alice joue Montagne
+alice terrain Plaine => refus terrain_deja_joue
+bob terrain Montagne => refus pas_la_priorite
+alice mana Montagne
+verifier evenement produire_mana
+alice mana Montagne => refus mana_deja_engage

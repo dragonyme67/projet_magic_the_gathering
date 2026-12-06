@@ -1,0 +1,40 @@
+Scénarios : des parties courtes écrites en texte. `ctest` les lance tous (test « scenarios »).
+
+Un scénario = un fichier .scn. Les lignes vides et celles qui commencent par # sont ignorées.
+
+Cartes (à mettre en premier ; chaque joueur en reçoit un exemplaire) :
+  carte NOM | TYPE | COUT | TEXTE ORACLE | FORCE | ENDURANCE [| MOTS-CLES séparés par des virgules [| LOYAUTE]]
+  carte Ours | Creature — Bear | {1}{G} | | 2 | 2 | Trample
+  (dans le texte oracle, \n fait un saut de ligne)
+
+Mise en place (zones : bibliotheque main champ cimetiere exil pile) :
+  place alice Ours champ        (le bac à sable déplace la carte, sans règle)
+  aller principale1             (les joueurs passent jusqu'à l'étape ; les déclarations sont vides)
+  avancer                       (une étape de plus)
+  bac oui | bac non
+
+Actions (joueur = alice ou bob) ; on peut ajouter  => accepte  ou  => refus REGLE :
+  alice terrain Montagne
+  alice mana Montagne [couleur] [n° de capacité de mana]
+  alice lancer Eclair [x=2] [mode=1] [cible : Loup, loup@bob, j1, j2]
+  alice activer Mage 0 [cible]
+  alice piloter Camion Ours Loup
+  alice attaquer Ours Loup        bob bloquer Loup:Ours
+  alice repartir Geant 1 3 0
+  alice passer | choisir 0 1 | choisir @Carte | garder | mulligan | abandonner
+  alice empiler Carte | fin | vie bob -3   (bac à sable : mise sur la pile, fin du tour, changement de vie)
+
+Vérifications :
+  verifier vie alice = 20         verifier energie bob = 2
+  verifier zone Ours alice = champ
+  verifier engage Ours alice = oui
+  verifier force Ours alice = 4   verifier endurance Ours alice = 4
+  verifier compteur Ours alice +1/+1 = 2
+  verifier pile = 1               verifier etape = principale1
+  verifier evenement mort_degats_letaux
+  verifier texte Alice joue Montagne
+  verifier gagnant = alice        (ou personne)
+
+À la fin, le programme dit combien de règles de l'arbitre de base apparaissent dans les scénarios.
+Quand vous ajoutez une règle dans ArbitreBasique.cpp (liste kRegles) : ajoutez son gabarit dans Gabarits.cpp
+(le test « explication » échoue sinon) et un scénario ici.

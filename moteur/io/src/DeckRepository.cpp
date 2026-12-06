@@ -50,6 +50,31 @@ std::vector<std::string> lireMotsCles(const std::string& json) {
     return mots;
 }
 
+// colonnes de CARTES_SELECT, dans l'ordre
+const char* const kColonnesDesCartes =
+    "id, oracle_id, nom, nom_imprime, cout_mana, ligne_type, ligne_type_imprimee,"
+    " texte_oracle, texte_imprime, force, endurance, image_png, mots_cles, loyaute, code_set";
+
+Carte carteDeLaLigne(sqlite3_stmt* requete) {
+    Carte carte;
+    carte.id = colonne(requete, 0);
+    carte.oracleId = colonne(requete, 1);
+    carte.nom = colonne(requete, 2);
+    carte.nomImprime = colonne(requete, 3);
+    carte.coutMana = colonne(requete, 4);
+    carte.ligneType = colonne(requete, 5);
+    carte.ligneTypeImprimee = colonne(requete, 6);
+    carte.texteOracle = colonne(requete, 7);
+    carte.texteImprime = colonne(requete, 8);
+    carte.force = colonne(requete, 9);
+    carte.endurance = colonne(requete, 10);
+    carte.image = colonne(requete, 11);
+    carte.motsCles = lireMotsCles(colonne(requete, 12));
+    carte.loyaute = colonne(requete, 13);
+    carte.codeSet = colonne(requete, 14);
+    return carte;
+}
+
 std::vector<Ligne> lireLignes(const std::string& fichier, const std::string& id) {
     std::ifstream flux(fichier);
     if (!flux) throw std::invalid_argument("Deck inconnu : " + id);
@@ -89,9 +114,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
         throw std::runtime_error("Impossible d'ouvrir la base " + baseSqlite + " : " + sqlite3_errmsg(base.get()));
     }
 
-    std::string sql =
-        "SELECT id, oracle_id, nom, nom_imprime, cout_mana, ligne_type, ligne_type_imprimee,"
-        " texte_oracle, texte_imprime, force, endurance, image_png, mots_cles, loyaute, code_set FROM Cartes WHERE id IN (";
+    std::string sql = std::string("SELECT ") + kColonnesDesCartes + " FROM Cartes WHERE id IN (";
     for (size_t i = 0; i < lignes.size(); ++i) sql += (i == 0 ? "?" : ",?");
     sql += ")";
 
@@ -108,22 +131,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
     std::unordered_map<std::string, Carte> parId;
     int etat;
     while ((etat = sqlite3_step(requete.get())) == SQLITE_ROW) {
-        Carte carte;
-        carte.id = colonne(requete.get(), 0);
-        carte.oracleId = colonne(requete.get(), 1);
-        carte.nom = colonne(requete.get(), 2);
-        carte.nomImprime = colonne(requete.get(), 3);
-        carte.coutMana = colonne(requete.get(), 4);
-        carte.ligneType = colonne(requete.get(), 5);
-        carte.ligneTypeImprimee = colonne(requete.get(), 6);
-        carte.texteOracle = colonne(requete.get(), 7);
-        carte.texteImprime = colonne(requete.get(), 8);
-        carte.force = colonne(requete.get(), 9);
-        carte.endurance = colonne(requete.get(), 10);
-        carte.image = colonne(requete.get(), 11);
-        carte.motsCles = lireMotsCles(colonne(requete.get(), 12));
-        carte.loyaute = colonne(requete.get(), 13);
-        carte.codeSet = colonne(requete.get(), 14);
+        const Carte carte = carteDeLaLigne(requete.get());
         parId[carte.id] = carte;
     }
     if (etat != SQLITE_DONE) {
@@ -141,6 +149,32 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
     return cartes;
 }
 
+}
+
+std::vector<Carte> DeckRepository::toutesLesCartes() {
+    sqlite3* brut = nullptr;
+    const int code = sqlite3_open_v2(base_.c_str(), &brut, SQLITE_OPEN_READONLY, nullptr);
+    Base base(brut, &sqlite3_close);
+    if (code != SQLITE_OK) {
+        throw std::runtime_error("Impossible d'ouvrir la base " + base_ + " : " + sqlite3_errmsg(base.get()));
+    }
+
+    const std::string sql = std::string("SELECT ") + kColonnesDesCartes + " FROM Cartes ORDER BY nom";
+    sqlite3_stmt* brutRequete = nullptr;
+    if (sqlite3_prepare_v2(base.get(), sql.c_str(), -1, &brutRequete, nullptr) != SQLITE_OK) {
+        throw std::runtime_error(std::string("Lecture de la table Cartes impossible : ") + sqlite3_errmsg(base.get()));
+    }
+    Requete requete(brutRequete, &sqlite3_finalize);
+
+    std::vector<Carte> cartes;
+    std::unordered_map<std::string, bool> vues;
+    while (sqlite3_step(requete.get()) == SQLITE_ROW) {
+        const Carte carte = carteDeLaLigne(requete.get());
+        if (vues.count(carte.oracleId) > 0) continue;
+        vues[carte.oracleId] = true;
+        cartes.push_back(carte);
+    }
+    return cartes;
 }
 
 DeckRepository::DeckRepository(std::string dossierDecks, std::string baseSqlite)

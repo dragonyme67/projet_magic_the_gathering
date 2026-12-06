@@ -59,15 +59,16 @@ static int nombreDEnergie(const std::string& phrase) {
 }
 
 // une phrase simple ; faux si elle n'est pas comprise
-static bool phraseGenerique(const std::string& phrase, JoueurId controleur, ObjetId source, Effets& fx) {
+// `fx` nul : on vérifie seulement que la phrase est comprise
+static bool phraseGenerique(const std::string& phrase, JoueurId controleur, ObjetId source, Effets* fx) {
     if (commencePar(phrase, "you get {e}")) {
-        fx.gagnerEnergie(controleur, nombreDEnergie(phrase), source);
+        if (fx != nullptr) fx->gagnerEnergie(controleur, nombreDEnergie(phrase), source);
         return true;
     }
     if (commencePar(phrase, "you gain ") && phrase.size() > 14 && phrase.substr(phrase.size() - 5) == " life") {
         const int n = lireNombre(phrase.substr(9, phrase.size() - 14));
         if (n < 0) return false;
-        fx.changerVie(controleur, n, "gagner_vie", source);
+        if (fx != nullptr) fx->changerVie(controleur, n, "gagner_vie", source);
         return true;
     }
     if (commencePar(phrase, "draw ") && (phrase.substr(phrase.size() - 4) == "card" || phrase.substr(phrase.size() - 5) == "cards")) {
@@ -75,19 +76,21 @@ static bool phraseGenerique(const std::string& phrase, JoueurId controleur, Obje
         if (fin < 0 || fin > static_cast<int>(phrase.size())) return false;
         const int n = lireNombre(phrase.substr(5, fin - 5));
         if (n < 0) return false;
-        for (int i = 0; i < n; ++i) fx.piocher(controleur);
+        if (fx != nullptr) {
+            for (int i = 0; i < n; ++i) fx->piocher(controleur);
+        }
         return true;
     }
     if (commencePar(phrase, "scry ")) {
         const int n = lireNombre(phrase.substr(5));
         if (n < 0) return false;
-        fx.surveiller(controleur, n);
+        if (fx != nullptr) fx->surveiller(controleur, n);
         return true;
     }
     return false;
 }
 
-bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Effets& fx) {
+static bool lirePhrases(const std::string& effet, JoueurId controleur, ObjetId source, Effets* fx) {
     const std::string bas = minuscules(effet);
     bool tout = true;
     std::string phrase;
@@ -114,6 +117,14 @@ bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId sourc
     return tout;
 }
 
+
+bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Effets& fx) {
+    return lirePhrases(effet, controleur, source, &fx);
+}
+
+bool effetCompris(const std::string& effet) {
+    return lirePhrases(effet, 0, kAucunObjet, nullptr);
+}
 
 // +2/+2, -1/-0, −3/−3 (signe moins typographique) en position `debut` du texte ; faux si ce n'est pas ce format
 static bool lireBonus(const std::string& texte, int debut, int& force, int& endurance) {

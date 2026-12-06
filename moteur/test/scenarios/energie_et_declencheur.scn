@@ -1,0 +1,18 @@
+titre Un déclencheur à l'entrée : pile, énergie, chaîne de causes
+carte Montagne | Basic Land — Mountain | | ({T}: Add {R}.) | |
+carte Sentinelle | Creature — Test | {R} | When this creature enters, you get {E}{E}. | 1 | 1
+place alice Montagne champ
+place alice Sentinelle main
+aller principale1
+alice mana Montagne
+alice lancer Sentinelle
+alice passer
+bob passer
+verifier zone Sentinelle alice = champ
+verifier evenement declencher
+verifier pile = 1
+alice passer
+bob passer
+verifier energie alice = 2
+verifier pile = 0
+verifier texte Alice gagne 2 énergie

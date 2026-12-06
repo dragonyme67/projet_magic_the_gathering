@@ -23,6 +23,7 @@ add_library(magic_core STATIC
     src/Carte.cpp
     src/Ciblage.cpp
     src/Cout.cpp
+    src/Couverture.cpp
     src/Effets.cpp
     src/Etat.cpp
     src/Executeur.cpp
@@ -52,6 +53,10 @@ add_executable(console_moteur
 target_link_libraries(console_moteur PRIVATE magic_io)
 
 
+# Rapport : quelles cartes du set le moteur sait-il jouer ?
+add_executable(rapport_cartes console/rapport.cpp)
+target_link_libraries(rapport_cartes PRIVATE magic_io)
+
 # Tests du moteur, sans serveur : un programme par domaine
 # (pas quand le backend inclut ce dossier : ses tests sont les siens)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
@@ -59,11 +64,19 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     add_library(test_outils STATIC test/Test.cpp)
     target_link_libraries(test_outils PUBLIC magic_core)
 
+    add_test(NAME rapport COMMAND rapport_cartes --verifier WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
+
     add_executable(test_sauvegarde test/test_sauvegarde.cpp)
     target_link_libraries(test_sauvegarde PRIVATE test_outils magic_io)
     add_test(NAME sauvegarde COMMAND test_sauvegarde)
 
-    foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites kaladesh partie)
+    file(GLOB SCENARIOS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/test/scenarios/*.scn)
+    add_executable(test_scenarios test/test_scenarios.cpp)
+    target_link_libraries(test_scenarios PRIVATE test_outils)
+    target_include_directories(test_scenarios PRIVATE regles)
+    add_test(NAME scenarios COMMAND test_scenarios ${SCENARIOS})
+
+    foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites kaladesh partie couverture)
         add_executable(test_${domaine} test/test_${domaine}.cpp)
         target_link_libraries(test_${domaine} PRIVATE test_outils)
         target_include_directories(test_${domaine} PRIVATE regles)

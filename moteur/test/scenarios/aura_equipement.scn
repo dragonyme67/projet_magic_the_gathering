@@ -1,0 +1,17 @@
+titre Aura et équipement : bonus qui suivent la créature, détachement
+carte Montagne | Basic Land — Mountain | | ({T}: Add {R}.) | |
+carte Ours | Creature — Bear | | | 2 | 2
+carte Force | Enchantment — Aura | {R} | Enchant creature\nEnchanted creature gets +2/+2 and has flying. | |
+place alice Montagne champ
+place alice Ours champ
+place alice Force main
+aller principale1
+alice mana Montagne
+alice lancer Force => refus nombre_de_cibles
+alice lancer Force Ours
+alice passer
+bob passer
+verifier force Ours alice = 4
+bac oui
+alice vie bob 0
+verifier zone Force alice = champ
