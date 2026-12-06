@@ -77,6 +77,14 @@ public:
     int ajouterEffet(const EffetContinu& effet);
     int retirerEffetsDeFinDeTour();
     int effetNonImplemente(ObjetId source, JoueurId controleur);
+    // `nom` : « +1/+1 », « -1/-1 », « loyaute » ; `quantite` négative pour en retirer
+    int poserCompteur(ObjetId objet, const std::string& nom, int quantite, ObjetId source);
+    // jeton « Servo », « Thopter »… sur le champ de bataille
+    ObjetId creerJeton(JoueurId joueur, const std::string& nom, ObjetId source);
+    int attacher(ObjetId objet, ObjetId cible);
+    int detacher(ObjetId objet);
+    // pilotage : les créatures s'engagent, la capacité passe sur la pile
+    int piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& equipage);
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);
     int sauterPioche(JoueurId joueur);

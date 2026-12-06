@@ -39,6 +39,9 @@ struct Objet {
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
     int entreEnJeuAuTour = 0;  // tour où il est arrivé sur le champ de bataille
+    bool jeton = false;        // disparaît s'il quitte le champ de bataille
+    ObjetId attacheA = kAucunObjet;  // aura ou équipement
+    int activeAuTour = 0;      // dernier tour où sa capacité de loyauté a été activée
     int degats = 0;            // dégâts marqués, retirés au nettoyage
     std::vector<ObjetId> sourcesDeDegats;  // qui les a infligés
     std::map<std::string, int> compteurs;  // « +1/+1 », « -1/-1 », « loyaute »
@@ -63,7 +66,7 @@ struct Cible {
 };
 
 // Modification de caractéristiques qui dure (« jusqu'à la fin du tour », « tant que la source est en jeu »)
-enum class PorteeEffet { Objet, AutresCreaturesDuControleur, ToutesLesCreatures };
+enum class PorteeEffet { Objet, ObjetAttache, AutresCreaturesDuControleur, ToutesLesCreatures };
 enum class DureeEffet { FinDuTour, TantQueSource, Permanent };
 enum class GenreEffet { Statistiques, MotCle, Type };
 

@@ -118,11 +118,17 @@ static void executerPasserPriorite(Effets& fx, JoueurId joueur) {
 }
 
 static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& action) {
-    const std::vector<Mana> possibles = fx.etat.objets[action.objet].carte->manaProductible();
+    std::vector<Capacite> capacitesDeMana;
+    for (const Capacite& capacite : lireCapacites(*fx.etat.objets[action.objet].carte)) {
+        if (capacite.genre == GenreCapacite::Mana) capacitesDeMana.push_back(capacite);
+    }
+    const Capacite& capacite = capacitesDeMana[action.capacite];
+    const std::vector<Mana> possibles = capacite.mana();
     const Mana mana = action.mana == Mana::Nombre ? possibles[0] : action.mana;
 
-    const int cause = fx.engager(joueur, action.objet, true);
-    fx.cause = cause;
+    const int racine = capacite.cout.engager ? fx.engager(joueur, action.objet, true) : -1;
+    fx.cause = racine;
+    if (capacite.cout.energie > 0) fx.payerEnergie(joueur, action.objet, capacite.cout.energie);
     fx.produireMana(joueur, action.objet, mana);
 }
 
@@ -203,6 +209,10 @@ static void executerActiverCapacite(Effets& fx, JoueurId joueur, const Action& a
     }
     if (capacite.cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
     if (capacite.cout.energie > 0) fx.payerEnergie(joueur, action.objet, capacite.cout.energie);
+    if (capacite.genre == GenreCapacite::Loyaute) {
+        fx.poserCompteur(action.objet, "loyaute", capacite.loyaute, action.objet);
+        fx.etat.objets[action.objet].activeAuTour = fx.etat.tour;
+    }
     fx.empilerCapacite(joueur, action.objet, action.capacite, action.cibles);
 }
 
@@ -294,6 +304,9 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::ActiverCapacite:
             executerActiverCapacite(fx, joueur, action);
+            break;
+        case TypeAction::Piloter:
+            fx.piloter(joueur, action.objet, action.choix);
             break;
         case TypeAction::Abandonner:
             fx.perdre(joueur, "abandon");

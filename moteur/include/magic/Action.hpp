@@ -8,12 +8,12 @@ namespace magic {
 
 
 // Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner, ActiverCapacite };
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner, ActiverCapacite, Piloter };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
-// ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
+// ActiverCapaciteMana (objet, mana, capacite) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
 // Choisir (choix) · Surveiller (delta = nombre de cartes)
-// ActiverCapacite (objet, capacite, x, paiement, cibles)
+// ActiverCapacite (objet, capacite, x, paiement, cibles) · Piloter (objet = le véhicule, choix = l'équipage)
 // DeclarerAttaquants, DeclarerBloqueurs (liens) · RepartirDegats (objet = l'attaquant, choix = dégâts par bloqueur puis surplus)
 // attaquant → joueur ou planeswalker attaqué, ou bloqueur → attaquant (`vers.id`)
 struct Lien {
@@ -54,11 +54,13 @@ struct Action {
         a.objet = objet;
         return a;
     }
-    static Action activerCapaciteMana(ObjetId objet, Mana mana = Mana::Nombre) {
+    // `capacite` : rang parmi les capacités de mana de la carte
+    static Action activerCapaciteMana(ObjetId objet, Mana mana = Mana::Nombre, int capacite = 0) {
         Action a;
         a.type = TypeAction::ActiverCapaciteMana;
         a.objet = objet;
         a.mana = mana;
+        a.capacite = capacite;
         return a;
     }
     static Action degager(ObjetId objet) {
@@ -127,6 +129,13 @@ struct Action {
         a.type = TypeAction::ActiverCapacite;
         a.objet = objet;
         a.capacite = capacite;
+        return a;
+    }
+    static Action piloter(ObjetId vehicule, const std::vector<int>& equipage) {
+        Action a;
+        a.type = TypeAction::Piloter;
+        a.objet = vehicule;
+        a.choix = equipage;
         return a;
     }
     static Action abandonner() {

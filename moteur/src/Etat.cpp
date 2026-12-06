@@ -124,6 +124,7 @@ void Etat::deplacer(ObjetId id, Zone destination) {
         objet.degats = 0;
         objet.sourcesDeDegats.clear();
         objet.compteurs.clear();
+        objet.attacheA = kAucunObjet;
         retirerEffets(id);
     }
     if (destination == Zone::ChampDeBataille) {

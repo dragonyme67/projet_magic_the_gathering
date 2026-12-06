@@ -56,7 +56,7 @@ enable_testing()
 add_library(test_outils STATIC test/Test.cpp)
 target_link_libraries(test_outils PUBLIC magic_core)
 
-foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites)
+foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites kaladesh)
     add_executable(test_${domaine} test/test_${domaine}.cpp)
     target_link_libraries(test_${domaine} PRIVATE test_outils)
     target_include_directories(test_${domaine} PRIVATE regles)

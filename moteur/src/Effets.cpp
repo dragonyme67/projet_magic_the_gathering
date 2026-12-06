@@ -1,5 +1,6 @@
 #include "magic/Effets.hpp"
 
+#include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
 
 namespace magic {
@@ -8,7 +9,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -292,6 +293,8 @@ int Effets::ajouterEffet(const EffetContinu& modele) {
     effet.id = ++etat.horodatage;
     effet.horodatage = effet.id;
     etat.effets.push_back(effet);
+    if (effet.genre == GenreEffet::Type) return noter("effet_type", {{"objet", effet.source}, {"cible", effet.cible}});
+    if (effet.genre == GenreEffet::MotCle) return noter("effet_mot_cle", {{"objet", effet.source}, {"cible", effet.cible}});
     return noter("effet_continu", {{"objet", effet.source}, {"cible", effet.cible}, {"force", effet.force}, {"endurance", effet.endurance}});
 }
 
@@ -309,6 +312,63 @@ int Effets::retirerEffetsDeFinDeTour() {
 
 int Effets::effetNonImplemente(ObjetId source, JoueurId controleur) {
     return noter("effet_non_implemente", "effet_non_implemente", {{"objet", source}, {"joueur", controleur}}, "arbitre");
+}
+
+int Effets::poserCompteur(ObjetId objet, const std::string& nom, int quantite, ObjetId source) {
+    int& total = etat.objets[objet].compteurs[nom];
+    total += quantite;
+    if (nom == "loyaute") return noter("changer_loyaute", {{"objet", objet}, {"variation", quantite}, {"total", total}});
+    return noter("poser_compteur", {{"objet", source}, {"cible", objet}, {"quantite", quantite}, {"total", total}});
+}
+
+static Carte carteDeJeton(const std::string& nom) {
+    Carte carte;
+    carte.nom = nom;
+    carte.ligneType = "Artifact Creature — " + nom;
+    carte.force = "1";
+    carte.endurance = "1";
+    if (nom == "Thopter") {
+        carte.texteOracle = "Flying";
+        carte.motsCles.push_back("Flying");
+    }
+    return carte;
+}
+
+ObjetId Effets::creerJeton(JoueurId joueur, const std::string& nom, ObjetId source) {
+    const ObjetId id = etat.creerObjet(std::make_shared<const Carte>(carteDeJeton(nom)), joueur, Zone::ChampDeBataille);
+    etat.objets[id].jeton = true;
+    etat.objets[id].entreEnJeuAuTour = etat.tour;
+    noter("creer_jeton", {{"joueur", joueur}, {"objet", id}, {"cible", source}});
+    return id;
+}
+
+int Effets::attacher(ObjetId objet, ObjetId cible) {
+    etat.objets[objet].attacheA = cible;
+    return noter("attacher", {{"objet", objet}, {"cible", cible}});
+}
+
+int Effets::detacher(ObjetId objet) {
+    etat.objets[objet].attacheA = kAucunObjet;
+    return noter("detacher", {{"objet", objet}});
+}
+
+int Effets::piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& equipage) {
+    const int racine = noter("piloter", {{"joueur", joueur}, {"objet", vehicule}, {"nombre", static_cast<int>(equipage.size())}});
+    const int avant = cause;
+    cause = racine;
+    for (int creature : equipage) engager(joueur, creature, true);
+
+    ElementPile element;
+    element.genre = GenreElement::CapaciteActivee;
+    element.source = vehicule;
+    element.controleur = joueur;
+    element.capacite = kCapaciteEquipage;
+    element.cause = racine;
+    etat.pile.push_back(element);
+    etat.passesConsecutives = 0;
+    etat.donnerPriorite(joueur);
+    cause = avant;
+    return racine;
 }
 
 int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {
@@ -350,6 +410,9 @@ int Effets::resoudreSommet() {
     if (element.genre == GenreElement::Sort && etat.objets[element.source].zone == Zone::Pile) {
         const bool permanent = etat.objets[element.source].carte->estPermanent();
         deplacer(element.controleur, element.source, permanent ? Zone::ChampDeBataille : Zone::Cimetiere);
+        const Carte& carte = *etat.objets[element.source].carte;
+        const bool aura = carte.ligneType.find("Aura") != std::string::npos;  // npos = introuvable
+        if (aura && permanent && !element.cibles.empty() && !element.cibles[0].joueur) attacher(element.source, element.cibles[0].id);
     }
     cause = avant;
     return resolution;

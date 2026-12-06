@@ -168,7 +168,9 @@ void JeuController::activerCapaciteMana(
                         "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, \"mana\": \"W|U|B|R|G|C\" (facultatif)}"));
         return;
     }
-    callback(appliquer(joueur, magic::Action::activerCapaciteMana(objet, mana)));
+    int capacite = 0;
+    lireEntier(req, "capacite", capacite);
+    callback(appliquer(joueur, magic::Action::activerCapaciteMana(objet, mana, capacite)));
 }
 
 void JeuController::degager(
@@ -291,6 +293,22 @@ void JeuController::repartirDegats(
     std::vector<int> quantites;
     for (const Json::Value& valeur : (*corps)["quantites"]) quantites.push_back(valeur.asInt());
     callback(appliquer(joueur, magic::Action::repartirDegats(objet, quantites)));
+}
+
+void JeuController::piloter(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int vehicule = 0;
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", vehicule) || !(*corps)["equipage"].isArray()) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <véhicule>, \"equipage\": [<créature>, ...]}"));
+        return;
+    }
+    std::vector<int> equipage;
+    for (const Json::Value& creature : (*corps)["equipage"]) equipage.push_back(creature.asInt());
+    callback(appliquer(joueur, magic::Action::piloter(vehicule, equipage)));
 }
 
 void JeuController::activerCapacite(

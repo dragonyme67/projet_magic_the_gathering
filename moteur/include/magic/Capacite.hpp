@@ -8,6 +8,9 @@
 
 namespace magic {
 
+// ElementPile::capacite d'un pilotage (Crew), qui n'est pas lu dans le texte
+const int kCapaciteEquipage = -2;
+
 enum class GenreCapacite { Activee, Mana, Loyaute, Declenchee };
 
 // Capacité lue dans une ligne du texte oracle ; `indice` = rang dans lireCapacites
@@ -23,6 +26,10 @@ struct Capacite {
     // fin_du_controleur, fin_de_chacun, lance_sort ; vide si la condition n'est pas gérée
     std::string declencheur;
     bool facultative = false;  // « you may »
+    bool rituel = false;       // à la vitesse d'un rituel : phase principale, pile vide, son tour
+
+    // mana qu'une capacité de mana peut produire (« Add {R}{G} », « Add one mana of any color »)
+    std::vector<Mana> mana() const;
 };
 
 // Les capacités qui ne sont ni des mots-clés ni des effets statiques, dans l'ordre du texte

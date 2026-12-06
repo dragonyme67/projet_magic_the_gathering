@@ -128,12 +128,50 @@ static bool lireLoyaute(const std::string& cout, int& valeur) {
     return true;
 }
 
+std::vector<Mana> Capacite::mana() const {
+    std::vector<Mana> resultat;
+    if (contient(minuscules(effet), "one mana of any color")) {
+        for (int i = 0; i < kNbMana - 1; ++i) resultat.push_back(static_cast<Mana>(i));
+        return resultat;
+    }
+    const int taille = effet.size();
+    for (int i = 0; i < taille && effet[i] != '.'; ++i) {
+        Mana mana = Mana::Nombre;
+        if (effet[i] == '{' && i + 2 < taille && manaDepuisSymbole(effet.substr(i + 1, 1), mana)) resultat.push_back(mana);
+    }
+    return resultat;
+}
+
 std::vector<Capacite> lireCapacites(const Carte& carte) {
     std::vector<Capacite> capacites;
     for (const std::string& brute : lignes(carte.texteOracle)) {
-        const std::string texte = sansRappel(brute);
+        std::string texte = sansRappel(brute);
+        // « ({T}: Add {W}.) » : tout le texte d'un terrain de base est un rappel
+        if (texte.empty() && brute.size() > 2 && brute[0] == '(' && contient(brute, ": Add ")) texte = brute.substr(1, brute.size() - 2);
         if (texte.empty()) continue;
         const std::string bas = minuscules(texte);
+
+        if (commencePar(bas, "equip ") && carte.valeurMotCle("Equip") >= 0) {
+            Capacite equiper;
+            equiper.genre = GenreCapacite::Activee;
+            equiper.indice = capacites.size();
+            equiper.texte = texte;
+            equiper.effet = "Attach to target creature you control.";
+            equiper.cout = analyserCout("{" + std::to_string(carte.valeurMotCle("Equip")) + "}");
+            equiper.rituel = true;
+            capacites.push_back(equiper);
+            continue;
+        }
+        if (commencePar(bas, "fabricate ") && carte.valeurMotCle("Fabricate") > 0) {
+            Capacite fabrication;
+            fabrication.genre = GenreCapacite::Declenchee;
+            fabrication.indice = capacites.size();
+            fabrication.texte = texte;
+            fabrication.effet = "Fabricate " + std::to_string(carte.valeurMotCle("Fabricate")) + ".";
+            fabrication.declencheur = "entre";
+            capacites.push_back(fabrication);
+            continue;
+        }
 
         Capacite capacite;
         capacite.texte = texte;
@@ -163,6 +201,7 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
         if (lireLoyaute(cout, loyaute)) {
             capacite.genre = GenreCapacite::Loyaute;
             capacite.loyaute = loyaute;
+            capacite.rituel = true;
         } else if (commencePar(minuscules(capacite.effet), "add ")) {
             capacite.genre = GenreCapacite::Mana;
             capacite.cout = analyserCout(cout);
@@ -170,6 +209,7 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
             capacite.genre = GenreCapacite::Activee;
             capacite.cout = analyserCout(cout);
             capacite.supportee = coutSupporte(cout);
+            capacite.rituel = contient(minuscules(capacite.effet), "activate only as a sorcery");
         }
         capacites.push_back(capacite);
     }

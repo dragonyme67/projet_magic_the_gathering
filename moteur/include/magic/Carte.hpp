@@ -26,6 +26,7 @@ struct Carte {
     std::string texteImprime;
     std::string force;  // texte ("*" possible)
     std::string endurance;
+    std::string loyaute;  // planeswalker
     std::string image;  // image_png
     std::vector<std::string> motsCles;  // colonne mots_cles (Flying…)
 

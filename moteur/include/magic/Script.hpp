@@ -38,4 +38,8 @@ public:
 // Renvoie faux si une phrase n'est pas comprise : ce qui l'était a été fait quand même.
 bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Effets& fx);
 
+// « Enchanted creature gets +2/+2 and has flying », « Equipped creature gets +1/+1 » :
+// installe les effets qui suivent l'objet auquel la carte est attachée
+void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx);
+
 }

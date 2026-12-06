@@ -63,6 +63,17 @@ static const char* const kRegles[] = {
     "sort_pas_en_main",
     "sort_est_un_terrain",
     "sort_timing",
+    "capacite_timing",
+    "loyaute_deja_activee",
+    "loyaute_insuffisante",
+    "equipage_pas_vehicule",
+    "equipage_pas_a_vous",
+    "equipage_pas_creature",
+    "equipage_engage",
+    "equipage_double",
+    "equipage_insuffisant",
+    "jeton_disparait",
+    "aura_orpheline",
     "capacite_inconnue",
     "capacite_non_supportee",
     "capacite_pas_en_jeu",
@@ -110,7 +121,7 @@ static bool estActionDebug(TypeAction type) {
 
 static bool utiliseUnObjet(TypeAction type) {
     return type == TypeAction::Deplacer || type == TypeAction::Engager || type == TypeAction::Degager ||
-           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::RepartirDegats || type == TypeAction::ActiverCapacite || type == TypeAction::ActiverCapaciteMana;
+           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::RepartirDegats || type == TypeAction::ActiverCapacite || type == TypeAction::Piloter || type == TypeAction::ActiverCapaciteMana;
 }
 
 static Verdict verifierChoix(const Etat& etat, JoueurId joueur, const Action& action) {
@@ -180,14 +191,83 @@ static Verdict verifierPaiement(const Etat& etat, JoueurId joueur, const Cout& c
     return Verdict();
 }
 
+static Verdict refusDeLInstance(const std::string& regle, ObjetId objet) {
+    Verdict verdict = refuser(regle);
+    verdict.parametres["objet"] = objet;
+    return verdict;
+}
+
+static Verdict verifierCapaciteDeMana(const Etat& etat, JoueurId joueur, const Action& action) {
+    if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("mana_pas_en_jeu");
+
+    std::vector<Capacite> capacitesDeMana;
+    for (const Capacite& capacite : lireCapacites(*etat.objets[action.objet].carte)) {
+        if (capacite.genre == GenreCapacite::Mana) capacitesDeMana.push_back(capacite);
+    }
+    if (action.capacite < 0 || action.capacite >= static_cast<int>(capacitesDeMana.size())) return refuser("mana_aucune_capacite");
+
+    const Capacite& capacite = capacitesDeMana[action.capacite];
+    if (capacite.cout.engager) {
+        if (deja_engage(etat, action.objet)) return refuser("mana_deja_engage");
+        if (a_le_mal_d_invocation(etat, action.objet)) return refuser("mana_mal_d_invocation");
+    }
+    if (capacite.cout.energie > energie_de(etat, joueur)) {
+        Verdict verdict = refuser("energie_insuffisante");
+        verdict.parametres["manque"] = capacite.cout.energie - energie_de(etat, joueur);
+        return verdict;
+    }
+
+    const std::vector<Mana> possibles = capacite.mana();
+    if (possibles.size() > 1 && action.mana == Mana::Nombre) return refuser("mana_a_choisir");
+    if (action.mana != Mana::Nombre) {
+        bool produit = false;
+        for (Mana mana : possibles) {
+            if (mana == action.mana) produit = true;
+        }
+        if (!produit) return refuser("mana_impossible");
+    }
+    return Verdict();
+}
+
+static Verdict verifierPilotage(const Etat& etat, JoueurId joueur, const Action& action) {
+    const Carte& carte = *etat.objets[action.objet].carte;
+    if (!est_un_permanent_controle(etat, joueur, action.objet) || carte.valeurMotCle("Crew") < 0) return refuser("equipage_pas_vehicule");
+
+    int puissance = 0;
+    const int nombre = action.choix.size();
+    for (int i = 0; i < nombre; ++i) {
+        const ObjetId creature = action.choix[i];
+        if (!etat.objetValide(creature)) return refuser("objet_inconnu");
+        if (!est_un_permanent_controle(etat, joueur, creature)) return refusDeLInstance("equipage_pas_a_vous", creature);
+        if (!a_le_type(etat, creature, "Creature")) return refusDeLInstance("equipage_pas_creature", creature);
+        if (deja_engage(etat, creature)) return refusDeLInstance("equipage_engage", creature);
+        for (int j = 0; j < i; ++j) {
+            if (action.choix[j] == creature) return refusDeLInstance("equipage_double", creature);
+        }
+        puissance += force_courante(etat, creature);
+    }
+    if (puissance < carte.valeurMotCle("Crew")) {
+        Verdict verdict = refuser("equipage_insuffisant");
+        verdict.parametres["manque"] = carte.valeurMotCle("Crew") - puissance;
+        return verdict;
+    }
+    return Verdict();
+}
+
 static Verdict verifierCapacite(const Etat& etat, JoueurId joueur, const Action& action) {
     if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("capacite_pas_en_jeu");
     const std::vector<Capacite> capacites = lireCapacites(*etat.objets[action.objet].carte);
-    if (action.capacite < 0 || action.capacite >= static_cast<int>(capacites.size()) || capacites[action.capacite].genre != GenreCapacite::Activee) {
+    if (action.capacite < 0 || action.capacite >= static_cast<int>(capacites.size()) ||
+        (capacites[action.capacite].genre != GenreCapacite::Activee && capacites[action.capacite].genre != GenreCapacite::Loyaute)) {
         return refuser("capacite_inconnue");
     }
     const Capacite& capacite = capacites[action.capacite];
     if (!capacite.supportee) return refuser("capacite_non_supportee");
+    if (capacite.genre == GenreCapacite::Loyaute) {
+        if (etat.objets[action.objet].activeAuTour == etat.tour) return refuser("loyaute_deja_activee");
+        if (nb_compteurs(etat, action.objet, "loyaute") + capacite.loyaute < 0) return refuser("loyaute_insuffisante");
+    }
+    if (capacite.rituel && !(etat.joueurActif == joueur && phase_principale(etat) && etat.pile.empty())) return refuser("capacite_timing");
     if (capacite.cout.engager) {
         if (deja_engage(etat, action.objet)) return refuser("capacite_engagee");
         if (a_le_mal_d_invocation(etat, action.objet)) return refuser("capacite_mal_d_invocation");
@@ -195,12 +275,6 @@ static Verdict verifierCapacite(const Etat& etat, JoueurId joueur, const Action&
     const Verdict cibles = verifierCibles(etat, joueur, action.objet, lireExigencesDeLEffet(capacite.effet), action.cibles);
     if (cibles.refuse()) return cibles;
     return verifierPaiement(etat, joueur, capacite.cout, action);
-}
-
-static Verdict refusDeLInstance(const std::string& regle, ObjetId objet) {
-    Verdict verdict = refuser(regle);
-    verdict.parametres["objet"] = objet;
-    return verdict;
 }
 
 static Verdict verifierAttaquants(const Etat& etat, JoueurId joueur, const Action& action) {
@@ -352,15 +426,8 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
 
     if (type == TypeAction::ActiverCapacite) return verifierCapacite(etat, joueur, action);
 
-    if (type == TypeAction::ActiverCapaciteMana) {
-        if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("mana_pas_en_jeu");
-        const int couleurs = nb_couleurs_mana(etat, action.objet);
-        if (couleurs == 0) return refuser("mana_aucune_capacite");
-        if (deja_engage(etat, action.objet)) return refuser("mana_deja_engage");
-        if (a_le_mal_d_invocation(etat, action.objet)) return refuser("mana_mal_d_invocation");
-        if (couleurs > 1 && action.mana == Mana::Nombre) return refuser("mana_a_choisir");
-        if (action.mana != Mana::Nombre && !produit_mana(etat, action.objet, static_cast<int>(action.mana))) return refuser("mana_impossible");
-    }
+    if (type == TypeAction::ActiverCapaciteMana) return verifierCapaciteDeMana(etat, joueur, action);
+    if (type == TypeAction::Piloter) return verifierPilotage(etat, joueur, action);
 
     return Verdict();
 }
@@ -383,6 +450,17 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
     const std::vector<Capacite> capacites = lireCapacites(carte);
     const bool sort = element.genre == GenreElement::Sort;
     const bool capaciteConnue = !sort && element.capacite >= 0 && element.capacite < static_cast<int>(capacites.size());
+
+    if (element.capacite == kCapaciteEquipage) {
+        EffetContinu effet;
+        effet.source = element.source;
+        effet.cible = element.source;
+        effet.genre = GenreEffet::Type;
+        effet.valeur = "Creature";
+        effet.duree = DureeEffet::FinDuTour;
+        fx.ajouterEffet(effet);
+        return;
+    }
 
     // toutes les cibles sont devenues illégales : sans effet (CR 608.2b)
     if (!element.cibles.empty()) {
@@ -409,6 +487,17 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
     }
     if (sort && carte.estPermanent()) return;
     if (!sort && !capaciteConnue) return;
+
+    const std::string brut = capaciteConnue ? capacites[element.capacite].effet : "";
+    if (!sort && brut.substr(0, 9) == "Fabricate") {
+        fx.demanderChoix(GenreChoix::Mode, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
+        fx.etat.choix.element = element;
+        return;
+    }
+    if (!sort && brut.substr(0, 16) == "Attach to target") {
+        fx.attacher(element.source, element.cibles[0].id);
+        return;
+    }
 
     if (!sort && capacites[element.capacite].facultative) {
         fx.demanderChoix(GenreChoix::OuiNon, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
@@ -541,8 +630,12 @@ void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets
     chercherLesDeclencheurs(etat, evenement, fx);
     if (evenement.type == "deplacer" && evenement.parametres.at("arrivee") == static_cast<int>(Zone::ChampDeBataille)) {
         const ObjetId objet = evenement.parametres.at("objet");
-        const std::shared_ptr<ScriptCarte> script = Registre::trouver(*etat.objets[objet].carte);
+        const Carte& carte = *etat.objets[objet].carte;
+        const std::shared_ptr<ScriptCarte> script = Registre::trouver(carte);
         if (script) script->entreEnJeu(etat, objet, fx);
+
+        if (a_le_type(etat, objet, "Planeswalker") && !carte.loyaute.empty()) fx.poserCompteur(objet, "loyaute", std::stoi(carte.loyaute), objet);
+        if (a_le_type(etat, objet, "Aura") || a_le_type(etat, objet, "Equipment")) installerEffetsDAttachement(carte, objet, fx);
     }
 
     if (evenement.type == "declarer_attaquant") {
@@ -556,6 +649,15 @@ void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets
         const std::vector<Capacite> capacites = lireCapacites(*etat.objets[element.source].carte);
         if (etat.dernierChoix[0] == 1 && !effetGenerique(capacites[element.capacite].effet, element.controleur, element.source, fx)) {
             fx.effetNonImplemente(element.source, element.controleur);
+        }
+    } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Mode)) {
+        const ElementPile& element = etat.choix.element;
+        const std::vector<Capacite> capacites = lireCapacites(*etat.objets[element.source].carte);
+        const int nombre = std::stoi(capacites[element.capacite].effet.substr(10));  // « Fabricate 2. »
+        if (etat.dernierChoix[0] == 0) {
+            if (etat.objets[element.source].zone == Zone::ChampDeBataille) fx.poserCompteur(element.source, "+1/+1", nombre, element.source);
+        } else {
+            for (int i = 0; i < nombre; ++i) fx.creerJeton(element.controleur, "Servo", element.source);
         }
     } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Legende)) {
         const ObjetId gardee = etat.dernierChoix[0];
@@ -633,6 +735,39 @@ static bool demanderLaRegleDesLegendes(const Etat& etat, Effets& fx) {
     return false;
 }
 
+// jetons hors du champ de bataille, auras sans objet, équipements mal attachés, compteurs +1/+1 et -1/-1
+static bool nettoyerLesObjets(const Etat& etat, Effets& fx) {
+    bool change = false;
+    for (const Objet& objet : etat.objets) {
+        if (objet.jeton && objet.zone != Zone::ChampDeBataille && objet.zone != Zone::Disparu) {
+            fx.deplacer(objet.proprietaire, objet.id, Zone::Disparu, "jeton_disparait");
+            change = true;
+            continue;
+        }
+        if (objet.zone != Zone::ChampDeBataille) continue;
+
+        const bool attacheEnJeu = objet.attacheA != kAucunObjet && etat.objets[objet.attacheA].zone == Zone::ChampDeBataille;
+        if (a_le_type(etat, objet.id, "Aura") && !attacheEnJeu) {
+            fx.deplacer(objet.proprietaire, objet.id, Zone::Cimetiere, "aura_orpheline");
+            change = true;
+        } else if (a_le_type(etat, objet.id, "Equipment") && objet.attacheA != kAucunObjet &&
+                   (!attacheEnJeu || !a_le_type(etat, objet.attacheA, "Creature"))) {
+            fx.detacher(objet.id);
+            change = true;
+        }
+
+        const int plus = nb_compteurs(etat, objet.id, "+1/+1");
+        const int moins = nb_compteurs(etat, objet.id, "-1/-1");
+        if (plus > 0 && moins > 0) {
+            const int retires = plus < moins ? plus : moins;
+            fx.poserCompteur(objet.id, "+1/+1", -retires, objet.id);
+            fx.poserCompteur(objet.id, "-1/-1", -retires, objet.id);
+            change = true;
+        }
+    }
+    return change;
+}
+
 bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
     if (etat.partieTerminee || etat.choix.actif) return false;
     const std::vector<Evenement>& journal = fx.journal.evenements;
@@ -670,6 +805,7 @@ bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
         fx.deplacer(etat.objets[mort.objet].proprietaire, mort.objet, Zone::Cimetiere, mort.regle);
         change = true;
     }
+    if (nettoyerLesObjets(etat, fx)) change = true;
     fx.cause = -1;
     if (change) return true;
 

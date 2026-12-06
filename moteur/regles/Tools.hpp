@@ -54,3 +54,5 @@ int degats_letaux(const magic::Etat& etat, int source, int cible);
 bool est_dans_le_combat(const magic::Etat& etat, int objet);
 bool y_a_t_il_un_combat(const magic::Etat& etat);
 bool une_creature_a_l_initiative(const magic::Etat& etat);
+int nb_compteurs(const magic::Etat& etat, int objet, const std::string& nom);
+int energie_de(const magic::Etat& etat, int joueur);

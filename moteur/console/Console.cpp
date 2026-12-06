@@ -122,6 +122,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "attaquer" || commande == "a") attaquer(args);
     else if (commande == "bloquer" || commande == "b") bloquer(args);
     else if (commande == "repartir") repartir(args);
+    else if (commande == "piloter") piloter(args);
     else if (commande == "activer") activer(args);
     else if (commande == "capacites") capacites(args);
     else if (commande == "cibles") cibles(args);
@@ -357,21 +358,39 @@ void Console::empiler(const std::vector<std::string>& args) {
     if (lireObjet(args[0], id)) appliquer(Action::empiler(id));
 }
 
+// mana <id> [couleur] [n° de capacité de mana]
 void Console::mana(const std::vector<std::string>& args) {
-    if (!argumentsSuffisants(args, 1, "mana <id> [W|U|B|R|G|C]")) return;
+    if (!argumentsSuffisants(args, 1, "mana <id> [W|U|B|R|G|C] [n° de capacité de mana]")) return;
 
     ObjetId id = kAucunObjet;
     if (!lireObjet(args[0], id)) return;
     Mana couleur = Mana::Nombre;
-    if (args.size() > 1) {
-        std::string symbole = args[1];
+    int rang = 0;
+    for (int i = 1; i < static_cast<int>(args.size()); ++i) {
+        std::string symbole = args[i];
         for (char& c : symbole) c = std::toupper(static_cast<unsigned char>(c));
-        if (!manaDepuisSymbole(symbole, couleur)) {
-            std::cout << "Mana inconnu : " << args[1] << " (W, U, B, R, G, C)\n";
+        if (manaDepuisSymbole(symbole, couleur)) continue;
+        if (!lireEntier(args[i], rang)) {
+            std::cout << "Mana ou numéro inconnu : " << args[i] << " (W, U, B, R, G, C)\n";
             return;
         }
     }
-    appliquer(Action::activerCapaciteMana(id, couleur));
+    appliquer(Action::activerCapaciteMana(id, couleur, rang));
+}
+
+// piloter <véhicule> <créatures de l'équipage…>
+void Console::piloter(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "piloter <véhicule> <créatures…>")) return;
+
+    ObjetId vehicule = kAucunObjet;
+    if (!lireObjet(args[0], vehicule)) return;
+    std::vector<int> equipage;
+    for (int i = 1; i < static_cast<int>(args.size()); ++i) {
+        ObjetId creature = kAucunObjet;
+        if (!lireObjet(args[i], creature)) return;
+        equipage.push_back(creature);
+    }
+    appliquer(Action::piloter(vehicule, equipage));
 }
 
 void Console::bac() {

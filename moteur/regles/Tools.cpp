@@ -59,6 +59,7 @@ static bool effet_s_applique(const magic::Etat& etat, const magic::EffetContinu&
     if (effet.duree == magic::DureeEffet::TantQueSource && (!a_une_source || etat.objets[effet.source].zone != magic::Zone::ChampDeBataille)) return false;
 
     if (effet.portee == magic::PorteeEffet::Objet) return effet.cible == objet;
+    if (effet.portee == magic::PorteeEffet::ObjetAttache) return a_une_source && etat.objets[effet.source].attacheA == objet;
     if (effet.portee == magic::PorteeEffet::AutresCreaturesDuControleur && (!a_une_source || objet == effet.source || cible.controleur != etat.objets[effet.source].controleur)) return false;
     return cible.carte->ligneType.find("Creature") != std::string::npos;  // npos = introuvable
 }
@@ -265,4 +266,12 @@ bool une_creature_a_l_initiative(const magic::Etat& etat) {
         }
     }
     return false;
+}
+
+int nb_compteurs(const magic::Etat& etat, int objet, const std::string& nom) {
+    return compteur(etat, objet, nom);
+}
+
+int energie_de(const magic::Etat& etat, int joueur) {
+    return etat.joueurValide(joueur) ? etat.joueurs[joueur].energie : 0;
 }

@@ -12,6 +12,11 @@ std::string etiquette(const Objet& objet, bool avecCout) {
     if (avecCout && !carte.coutMana.empty()) texte += " " + carte.coutMana;
     if (!carte.force.empty() || !carte.endurance.empty()) texte += "  " + carte.force + "/" + carte.endurance;
     if (objet.engage) texte += "  (engagé)";
+    if (objet.jeton) texte += "  (jeton)";
+    if (objet.attacheA != kAucunObjet) texte += "  (attaché à [" + std::to_string(objet.attacheA) + "])";
+    for (const auto& compteur : objet.compteurs) {
+        if (compteur.second != 0) texte += "  [" + compteur.first + " : " + std::to_string(compteur.second) + "]";
+    }
     if (objet.degats > 0) texte += "  (" + std::to_string(objet.degats) + " dégâts)";
     return texte;
 }
@@ -102,11 +107,12 @@ void afficherAide(std::ostream& sortie) {
               "  attaquer <ids…> [vers j2|<id>] (a)  déclare les attaquants (aucun id : on n'attaque pas)\n"
               "  bloquer <bloqueur>:<attaquant>… (b) déclare les bloqueurs (sans argument : aucun blocage)\n"
               "  repartir <attaquant> <n…>       répartit les dégâts : un nombre par bloqueur, puis le surplus piétiné\n"
+              "  piloter <véhicule> <créatures…>  engage l'équipage : le véhicule devient une créature jusqu'à la fin du tour\n"
               "  activer <id> <n°> [x=N] [cibles]  active la capacité n° d'un permanent (voir « capacites <id> »)\n"
               "  capacites <id>                  les capacités lues dans le texte de la carte\n"
               "  cibles <id> [mode]              les cibles légales de chaque « target » du sort\n"
               "  choisir <ids…>             (ch) répond à la décision en attente (défausse, surveillance…)\n"
-              "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
+              "  mana <id> [mana] [n°]      (m)  engage une source de mana ; W U B R G C si plusieurs choix ; n° = capacité de mana (0 par défaut)\n"
               "  passer                     (n)  passe la priorité (deux passes de suite : on résout la pile ou on change d'étape)\n"
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"

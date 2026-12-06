@@ -114,4 +114,95 @@ bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId sourc
     return tout;
 }
 
+
+// +2/+2, -1/-0, −3/−3 (signe moins typographique) en position `debut` du texte ; faux si ce n'est pas ce format
+static bool lireBonus(const std::string& texte, int debut, int& force, int& endurance) {
+    const std::string moins = "−";
+    int valeurs[2] = {0, 0};
+    int i = debut;
+    for (int k = 0; k < 2; ++k) {
+        int signe = 1;
+        if (i < static_cast<int>(texte.size()) && texte[i] == '+') {
+            ++i;
+        } else if (i < static_cast<int>(texte.size()) && texte[i] == '-') {
+            signe = -1;
+            ++i;
+        } else if (texte.substr(i, moins.size()) == moins) {
+            signe = -1;
+            i += moins.size();
+        } else {
+            return false;
+        }
+        int chiffres = 0;
+        int nombre = 0;
+        while (i < static_cast<int>(texte.size()) && texte[i] >= '0' && texte[i] <= '9') {
+            nombre = nombre * 10 + (texte[i] - '0');
+            ++i;
+            ++chiffres;
+        }
+        if (chiffres == 0) return false;
+        valeurs[k] = signe * nombre;
+        if (k == 0) {
+            if (i >= static_cast<int>(texte.size()) || texte[i] != '/') return false;
+            ++i;
+        }
+    }
+    force = valeurs[0];
+    endurance = valeurs[1];
+    return true;
+}
+
+static const char* const kMotsCles[] = {"flying", "vigilance", "haste", "trample", "reach", "menace", "lifelink", "deathtouch", "first strike", "double strike", "indestructible", "hexproof"};
+
+void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx) {
+    std::string ligne;
+    std::vector<std::string> lignes;
+    for (char c : carte.texteOracle + "\n") {
+        if (c == '\n') {
+            lignes.push_back(minuscules(ligne));
+            ligne.clear();
+        } else {
+            ligne += c;
+        }
+    }
+
+    for (const std::string& texte : lignes) {
+        if (!commencePar(texte, "enchanted creature ") && !commencePar(texte, "equipped creature ")) continue;
+
+        EffetContinu modele;
+        modele.source = objet;
+        modele.portee = PorteeEffet::ObjetAttache;
+        modele.duree = DureeEffet::TantQueSource;
+
+        const int taille = texte.size();
+        for (int i = 0; i < taille; ++i) {
+            int force = 0;
+            int endurance = 0;
+            if (texte.substr(i, 5) == "gets " && lireBonus(texte, i + 5, force, endurance)) {
+                EffetContinu effet = modele;
+                effet.genre = GenreEffet::Statistiques;
+                effet.force = force;
+                effet.endurance = endurance;
+                fx.ajouterEffet(effet);
+            }
+        }
+        for (const char* mot : kMotsCles) {
+            const std::string motif = std::string(" ") + mot;
+            const int tailleMotif = motif.size();
+            for (int i = 0; i + tailleMotif <= taille; ++i) {
+                const bool apres = i + tailleMotif == taille || texte[i + tailleMotif] == '.' || texte[i + tailleMotif] == ' ' || texte[i + tailleMotif] == ',';
+                const bool precede = i >= 4 && (texte.substr(i - 4, 4) == " has" || texte.substr(i - 4, 4) == "ains" || texte.substr(i - 4, 4) == "and ");
+                if (texte.substr(i, tailleMotif) == motif && apres && precede) {
+                    EffetContinu effet = modele;
+                    effet.genre = GenreEffet::MotCle;
+                    std::string nom = mot;
+                    nom[0] = nom[0] - 'a' + 'A';
+                    effet.valeur = nom;
+                    fx.ajouterEffet(effet);
+                }
+            }
+        }
+    }
+}
+
 }

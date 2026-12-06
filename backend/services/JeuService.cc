@@ -70,6 +70,12 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
     json["description"] = objet.carte->texteAffiche();
     json["engage"] = objet.engage;
     json["degats"] = objet.degats;
+    json["jeton"] = objet.jeton;
+    json["attacheA"] = objet.attacheA;
+    json["controleur"] = objet.controleur;
+    Json::Value compteurs(Json::objectValue);
+    for (const auto& compteur : objet.compteurs) compteurs[compteur.first] = compteur.second;
+    json["compteurs"] = compteurs;
     json["capacites"] = Json::arrayValue;
     for (const magic::Capacite& capacite : magic::lireCapacites(*objet.carte)) {
         Json::Value c;

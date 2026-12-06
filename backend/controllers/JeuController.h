@@ -23,6 +23,7 @@ public:
     ADD_METHOD_TO(JeuController::declarerAttaquants, "/api/jeu/attaquer", drogon::Post);
     ADD_METHOD_TO(JeuController::declarerBloqueurs, "/api/jeu/bloquer", drogon::Post);
     ADD_METHOD_TO(JeuController::repartirDegats, "/api/jeu/repartir-degats", drogon::Post);
+    ADD_METHOD_TO(JeuController::piloter, "/api/jeu/piloter", drogon::Post);
     ADD_METHOD_TO(JeuController::activerCapacite, "/api/jeu/activer-capacite", drogon::Post);
     ADD_METHOD_TO(JeuController::cibles, "/api/jeu/cibles", drogon::Get);
     ADD_METHOD_TO(JeuController::choisir, "/api/jeu/choisir", drogon::Post);
@@ -61,6 +62,8 @@ public:
     void declarerBloqueurs(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void repartirDegats(const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void piloter(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void activerCapacite(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
