@@ -82,7 +82,7 @@ void Console::run() {
     std::string ligne;
     while (true) {
         const Etat& etat = jeu_.etat();
-        std::cout << '\n' << etat.joueurs[etat.joueurActif].nom << "> " << std::flush;
+        std::cout << '\n' << etat.joueurs[etat.joueurAttendu].nom << "> " << std::flush;
         if (!std::getline(std::cin, ligne)) break;  // Ctrl+D
 
         std::istringstream flux(ligne);
@@ -107,6 +107,8 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "piocher" || commande == "p") appliquer(Action::piocher());
     else if (commande == "jouer" || commande == "j") jouer(args);
     else if (commande == "deplacer" || commande == "d") deplacer(args);
+    else if (commande == "mana" || commande == "m") mana(args);
+    else if (commande == "bac") bac();
     else if (commande == "engager" || commande == "e") engager(args, true);
     else if (commande == "degager" || commande == "g") engager(args, false);
     else if (commande == "vie") vie(args);
@@ -140,21 +142,36 @@ void Console::deplacer(const std::vector<std::string>& args) {
 }
 
 void Console::engager(const std::vector<std::string>& args, bool engage) {
-    if (!argumentsSuffisants(args, 1, "engager <id> [mana]  |  degager <id>")) return;
+    if (!argumentsSuffisants(args, 1, "engager <id>  |  degager <id>")) return;
 
     ObjetId id = kAucunObjet;
     if (!lireObjet(args[0], id)) return;
-    Mana mana = Mana::Nombre;
-    if (engage && args.size() > 1) {
+    if (engage) appliquer(Action::engager(id));
+    else appliquer(Action::degager(id));
+}
+
+void Console::mana(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "mana <id> [W|U|B|R|G|C]")) return;
+
+    ObjetId id = kAucunObjet;
+    if (!lireObjet(args[0], id)) return;
+    Mana couleur = Mana::Nombre;
+    if (args.size() > 1) {
         std::string symbole = args[1];
         for (char& c : symbole) c = std::toupper(static_cast<unsigned char>(c));
-        if (!manaDepuisSymbole(symbole, mana)) {
+        if (!manaDepuisSymbole(symbole, couleur)) {
             std::cout << "Mana inconnu : " << args[1] << " (W, U, B, R, G, C)\n";
             return;
         }
     }
-    if (engage) appliquer(Action::engager(id, mana));
-    else appliquer(Action::degager(id));
+    appliquer(Action::activerCapaciteMana(id, couleur));
+}
+
+void Console::bac() {
+    const bool actif = !jeu_.etat().modeBac;
+    jeu_.modeBac(actif);
+    std::cout << (actif ? "Bac à sable activé : piocher, deplacer, engager, degager, vie et fin sont permis.\n"
+                        : "Bac à sable désactivé.\n");
 }
 
 void Console::vie(const std::vector<std::string>& args) {
@@ -230,7 +247,7 @@ void Console::journal(const std::vector<std::string>& args) {
 }
 
 void Console::appliquer(const Action& action) {
-    const JoueurId joueur = jeu_.etat().joueurActif;
+    const JoueurId joueur = jeu_.etat().joueurAttendu;
     const Resultat resultat = jeu_.appliquer(joueur, action);
 
     if (!resultat.accepte) {

@@ -5,10 +5,13 @@ interface InfoPartieComponentProps {
     nom_joueur_haut: string;
     nom_joueur_bas: string;
     joueur_actif: string;
+    phase: string;
+    refus: string | null;
+    onFinDePhase: () => void;
 }
 
 
-function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur_haut, nom_joueur_bas, joueur_actif }: InfoPartieComponentProps) {
+function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur_haut, nom_joueur_bas, joueur_actif, phase, refus, onFinDePhase }: InfoPartieComponentProps) {
     return (
         <>
             <div className="flex flex-col flex-1 min-h-0 overflow-hidden gap-2 justify-between items-center p-3">
@@ -21,6 +24,14 @@ function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur
                     <span className="font-titre text-sm italic text-[#e3efe3]/85">Tour {tour}</span>
                     <span className="font-titre text-xl font-bold text-[#e4d194]">{joueur_actif}</span>
                     <span className="font-titre text-sm italic text-[#f2efe4]/70">joue</span>
+                    <span className="mt-1 font-titre text-base text-[#f2efe4]">{phase}</span>
+                    <button
+                        className="mt-2 rounded-full border border-[#d8c27c]/60 bg-[#2a4d3f]/80 px-4 py-1 font-titre font-bold text-[#e4d194] hover:bg-[#2a4d3f]"
+                        onClick={onFinDePhase}
+                    >
+                        Fin de phase
+                    </button>
+                    {refus && <span className="mt-1 text-sm text-[#f3c5b8]">{refus}</span>}
                 </div>
                 <div className={`w-full flex flex-col items-center justify-center gap-1 rounded-xl border bg-[#2a4d3f]/50 py-4 ${joueur_actif === nom_joueur_bas ? 'border-[#d8c27c] text-[#e4d194]' : 'border-[#cfe0d0]/25 text-[#f2efe4]/80'}`}>
                     <span className="font-titre text-xl font-bold">{nom_joueur_bas}</span>

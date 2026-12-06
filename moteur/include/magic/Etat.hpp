@@ -47,7 +47,8 @@ struct Etat {
     JoueurId joueurActif = 0;
     int tour = 1;
     Phase phase = Phase::Principale1;
-    JoueurId joueurAttendu = 0;  
+    JoueurId joueurAttendu = 0;
+    bool modeBac = false;  // actions de bac à sable autorisées
 
     int nbJoueurs() const { return static_cast<int>(joueurs.size()); }
     int nbObjets() const { return static_cast<int>(objets.size()); }

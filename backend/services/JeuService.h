@@ -21,7 +21,8 @@ class JeuService {
 public:
     JeuService();
 
-    Json::Value creer();
+    // bac : actions de bac à sable autorisées
+    Json::Value creer(bool bac);
 
     // false si aucune partie
     bool etat(Json::Value& resultat);

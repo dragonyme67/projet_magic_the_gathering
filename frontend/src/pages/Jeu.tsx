@@ -1,13 +1,24 @@
 import { useEffect, useState } from 'react'
-import type { Partie } from "../interfaces/Partie"
+import type { Partie, ReponseAction } from "../interfaces/Partie"
 import JoueurComponent from '../components/JoueurComponent';
 import InfoPartieComponent from '../components/InfoPartieComponent';
+
+const nomsDesPhases: Record<string, string> = {
+  debut: 'Début du tour',
+  principale1: 'Phase principale 1',
+  attaquants: 'Attaquants',
+  bloqueurs: 'Bloqueurs',
+  degats: 'Dégâts',
+  principale2: 'Phase principale 2',
+  fin: 'Fin du tour',
+}
 
 function Jeu() {
 
   const [partie, setPartie] = useState<Partie | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
   const [chargement, setChargement] = useState(true)
+  const [refus, setRefus] = useState<string | null>(null)
 
   useEffect(() => {
     let ignore = false
@@ -23,6 +34,26 @@ function Jeu() {
 
     return () => { ignore = true }
   }, [])
+
+  async function finDePhase() {
+    if (!partie) return
+    try {
+      const response = await fetch('/api/jeu/fin-de-phase', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ joueur: partie.joueurAttendu }),
+      })
+      const data: ReponseAction = await response.json()
+      if (data.partie) {
+        setPartie(data.partie)
+        setRefus(null)
+      } else {
+        setRefus(data.refus ?? data.error ?? 'Erreur')
+      }
+    } catch (error) {
+      setRefus((error as Error).message)
+    }
+  }
 
   const haut = partie?.joueurs[0]
   const bas = partie?.joueurs[1]
@@ -43,6 +74,9 @@ function Jeu() {
             nom_joueur_haut={haut.nom}
             nom_joueur_bas={bas.nom}
             joueur_actif={partie?.joueurs[partie.joueurActif].nom}
+            phase={nomsDesPhases[partie.phase] ?? partie.phase}
+            refus={refus}
+            onFinDePhase={finDePhase}
           />
         </div>
         <div className="flex flex-1 min-h-0 flex-col h-full w-full gap-2 p-2">
@@ -54,7 +88,6 @@ function Jeu() {
             exil={haut.exil}
             champDeBataille={haut.champ_de_bataille}
             joueur={0}
-            onPartieChange={setPartie}
           />
           <JoueurComponent
             actif={partie.joueurActif === 1}
@@ -64,7 +97,6 @@ function Jeu() {
             exil={bas.exil}
             champDeBataille={bas.champ_de_bataille}
             joueur={1}
-            onPartieChange={setPartie}
           />
         </div>
       </>

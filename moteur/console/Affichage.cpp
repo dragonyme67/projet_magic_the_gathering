@@ -70,20 +70,22 @@ void afficherCarte(std::ostream& sortie, const Objet& objet) {
 }
 
 void afficherAide(std::ostream& sortie) {
-    sortie << "Les commandes s'appliquent au joueur dont c'est le tour. <id> est le numéro entre [crochets].\n"
-              "  piocher                    (p)  pioche une carte\n"
+    sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
-              "  deplacer <id> <zone>       (d)  zone : bibliotheque, main, champ, cimetiere, exil\n"
-              "  engager <id> [mana]        (e)  engage une carte ; un terrain ajoute son mana (W U B R G C si plusieurs choix)\n"
-              "  degager <id>               (g)  dégage une carte\n"
-              "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
+              "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
               "  phase                      (n)  termine la phase en cours\n"
-              "  fin                        (f)  fin du tour\n"
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"
               "  journal [n]                     les n derniers événements (10 par défaut)\n"
               "  etat                            réaffiche la partie\n"
+              "  bac                             active ou désactive le bac à sable\n"
               "  aide                       (?)  cette aide\n"
               "  quitter                    (q)  quitte la partie\n"
-              "Les règles de l'arbitre s'appliquent ; ce qu'elles ne couvrent pas encore est permis.\n";
+              "Bac à sable seulement :\n"
+              "  piocher                    (p)  pioche une carte\n"
+              "  deplacer <id> <zone>       (d)  zone : bibliotheque, main, champ, cimetiere, exil\n"
+              "  engager <id>               (e)  engage une carte, sans mana\n"
+              "  degager <id>               (g)  dégage une carte\n"
+              "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
+              "  fin                        (f)  fin du tour\n";
 }

@@ -13,7 +13,7 @@ namespace magic
     public:
         ArbitreChr();
         ~ArbitreChr() override;
-        std::string valider(const Etat &etat, JoueurId joueur, const Action &action) const override;
+        Verdict valider(const Etat &etat, JoueurId joueur, const Action &action) const override;
 
     private:
         struct Impl;

@@ -20,6 +20,11 @@ void Game::terminer() {
     partie_.reset();
 }
 
+void Game::modeBac(bool actif) {
+    exigerPartie();
+    partie_->modeBac(actif);
+}
+
 Resultat Game::appliquer(JoueurId joueur, const Action& action) {
     if (!enCours()) {
         Resultat resultat;

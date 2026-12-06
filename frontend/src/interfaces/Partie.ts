@@ -8,6 +8,7 @@ export interface CarteEnJeu extends Carte {
 export interface JoueurPartie {
   nom: string
   vie: number
+  terrainsJoues: number
   bibliotheque: number
   main: CarteEnJeu[]
   champ_de_bataille: CarteEnJeu[]
@@ -18,13 +19,17 @@ export interface JoueurPartie {
 export interface Partie {
   graine: number
   tour: number
+  phase: string
   joueurActif: number
+  joueurAttendu: number
+  modeBac: boolean
   joueurs: JoueurPartie[]
 }
 
 export interface ReponseAction {
   accepte?: boolean
   refus?: string
+  regle?: string
   error?: string
   partie?: Partie
 }

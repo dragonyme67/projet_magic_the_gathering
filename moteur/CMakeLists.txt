@@ -17,10 +17,13 @@ add_custom_command(
 
 # Le moteur : règles de jeu et arbitre
 add_library(magic_core STATIC
+    src/ArbitreBasique.cpp
     src/ArbitreChr.cpp
     src/Carte.cpp
+    src/Effets.cpp
     src/Etat.cpp
     src/Executeur.cpp
+    src/Explicateur.cpp
     src/Game.cpp
     src/Partie.cpp
     regles/Tools.cpp
@@ -43,8 +46,13 @@ add_executable(console_moteur
 target_link_libraries(console_moteur PRIVATE magic_io)
 
 
-# Tests du moteur, sans serveur
+# Tests du moteur, sans serveur : un programme par domaine
 enable_testing()
-add_executable(test_moteur test/test_moteur.cpp)
-target_link_libraries(test_moteur PRIVATE magic_core)
-add_test(NAME moteur COMMAND test_moteur)
+add_library(test_outils STATIC test/Test.cpp)
+target_link_libraries(test_outils PUBLIC magic_core)
+
+foreach(domaine tour terrains mana debug cartes arbitre_chr)
+    add_executable(test_${domaine} test/test_${domaine}.cpp)
+    target_link_libraries(test_${domaine} PRIVATE test_outils)
+    add_test(NAME ${domaine} COMMAND test_${domaine})
+endforeach()

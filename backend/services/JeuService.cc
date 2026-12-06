@@ -1,6 +1,4 @@
 #include "JeuService.h"
-#include <iostream>
-
 #include <cstdlib>
 #include <vector>
 
@@ -71,6 +69,7 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["joueurActif"] = etat.joueurActif;
     json["joueurAttendu"] = etat.joueurAttendu;
     json["phase"] = clePhase(etat.phase);
+    json["modeBac"] = etat.modeBac;
     json["joueurs"] = Json::arrayValue;
     for (const magic::Joueur& joueur : etat.joueurs) {
         Json::Value j;
@@ -105,7 +104,7 @@ bool zoneDepuisCle(const std::string& cle, magic::Zone& zone) {
 JeuService::JeuService()
     : decks_(env("DECKS_DIR", "../resources"), env("CARTES_DB", "../data/database.sqlite")) {}
 
-Json::Value JeuService::creer() {
+Json::Value JeuService::creer(bool bac) {
     std::lock_guard<std::mutex> verrou(mutex_);
 
     std::vector<magic::Deck> decks;
@@ -115,6 +114,7 @@ Json::Value JeuService::creer() {
 
     auto jeu = std::make_unique<magic::Game>(decks);
     jeu->lancer();
+    if (bac) jeu->modeBac(true);
     jeu_ = std::move(jeu);
     return partieJson(*jeu_);
 }
@@ -135,9 +135,11 @@ bool JeuService::appliquer(magic::JoueurId joueur, const magic::Action& action, 
     reponse.json = Json::Value();
     reponse.json["accepte"] = resultat.accepte;
     if (!resultat.accepte) {
-        // TO DO : Gérer le JSON des evenements  
         reponse.json["refus"] = resultat.refus;
-        std::cout << resultat.refus << std::endl;
+        reponse.json["regle"] = resultat.regle;
+        Json::Value parametres(Json::objectValue);
+        for (const auto& parametre : resultat.parametres) parametres[parametre.first] = parametre.second;
+        reponse.json["parametres"] = parametres;
         return true;
     }
 

@@ -1,4 +1,4 @@
-import type { CarteEnJeu, Partie } from "../interfaces/Partie"
+import type { CarteEnJeu } from "../interfaces/Partie"
 import ListeCarteComponent from '../components/ListeCarteComponent';
 import BibliothequeComponent from '../components/BibliothequeComponent';
 import PileFaceVisibleComponent from '../components/PileFaceVisibleComponent';
@@ -11,11 +11,10 @@ interface JoueurComponentProps {
     cimetiere: CarteEnJeu[];
     exil: CarteEnJeu[];
     champDeBataille: CarteEnJeu[];
-    onPartieChange?: (partie: Partie) => void;
 }
 
 
-function JoueurComponent({ joueur, main, bibliotheque, cimetiere, exil, champDeBataille, onPartieChange }: JoueurComponentProps) {
+function JoueurComponent({ joueur, main, bibliotheque, cimetiere, exil, champDeBataille }: JoueurComponentProps) {
     return (
         <>
             <div className={`flex flex-1 min-h-0 flex-col overflow-hidden gap-2 ${joueur === 0 ? 'flex-col-reverse' : 'flex-col'}`}>
@@ -42,7 +41,7 @@ function JoueurComponent({ joueur, main, bibliotheque, cimetiere, exil, champDeB
                             <div>
                                 Bibliothèque
                             </div>
-                            <BibliothequeComponent nb_cartes={bibliotheque} joueur={joueur} onPiocher={onPartieChange}/>
+                            <BibliothequeComponent nb_cartes={bibliotheque}/>
                         </div>
                         <div className="flex flex-col w-1/10 items-center justify-center gap-2 h-full shrink-0 overflow-hidden p-2 bg-gray-500">
                             {/* Cimetière du joueur */}

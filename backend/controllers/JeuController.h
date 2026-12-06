@@ -18,6 +18,7 @@ public:
     ADD_METHOD_TO(JeuController::finDuTour, "/api/jeu/fin-du-tour", drogon::Post);
     ADD_METHOD_TO(JeuController::finDePhase, "/api/jeu/fin-de-phase", drogon::Post);
     ADD_METHOD_TO(JeuController::jouerTerrain, "/api/jeu/jouer-terrain", drogon::Post);
+    ADD_METHOD_TO(JeuController::activerCapaciteMana, "/api/jeu/mana", drogon::Post);
     METHOD_LIST_END
 
     void creer( const drogon::HttpRequestPtr &req,
@@ -39,6 +40,8 @@ public:
     void finDePhase(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void jouerTerrain(const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void activerCapaciteMana(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
 
 private:

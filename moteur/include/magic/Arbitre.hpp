@@ -1,24 +1,42 @@
 #pragma once
 
+#include <map>
 #include <string>
 
 #include "magic/Action.hpp"
 #include "magic/Etat.hpp"
+#include "magic/Evenement.hpp"
+#include "magic/Pile.hpp"
 
 namespace magic {
 
-// Point d'insertion des règles (pour l'instant : tout est permis)
+class Effets;
+
+struct Verdict {
+    std::string regle;
+    std::map<std::string, int> parametres;
+
+    bool refuse() const { return !regle.empty(); }
+};
+
+// Les règles du jeu : l'Executeur sait faire, l'arbitre sait si on peut et ce qui s'ensuit
 class Arbitre {
 public:
     virtual ~Arbitre() = default;
 
-    // "" = autorisé, sinon la raison du refus
-    virtual std::string valider(const Etat& etat, JoueurId joueur, const Action& action) const = 0;
+    // lecture seule ; regle vide = autorisé
+    virtual Verdict valider(const Etat& etat, JoueurId joueur, const Action& action) const = 0;
+    // déclencheurs et remplacements, écrits par fx
+    virtual void reagir(const Etat&, const Evenement&, Effets&) {}
+    // une passe d'actions basées sur l'état ; vrai si quelque chose a changé
+    virtual bool verifierEtat(const Etat&, Effets&) { return false; }
+    // effet d'un sort ou d'une capacité
+    virtual void resoudre(const Etat&, const ElementPile&, Effets&) {}
 };
 
 class ArbitrePermissif : public Arbitre {
 public:
-    std::string valider(const Etat&, JoueurId, const Action&) const override { return ""; }
+    Verdict valider(const Etat&, JoueurId, const Action&) const override { return Verdict(); }
 };
 
 }

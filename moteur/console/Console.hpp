@@ -5,7 +5,7 @@
 
 #include "magic/Game.hpp"
 
-// Jeu en console : deux joueurs au même clavier, commandes appliquées au joueur du tour
+// Jeu en console : deux joueurs au même clavier, commandes appliquées au joueur attendu
 class Console {
 public:
     explicit Console(magic::Game& jeu);
@@ -19,6 +19,8 @@ private:
     void jouer(const std::vector<std::string>& args);
     void deplacer(const std::vector<std::string>& args);
     void engager(const std::vector<std::string>& args, bool engage);
+    void mana(const std::vector<std::string>& args);
+    void bac();
     void vie(const std::vector<std::string>& args);
     void carte(const std::vector<std::string>& args);
     void voir(const std::vector<std::string>& args);

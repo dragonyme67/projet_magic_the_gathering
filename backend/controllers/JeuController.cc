@@ -36,9 +36,10 @@ static bool lireTexte(const drogon::HttpRequestPtr& req, const char* cle, std::s
     return true;
 }
 
-void JeuController::creer( const drogon::HttpRequestPtr&, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
+void JeuController::creer( const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
     try {
-        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer());
+        const bool bac = req->getParameter("bac") == "1";
+        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac));
         reponse->setStatusCode(drogon::k201Created);
         callback(reponse);
     } catch (const std::exception& e) {
@@ -98,6 +99,19 @@ void JeuController::engager(
 ) {
     int joueur = 0;
     int objet = 0;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::engager(objet)));
+}
+
+void JeuController::activerCapaciteMana(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
     std::string symbole;
     magic::Mana mana = magic::Mana::Nombre;
     if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet) ||
@@ -106,7 +120,7 @@ void JeuController::engager(
                         "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, \"mana\": \"W|U|B|R|G|C\" (facultatif)}"));
         return;
     }
-    callback(appliquer(joueur, magic::Action::engager(objet, mana)));
+    callback(appliquer(joueur, magic::Action::activerCapaciteMana(objet, mana)));
 }
 
 void JeuController::degager(

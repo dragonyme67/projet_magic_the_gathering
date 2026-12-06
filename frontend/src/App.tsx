@@ -1,4 +1,4 @@
-import { Routes, Route, Link, useLocation } from 'react-router'
+import { Routes, Route, Link } from 'react-router'
 
 import Accueil from './pages/Accueil'
 import Catalogue from './pages/Catalogue'

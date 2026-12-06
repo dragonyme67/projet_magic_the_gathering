@@ -20,6 +20,8 @@ public:
     void lancer();
     void lancer(unsigned graine);
     void terminer();
+    // sans partie : std::runtime_error
+    void modeBac(bool actif);
 
     bool enCours() const { return partie_ != nullptr; }
     unsigned graine() const { return graine_; }
