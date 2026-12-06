@@ -41,8 +41,30 @@ namespace magic
 
         etat.engager(action.objet, engage);
         const std::string verbe = engage ? " engage " : " dégage ";
-        journal.noter("engager", {{"joueur", joueur}, {"objet", action.objet}, {"engage", engage ? 1 : 0}}, etat.joueurs[joueur].nom + verbe + etat.objets[action.objet].carte->nomAffiche() + ".");
+        const int cause = journal.noter("engager", {{"joueur", joueur}, {"objet", action.objet}, {"engage", engage ? 1 : 0}}, etat.joueurs[joueur].nom + verbe + etat.objets[action.objet].carte->nomAffiche() + ".");
+
+        const std::vector<Mana> possibles = etat.objets[action.objet].carte->manaProductible();
+        if (engage && etat.objets[action.objet].carte->estTerrain() && !possibles.empty())
+        {
+            const Mana mana = action.mana == Mana::Nombre ? possibles[0] : action.mana;
+            etat.ajouterMana(joueur, mana, 1);
+            journal.noter("produire_mana", {{"joueur", joueur}, {"objet", action.objet}, {"mana", static_cast<int>(mana)}},
+                          etat.joueurs[joueur].nom + " ajoute {" + symboleMana(mana) + "} à sa réserve.", cause);
+        }
         return "";
+    }
+
+    static void viderReserves(Etat &etat, Journal &journal, int cause)
+    {
+        for (JoueurId id = 0; id < etat.nbJoueurs(); ++id)
+        {
+            const int perdu = etat.viderReserve(id);
+            if (perdu > 0)
+            {
+                journal.noter("vider_reserve", {{"joueur", id}, {"mana", perdu}},
+                              "La réserve de " + etat.joueurs[id].nom + " se vide (" + std::to_string(perdu) + " mana perdu).", cause);
+            }
+        }
     }
 
     static std::string executerChangerVie(Etat &etat, Journal &journal, const Action &action)
@@ -81,6 +103,7 @@ namespace magic
         const int fin = journal.noter("fin_du_tour", {{"joueur", joueur}, {"tour", etat.tour}, {"joueurActif", etat.joueurActif}},
                                       "Fin du tour de " + sortant + ". Tour " + std::to_string(etat.tour) + " : " +
                                           etat.joueurs[etat.joueurActif].nom + " joue.");
+        viderReserves(etat, journal, fin);
         const JoueurId suivant = etat.joueurActif;
         const int degagees = etat.degagerTout(suivant);
         if (degagees > 0)
@@ -111,8 +134,9 @@ namespace magic
         case Phase::Fin:
             return "Cette phase ne se termine pas par cette action.";
         }
-        journal.noter("fin_de_phase", {{"joueur", joueur}, {"depuis", static_cast<int>(avant)}, {"vers", static_cast<int>(etat.phase)}},
+        const int fin = journal.noter("fin_de_phase", {{"joueur", joueur}, {"depuis", static_cast<int>(avant)}, {"vers", static_cast<int>(etat.phase)}},
                       etat.joueurs[joueur].nom + " passe de la phase " + nomPhase(avant) + " à la phase " + nomPhase(etat.phase) + ".");
+        viderReserves(etat, journal, fin);
         return "";
     }
 

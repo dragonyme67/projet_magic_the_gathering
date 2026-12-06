@@ -26,3 +26,27 @@ int terrains_joues(const magic::Etat& etat, int joueur) {
     if (!etat.joueurValide(joueur)) return 0;
     return etat.joueurs[joueur].terrainsJoues;
 }
+
+bool sur_le_champ(const magic::Etat& etat, int joueur, int objet) {
+    if (!etat.joueurValide(joueur) || !etat.objetValide(objet)) return false;
+    const magic::Objet& carte = etat.objets[objet];
+    return carte.zone == magic::Zone::ChampDeBataille && carte.proprietaire == joueur;
+}
+
+bool deja_engage(const magic::Etat& etat, int objet) {
+    return etat.objetValide(objet) && etat.objets[objet].engage;
+}
+
+int nb_couleurs_mana(const magic::Etat& etat, int objet) {
+    if (!etat.objetValide(objet)) return 0;
+    return etat.objets[objet].carte->manaProductible().size();
+}
+
+bool produit_mana(const magic::Etat& etat, int objet, int mana) {
+    if (!etat.objetValide(objet)) return false;
+    const std::vector<magic::Mana> possibles = etat.objets[objet].carte->manaProductible();
+    for (magic::Mana m : possibles) {
+        if (static_cast<int>(m) == mana) return true;
+    }
+    return false;
+}

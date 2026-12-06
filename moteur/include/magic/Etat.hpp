@@ -33,6 +33,7 @@ struct Joueur {
     std::string nom;
     int vie = 20;
     int terrainsJoues = 0;
+    std::vector<int> reserve = std::vector<int>(kNbMana, 0);  // indexée par Mana
     std::array<std::vector<ObjetId>, kNbZones> zones;
 
     std::vector<ObjetId>& zone(Zone z) { return zones[static_cast<int>(z)]; }
@@ -63,6 +64,9 @@ struct Etat {
     void changerVie(JoueurId joueur, int delta);
     void finDuTour();
     int degagerTout(JoueurId joueur);
+    void ajouterMana(JoueurId joueur, Mana mana, int quantite);
+    // mana perdu
+    int viderReserve(JoueurId joueur);
 };
 
 }

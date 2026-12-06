@@ -98,11 +98,15 @@ void JeuController::engager(
 ) {
     int joueur = 0;
     int objet = 0;
-    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet)) {
-        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>}"));
+    std::string symbole;
+    magic::Mana mana = magic::Mana::Nombre;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet) ||
+        (lireTexte(req, "mana", symbole) && !magic::manaDepuisSymbole(symbole, mana))) {
+        callback(erreur(drogon::k400BadRequest,
+                        "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, \"mana\": \"W|U|B|R|G|C\" (facultatif)}"));
         return;
     }
-    callback(appliquer(joueur, magic::Action::engager(objet)));
+    callback(appliquer(joueur, magic::Action::engager(objet, mana)));
 }
 
 void JeuController::degager(

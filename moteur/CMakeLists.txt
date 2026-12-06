@@ -18,6 +18,7 @@ add_custom_command(
 # Le moteur : règles de jeu et arbitre
 add_library(magic_core STATIC
     src/ArbitreChr.cpp
+    src/Carte.cpp
     src/Etat.cpp
     src/Executeur.cpp
     src/Game.cpp

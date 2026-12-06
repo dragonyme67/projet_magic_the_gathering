@@ -77,6 +77,9 @@ static Json::Value partieJson(const magic::Game& jeu) {
         j["nom"] = joueur.nom;
         j["vie"] = joueur.vie;
         j["terrainsJoues"] = joueur.terrainsJoues;
+        Json::Value reserve(Json::objectValue);
+        for (int i = 0; i < magic::kNbMana; ++i) reserve[magic::symboleMana(static_cast<magic::Mana>(i))] = joueur.reserve[i];
+        j["reserve"] = reserve;
         j["bibliotheque"] = static_cast<int>(joueur.zone(magic::Zone::Bibliotheque).size());
         for (const ZoneNommee& nommee : kZones) {
             if (nommee.zone == magic::Zone::Bibliotheque) continue;

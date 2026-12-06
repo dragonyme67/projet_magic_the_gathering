@@ -5,6 +5,13 @@
 
 namespace magic {
 
+enum class Mana { Blanc, Bleu, Noir, Rouge, Vert, Incolore, Nombre };
+constexpr int kNbMana = static_cast<int>(Mana::Nombre);
+// "W", "U", "B", "R", "G", "C"
+const char* symboleMana(Mana mana);
+// false si le symbole est inconnu
+bool manaDepuisSymbole(const std::string& symbole, Mana& mana);
+
 // Données imprimées, immuables. *Imprime(e) = français, le reste = anglais (oracle)
 struct Carte {
     std::string id;  // colonne id de la table Cartes
@@ -22,6 +29,8 @@ struct Carte {
     std::string image;  // image_png
 
     bool estTerrain() const { return ligneType.find("Land") != std::string::npos; }
+    // couleurs que produit « {T}: Add ... » (vide si la carte n'en produit pas)
+    std::vector<Mana> manaProductible() const;
     bool estCreature() const { return ligneType.find("Creature") != std::string::npos; }
 
     const std::string& nomAffiche() const { return nomImprime.empty() ? nom : nomImprime; }

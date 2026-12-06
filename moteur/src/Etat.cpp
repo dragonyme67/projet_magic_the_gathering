@@ -99,5 +99,18 @@ int Etat::degagerTout(JoueurId joueur) {
     return degagees;
 }
 
+void Etat::ajouterMana(JoueurId joueur, Mana mana, int quantite) {
+    joueurs.at(joueur).reserve.at(static_cast<int>(mana)) += quantite;
+}
+
+int Etat::viderReserve(JoueurId joueur) {
+    int perdu = 0;
+    for (int& quantite : joueurs.at(joueur).reserve) {
+        perdu += quantite;
+        quantite = 0;
+    }
+    return perdu;
+}
+
 
 }

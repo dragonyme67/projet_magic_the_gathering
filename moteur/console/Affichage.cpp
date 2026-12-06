@@ -23,6 +23,12 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
            << joueur.zone(Zone::Bibliotheque).size() << " · cimetière " << joueur.zone(Zone::Cimetiere).size()
            << " · exil " << joueur.zone(Zone::Exil).size() << '\n';
 
+    std::string reserve;
+    for (int i = 0; i < kNbMana; ++i) {
+        if (joueur.reserve[i] > 0) reserve += " " + std::to_string(joueur.reserve[i]) + "{" + symboleMana(static_cast<Mana>(i)) + "}";
+    }
+    if (!reserve.empty()) sortie << "     réserve de mana :" << reserve << '\n';
+
     const std::vector<ObjetId>& champ = joueur.zone(Zone::ChampDeBataille);
     sortie << "     champ de bataille (" << champ.size() << ")\n";
     for (ObjetId o : champ) sortie << "       " << etiquette(etat.objets[o], false) << '\n';
@@ -68,7 +74,7 @@ void afficherAide(std::ostream& sortie) {
               "  piocher                    (p)  pioche une carte\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
               "  deplacer <id> <zone>       (d)  zone : bibliotheque, main, champ, cimetiere, exil\n"
-              "  engager <id>               (e)  engage une carte\n"
+              "  engager <id> [mana]        (e)  engage une carte ; un terrain ajoute son mana (W U B R G C si plusieurs choix)\n"
               "  degager <id>               (g)  dégage une carte\n"
               "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
               "  phase                      (n)  termine la phase en cours\n"
@@ -79,5 +85,5 @@ void afficherAide(std::ostream& sortie) {
               "  etat                            réaffiche la partie\n"
               "  aide                       (?)  cette aide\n"
               "  quitter                    (q)  quitte la partie\n"
-              "Aucune règle n'est appliquée : tout est permis.\n";
+              "Les règles de l'arbitre s'appliquent ; ce qu'elles ne couvrent pas encore est permis.\n";
 }

@@ -140,11 +140,20 @@ void Console::deplacer(const std::vector<std::string>& args) {
 }
 
 void Console::engager(const std::vector<std::string>& args, bool engage) {
-    if (!argumentsSuffisants(args, 1, "engager <id>  |  degager <id>")) return;
+    if (!argumentsSuffisants(args, 1, "engager <id> [mana]  |  degager <id>")) return;
 
     ObjetId id = kAucunObjet;
     if (!lireObjet(args[0], id)) return;
-    if (engage) appliquer(Action::engager(id));
+    Mana mana = Mana::Nombre;
+    if (engage && args.size() > 1) {
+        std::string symbole = args[1];
+        for (char& c : symbole) c = std::toupper(static_cast<unsigned char>(c));
+        if (!manaDepuisSymbole(symbole, mana)) {
+            std::cout << "Mana inconnu : " << args[1] << " (W, U, B, R, G, C)\n";
+            return;
+        }
+    }
+    if (engage) appliquer(Action::engager(id, mana));
     else appliquer(Action::degager(id));
 }
 

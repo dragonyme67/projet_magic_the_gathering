@@ -3,11 +3,15 @@
 #include "Tools.hpp"
 
 <CHR name="ARBITRE" parameters="const magic::Etat& etat, Verdict& verdict">
-    <chr_constraint> demande(+int, +int, +int)
-    pas_son_tour @ demande(J, _, _) <=> J != etat.joueurAttendu | refuser(verdict, "pas_son_tour");;
-    pioche_manuelle @ demande(_, T, _) <=> T == kActionPiocher | refuser(verdict, "pioche_manuelle");;
-    terrain_hors_phase @ demande(_, T, _) <=> T == kActionJouerTerrain && !phase_principale(etat) | refuser(verdict, "terrain_hors_phase");;
-    terrain_pas_en_main @ demande(J, T, O) <=> T == kActionJouerTerrain && !dans_la_main(etat, J, O) | refuser(verdict, "terrain_pas_en_main");;
-    terrain_pas_un_terrain @ demande(_, T, O) <=> T == kActionJouerTerrain && !est_un_terrain(etat, O) | refuser(verdict, "terrain_pas_un_terrain");;
-    terrain_deja_joue @ demande(J, T, _) <=> T == kActionJouerTerrain && terrains_joues(etat, J) >= 1 | refuser(verdict, "terrain_deja_joue");;
+    <chr_constraint> demande(+int, +int, +int, +int)
+    pas_son_tour @ demande(J, _, _, _) <=> J != etat.joueurAttendu | refuser(verdict, "pas_son_tour");;
+    pioche_manuelle @ demande(_, T, _, _) <=> T == kActionPiocher | refuser(verdict, "pioche_manuelle");;
+    terrain_hors_phase @ demande(_, T, _, _) <=> T == kActionJouerTerrain && !phase_principale(etat) | refuser(verdict, "terrain_hors_phase");;
+    terrain_pas_en_main @ demande(J, T, O, _) <=> T == kActionJouerTerrain && !dans_la_main(etat, J, O) | refuser(verdict, "terrain_pas_en_main");;
+    terrain_pas_un_terrain @ demande(_, T, O, _) <=> T == kActionJouerTerrain && !est_un_terrain(etat, O) | refuser(verdict, "terrain_pas_un_terrain");;
+    terrain_deja_joue @ demande(J, T, _, _) <=> T == kActionJouerTerrain && terrains_joues(etat, J) >= 1 | refuser(verdict, "terrain_deja_joue");;
+    terrain_pas_en_jeu @ demande(J, T, O, _) <=> T == kActionEngager && est_un_terrain(etat, O) && !sur_le_champ(etat, J, O) | refuser(verdict, "terrain_pas_en_jeu");;
+    terrain_deja_engage @ demande(_, T, O, _) <=> T == kActionEngager && est_un_terrain(etat, O) && deja_engage(etat, O) | refuser(verdict, "terrain_deja_engage");;
+    mana_a_choisir @ demande(_, T, O, M) <=> T == kActionEngager && est_un_terrain(etat, O) && nb_couleurs_mana(etat, O) > 1 && M == kManaAucun | refuser(verdict, "mana_a_choisir");;
+    mana_impossible @ demande(_, T, O, M) <=> T == kActionEngager && est_un_terrain(etat, O) && M != kManaAucun && !produit_mana(etat, O, M) | refuser(verdict, "mana_impossible");;
 </CHR>
