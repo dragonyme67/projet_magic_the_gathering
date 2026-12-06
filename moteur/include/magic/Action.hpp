@@ -8,7 +8,7 @@ namespace magic {
 
 
 // Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats };
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
 // ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
@@ -118,6 +118,11 @@ struct Action {
         a.type = TypeAction::RepartirDegats;
         a.objet = attaquant;
         a.choix = quantites;
+        return a;
+    }
+    static Action abandonner() {
+        Action a;
+        a.type = TypeAction::Abandonner;
         return a;
     }
     static Action surveiller(int nombre) {

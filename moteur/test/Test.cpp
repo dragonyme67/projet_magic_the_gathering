@@ -43,6 +43,13 @@ magic::Resultat avancerEtape(magic::Partie& partie) {
     const magic::Etape depart = partie.etat().etape;
     const int tour = partie.etat().tour;
     for (int i = 0; i < 4 && partie.etat().etape == depart && partie.etat().tour == tour; ++i) {
+        if (partie.etat().choix.actif) {
+            // défausse demandée au nettoyage : les premières cartes proposées
+            const magic::ChoixEnAttente& choix = partie.etat().choix;
+            std::vector<int> reponse(choix.options.begin(), choix.options.begin() + choix.min);
+            partie.appliquer(choix.joueur, magic::Action::choisir(reponse));
+            continue;
+        }
         magic::Resultat passe = partie.appliquer(partie.etat().joueurAttendu, magic::Action::passerPriorite());
         total.accepte = passe.accepte;
         for (const magic::Evenement& e : passe.evenements) total.evenements.push_back(e);

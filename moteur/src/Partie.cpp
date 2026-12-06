@@ -53,6 +53,8 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
         resultat.regle = verdict.regle;
         resultat.parametres = verdict.parametres;
         resultat.refus = journal_.evenements[id].texte;
+        resultat.partieTerminee = etat_.partieTerminee;
+        resultat.vainqueur = etat_.vainqueur;
         resultat.evenements.push_back(journal_.evenements[id]);
         return resultat;
     }
@@ -61,6 +63,8 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     stabiliser(fx, debut);
 
     resultat.accepte = true;
+    resultat.partieTerminee = etat_.partieTerminee;
+    resultat.vainqueur = etat_.vainqueur;
     const int fin = journal_.evenements.size();
     for (int i = debut; i < fin; ++i) {
         resultat.evenements.push_back(journal_.evenements.at(i));

@@ -136,7 +136,7 @@ static void testBlocage() {
     verifier(partie.etat().objets[ours].degats == 2 && partie.etat().objets[loup].degats == 2, "chacun reçoit 2 dégâts");
     verifier(partie.etat().joueurs[1].vie == 20, "Bob ne perd pas de vie");
     verifier(partie.etat().objets[ours].sourcesDeDegats.size() == 1 && partie.etat().objets[ours].sourcesDeDegats[0] == loup, "la source du dégât est notée");
-    verifier(partie.etat().objets[ours].zone == magic::Zone::ChampDeBataille, "pas encore de mort (étape 11)");
+    verifier(partie.etat().objets[ours].zone == magic::Zone::Cimetiere && partie.etat().objets[loup].zone == magic::Zone::Cimetiere, "les deux créatures meurent");
 }
 
 static void testBloqueursAucun() {

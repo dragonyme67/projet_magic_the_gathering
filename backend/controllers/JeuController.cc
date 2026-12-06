@@ -238,6 +238,18 @@ static bool lireLiens(const drogon::HttpRequestPtr& req, std::vector<magic::Lien
     return true;
 }
 
+void JeuController::abandonner(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    if (!lireEntier(req, "joueur", joueur)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::abandonner()));
+}
+
 void JeuController::declarerAttaquants(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback

@@ -23,7 +23,7 @@ enum class Etape {
     Principale2,
     Fin, Nettoyage
 };
-enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Pile, Nombre };
+enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Pile, Disparu, Nombre };
 constexpr int kNbZones = static_cast<int>(Zone::Nombre);
 const char* nomZone(Zone zone);
 const char* nomPhase(Phase phase);
@@ -62,7 +62,7 @@ struct Cible {
     }
 };
 
-enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre };
+enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende };
 
 // Décision d'un joueur sans laquelle la partie ne peut pas continuer ; `options` = identifiants permis
 struct ChoixEnAttente {
@@ -103,8 +103,12 @@ struct Combat {
 // décision attendue du joueur actif (attaquants) ou du défenseur (bloqueurs)
 enum class Declaration { Aucune, Attaquants, Bloqueurs };
 
+enum class StatutJoueur { EnJeu, Perdu };
+
 struct Joueur {
     std::string nom;
+    StatutJoueur statut = StatutJoueur::EnJeu;
+    bool aPiocheAVide = false;  // a pioché dans une bibliothèque vide depuis la dernière vérification
     int vie = 20;
     int terrainsJoues = 0;
     int energie = 0;
@@ -130,6 +134,8 @@ struct Etat {
     JoueurId joueurAvecPriorite = 0;
     int passesConsecutives = 0;
     JoueurId joueurAttendu = 0;
+    bool partieTerminee = false;
+    JoueurId vainqueur = -1;  // -1 : partie en cours ou nulle
     bool modeBac = false;  // actions de bac à sable autorisées
 
     Phase phase() const { return phaseDe(etape); }

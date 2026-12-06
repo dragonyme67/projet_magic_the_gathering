@@ -8,6 +8,10 @@ static magic::Carte creer(const std::string& nom, const std::string& type, const
     carte.ligneType = type;
     carte.coutMana = cout;
     carte.texteOracle = texte;
+    if (type.substr(0, 8) == "Creature") {
+        carte.force = "2";
+        carte.endurance = "2";
+    }
     return carte;
 }
 

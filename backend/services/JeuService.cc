@@ -107,6 +107,8 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["phase"] = clePhase(etat.phase());
     json["etape"] = cleEtape(etat.etape);
     json["modeBac"] = etat.modeBac;
+    json["partieTerminee"] = etat.partieTerminee;
+    json["vainqueur"] = etat.vainqueur;
     json["joueurAvecPriorite"] = etat.joueurAvecPriorite;
     json["passesConsecutives"] = etat.passesConsecutives;
     json["declaration"] = etat.declaration == magic::Declaration::Aucune ? "aucune" : (etat.declaration == magic::Declaration::Attaquants ? "attaquants" : "bloqueurs");
@@ -148,6 +150,7 @@ static Json::Value partieJson(const magic::Game& jeu) {
         j["vie"] = joueur.vie;
         j["terrainsJoues"] = joueur.terrainsJoues;
         j["energie"] = joueur.energie;
+        j["perdu"] = joueur.statut == magic::StatutJoueur::Perdu;
         Json::Value reserve(Json::objectValue);
         for (int i = 0; i < magic::kNbMana; ++i) reserve[magic::symboleMana(static_cast<magic::Mana>(i))] = joueur.reserve[i];
         j["reserve"] = reserve;
@@ -235,6 +238,8 @@ bool JeuService::appliquer(magic::JoueurId joueur, const magic::Action& action, 
     reponse.accepte = resultat.accepte;
     reponse.json = Json::Value();
     reponse.json["accepte"] = resultat.accepte;
+    reponse.json["partieTerminee"] = resultat.partieTerminee;
+    reponse.json["vainqueur"] = resultat.vainqueur;
     if (!resultat.accepte) {
         reponse.json["refus"] = resultat.refus;
         reponse.json["regle"] = resultat.regle;

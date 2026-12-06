@@ -12,7 +12,7 @@ static const char* const kRegles[] = {
     "objet_inconnu",
     "zone_inconnue",
     "action_debug",
-    "bibliotheque_vide",
+    "partie_terminee",
     "choix_en_attente",
     "aucun_choix",
     "pas_a_vous_de_choisir",
@@ -42,6 +42,15 @@ static const char* const kRegles[] = {
     "repartition_pietinement",
     "repartition_letal",
     "lien_de_vie",
+    "perte_vie",
+    "perte_pioche",
+    "mort_degats_letaux",
+    "mort_contact_mortel",
+    "mort_endurance_nulle",
+    "mort_loyaute_nulle",
+    "regle_des_legendes",
+    "victoire",
+    "partie_nulle",
     "pas_la_priorite",
     "terrain_hors_phase",
     "terrain_pile_non_vide",
@@ -236,11 +245,13 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
     if (utiliseUnObjet(type) && !etat.objetValide(action.objet)) return refuser("objet_inconnu");
     if (type == TypeAction::Deplacer && action.zone == Zone::Nombre) return refuser("zone_inconnue");
 
+    if (etat.partieTerminee) return refuser("partie_terminee");
+
     if (estActionDebug(type)) {
         if (!etat.modeBac) return refuser("action_debug");
-        if (type == TypeAction::Piocher && bibliotheque_vide(etat, joueur)) return refuser("bibliotheque_vide");
         return Verdict();
     }
+    if (type == TypeAction::Abandonner) return Verdict();
 
     if (type == TypeAction::Choisir) return verifierChoix(etat, joueur, action);
     if (etat.choix.actif) return refuser("choix_en_attente");
@@ -423,6 +434,11 @@ void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets
     } else if (evenement.type == "debut_etape") {
         const Etape etape = static_cast<Etape>(evenement.parametres.at("etape"));
         if (etape == Etape::DegatsInitiative || etape == Etape::Degats) degatsDeCombat(etat, etape, fx);
+    } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Legende)) {
+        const ObjetId gardee = etat.dernierChoix[0];
+        for (int copie : etat.choix.options) {
+            if (copie != gardee) fx.deplacer(etat.objets[copie].proprietaire, copie, Zone::Cimetiere, "regle_des_legendes");
+        }
     } else if (evenement.type == "degats") {
         const ObjetId source = evenement.parametres.at("objet");
         const int montant = evenement.parametres.at("montant");
@@ -430,6 +446,125 @@ void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets
             fx.changerVie(etat.objets[source].controleur, montant, "lien_de_vie", source);
         }
     }
+}
+
+}
+
+namespace magic {
+
+struct Sanction {
+    ObjetId objet = kAucunObjet;
+    std::string regle;
+    int cause = -1;
+};
+
+// dernier événement du type voulu dont le paramètre `cle` vaut `valeur` ; -1 s'il n'y en a pas
+static int dernierEvenement(const std::vector<Evenement>& journal, const std::string& type, const std::string& cle, int valeur) {
+    for (int i = static_cast<int>(journal.size()) - 1; i >= 0; --i) {
+        if (journal[i].type == type && journal[i].parametres.count(cle) > 0 && journal[i].parametres.at(cle) == valeur) return i;
+    }
+    return -1;
+}
+
+static bool aRecuUnContactMortel(const Etat& etat, ObjetId objet) {
+    for (ObjetId source : etat.objets[objet].sourcesDeDegats) {
+        if (a_un_mot_cle(etat, source, "Deathtouch")) return true;
+    }
+    return false;
+}
+
+// permanents à mettre au cimetière à cause des actions basées sur l'état
+static void permanentsMorts(const Etat& etat, const std::vector<Evenement>& journal, std::vector<Sanction>& morts) {
+    for (const Objet& objet : etat.objets) {
+        if (objet.zone != Zone::ChampDeBataille) continue;
+        Sanction sanction;
+        sanction.objet = objet.id;
+        sanction.cause = dernierEvenement(journal, "degats", "cible", objet.id);
+
+        if (a_le_type(etat, objet.id, "Creature")) {
+            const int endurance = endurance_courante(etat, objet.id);
+            const bool indestructible = a_un_mot_cle(etat, objet.id, "Indestructible");
+            if (endurance <= 0) sanction.regle = "mort_endurance_nulle";
+            else if (!indestructible && objet.degats >= endurance) sanction.regle = "mort_degats_letaux";
+            else if (!indestructible && objet.degats > 0 && aRecuUnContactMortel(etat, objet.id)) sanction.regle = "mort_contact_mortel";
+        }
+        if (sanction.regle.empty() && objet.compteurs.count("loyaute") > 0 && objet.compteurs.at("loyaute") <= 0 && a_le_type(etat, objet.id, "Planeswalker")) {
+            sanction.regle = "mort_loyaute_nulle";
+        }
+        if (!sanction.regle.empty()) morts.push_back(sanction);
+    }
+}
+
+// deux légendes de même nom sous le même contrôle : le joueur en garde une (CR 704.5j)
+static bool demanderLaRegleDesLegendes(const Etat& etat, Effets& fx) {
+    for (const Objet& a : etat.objets) {
+        if (a.zone != Zone::ChampDeBataille || !a_le_type(etat, a.id, "Legendary")) continue;
+        std::vector<int> copies;
+        for (const Objet& b : etat.objets) {
+            if (b.zone == Zone::ChampDeBataille && b.controleur == a.controleur && b.carte->nom == a.carte->nom) copies.push_back(b.id);
+        }
+        if (copies.size() < 2) continue;
+        fx.demanderChoix(GenreChoix::Legende, a.controleur, copies, 1, 1, kAucunObjet);
+        return true;
+    }
+    return false;
+}
+
+bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
+    if (etat.partieTerminee || etat.choix.actif) return false;
+    const std::vector<Evenement>& journal = fx.journal.evenements;
+    bool change = false;
+
+    std::vector<JoueurId> perdants;
+    std::vector<std::string> motifs;
+    std::vector<int> causes;
+    for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
+        const Joueur& joueur = etat.joueurs[id];
+        if (joueur.statut != StatutJoueur::EnJeu) continue;
+        if (joueur.vie <= 0) {
+            perdants.push_back(id);
+            motifs.push_back("perte_vie");
+            const int degats = dernierEvenement(journal, "degats", "cible", id);
+            const int vie = dernierEvenement(journal, "changer_vie", "cible", id);
+            causes.push_back(degats > vie ? degats : vie);
+        } else if (joueur.aPiocheAVide) {
+            perdants.push_back(id);
+            motifs.push_back("perte_pioche");
+            causes.push_back(dernierEvenement(journal, "pioche_vide", "joueur", id));
+        }
+    }
+    const int nbPerdants = perdants.size();
+    for (int i = 0; i < nbPerdants; ++i) {
+        fx.cause = causes[i];
+        fx.perdre(perdants[i], motifs[i]);
+        change = true;
+    }
+
+    std::vector<Sanction> morts;
+    permanentsMorts(etat, journal, morts);
+    for (const Sanction& mort : morts) {
+        fx.cause = mort.cause;
+        fx.deplacer(etat.objets[mort.objet].proprietaire, mort.objet, Zone::Cimetiere, mort.regle);
+        change = true;
+    }
+    fx.cause = -1;
+    if (change) return true;
+
+    if (demanderLaRegleDesLegendes(etat, fx)) return true;
+
+    int restants = 0;
+    JoueurId dernier = -1;
+    for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
+        if (etat.joueurs[id].statut == StatutJoueur::EnJeu) {
+            ++restants;
+            dernier = id;
+        }
+    }
+    if (restants <= 1) {
+        fx.terminerPartie(restants == 1 ? dernier : -1);
+        return true;
+    }
+    return false;
 }
 
 }

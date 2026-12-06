@@ -32,7 +32,8 @@ static void testPiocherBac() {
     partie.appliquer(0, magic::Action::piocher());
     partie.appliquer(0, magic::Action::piocher());
     magic::Resultat vide = partie.appliquer(0, magic::Action::piocher());
-    verifier(!vide.accepte && vide.refus == "La bibliothèque est vide.", "bibliothèque vide refusée");
+    verifier(vide.accepte && vide.evenements[0].regle == "pioche_vide", "piocher dans une bibliothèque vide est noté");
+    verifier(partie.etat().partieTerminee && partie.etat().vainqueur == 1, "Alice perd la partie : Bob gagne");
 }
 
 static void testEngagerDegager() {

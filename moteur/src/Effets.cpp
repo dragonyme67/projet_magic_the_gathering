@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -35,7 +35,11 @@ int Effets::noter(const std::string& regle, const std::map<std::string, int>& pa
 
 ObjetId Effets::piocher(JoueurId joueur) {
     const ObjetId objet = etat.piocher(joueur);
-    if (objet == kAucunObjet) return kAucunObjet;
+    if (objet == kAucunObjet) {
+        etat.joueurs[joueur].aPiocheAVide = true;
+        noter("pioche_vide", {{"joueur", joueur}});
+        return kAucunObjet;
+    }
 
     noter("piocher", {{"joueur", joueur}, {"objet", objet}});
     return objet;
@@ -44,7 +48,7 @@ ObjetId Effets::piocher(JoueurId joueur) {
 int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle) {
     const Zone origine = etat.objets[objet].zone;
     etat.deplacer(objet, destination);
-    return noter("deplacer", regle, {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}}, "moteur");
+    return noter("deplacer", regle, {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}}, auteur);
 }
 
 int Effets::jouerTerrain(JoueurId joueur, ObjetId objet) {
@@ -177,6 +181,7 @@ int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<i
     if (genre == GenreChoix::OuiNon) regle = "choix_oui_non";
     if (genre == GenreChoix::Mode) regle = "choix_mode";
     if (genre == GenreChoix::Ordre) regle = "choix_ordre";
+    if (genre == GenreChoix::Legende) regle = "choix_legende";
 
     const int id = noter(regle, {{"joueur", joueur}, {"min", min}, {"max", max}, {"objet", source}});
     etat.choix.actif = true;
@@ -192,7 +197,7 @@ int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<i
 }
 
 int Effets::choixFait(const ChoixEnAttente& choix) {
-    return noter("choix_fait", {{"joueur", choix.joueur}, {"cartes", static_cast<int>(etat.dernierChoix.size())}});
+    return noter("choix_fait", {{"joueur", choix.joueur}, {"genre", static_cast<int>(choix.genre)}, {"cartes", static_cast<int>(etat.dernierChoix.size())}});
 }
 
 int Effets::surveiller(JoueurId joueur, int nombre) {
@@ -202,6 +207,19 @@ int Effets::surveiller(JoueurId joueur, int nombre) {
         options.push_back(bibliotheque[i]);
     }
     return demanderChoix(GenreChoix::Surveillance, joueur, options, 0, options.size(), kAucunObjet);
+}
+
+int Effets::perdre(JoueurId joueur, const std::string& regle) {
+    etat.joueurs[joueur].statut = StatutJoueur::Perdu;
+    etat.joueurs[joueur].aPiocheAVide = false;
+    return noter("perdre", regle, {{"joueur", joueur}, {"vie", etat.joueurs[joueur].vie}}, auteur);
+}
+
+int Effets::terminerPartie(JoueurId gagnant) {
+    etat.partieTerminee = true;
+    etat.vainqueur = gagnant;
+    if (gagnant < 0) return noter("fin_de_partie", "partie_nulle", std::map<std::string, int>(), auteur);
+    return noter("fin_de_partie", "victoire", {{"gagnant", gagnant}}, auteur);
 }
 
 int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {

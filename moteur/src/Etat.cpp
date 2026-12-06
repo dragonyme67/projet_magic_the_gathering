@@ -12,6 +12,7 @@ const char* nomZone(Zone zone) {
         case Zone::Cimetiere:       return "cimetière";
         case Zone::Exil:            return "exil";
         case Zone::Pile:            return "pile";
+        case Zone::Disparu:         return "hors du jeu";
         case Zone::Nombre:          break;
     }
     return "?";

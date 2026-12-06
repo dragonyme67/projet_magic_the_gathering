@@ -117,6 +117,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
     else if (commande == "lancer" || commande == "l") lancer(args);
+    else if (commande == "abandonner") appliquer(Action::abandonner());
     else if (commande == "attaquer" || commande == "a") attaquer(args);
     else if (commande == "bloquer" || commande == "b") bloquer(args);
     else if (commande == "repartir") repartir(args);
@@ -431,6 +432,7 @@ void Console::appliquer(const Action& action) {
         std::cout << "Refusé (" << resultat.regle << ") : " << resultat.refus << '\n';
         return;
     }
+    if (resultat.partieTerminee) std::cout << "  *** PARTIE TERMINÉE" << (resultat.vainqueur >= 0 ? " : " + jeu_.etat().joueurs[resultat.vainqueur].nom + " gagne" : " (nulle)") << " ***\n";
     afficherEtat(std::cout, jeu_.etat());
 }
 

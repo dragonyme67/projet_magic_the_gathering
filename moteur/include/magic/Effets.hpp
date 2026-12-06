@@ -61,6 +61,10 @@ public:
     int demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<int>& options, int min, int max, ObjetId source);
     int choixFait(const ChoixEnAttente& choix);
     int surveiller(JoueurId joueur, int nombre);
+    // `regle` : perte_vie, perte_pioche, abandon…
+    int perdre(JoueurId joueur, const std::string& regle);
+    // `gagnant` = -1 : partie nulle
+    int terminerPartie(JoueurId gagnant);
     int mettreAuFond(JoueurId joueur, ObjetId objet);
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);

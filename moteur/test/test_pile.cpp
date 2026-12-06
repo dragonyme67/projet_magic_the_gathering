@@ -5,6 +5,8 @@ static std::vector<magic::Deck> decksPourLaPile() {
     std::vector<magic::Deck> decks = creerDecks(10, "Creature — Bear");
     for (int i = 0; i < 10; ++i) {
         decks[0].cartes[i].ligneType = i < 5 ? "Basic Land — Plains" : "Instant";
+        decks[1].cartes[i].force = "2";
+        decks[1].cartes[i].endurance = "2";
     }
     return decks;
 }

@@ -20,6 +20,8 @@ struct Resultat {
     std::string regle;  // règle du refus
     std::map<std::string, int> parametres;
     std::vector<Evenement> evenements;
+    bool partieTerminee = false;
+    int vainqueur = -1;  // -1 : pas de vainqueur (partie en cours ou nulle)
 };
 
 class Partie {

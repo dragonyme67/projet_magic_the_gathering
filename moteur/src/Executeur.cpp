@@ -161,6 +161,7 @@ static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
         case GenreChoix::OuiNon:
         case GenreChoix::Mode:
         case GenreChoix::Ordre:
+        case GenreChoix::Legende:
             break;
     }
     if (!etat.choix.actif) etat.joueurAttendu = etat.joueurAvecPriorite;
@@ -224,6 +225,9 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::RepartirDegats:
             fx.repartirDegats(joueur, action.objet, action.choix);
+            break;
+        case TypeAction::Abandonner:
+            fx.perdre(joueur, "abandon");
             break;
         case TypeAction::Choisir:
             executerChoisir(fx, joueur, action);
