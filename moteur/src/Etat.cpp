@@ -83,6 +83,7 @@ ObjetId Etat::creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietai
     objet.id = nbObjets();
     objet.carte = std::move(carte);
     objet.proprietaire = proprietaire;
+    objet.controleur = proprietaire;
     objet.zone = zone;
     objets.push_back(objet);
 
@@ -106,6 +107,10 @@ void Etat::deplacer(ObjetId id, Zone destination) {
     proprietaire.zone(destination).push_back(id);
     objet.zone = destination;
     objet.engage = false;  // changer de zone dégage
+    if (destination == Zone::ChampDeBataille) {
+        objet.controleur = objet.proprietaire;
+        objet.entreEnJeuAuTour = tour;
+    }
 }
 
 ObjetId Etat::piocher(JoueurId joueur) {
@@ -148,6 +153,10 @@ int Etat::degagerTout(JoueurId joueur) {
 
 void Etat::ajouterMana(JoueurId joueur, Mana mana, int quantite) {
     joueurs.at(joueur).reserve.at(static_cast<int>(mana)) += quantite;
+}
+
+void Etat::retirerMana(JoueurId joueur, const std::vector<int>& depense) {
+    for (int i = 0; i < kNbMana; ++i) joueurs.at(joueur).reserve.at(i) -= depense.at(i);
 }
 
 int Etat::viderReserve(JoueurId joueur) {

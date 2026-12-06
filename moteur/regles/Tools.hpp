@@ -4,6 +4,7 @@
 
 #include "magic/Etat.hpp"
 #include "magic/Action.hpp"
+#include "magic/Cout.hpp"
 
 struct Verdict {
     std::string regle;
@@ -24,3 +25,12 @@ int nb_couleurs_mana(const magic::Etat& etat, int objet);
 bool produit_mana(const magic::Etat& etat, int objet, int mana);
 int terrains_joues(const magic::Etat& etat, int joueur);
 void refuser(Verdict& verdict, const std::string& regle);
+bool est_un_permanent_controle(const magic::Etat& etat, int joueur, int objet);
+bool a_le_mal_d_invocation(const magic::Etat& etat, int objet);
+bool a_le_type(const magic::Etat& etat, int objet, const std::string& type);
+bool a_un_mot_cle(const magic::Etat& etat, int objet, const std::string& mot);
+bool est_un_ephemere(const magic::Etat& etat, int objet);
+bool peut_etre_lance_maintenant(const magic::Etat& etat, int joueur, int objet);
+int nb_artefacts(const magic::Etat& etat, int joueur);
+// coût de la carte avec les réductions (Affinity) ; {X} reste à remplacer par la valeur choisie
+magic::Cout cout_effectif(const magic::Etat& etat, int joueur, int objet);

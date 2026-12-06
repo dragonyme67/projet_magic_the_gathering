@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -86,17 +86,38 @@ int Effets::passerPriorite(JoueurId joueur) {
     return noter("passer_priorite", {{"joueur", joueur}});
 }
 
-int Effets::empiler(JoueurId joueur, ObjetId objet) {
+int Effets::empiler(JoueurId joueur, ObjetId objet, int x) {
     ElementPile element;
     element.genre = GenreElement::Sort;
     element.source = objet;
     element.controleur = joueur;
     element.cause = cause;
+    element.x = x;
     etat.deplacer(objet, Zone::Pile);
     etat.pile.push_back(element);
     etat.passesConsecutives = 0;
     etat.donnerPriorite(joueur);
     return noter("empiler", {{"joueur", joueur}, {"objet", objet}});
+}
+
+int Effets::lancerSort(JoueurId joueur, ObjetId objet, int x) {
+    return noter("lancer_sort", {{"joueur", joueur}, {"objet", objet}, {"x", x}});
+}
+
+int Effets::payerMana(JoueurId joueur, ObjetId objet, const std::vector<int>& depense) {
+    etat.retirerMana(joueur, depense);
+    std::map<std::string, int> parametres = {{"joueur", joueur}, {"objet", objet}, {"total", 0}};
+    for (int i = 0; i < kNbMana; ++i) {
+        if (depense[i] == 0) continue;
+        parametres[symboleMana(static_cast<Mana>(i))] = depense[i];
+        parametres["total"] += depense[i];
+    }
+    return noter("payer_mana", parametres);
+}
+
+int Effets::payerEnergie(JoueurId joueur, ObjetId objet, int quantite) {
+    etat.joueurs[joueur].energie -= quantite;
+    return noter("payer_energie", {{"joueur", joueur}, {"objet", objet}, {"energie", quantite}, {"reste", etat.joueurs[joueur].energie}});
 }
 
 int Effets::resoudreSommet() {

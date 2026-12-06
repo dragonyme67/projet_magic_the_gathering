@@ -1,15 +1,17 @@
 #pragma once
 
+#include <vector>
+
 #include "magic/Etat.hpp"
 
 namespace magic {
 
 
 // Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour et Empiler sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler };
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
-// ActiverCapaciteMana (objet, mana) · Empiler (objet)
+// ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement)
 struct Action {
     TypeAction type = TypeAction::Piocher;
     ObjetId objet = kAucunObjet;
@@ -17,6 +19,8 @@ struct Action {
     JoueurId cible = 0;
     int delta = 0;
     Mana mana = Mana::Nombre;  // couleur choisie (Nombre = pas de choix)
+    int x = 0;                 // valeur de {X}
+    std::vector<int> paiement;  // mana dépensé par couleur ; vide = appariement automatique
 
     static Action piocher() {
         Action a;
@@ -70,6 +74,13 @@ struct Action {
     static Action passerPriorite() {
         Action a;
         a.type = TypeAction::PasserPriorite;
+        return a;
+    }
+    static Action lancerSort(ObjetId objet, int x = 0) {
+        Action a;
+        a.type = TypeAction::LancerSort;
+        a.objet = objet;
+        a.x = x;
         return a;
     }
     static Action empiler(ObjetId objet) {

@@ -34,8 +34,10 @@ struct Objet {
     ObjetId id = 0;
     std::shared_ptr<const Carte> carte;
     JoueurId proprietaire = 0;
+    JoueurId controleur = 0;
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
+    int entreEnJeuAuTour = 0;  // tour où il est arrivé sur le champ de bataille
 };
 
 enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
@@ -46,6 +48,7 @@ struct ElementPile {
     ObjetId source = kAucunObjet;
     JoueurId controleur = 0;
     int cause = -1;  // événement qui l'a mis sur la pile
+    int x = 0;       // valeur choisie pour {X}
 };
 
 struct Combat {
@@ -56,6 +59,7 @@ struct Joueur {
     std::string nom;
     int vie = 20;
     int terrainsJoues = 0;
+    int energie = 0;
     std::vector<int> reserve = std::vector<int>(kNbMana, 0);  // indexée par Mana
     std::array<std::vector<ObjetId>, kNbZones> zones;
 
@@ -97,6 +101,8 @@ struct Etat {
     void finDuTour();
     int degagerTout(JoueurId joueur);
     void ajouterMana(JoueurId joueur, Mana mana, int quantite);
+    // `depense` indexée par Mana
+    void retirerMana(JoueurId joueur, const std::vector<int>& depense);
     // mana perdu
     int viderReserve(JoueurId joueur);
 };

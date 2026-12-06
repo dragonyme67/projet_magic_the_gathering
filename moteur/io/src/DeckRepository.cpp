@@ -5,6 +5,7 @@
 
 #include <fstream>
 #include <memory>
+#include <sstream>
 #include <stdexcept>
 #include <unordered_map>
 #include <utility>
@@ -35,6 +36,18 @@ bool identifiantValide(const std::string& id) {
         if (!ok) return false;
     }
     return true;
+}
+
+// colonne mots_cles : tableau JSON de textes
+std::vector<std::string> lireMotsCles(const std::string& json) {
+    std::vector<std::string> mots;
+    Json::Value tableau;
+    std::istringstream flux(json);
+    if (!Json::parseFromStream(Json::CharReaderBuilder(), flux, &tableau, nullptr) || !tableau.isArray()) return mots;
+    for (const Json::Value& mot : tableau) {
+        if (mot.isString()) mots.push_back(mot.asString());
+    }
+    return mots;
 }
 
 std::vector<Ligne> lireLignes(const std::string& fichier, const std::string& id) {
@@ -78,7 +91,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
 
     std::string sql =
         "SELECT id, oracle_id, nom, nom_imprime, cout_mana, ligne_type, ligne_type_imprimee,"
-        " texte_oracle, texte_imprime, force, endurance, image_png FROM Cartes WHERE id IN (";
+        " texte_oracle, texte_imprime, force, endurance, image_png, mots_cles FROM Cartes WHERE id IN (";
     for (size_t i = 0; i < lignes.size(); ++i) sql += (i == 0 ? "?" : ",?");
     sql += ")";
 
@@ -108,6 +121,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
         carte.force = colonne(requete.get(), 9);
         carte.endurance = colonne(requete.get(), 10);
         carte.image = colonne(requete.get(), 11);
+        carte.motsCles = lireMotsCles(colonne(requete.get(), 12));
         parId[carte.id] = carte;
     }
     if (etat != SQLITE_DONE) {

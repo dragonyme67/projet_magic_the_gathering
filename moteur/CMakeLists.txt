@@ -20,6 +20,7 @@ add_library(magic_core STATIC
     src/ArbitreBasique.cpp
     src/ArbitreChr.cpp
     src/Carte.cpp
+    src/Cout.cpp
     src/Effets.cpp
     src/Etat.cpp
     src/Executeur.cpp
@@ -52,7 +53,7 @@ enable_testing()
 add_library(test_outils STATIC test/Test.cpp)
 target_link_libraries(test_outils PUBLIC magic_core)
 
-foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile)
+foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts)
     add_executable(test_${domaine} test/test_${domaine}.cpp)
     target_link_libraries(test_${domaine} PRIVATE test_outils)
     target_compile_definitions(test_${domaine} PRIVATE RACINE_MOTEUR="${CMAKE_CURRENT_SOURCE_DIR}")

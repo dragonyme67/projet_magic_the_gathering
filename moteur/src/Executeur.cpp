@@ -1,5 +1,7 @@
 #include "magic/Executeur.hpp"
 
+#include "Tools.hpp"
+
 namespace magic {
 
 static const int kTailleDeMain = 7;
@@ -94,6 +96,22 @@ static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& acti
     fx.produireMana(joueur, action.objet, mana);
 }
 
+// la carte va sur la pile, puis le coût est payé (CR 601.2)
+static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action) {
+    const int lancer = fx.lancerSort(joueur, action.objet, action.x);
+    fx.cause = lancer;
+    fx.empiler(joueur, action.objet, action.x);
+
+    const Cout cout = cout_effectif(fx.etat, joueur, action.objet);
+    std::vector<int> depense = action.paiement;
+    if (depense.empty()) {
+        int manque = 0;
+        payerCout(fx.etat.joueurs[joueur].reserve, cout, action.x, depense, manque);
+    }
+    if (cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
+    if (cout.energie > 0) fx.payerEnergie(joueur, action.objet, cout.energie);
+}
+
 void commencerPartie(Effets& fx) {
     fx.etat.etape = Etape::Degagement;
     entrerEtape(fx, Etape::Degagement, -1);
@@ -127,6 +145,9 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::PasserPriorite:
             executerPasserPriorite(fx, joueur);
+            break;
+        case TypeAction::LancerSort:
+            executerLancerSort(fx, joueur, action);
             break;
         case TypeAction::Empiler:
             fx.empiler(joueur, action.objet);

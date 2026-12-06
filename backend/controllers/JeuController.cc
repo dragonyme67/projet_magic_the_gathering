@@ -224,6 +224,33 @@ void JeuController::passerPriorite(
     callback(appliquer(joueur, magic::Action::passerPriorite()));
 }
 
+void JeuController::lancerSort(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet)) {
+        callback(erreur(drogon::k400BadRequest,
+                        "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, \"x\": <entier> (facultatif), "
+                        "\"paiement\": {\"R\": <entier>, ...} (facultatif)}"));
+        return;
+    }
+    magic::Action action = magic::Action::lancerSort(objet);
+    lireEntier(req, "x", action.x);
+
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    const Json::Value& paiement = (*corps)["paiement"];
+    if (paiement.isObject()) {
+        action.paiement = std::vector<int>(magic::kNbMana, 0);
+        for (int i = 0; i < magic::kNbMana; ++i) {
+            const Json::Value& quantite = paiement[magic::symboleMana(static_cast<magic::Mana>(i))];
+            if (quantite.isInt()) action.paiement[i] = quantite.asInt();
+        }
+    }
+    callback(appliquer(joueur, action));
+}
+
 void JeuController::empiler(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback

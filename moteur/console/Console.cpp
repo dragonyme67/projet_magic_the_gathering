@@ -116,6 +116,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "vie") vie(args);
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
+    else if (commande == "lancer" || commande == "l") lancer(args);
     else if (commande == "empiler") empiler(args);
     else if (commande == "carte" || commande == "c") carte(args);
     else if (commande == "voir" || commande == "v") voir(args);
@@ -152,6 +153,19 @@ void Console::engager(const std::vector<std::string>& args, bool engage) {
     if (!lireObjet(args[0], id)) return;
     if (engage) appliquer(Action::engager(id));
     else appliquer(Action::degager(id));
+}
+
+void Console::lancer(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "lancer <id> [x]")) return;
+
+    ObjetId id = kAucunObjet;
+    if (!lireObjet(args[0], id)) return;
+    int x = 0;
+    if (args.size() > 1 && !lireEntier(args[1], x)) {
+        std::cout << "Valeur de X invalide : " << args[1] << '\n';
+        return;
+    }
+    appliquer(Action::lancerSort(id, x));
 }
 
 void Console::empiler(const std::vector<std::string>& args) {

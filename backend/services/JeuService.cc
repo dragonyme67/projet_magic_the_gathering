@@ -112,6 +112,7 @@ static Json::Value partieJson(const magic::Game& jeu) {
         j["nom"] = joueur.nom;
         j["vie"] = joueur.vie;
         j["terrainsJoues"] = joueur.terrainsJoues;
+        j["energie"] = joueur.energie;
         Json::Value reserve(Json::objectValue);
         for (int i = 0; i < magic::kNbMana; ++i) reserve[magic::symboleMana(static_cast<magic::Mana>(i))] = joueur.reserve[i];
         j["reserve"] = reserve;

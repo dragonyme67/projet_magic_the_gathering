@@ -28,6 +28,7 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
         if (joueur.reserve[i] > 0) reserve += " " + std::to_string(joueur.reserve[i]) + "{" + symboleMana(static_cast<Mana>(i)) + "}";
     }
     if (!reserve.empty()) sortie << "     réserve de mana :" << reserve << '\n';
+    if (joueur.energie > 0) sortie << "     énergie : " << joueur.energie << '\n';
 
     const std::vector<ObjetId>& champ = joueur.zone(Zone::ChampDeBataille);
     sortie << "     champ de bataille (" << champ.size() << ")\n";
@@ -77,6 +78,7 @@ void afficherCarte(std::ostream& sortie, const Objet& objet) {
 void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
+              "  lancer <id> [x]            (l)  lance un sort de la main ; le mana de la réserve est dépensé tout seul\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
               "  passer                     (n)  passe la priorité (deux passes de suite : on résout la pile ou on change d'étape)\n"
               "  carte <id>                 (c)  détail d'une carte\n"
