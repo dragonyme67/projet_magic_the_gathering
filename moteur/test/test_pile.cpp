@@ -70,7 +70,7 @@ static void testPileEtResolution() {
     magic::Resultat resolution = partie.appliquer(0, magic::Action::passerPriorite());
     verifier(partie.etat().pile.size() == 1, "deux passes : le sommet se résout");
     verifier(resolution.evenements.size() == 3 && resolution.evenements[1].regle == "resolution", "événement resolution");
-    verifier(resolution.evenements[1].cause == resolution.evenements[0].id, "la résolution a pour cause la dernière passe");
+    verifier(resolution.evenements[1].cause == -1, "un sort empilé sans cause (bac) se résout sans cause");
     verifier(resolution.evenements[2].regle == "deplacer" && resolution.evenements[2].cause == resolution.evenements[1].id, "le déplacement a pour cause la résolution");
     verifier(partie.etat().objets[ours].zone == magic::Zone::ChampDeBataille, "la créature entre sur le champ de bataille");
     verifier(partie.etat().joueurAttendu == 0 && partie.etat().etape == magic::Etape::Entretien, "le joueur actif reçoit la priorité, même étape");

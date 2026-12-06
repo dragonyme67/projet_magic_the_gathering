@@ -62,6 +62,53 @@ struct Cible {
     }
 };
 
+// Modification de caractéristiques qui dure (« jusqu'à la fin du tour », « tant que la source est en jeu »)
+enum class PorteeEffet { Objet, AutresCreaturesDuControleur, ToutesLesCreatures };
+enum class DureeEffet { FinDuTour, TantQueSource, Permanent };
+enum class GenreEffet { Statistiques, MotCle, Type };
+
+struct EffetContinu {
+    int id = 0;
+    ObjetId source = kAucunObjet;
+    ObjetId cible = kAucunObjet;  // portée Objet
+    PorteeEffet portee = PorteeEffet::Objet;
+    DureeEffet duree = DureeEffet::FinDuTour;
+    GenreEffet genre = GenreEffet::Statistiques;
+    int force = 0;
+    int endurance = 0;
+    std::string valeur;  // mot-clé ou type ajouté
+    int horodatage = 0;
+};
+
+// Capacité déclenchée qui attend d'être mise sur la pile
+struct Declencheur {
+    ObjetId source = kAucunObjet;
+    int capacite = 0;  // rang dans lireCapacites
+    JoueurId controleur = 0;
+    int cause = -1;
+};
+
+enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
+
+// Sort (source = la carte) ou capacité (source = le permanent qui la porte)
+struct ElementPile {
+    GenreElement genre = GenreElement::Sort;
+    ObjetId source = kAucunObjet;
+    JoueurId controleur = 0;
+    int cause = -1;  // événement qui l'a mis sur la pile
+    int capacite = -1;  // capacité (rang dans lireCapacites) ; -1 pour un sort
+    int x = 0;       // valeur choisie pour {X}
+    int mode = 0;
+    std::vector<Cible> cibles;
+};
+
+struct Attaque {
+    ObjetId attaquant = kAucunObjet;
+    Cible cible;  // joueur ou planeswalker attaqué
+    std::vector<ObjetId> bloqueurs;  // dans l'ordre de déclaration
+    std::vector<int> repartition;    // dégâts voulus : un nombre par bloqueur puis le surplus piétiné ; vide = automatique
+};
+
 enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende };
 
 // Décision d'un joueur sans laquelle la partie ne peut pas continuer ; `options` = identifiants permis
@@ -74,26 +121,7 @@ struct ChoixEnAttente {
     int max = 0;
     ObjetId source = kAucunObjet;
     int cause = -1;  // événement qui a demandé le choix
-};
-
-enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
-
-// Sort (source = la carte) ou capacité (source = le permanent qui la porte)
-struct ElementPile {
-    GenreElement genre = GenreElement::Sort;
-    ObjetId source = kAucunObjet;
-    JoueurId controleur = 0;
-    int cause = -1;  // événement qui l'a mis sur la pile
-    int x = 0;       // valeur choisie pour {X}
-    int mode = 0;
-    std::vector<Cible> cibles;
-};
-
-struct Attaque {
-    ObjetId attaquant = kAucunObjet;
-    Cible cible;  // joueur ou planeswalker attaqué
-    std::vector<ObjetId> bloqueurs;  // dans l'ordre de déclaration
-    std::vector<int> repartition;    // dégâts voulus : un nombre par bloqueur puis le surplus piétiné ; vide = automatique
+    ElementPile element;  // sort ou capacité en cours de résolution (réponse oui/non)
 };
 
 struct Combat {
@@ -128,6 +156,11 @@ struct Etat {
     Etape etape = Etape::Principale1;
     Combat combat;
     Declaration declaration = Declaration::Aucune;
+    std::vector<Declencheur> declencheursEnAttente;
+    std::vector<EffetContinu> effets;
+    int horodatage = 0;
+    // sorts qui iront en exil au lieu du cimetière (remplacement)
+    std::vector<ObjetId> exilerAuLieuDuCimetiere;
     ChoixEnAttente choix;
     std::vector<int> dernierChoix;  // réponse au dernier choix, lue par l'arbitre
     std::vector<ElementPile> pile;  // le sommet est le dernier
@@ -146,6 +179,7 @@ struct Etat {
 
     // le joueur reçoit la priorité et devient le joueur attendu
     void donnerPriorite(JoueurId joueur);
+    void retirerEffets(ObjetId id);
 
     ObjetId creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietaire, Zone zone);
 

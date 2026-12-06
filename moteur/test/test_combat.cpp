@@ -78,6 +78,15 @@ static magic::Resultat attaquer(magic::Partie& partie, const std::vector<magic::
     return partie.appliquer(0, magic::Action::declarerAttaquants(liens));
 }
 
+// total des dégâts que l'objet a reçus d'après le journal (les créatures mortes perdent leurs marques)
+static int degatsRecus(const magic::Partie& partie, magic::ObjetId cible) {
+    int total = 0;
+    for (const magic::Evenement& e : partie.journal()) {
+        if (e.regle == "degats_objet" && e.parametres.at("cible") == cible) total += e.parametres.at("montant");
+    }
+    return total;
+}
+
 static void passerLesDeux(magic::Partie& partie) {
     partie.appliquer(partie.etat().joueurAttendu, magic::Action::passerPriorite());
     partie.appliquer(partie.etat().joueurAttendu, magic::Action::passerPriorite());
@@ -133,9 +142,8 @@ static void testBlocage() {
 
     passerLesDeux(partie);
     verifier(partie.etat().etape == magic::Etape::Degats, "pas d'initiative : étape des dégâts");
-    verifier(partie.etat().objets[ours].degats == 2 && partie.etat().objets[loup].degats == 2, "chacun reçoit 2 dégâts");
+    verifier(degatsRecus(partie, ours) == 2 && degatsRecus(partie, loup) == 2, "chacun reçoit 2 dégâts");
     verifier(partie.etat().joueurs[1].vie == 20, "Bob ne perd pas de vie");
-    verifier(partie.etat().objets[ours].sourcesDeDegats.size() == 1 && partie.etat().objets[ours].sourcesDeDegats[0] == loup, "la source du dégât est notée");
     verifier(partie.etat().objets[ours].zone == magic::Zone::Cimetiere && partie.etat().objets[loup].zone == magic::Zone::Cimetiere, "les deux créatures meurent");
 }
 
@@ -171,7 +179,7 @@ static void testInitiative() {
     partie.appliquer(1, magic::Action::declarerBloqueurs({lien(ours, magic::Cible::deObjet(duelliste))}));
     passerLesDeux(partie);
     verifier(partie.etat().etape == magic::Etape::DegatsInitiative, "une créature avec l'initiative : étape de dégâts supplémentaire");
-    verifier(partie.etat().objets[ours].degats == 2 && partie.etat().objets[duelliste].degats == 0, "seul le duelliste frappe d'abord");
+    verifier(degatsRecus(partie, ours) == 2 && degatsRecus(partie, duelliste) == 0, "seul le duelliste frappe d'abord");
     passerLesDeux(partie);
     verifier(partie.etat().etape == magic::Etape::Degats, "puis les dégâts normaux");
 }
@@ -200,7 +208,7 @@ static void testPietinement() {
     verifier(partie.appliquer(1, magic::Action::repartirDegats(colosse, {1, 2})).regle == "pas_la_priorite", "Bob n'a pas la priorité");
 
     passerLesDeux(partie);
-    verifier(partie.etat().objets[rat].degats == 1 && partie.etat().joueurs[1].vie == 18, "répartition automatique : 1 au rat, 2 au joueur");
+    verifier(degatsRecus(partie, rat) == 1 && partie.etat().joueurs[1].vie == 18, "répartition automatique : 1 au rat, 2 au joueur");
 }
 
 static void testRepartitionChoisie() {
@@ -216,8 +224,8 @@ static void testRepartitionChoisie() {
     verifier(partie.appliquer(0, magic::Action::repartirDegats(geant, {1, 3, 0})).accepte, "répartition 1 + 3");
     verifier(partie.journal().back().regle == "repartir_degats", "événement repartir_degats");
     passerLesDeux(partie);
-    verifier(partie.etat().objets[ours].degats == 1 && partie.etat().objets[loup].degats == 3, "l'ours reçoit 1, le loup 3");
-    verifier(partie.etat().objets[geant].degats == 4, "le géant reçoit 2 + 2");
+    verifier(degatsRecus(partie, ours) == 1 && degatsRecus(partie, loup) == 3, "l'ours reçoit 1, le loup 3");
+    verifier(degatsRecus(partie, geant) == 4, "le géant reçoit 2 + 2");
 }
 
 static void testRepartitionAutomatique() {
@@ -229,7 +237,7 @@ static void testRepartitionAutomatique() {
     passerLesDeux(partie);
     partie.appliquer(1, magic::Action::declarerBloqueurs({lien(ours, magic::Cible::deObjet(geant)), lien(loup, magic::Cible::deObjet(geant))}));
     passerLesDeux(partie);
-    verifier(partie.etat().objets[ours].degats == 2 && partie.etat().objets[loup].degats == 2, "automatique : létal au premier, le reste au dernier");
+    verifier(degatsRecus(partie, ours) == 2 && degatsRecus(partie, loup) == 2, "automatique : létal au premier, le reste au dernier");
 }
 
 static void testContactMortelEtLienDeVie() {
@@ -241,7 +249,7 @@ static void testContactMortelEtLienDeVie() {
     passerLesDeux(partie);
     partie.appliquer(1, magic::Action::declarerBloqueurs({lien(geant, magic::Cible::deObjet(serpent)), lien(ours, magic::Cible::deObjet(serpent))}));
     passerLesDeux(partie);
-    verifier(partie.etat().objets[geant].degats == 1 && partie.etat().objets[ours].degats == 1, "le contact mortel rend 1 dégât létal : 1 à chaque bloqueur");
+    verifier(degatsRecus(partie, geant) == 1 && degatsRecus(partie, ours) == 1, "le contact mortel rend 1 dégât létal : 1 à chaque bloqueur");
 }
 
 static void testLienDeVie() {
@@ -310,20 +318,20 @@ static void testPasDAttaque() {
 }
 
 static void testDegatsRetiresAuNettoyage() {
-    magic::Partie partie = partieDeCombat({"Ours"}, {"Loup"});
-    const magic::ObjetId ours = trouver(partie, 0, "Ours");
-    attaquer(partie, {ours});
+    magic::Partie partie = partieDeCombat({"Geant"}, {"Rat"});
+    const magic::ObjetId geant = trouver(partie, 0, "Geant");
+    attaquer(partie, {geant});
     passerLesDeux(partie);
-    partie.appliquer(1, magic::Action::declarerBloqueurs({lien(trouver(partie, 1, "Loup"), magic::Cible::deObjet(ours))}));
+    partie.appliquer(1, magic::Action::declarerBloqueurs({lien(trouver(partie, 1, "Rat"), magic::Cible::deObjet(geant))}));
     passerLesDeux(partie);
-    verifier(partie.etat().objets[ours].degats == 2, "l'ours a 2 dégâts");
+    verifier(partie.etat().objets[geant].degats == 1 && partie.etat().objets[geant].zone == magic::Zone::ChampDeBataille, "le géant survit avec 1 dégât");
 
     allerEn(partie, magic::Etape::Fin);
     magic::Resultat fin = avancerEtape(partie);
-    verifier(partie.etat().objets[ours].degats == 0 && partie.etat().objets[ours].sourcesDeDegats.empty(), "les dégâts sont retirés au nettoyage");
+    verifier(partie.etat().objets[geant].degats == 0 && partie.etat().objets[geant].sourcesDeDegats.empty(), "les dégâts sont retirés au nettoyage");
     bool trouve = false;
     for (const magic::Evenement& e : fin.evenements) {
-        if (e.regle == "retirer_degats" && e.parametres.at("cartes") == 2) trouve = true;
+        if (e.regle == "retirer_degats" && e.parametres.at("cartes") == 1) trouve = true;
     }
     verifier(trouve, "événement retirer_degats");
 }

@@ -19,6 +19,7 @@ add_custom_command(
 add_library(magic_core STATIC
     src/ArbitreBasique.cpp
     src/ArbitreChr.cpp
+    src/Capacite.cpp
     src/Carte.cpp
     src/Ciblage.cpp
     src/Cout.cpp
@@ -29,6 +30,7 @@ add_library(magic_core STATIC
     src/Game.cpp
     src/Gabarits.cpp
     src/Partie.cpp
+    src/Script.cpp
     regles/Tools.cpp
     ${DOSSIER_CHR}/ReglesARBITRE.cpp
     ${DOSSIER_CHR}/Regles_chr.cpp
@@ -54,9 +56,10 @@ enable_testing()
 add_library(test_outils STATIC test/Test.cpp)
 target_link_libraries(test_outils PUBLIC magic_core)
 
-foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe)
+foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites)
     add_executable(test_${domaine} test/test_${domaine}.cpp)
     target_link_libraries(test_${domaine} PRIVATE test_outils)
+    target_include_directories(test_${domaine} PRIVATE regles)
     target_compile_definitions(test_${domaine} PRIVATE RACINE_MOTEUR="${CMAKE_CURRENT_SOURCE_DIR}")
     add_test(NAME ${domaine} COMMAND test_${domaine})
 endforeach()

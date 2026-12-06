@@ -78,13 +78,9 @@ static bool lireFormule(const std::string& texte, int debut, Exigence& exigence)
     return false;
 }
 
-std::vector<Exigence> lireExigences(const Carte& carte, int mode) {
+static std::vector<Exigence> exigencesDuTexte(const std::string& brut, bool aura, bool ephemere) {
     std::vector<Exigence> exigences;
-    const bool aura = carte.ligneType.find("Aura") != std::string::npos;  // npos = introuvable
-    const bool ephemere = carte.ligneType.find("Instant") != std::string::npos || carte.ligneType.find("Sorcery") != std::string::npos;
-    if (!aura && !ephemere) return exigences;
-
-    const std::string texte = minuscules(texteDuMode(carte, mode));
+    const std::string texte = minuscules(brut);
     const int taille = texte.size();
     for (int i = 0; i < taille; ++i) {
         Exigence exigence;
@@ -103,6 +99,17 @@ std::vector<Exigence> lireExigences(const Carte& carte, int mode) {
         }
     }
     return exigences;
+}
+
+std::vector<Exigence> lireExigences(const Carte& carte, int mode) {
+    const bool aura = carte.ligneType.find("Aura") != std::string::npos;  // npos = introuvable
+    const bool ephemere = carte.ligneType.find("Instant") != std::string::npos || carte.ligneType.find("Sorcery") != std::string::npos;
+    if (!aura && !ephemere) return std::vector<Exigence>();
+    return exigencesDuTexte(texteDuMode(carte, mode), aura, ephemere);
+}
+
+std::vector<Exigence> lireExigencesDeLEffet(const std::string& effet) {
+    return exigencesDuTexte(effet, false, true);
 }
 
 }

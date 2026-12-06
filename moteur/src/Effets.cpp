@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -47,6 +47,18 @@ ObjetId Effets::piocher(JoueurId joueur) {
 
 int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle) {
     const Zone origine = etat.objets[objet].zone;
+    if (arbitre != nullptr) {
+        const Zone voulue = arbitre->remplacerZone(etat, objet, origine, destination);
+        if (voulue != destination) {
+            noter("remplacement", "remplacement", {{"objet", objet}, {"prevu", static_cast<int>(destination)}, {"arrivee", static_cast<int>(voulue)}}, auteur);
+            std::vector<ObjetId> restants;
+            for (ObjetId o : etat.exilerAuLieuDuCimetiere) {
+                if (o != objet) restants.push_back(o);
+            }
+            etat.exilerAuLieuDuCimetiere = restants;
+            destination = voulue;
+        }
+    }
     etat.deplacer(objet, destination);
     return noter("deplacer", regle, {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}}, auteur);
 }
@@ -222,6 +234,83 @@ int Effets::terminerPartie(JoueurId gagnant) {
     return noter("fin_de_partie", "victoire", {{"gagnant", gagnant}}, auteur);
 }
 
+int Effets::gagnerEnergie(JoueurId joueur, int quantite, ObjetId source) {
+    etat.joueurs[joueur].energie += quantite;
+    return noter("gagner_energie", {{"joueur", joueur}, {"objet", source}, {"energie", quantite}, {"total", etat.joueurs[joueur].energie}});
+}
+
+int Effets::declencher(ObjetId source, int capacite, JoueurId controleur) {
+    Declencheur declencheur;
+    declencheur.source = source;
+    declencheur.capacite = capacite;
+    declencheur.controleur = controleur;
+    const int id = noter("declencher", {{"joueur", controleur}, {"objet", source}, {"capacite", capacite}});
+    declencheur.cause = id;
+    etat.declencheursEnAttente.push_back(declencheur);
+    return id;
+}
+
+int Effets::empilerDeclencheur(int rang) {
+    const Declencheur declencheur = etat.declencheursEnAttente[rang];
+    etat.declencheursEnAttente.erase(etat.declencheursEnAttente.begin() + rang);
+    etat.passesConsecutives = 0;
+
+    ElementPile element;
+    element.genre = GenreElement::CapaciteDeclenchee;
+    element.source = declencheur.source;
+    element.controleur = declencheur.controleur;
+    element.capacite = declencheur.capacite;
+    element.cause = declencheur.cause;
+    etat.pile.push_back(element);
+    const int avant = cause;
+    cause = declencheur.cause;
+    const int id = noter("empiler_declencheur", {{"joueur", declencheur.controleur}, {"objet", declencheur.source}});
+    cause = avant;
+    return id;
+}
+
+int Effets::activerCapacite(JoueurId joueur, ObjetId source, int capacite) {
+    return noter("activer_capacite", {{"joueur", joueur}, {"objet", source}, {"capacite", capacite}});
+}
+
+int Effets::empilerCapacite(JoueurId joueur, ObjetId source, int capacite, const std::vector<Cible>& cibles) {
+    ElementPile element;
+    element.genre = GenreElement::CapaciteActivee;
+    element.source = source;
+    element.controleur = joueur;
+    element.capacite = capacite;
+    element.cause = cause;
+    element.cibles = cibles;
+    etat.pile.push_back(element);
+    etat.passesConsecutives = 0;
+    etat.donnerPriorite(joueur);
+    return noter("empiler_capacite", {{"joueur", joueur}, {"objet", source}});
+}
+
+int Effets::ajouterEffet(const EffetContinu& modele) {
+    EffetContinu effet = modele;
+    effet.id = ++etat.horodatage;
+    effet.horodatage = effet.id;
+    etat.effets.push_back(effet);
+    return noter("effet_continu", {{"objet", effet.source}, {"cible", effet.cible}, {"force", effet.force}, {"endurance", effet.endurance}});
+}
+
+int Effets::retirerEffetsDeFinDeTour() {
+    std::vector<EffetContinu> restants;
+    int retires = 0;
+    for (const EffetContinu& effet : etat.effets) {
+        if (effet.duree == DureeEffet::FinDuTour) ++retires;
+        else restants.push_back(effet);
+    }
+    etat.effets = restants;
+    if (retires == 0) return -1;
+    return noter("fin_des_effets", {{"nombre", retires}});
+}
+
+int Effets::effetNonImplemente(ObjetId source, JoueurId controleur) {
+    return noter("effet_non_implemente", "effet_non_implemente", {{"objet", source}, {"joueur", controleur}}, "arbitre");
+}
+
 int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {
     etat.mettreAuFond(objet);
     return noter("surveillance_fond", {{"joueur", joueur}, {"objet", objet}});
@@ -250,8 +339,9 @@ int Effets::payerEnergie(JoueurId joueur, ObjetId objet, int quantite) {
 int Effets::resoudreSommet() {
     const ElementPile element = etat.pile.back();
     etat.pile.pop_back();
-    const int resolution = noter("resolution", {{"joueur", element.controleur}, {"objet", element.source}});
     const int avant = cause;
+    cause = element.cause;
+    const int resolution = noter("resolution", {{"joueur", element.controleur}, {"objet", element.source}});
     cause = resolution;
     const std::string avantAuteur = auteur;
     auteur = "arbitre";

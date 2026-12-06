@@ -3,7 +3,9 @@
 #include <stdexcept>
 
 #include "Tools.hpp"
+#include "magic/Capacite.hpp"
 #include "magic/Effets.hpp"
+#include "magic/Script.hpp"
 
 namespace magic {
 
@@ -49,6 +51,7 @@ static const char* const kRegles[] = {
     "mort_endurance_nulle",
     "mort_loyaute_nulle",
     "regle_des_legendes",
+    "gagner_vie",
     "victoire",
     "partie_nulle",
     "pas_la_priorite",
@@ -60,6 +63,11 @@ static const char* const kRegles[] = {
     "sort_pas_en_main",
     "sort_est_un_terrain",
     "sort_timing",
+    "capacite_inconnue",
+    "capacite_non_supportee",
+    "capacite_pas_en_jeu",
+    "capacite_engagee",
+    "capacite_mal_d_invocation",
     "mode_invalide",
     "nombre_de_cibles",
     "cible_illegale",
@@ -102,7 +110,7 @@ static bool estActionDebug(TypeAction type) {
 
 static bool utiliseUnObjet(TypeAction type) {
     return type == TypeAction::Deplacer || type == TypeAction::Engager || type == TypeAction::Degager ||
-           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::RepartirDegats || type == TypeAction::ActiverCapaciteMana;
+           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::RepartirDegats || type == TypeAction::ActiverCapacite || type == TypeAction::ActiverCapaciteMana;
 }
 
 static Verdict verifierChoix(const Etat& etat, JoueurId joueur, const Action& action) {
@@ -128,6 +136,65 @@ static Verdict verifierChoix(const Etat& etat, JoueurId joueur, const Action& ac
         return verdict;
     }
     return Verdict();
+}
+
+static Verdict verifierCibles(const Etat& etat, JoueurId joueur, ObjetId source, const std::vector<Exigence>& exigences, const std::vector<Cible>& cibles) {
+    if (cibles.size() != exigences.size()) {
+        Verdict verdict = refuser("nombre_de_cibles");
+        verdict.parametres["attendu"] = exigences.size();
+        verdict.parametres["donne"] = cibles.size();
+        return verdict;
+    }
+    const int nombre = exigences.size();
+    for (int i = 0; i < nombre; ++i) {
+        if (!cible_legale(etat, joueur, source, exigences[i], cibles[i])) {
+            Verdict verdict = refuser("cible_illegale");
+            verdict.parametres["index"] = i + 1;
+            return verdict;
+        }
+    }
+    return Verdict();
+}
+
+// {X}, énergie et mana : le joueur peut-il payer ce coût ?
+static Verdict verifierPaiement(const Etat& etat, JoueurId joueur, const Cout& cout, const Action& action) {
+    if (action.x < 0 || (action.x > 0 && cout.x == 0)) return refuser("x_invalide");
+    if (cout.energie > etat.joueurs[joueur].energie) {
+        Verdict verdict = refuser("energie_insuffisante");
+        verdict.parametres["manque"] = cout.energie - etat.joueurs[joueur].energie;
+        return verdict;
+    }
+
+    const std::vector<int>& reserve = etat.joueurs[joueur].reserve;
+    if (!action.paiement.empty()) {
+        if (!depenseValide(reserve, cout, action.x, action.paiement)) return refuser("paiement_invalide");
+        return Verdict();
+    }
+    std::vector<int> depense;
+    int manque = 0;
+    if (!payerCout(reserve, cout, action.x, depense, manque)) {
+        Verdict verdict = refuser("mana_insuffisant");
+        verdict.parametres["manque"] = manque;
+        return verdict;
+    }
+    return Verdict();
+}
+
+static Verdict verifierCapacite(const Etat& etat, JoueurId joueur, const Action& action) {
+    if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("capacite_pas_en_jeu");
+    const std::vector<Capacite> capacites = lireCapacites(*etat.objets[action.objet].carte);
+    if (action.capacite < 0 || action.capacite >= static_cast<int>(capacites.size()) || capacites[action.capacite].genre != GenreCapacite::Activee) {
+        return refuser("capacite_inconnue");
+    }
+    const Capacite& capacite = capacites[action.capacite];
+    if (!capacite.supportee) return refuser("capacite_non_supportee");
+    if (capacite.cout.engager) {
+        if (deja_engage(etat, action.objet)) return refuser("capacite_engagee");
+        if (a_le_mal_d_invocation(etat, action.objet)) return refuser("capacite_mal_d_invocation");
+    }
+    const Verdict cibles = verifierCibles(etat, joueur, action.objet, lireExigencesDeLEffet(capacite.effet), action.cibles);
+    if (cibles.refuse()) return cibles;
+    return verifierPaiement(etat, joueur, capacite.cout, action);
 }
 
 static Verdict refusDeLInstance(const std::string& regle, ObjetId objet) {
@@ -278,43 +345,12 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
         const int modes = nombreDeModes(carte);
         if (action.mode < 0 || (modes == 0 ? action.mode != 0 : action.mode >= modes)) return refuser("mode_invalide");
 
-        const std::vector<Exigence> exigences = lireExigences(carte, action.mode);
-        if (action.cibles.size() != exigences.size()) {
-            Verdict verdict = refuser("nombre_de_cibles");
-            verdict.parametres["attendu"] = exigences.size();
-            verdict.parametres["donne"] = action.cibles.size();
-            return verdict;
-        }
-        const int nbCibles = exigences.size();
-        for (int i = 0; i < nbCibles; ++i) {
-            if (!cible_legale(etat, joueur, action.objet, exigences[i], action.cibles[i])) {
-                Verdict verdict = refuser("cible_illegale");
-                verdict.parametres["index"] = i + 1;
-                return verdict;
-            }
-        }
-
-        const Cout cout = cout_effectif(etat, joueur, action.objet);
-        if (action.x < 0 || (action.x > 0 && cout.x == 0)) return refuser("x_invalide");
-        if (cout.energie > etat.joueurs[joueur].energie) {
-            Verdict verdict = refuser("energie_insuffisante");
-            verdict.parametres["manque"] = cout.energie - etat.joueurs[joueur].energie;
-            return verdict;
-        }
-
-        const std::vector<int>& reserve = etat.joueurs[joueur].reserve;
-        if (!action.paiement.empty()) {
-            if (!depenseValide(reserve, cout, action.x, action.paiement)) return refuser("paiement_invalide");
-        } else {
-            std::vector<int> depense;
-            int manque = 0;
-            if (!payerCout(reserve, cout, action.x, depense, manque)) {
-                Verdict verdict = refuser("mana_insuffisant");
-                verdict.parametres["manque"] = manque;
-                return verdict;
-            }
-        }
+        const Verdict cibles = verifierCibles(etat, joueur, action.objet, lireExigences(carte, action.mode), action.cibles);
+        if (cibles.refuse()) return cibles;
+        return verifierPaiement(etat, joueur, cout_effectif(etat, joueur, action.objet), action);
     }
+
+    if (type == TypeAction::ActiverCapacite) return verifierCapacite(etat, joueur, action);
 
     if (type == TypeAction::ActiverCapaciteMana) {
         if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("mana_pas_en_jeu");
@@ -333,18 +369,92 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
 
 namespace magic {
 
-// toutes les cibles sont devenues illégales : le sort n'a aucun effet (CR 608.2b)
-void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effets& fx) {
-    if (element.genre != GenreElement::Sort || element.cibles.empty()) return;
+Zone ArbitreBasique::remplacerZone(const Etat& etat, ObjetId objet, Zone, Zone destination) const {
+    if (destination != Zone::Cimetiere) return destination;
+    for (ObjetId o : etat.exilerAuLieuDuCimetiere) {
+        if (o == objet) return Zone::Exil;
+    }
+    return destination;
+}
 
-    const std::vector<Exigence> exigences = lireExigences(*etat.objets[element.source].carte, element.mode);
-    const int nombre = element.cibles.size();
-    for (int i = 0; i < nombre; ++i) {
-        if (i < static_cast<int>(exigences.size()) && cible_legale(etat, element.controleur, element.source, exigences[i], element.cibles[i])) return;
+// effet d'un sort ou d'une capacité : cibles, script de la carte, effets simples lus dans le texte
+void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effets& fx) {
+    const Carte& carte = *etat.objets[element.source].carte;
+    const std::vector<Capacite> capacites = lireCapacites(carte);
+    const bool sort = element.genre == GenreElement::Sort;
+    const bool capaciteConnue = !sort && element.capacite >= 0 && element.capacite < static_cast<int>(capacites.size());
+
+    // toutes les cibles sont devenues illégales : sans effet (CR 608.2b)
+    if (!element.cibles.empty()) {
+        std::vector<Exigence> exigences;
+        if (sort) exigences = lireExigences(carte, element.mode);
+        else if (capaciteConnue) exigences = lireExigencesDeLEffet(capacites[element.capacite].effet);
+
+        bool uneLegale = false;
+        const int nombre = element.cibles.size();
+        for (int i = 0; i < nombre; ++i) {
+            if (i < static_cast<int>(exigences.size()) && cible_legale(etat, element.controleur, element.source, exigences[i], element.cibles[i])) uneLegale = true;
+        }
+        if (!uneLegale) {
+            fx.noter("echec_cible", "echec_cible", {{"joueur", element.controleur}, {"objet", element.source}}, "arbitre");
+            if (sort && carte.estPermanent()) fx.deplacer(element.controleur, element.source, Zone::Cimetiere, "au_cimetiere");
+            return;
+        }
     }
 
-    fx.noter("echec_cible", "echec_cible", {{"joueur", element.controleur}, {"objet", element.source}}, "arbitre");
-    if (etat.objets[element.source].carte->estPermanent()) fx.deplacer(element.controleur, element.source, Zone::Cimetiere, "au_cimetiere");
+    const std::shared_ptr<ScriptCarte> script = Registre::trouver(carte);
+    if (script) {
+        script->resoudre(etat, element, fx);
+        return;
+    }
+    if (sort && carte.estPermanent()) return;
+    if (!sort && !capaciteConnue) return;
+
+    if (!sort && capacites[element.capacite].facultative) {
+        fx.demanderChoix(GenreChoix::OuiNon, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
+        fx.etat.choix.element = element;
+        return;
+    }
+    const std::string effet = sort ? carte.texteOracle : capacites[element.capacite].effet;
+    if (!effetGenerique(effet, element.controleur, element.source, fx)) fx.effetNonImplemente(element.source, element.controleur);
+}
+
+// capacités déclenchées par l'événement : elles attendent d'être mises sur la pile
+static bool declencheurCorrespond(const Etat& etat, const Evenement& evenement, const Objet& objet, const std::string& declencheur) {
+    const std::map<std::string, int>& p = evenement.parametres;
+    const std::string& type = evenement.type;
+    const bool enJeu = objet.zone == Zone::ChampDeBataille;
+    const bool concerne = p.count("objet") > 0 && p.at("objet") == objet.id;
+
+    if (declencheur == "entre") return type == "deplacer" && concerne && p.at("arrivee") == static_cast<int>(Zone::ChampDeBataille);
+    if (declencheur == "meurt") {
+        return type == "deplacer" && concerne && p.at("origine") == static_cast<int>(Zone::ChampDeBataille) && p.at("arrivee") == static_cast<int>(Zone::Cimetiere);
+    }
+    if (declencheur == "attaque") return type == "declarer_attaquant" && concerne;
+
+    if (type == "debut_etape" && enJeu) {
+        const bool tour = objet.controleur == etat.joueurActif;
+        const int etape = p.at("etape");
+        if (declencheur == "entretien_du_controleur") return etape == static_cast<int>(Etape::Entretien) && tour;
+        if (declencheur == "entretien_de_chacun") return etape == static_cast<int>(Etape::Entretien);
+        if (declencheur == "fin_du_controleur") return etape == static_cast<int>(Etape::Fin) && tour;
+        if (declencheur == "fin_de_chacun") return etape == static_cast<int>(Etape::Fin);
+    }
+    if (declencheur == "lance_sort") return type == "lancer_sort" && enJeu && objet.controleur == p.at("joueur");
+    return false;
+}
+
+static void chercherLesDeclencheurs(const Etat& etat, const Evenement& evenement, Effets& fx) {
+    for (const Objet& objet : etat.objets) {
+        const bool enJeu = objet.zone == Zone::ChampDeBataille;
+        const bool concerne = evenement.parametres.count("objet") > 0 && evenement.parametres.at("objet") == objet.id;
+        if (!enJeu && !concerne) continue;
+
+        for (const Capacite& capacite : lireCapacites(*objet.carte)) {
+            if (capacite.genre != GenreCapacite::Declenchee || !capacite.supportee) continue;
+            if (declencheurCorrespond(etat, evenement, objet, capacite.declencheur)) fx.declencher(objet.id, capacite.indice, objet.controleur);
+        }
+    }
 }
 
 }
@@ -428,12 +538,25 @@ static void degatsDeCombat(const Etat& etat, Etape etape, Effets& fx) {
 }
 
 void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets& fx) {
+    chercherLesDeclencheurs(etat, evenement, fx);
+    if (evenement.type == "deplacer" && evenement.parametres.at("arrivee") == static_cast<int>(Zone::ChampDeBataille)) {
+        const ObjetId objet = evenement.parametres.at("objet");
+        const std::shared_ptr<ScriptCarte> script = Registre::trouver(*etat.objets[objet].carte);
+        if (script) script->entreEnJeu(etat, objet, fx);
+    }
+
     if (evenement.type == "declarer_attaquant") {
         const ObjetId objet = evenement.parametres.at("objet");
         if (!a_un_mot_cle(etat, objet, "Vigilance")) fx.engager(etat.objets[objet].controleur, objet, true);
     } else if (evenement.type == "debut_etape") {
         const Etape etape = static_cast<Etape>(evenement.parametres.at("etape"));
         if (etape == Etape::DegatsInitiative || etape == Etape::Degats) degatsDeCombat(etat, etape, fx);
+    } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::OuiNon)) {
+        const ElementPile& element = etat.choix.element;
+        const std::vector<Capacite> capacites = lireCapacites(*etat.objets[element.source].carte);
+        if (etat.dernierChoix[0] == 1 && !effetGenerique(capacites[element.capacite].effet, element.controleur, element.source, fx)) {
+            fx.effetNonImplemente(element.source, element.controleur);
+        }
     } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Legende)) {
         const ObjetId gardee = etat.dernierChoix[0];
         for (int copie : etat.choix.options) {

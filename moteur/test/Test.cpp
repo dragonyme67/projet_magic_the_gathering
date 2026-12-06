@@ -50,6 +50,14 @@ magic::Resultat avancerEtape(magic::Partie& partie) {
             partie.appliquer(choix.joueur, magic::Action::choisir(reponse));
             continue;
         }
+        if (partie.etat().declaration != magic::Declaration::Aucune) {
+            // pas d'attaque et pas de blocage
+            const magic::Action rien = partie.etat().declaration == magic::Declaration::Attaquants
+                                           ? magic::Action::declarerAttaquants(std::vector<magic::Lien>())
+                                           : magic::Action::declarerBloqueurs(std::vector<magic::Lien>());
+            partie.appliquer(partie.etat().joueurAttendu, rien);
+            continue;
+        }
         magic::Resultat passe = partie.appliquer(partie.etat().joueurAttendu, magic::Action::passerPriorite());
         total.accepte = passe.accepte;
         for (const magic::Evenement& e : passe.evenements) total.evenements.push_back(e);

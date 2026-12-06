@@ -8,11 +8,12 @@ namespace magic {
 
 
 // Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner };
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner, ActiverCapacite };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
 // ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
 // Choisir (choix) · Surveiller (delta = nombre de cartes)
+// ActiverCapacite (objet, capacite, x, paiement, cibles)
 // DeclarerAttaquants, DeclarerBloqueurs (liens) · RepartirDegats (objet = l'attaquant, choix = dégâts par bloqueur puis surplus)
 // attaquant → joueur ou planeswalker attaqué, ou bloqueur → attaquant (`vers.id`)
 struct Lien {
@@ -31,6 +32,7 @@ struct Action {
     std::vector<int> paiement;  // mana dépensé par couleur ; vide = appariement automatique
     std::vector<Cible> cibles;  // dans l'ordre des « target » du texte
     int mode = 0;               // « Choose one » : numéro du mode
+    int capacite = 0;           // ActiverCapacite : rang dans lireCapacites
     std::vector<int> choix;     // réponse à un choix en attente
     std::vector<Lien> liens;
 
@@ -118,6 +120,13 @@ struct Action {
         a.type = TypeAction::RepartirDegats;
         a.objet = attaquant;
         a.choix = quantites;
+        return a;
+    }
+    static Action activerCapacite(ObjetId objet, int capacite) {
+        Action a;
+        a.type = TypeAction::ActiverCapacite;
+        a.objet = objet;
+        a.capacite = capacite;
         return a;
     }
     static Action abandonner() {

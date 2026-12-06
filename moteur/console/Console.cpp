@@ -5,6 +5,7 @@
 #include <sstream>
 
 #include "Affichage.hpp"
+#include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
 
 using namespace magic;
@@ -121,6 +122,8 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "attaquer" || commande == "a") attaquer(args);
     else if (commande == "bloquer" || commande == "b") bloquer(args);
     else if (commande == "repartir") repartir(args);
+    else if (commande == "activer") activer(args);
+    else if (commande == "capacites") capacites(args);
     else if (commande == "cibles") cibles(args);
     else if (commande == "choisir" || commande == "ch") choisir(args);
     else if (commande == "surveiller") surveiller(args);
@@ -253,6 +256,49 @@ void Console::repartir(const std::vector<std::string>& args) {
         quantites.push_back(valeur);
     }
     appliquer(Action::repartirDegats(attaquant, quantites));
+}
+
+// activer <id> <n° de capacité> [x=N] [cibles : n° de carte ou j1 / j2]
+void Console::activer(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 2, "activer <id> <n° de capacité> [x=N] [cibles]")) return;
+
+    ObjetId id = kAucunObjet;
+    int rang = 0;
+    if (!lireObjet(args[0], id)) return;
+    if (!lireEntier(args[1], rang)) {
+        std::cout << "Numéro de capacité invalide : " << args[1] << '\n';
+        return;
+    }
+    Action action = Action::activerCapacite(id, rang);
+    const int nombre = args.size();
+    for (int i = 2; i < nombre; ++i) {
+        int valeur = 0;
+        if (args[i].substr(0, 2) == "x=" && lireEntier(args[i].substr(2), valeur)) action.x = valeur;
+        else if (args[i].substr(0, 1) == "j" && lireEntier(args[i].substr(1), valeur)) action.cibles.push_back(Cible::deJoueur(valeur - 1));
+        else if (lireEntier(args[i], valeur)) action.cibles.push_back(Cible::deObjet(valeur));
+        else {
+            std::cout << "Argument inconnu : " << args[i] << '\n';
+            return;
+        }
+    }
+    appliquer(action);
+}
+
+void Console::capacites(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "capacites <id>")) return;
+
+    ObjetId id = kAucunObjet;
+    if (!lireObjet(args[0], id)) return;
+    const Etat& etat = jeu_.etat();
+    const Objet& objet = etat.objets[id];
+    if (zoneCachee(etat, objet.proprietaire, objet.zone)) {
+        std::cout << "Information cachée.\n";
+        return;
+    }
+    for (const Capacite& capacite : lireCapacites(*objet.carte)) {
+        const char* genre = capacite.genre == GenreCapacite::Activee ? "activée" : capacite.genre == GenreCapacite::Mana ? "mana" : capacite.genre == GenreCapacite::Loyaute ? "loyauté" : "déclenchée";
+        std::cout << "  " << capacite.indice << " (" << genre << (capacite.supportee ? "" : ", non gérée") << ") " << capacite.texte << '\n';
+    }
 }
 
 void Console::cibles(const std::vector<std::string>& args) {

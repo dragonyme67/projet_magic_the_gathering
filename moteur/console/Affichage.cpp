@@ -58,6 +58,7 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
         sortie << "       " << etiquette(etat.objets[etat.pile[i].source], true) << "  (" << etat.joueurs[etat.pile[i].controleur].nom << ")\n";
     }
     sortie << "  priorité : " << etat.joueurs[etat.joueurAvecPriorite].nom << '\n';
+    if (!etat.declencheursEnAttente.empty()) sortie << "  déclencheurs en attente : " << etat.declencheursEnAttente.size() << '\n';
     if (!etat.combat.attaques.empty()) {
         sortie << "  combat :\n";
         for (const Attaque& attaque : etat.combat.attaques) {
@@ -101,6 +102,8 @@ void afficherAide(std::ostream& sortie) {
               "  attaquer <ids…> [vers j2|<id>] (a)  déclare les attaquants (aucun id : on n'attaque pas)\n"
               "  bloquer <bloqueur>:<attaquant>… (b) déclare les bloqueurs (sans argument : aucun blocage)\n"
               "  repartir <attaquant> <n…>       répartit les dégâts : un nombre par bloqueur, puis le surplus piétiné\n"
+              "  activer <id> <n°> [x=N] [cibles]  active la capacité n° d'un permanent (voir « capacites <id> »)\n"
+              "  capacites <id>                  les capacités lues dans le texte de la carte\n"
               "  cibles <id> [mode]              les cibles légales de chaque « target » du sort\n"
               "  choisir <ids…>             (ch) répond à la décision en attente (défausse, surveillance…)\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"

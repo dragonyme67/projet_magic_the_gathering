@@ -66,6 +66,17 @@ public:
     // `gagnant` = -1 : partie nulle
     int terminerPartie(JoueurId gagnant);
     int mettreAuFond(JoueurId joueur, ObjetId objet);
+    int gagnerEnergie(JoueurId joueur, int quantite, ObjetId source);
+    // une capacité déclenchée attend sa mise sur la pile
+    int declencher(ObjetId source, int capacite, JoueurId controleur);
+    // met le déclencheur numéro `rang` de la liste d'attente sur la pile
+    int empilerDeclencheur(int rang);
+    // capacité activée : racine, engagement, paiement et mise sur la pile
+    int activerCapacite(JoueurId joueur, ObjetId source, int capacite);
+    int empilerCapacite(JoueurId joueur, ObjetId source, int capacite, const std::vector<Cible>& cibles);
+    int ajouterEffet(const EffetContinu& effet);
+    int retirerEffetsDeFinDeTour();
+    int effetNonImplemente(ObjetId source, JoueurId controleur);
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);
     int sauterPioche(JoueurId joueur);

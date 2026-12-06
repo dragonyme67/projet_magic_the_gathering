@@ -1,6 +1,7 @@
 #include "magic/Executeur.hpp"
 
 #include "Tools.hpp"
+#include "magic/Capacite.hpp"
 
 namespace magic {
 
@@ -40,6 +41,7 @@ static void terminerNettoyage(Effets& fx) {
 // défausse jusqu'à la taille de main maximale (au choix du joueur), puis fin du tour
 static void nettoyer(Effets& fx) {
     fx.retirerDegats();
+    fx.retirerEffetsDeFinDeTour();
     const JoueurId actif = fx.etat.joueurActif;
     const std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
     const int exces = static_cast<int>(main.size()) - kTailleDeMain;
@@ -141,6 +143,8 @@ static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action
     if (cout.energie > 0) fx.payerEnergie(joueur, action.objet, cout.energie);
 }
 
+static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs);
+
 // réponse au choix en attente ; ce qui dépend des règles est laissé à l'arbitre (événement choix_fait)
 static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
     Etat& etat = fx.etat;
@@ -158,9 +162,11 @@ static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
         case GenreChoix::Surveillance:
             for (int objet : action.choix) fx.mettreAuFond(joueur, objet);
             break;
+        case GenreChoix::Ordre:
+            empilerDansLOrdre(fx, action.choix);
+            break;
         case GenreChoix::OuiNon:
         case GenreChoix::Mode:
-        case GenreChoix::Ordre:
         case GenreChoix::Legende:
             break;
     }
@@ -181,6 +187,66 @@ static void executerDeclarerBloqueurs(Effets& fx, JoueurId joueur, const Action&
     fx.etat.declaration = Declaration::Aucune;
     fx.declarerBloqueurs(joueur, action.liens);
     fx.etat.donnerPriorite(fx.etat.joueurActif);
+}
+
+static void executerActiverCapacite(Effets& fx, JoueurId joueur, const Action& action) {
+    const std::vector<Capacite> capacites = lireCapacites(*fx.etat.objets[action.objet].carte);
+    const Capacite& capacite = capacites[action.capacite];
+    const int racine = fx.activerCapacite(joueur, action.objet, action.capacite);
+    fx.cause = racine;
+
+    if (capacite.cout.engager) fx.engager(joueur, action.objet, true);
+    std::vector<int> depense = action.paiement;
+    if (depense.empty()) {
+        int manque = 0;
+        payerCout(fx.etat.joueurs[joueur].reserve, capacite.cout, action.x, depense, manque);
+    }
+    if (capacite.cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
+    if (capacite.cout.energie > 0) fx.payerEnergie(joueur, action.objet, capacite.cout.energie);
+    fx.empilerCapacite(joueur, action.objet, action.capacite, action.cibles);
+}
+
+bool empilerLesDeclencheurs(Effets& fx) {
+    Etat& etat = fx.etat;
+    if (etat.declencheursEnAttente.empty() || etat.choix.actif) return false;
+
+    for (int k = 0; k < etat.nbJoueurs(); ++k) {
+        const JoueurId joueur = (etat.joueurActif + k) % etat.nbJoueurs();
+        std::vector<int> rangs;
+        const int nombre = etat.declencheursEnAttente.size();
+        for (int i = 0; i < nombre; ++i) {
+            if (etat.declencheursEnAttente[i].controleur == joueur) rangs.push_back(i);
+        }
+        if (rangs.empty()) continue;
+
+        if (rangs.size() == 1) fx.empilerDeclencheur(rangs[0]);
+        else fx.demanderChoix(GenreChoix::Ordre, joueur, rangs, rangs.size(), rangs.size(), kAucunObjet);
+        return true;
+    }
+    return false;
+}
+
+// les déclencheurs choisis passent sur la pile dans l'ordre donné : le premier se résoudra en dernier
+static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs) {
+    Etat& etat = fx.etat;
+    std::vector<Declencheur> choisis;
+    for (int rang : rangs) choisis.push_back(etat.declencheursEnAttente[rang]);
+
+    std::vector<Declencheur> restants;
+    const int nombre = etat.declencheursEnAttente.size();
+    for (int i = 0; i < nombre; ++i) {
+        bool pris = false;
+        for (int rang : rangs) {
+            if (rang == i) pris = true;
+        }
+        if (!pris) restants.push_back(etat.declencheursEnAttente[i]);
+    }
+    etat.declencheursEnAttente = restants;
+
+    for (const Declencheur& declencheur : choisis) {
+        etat.declencheursEnAttente.push_back(declencheur);
+        fx.empilerDeclencheur(static_cast<int>(etat.declencheursEnAttente.size()) - 1);
+    }
 }
 
 void commencerPartie(Effets& fx) {
@@ -225,6 +291,9 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::RepartirDegats:
             fx.repartirDegats(joueur, action.objet, action.choix);
+            break;
+        case TypeAction::ActiverCapacite:
+            executerActiverCapacite(fx, joueur, action);
             break;
         case TypeAction::Abandonner:
             fx.perdre(joueur, "abandon");

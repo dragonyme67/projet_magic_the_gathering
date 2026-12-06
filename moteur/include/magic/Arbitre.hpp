@@ -29,6 +29,8 @@ public:
     virtual void reagir(const Etat&, const Evenement&, Effets&) {}
     // une passe d'actions basées sur l'état ; vrai si quelque chose a changé
     virtual bool verifierEtat(const Etat&, Effets&) { return false; }
+    // remplacement : où va réellement la carte qui devait aller en `destination`
+    virtual Zone remplacerZone(const Etat&, ObjetId, Zone, Zone destination) const { return destination; }
     // effet d'un sort ou d'une capacité
     virtual void resoudre(const Etat&, const ElementPile&, Effets&) {}
 };

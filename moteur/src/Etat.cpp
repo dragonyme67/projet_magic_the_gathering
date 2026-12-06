@@ -72,6 +72,17 @@ Phase phaseDe(Etape etape) {
     return Phase::Debut;
 }
 
+// efface les effets qui visent l'objet ou qui durent tant qu'il est en jeu
+void Etat::retirerEffets(ObjetId id) {
+    std::vector<EffetContinu> restants;
+    for (const EffetContinu& effet : effets) {
+        const bool vise = effet.portee == PorteeEffet::Objet && effet.cible == id;
+        const bool duree = effet.duree == DureeEffet::TantQueSource && effet.source == id;
+        if (!vise && !duree) restants.push_back(effet);
+    }
+    effets = restants;
+}
+
 void Etat::donnerPriorite(JoueurId joueur) {
     joueurAvecPriorite = joueur;
     joueurAttendu = joueur;
@@ -95,6 +106,7 @@ ObjetId Etat::creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietai
 void Etat::deplacer(ObjetId id, Zone destination) {
     Objet& objet = objets.at(id);
     Joueur& proprietaire = joueurs.at(objet.proprietaire);
+    const bool quitteLeChamp = objet.zone == Zone::ChampDeBataille && destination != Zone::ChampDeBataille;
 
     std::vector<ObjetId>& origine = proprietaire.zone(objet.zone);
     const int taille = origine.size();
@@ -108,6 +120,12 @@ void Etat::deplacer(ObjetId id, Zone destination) {
     proprietaire.zone(destination).push_back(id);
     objet.zone = destination;
     objet.engage = false;  // changer de zone dégage
+    if (quitteLeChamp) {
+        objet.degats = 0;
+        objet.sourcesDeDegats.clear();
+        objet.compteurs.clear();
+        retirerEffets(id);
+    }
     if (destination == Zone::ChampDeBataille) {
         objet.controleur = objet.proprietaire;
         objet.entreEnJeuAuTour = tour;

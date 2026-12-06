@@ -21,4 +21,7 @@ int nombreDeModes(const Carte& carte);
 // pour le mode choisi s'il y en a. Une formule inconnue n'impose rien.
 std::vector<Exigence> lireExigences(const Carte& carte, int mode);
 
+// Cibles de l'effet d'une capacité (« Destroy target creature »)
+std::vector<Exigence> lireExigencesDeLEffet(const std::string& effet);
+
 }

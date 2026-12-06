@@ -23,6 +23,8 @@ private:
     void attaquer(const std::vector<std::string>& args);
     void bloquer(const std::vector<std::string>& args);
     void repartir(const std::vector<std::string>& args);
+    void activer(const std::vector<std::string>& args);
+    void capacites(const std::vector<std::string>& args);
     void cibles(const std::vector<std::string>& args);
     void choisir(const std::vector<std::string>& args);
     void surveiller(const std::vector<std::string>& args);

@@ -86,7 +86,10 @@ void Partie::stabiliser(Effets& fx, int curseur) {
 
         const bool change = arbitre_->verifierEtat(etat_, fx);
         fx.auteur = "moteur";
-        if (!change && curseur == static_cast<int>(journal_.evenements.size())) return;
+        if (!change && curseur == static_cast<int>(journal_.evenements.size())) {
+            if (empilerLesDeclencheurs(fx)) continue;
+            return;
+        }
     }
     throw std::runtime_error("L'arbitre ne se stabilise pas.");
 }

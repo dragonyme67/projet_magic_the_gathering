@@ -1,6 +1,7 @@
 #include "JeuService.h"
 #include <cstdlib>
 
+#include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
 #include <vector>
 
@@ -69,6 +70,15 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
     json["description"] = objet.carte->texteAffiche();
     json["engage"] = objet.engage;
     json["degats"] = objet.degats;
+    json["capacites"] = Json::arrayValue;
+    for (const magic::Capacite& capacite : magic::lireCapacites(*objet.carte)) {
+        Json::Value c;
+        c["indice"] = capacite.indice;
+        c["genre"] = capacite.genre == magic::GenreCapacite::Activee ? "activee" : (capacite.genre == magic::GenreCapacite::Mana ? "mana" : (capacite.genre == magic::GenreCapacite::Loyaute ? "loyaute" : "declenchee"));
+        c["texte"] = capacite.texte;
+        c["supportee"] = capacite.supportee;
+        json["capacites"].append(c);
+    }
     json["force"] = objet.carte->force;
     json["endurance"] = objet.carte->endurance;
     return json;
@@ -132,6 +142,7 @@ static Json::Value partieJson(const magic::Game& jeu) {
         for (int option : etat.choix.options) choix["options"].append(carteJson(etat, option));
         json["choixEnAttente"] = choix;
     }
+    json["declencheursEnAttente"] = static_cast<int>(etat.declencheursEnAttente.size());
     json["pile"] = Json::arrayValue;
     for (const magic::ElementPile& element : etat.pile) {
         Json::Value e;
@@ -139,6 +150,7 @@ static Json::Value partieJson(const magic::Game& jeu) {
         e["controleur"] = element.controleur;
         e["source"] = carteJson(etat, element.source);
         e["x"] = element.x;
+        e["capacite"] = element.capacite;
         e["cibles"] = Json::arrayValue;
         for (const magic::Cible& cible : element.cibles) e["cibles"].append(cibleJson(etat, cible));
         json["pile"].append(e);

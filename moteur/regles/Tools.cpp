@@ -51,13 +51,34 @@ bool produit_mana(const magic::Etat& etat, int objet, int mana) {
     return false;
 }
 
+// l'effet continu s'applique-t-il à cet objet ? (type d'origine seulement : pas de récursion)
+static bool effet_s_applique(const magic::Etat& etat, const magic::EffetContinu& effet, int objet) {
+    const magic::Objet& cible = etat.objets[objet];
+    if (cible.zone != magic::Zone::ChampDeBataille) return false;
+    const bool a_une_source = effet.source != magic::kAucunObjet;
+    if (effet.duree == magic::DureeEffet::TantQueSource && (!a_une_source || etat.objets[effet.source].zone != magic::Zone::ChampDeBataille)) return false;
+
+    if (effet.portee == magic::PorteeEffet::Objet) return effet.cible == objet;
+    if (effet.portee == magic::PorteeEffet::AutresCreaturesDuControleur && (!a_une_source || objet == effet.source || cible.controleur != etat.objets[effet.source].controleur)) return false;
+    return cible.carte->ligneType.find("Creature") != std::string::npos;  // npos = introuvable
+}
+
 bool a_le_type(const magic::Etat& etat, int objet, const std::string& type) {
     if (!etat.objetValide(objet)) return false;
-    return etat.objets[objet].carte->ligneType.find(type) != std::string::npos;  // npos = introuvable
+    if (etat.objets[objet].carte->ligneType.find(type) != std::string::npos) return true;  // npos = introuvable
+    for (const magic::EffetContinu& effet : etat.effets) {
+        if (effet.genre == magic::GenreEffet::Type && effet.valeur == type && effet_s_applique(etat, effet, objet)) return true;
+    }
+    return false;
 }
 
 bool a_un_mot_cle(const magic::Etat& etat, int objet, const std::string& mot) {
-    return etat.objetValide(objet) && etat.objets[objet].carte->aMotCle(mot);
+    if (!etat.objetValide(objet)) return false;
+    if (etat.objets[objet].carte->aMotCle(mot)) return true;
+    for (const magic::EffetContinu& effet : etat.effets) {
+        if (effet.genre == magic::GenreEffet::MotCle && effet.valeur == mot && effet_s_applique(etat, effet, objet)) return true;
+    }
+    return false;
 }
 
 bool est_un_ephemere(const magic::Etat& etat, int objet) {
@@ -155,12 +176,21 @@ static int compteur(const magic::Etat& etat, int objet, const std::string& nom) 
     return compteurs.count(nom) == 0 ? 0 : compteurs.at(nom);
 }
 
+// somme des bonus des effets continus ; `force` : vrai pour la force, faux pour l'endurance
+static int bonus_des_effets(const magic::Etat& etat, int objet, bool force) {
+    int bonus = 0;
+    for (const magic::EffetContinu& effet : etat.effets) {
+        if (effet.genre == magic::GenreEffet::Statistiques && effet_s_applique(etat, effet, objet)) bonus += force ? effet.force : effet.endurance;
+    }
+    return bonus;
+}
+
 int force_courante(const magic::Etat& etat, int objet) {
-    return valeur_imprimee(etat.objets[objet].carte->force) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1");
+    return valeur_imprimee(etat.objets[objet].carte->force) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1") + bonus_des_effets(etat, objet, true);
 }
 
 int endurance_courante(const magic::Etat& etat, int objet) {
-    return valeur_imprimee(etat.objets[objet].carte->endurance) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1");
+    return valeur_imprimee(etat.objets[objet].carte->endurance) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1") + bonus_des_effets(etat, objet, false);
 }
 
 bool peut_attaquer(const magic::Etat& etat, int objet) {

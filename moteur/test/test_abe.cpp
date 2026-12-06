@@ -111,7 +111,7 @@ static void testContactMortel() {
     magic::Partie partie = combat("Serpent", "Geant");
     passerLesDeux(partie);
     const magic::ObjetId geant = trouver(partie, 1, "Geant");
-    verifier(partie.etat().objets[geant].degats == 2 && partie.etat().objets[geant].zone == magic::Zone::Cimetiere, "le géant meurt de 2 dégâts d'un contact mortel");
+    verifier(partie.etat().objets[geant].zone == magic::Zone::Cimetiere, "le géant meurt de 2 dégâts d'un contact mortel");
     bool contact = false;
     for (const magic::Evenement& e : partie.journal()) {
         if (e.regle == "mort_contact_mortel") contact = true;

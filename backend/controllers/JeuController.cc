@@ -293,6 +293,32 @@ void JeuController::repartirDegats(
     callback(appliquer(joueur, magic::Action::repartirDegats(objet, quantites)));
 }
 
+void JeuController::activerCapacite(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
+    int capacite = 0;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet) || !lireEntier(req, "capacite", capacite)) {
+        callback(erreur(drogon::k400BadRequest,
+                        "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, \"capacite\": <entier>, \"x\": <entier> (facultatif), "
+                        "\"cibles\": [{\"joueur\": <booléen>, \"id\": <entier>}] (facultatif)}"));
+        return;
+    }
+    magic::Action action = magic::Action::activerCapacite(objet, capacite);
+    lireEntier(req, "x", action.x);
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    for (const Json::Value& cible : (*corps)["cibles"]) {
+        if (!cible.isObject() || !cible["id"].isInt()) {
+            callback(erreur(drogon::k400BadRequest, "Chaque cible : {\"joueur\": <booléen>, \"id\": <entier>}"));
+            return;
+        }
+        action.cibles.push_back(cible["joueur"].asBool() ? magic::Cible::deJoueur(cible["id"].asInt()) : magic::Cible::deObjet(cible["id"].asInt()));
+    }
+    callback(appliquer(joueur, action));
+}
+
 void JeuController::cibles(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback
