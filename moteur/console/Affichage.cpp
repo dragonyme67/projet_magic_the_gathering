@@ -46,7 +46,7 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
 
 void afficherEtat(std::ostream& sortie, const Etat& etat) {
     sortie << "\n══════ Tour " << etat.tour << " · au tour de " << etat.joueurs[etat.joueurActif].nom
-           << " · phase " << nomPhase(etat.phase) << " ══════\n";
+           << " · étape " << nomEtape(etat.etape) << " ══════\n";
     for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
         if (id != etat.joueurActif) afficherJoueur(sortie, etat, id);
     }
@@ -73,7 +73,7 @@ void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
-              "  phase                      (n)  termine la phase en cours\n"
+              "  phase                      (n)  passe à l'étape suivante\n"
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"
               "  journal [n]                     les n derniers événements (10 par défaut)\n"

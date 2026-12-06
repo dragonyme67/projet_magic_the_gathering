@@ -9,7 +9,7 @@ void refuser(Verdict& verdict, const std::string& regle) {
 }
 
 bool phase_principale(const magic::Etat& etat) {
-    return etat.phase == magic::Phase::Principale1 || etat.phase == magic::Phase::Principale2;
+    return etat.etape == magic::Etape::Principale1 || etat.etape == magic::Etape::Principale2;
 }
 
 bool dans_la_main(const magic::Etat& etat, int joueur, int objet) {

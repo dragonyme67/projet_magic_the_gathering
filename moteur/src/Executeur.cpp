@@ -2,6 +2,71 @@
 
 namespace magic {
 
+static const int kTailleDeMain = 7;
+
+static Etape etapeSuivante(const Etat& etat) {
+    switch (etat.etape) {
+        case Etape::Degagement:       return Etape::Entretien;
+        case Etape::Entretien:        return Etape::Pioche;
+        case Etape::Pioche:           return Etape::Principale1;
+        case Etape::Principale1:      return Etape::DebutCombat;
+        case Etape::DebutCombat:      return Etape::Attaquants;
+        case Etape::Attaquants:       return etat.combat.attaquants.empty() ? Etape::FinCombat : Etape::Bloqueurs;
+        case Etape::Bloqueurs:        return Etape::Degats;
+        case Etape::DegatsInitiative: return Etape::Degats;
+        case Etape::Degats:           return Etape::FinCombat;
+        case Etape::FinCombat:        return Etape::Principale2;
+        case Etape::Principale2:      return Etape::Fin;
+        case Etape::Fin:              return Etape::Nettoyage;
+        case Etape::Nettoyage:        return Etape::Degagement;
+    }
+    return Etape::Degagement;
+}
+
+static void entrerEtape(Effets& fx, Etape etape, int cause);
+
+static void nettoyer(Effets& fx, int cause) {
+    const JoueurId actif = fx.etat.joueurActif;
+    std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
+    while (static_cast<int>(main.size()) > kTailleDeMain) {
+        fx.deplacer(actif, main.back(), Zone::Cimetiere, "defausser");
+    }
+
+    const int fin = fx.finDuTour(actif);
+    entrerEtape(fx, Etape::Degagement, fin);
+    fx.cause = cause;
+}
+
+// Actions de tour de l'étape, puis enchaînement des étapes où personne ne reçoit la priorité
+static void entrerEtape(Effets& fx, Etape etape, int cause) {
+    fx.cause = cause;
+    const int debut = fx.entrerEtape(etape);
+    fx.cause = debut;
+    fx.viderReserves();
+
+    const JoueurId actif = fx.etat.joueurActif;
+    switch (etape) {
+        case Etape::Degagement:
+            fx.degager(actif);
+            entrerEtape(fx, Etape::Entretien, debut);
+            break;
+        case Etape::Pioche:
+            if (fx.etat.tour == 1) fx.sauterPioche(actif);
+            else fx.piocher(actif);
+            break;
+        case Etape::Nettoyage:
+            nettoyer(fx, debut);
+            break;
+        default:
+            break;
+    }
+}
+
+static void executerFinDePhase(Effets& fx, JoueurId joueur) {
+    const int fin = fx.finEtape(joueur);
+    entrerEtape(fx, etapeSuivante(fx.etat), fin);
+}
+
 static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& action) {
     const std::vector<Mana> possibles = fx.etat.objets[action.objet].carte->manaProductible();
     const Mana mana = action.mana == Mana::Nombre ? possibles[0] : action.mana;
@@ -11,24 +76,10 @@ static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& acti
     fx.produireMana(joueur, action.objet, mana);
 }
 
-static void executerFinDuTour(Effets& fx, JoueurId joueur) {
-    const int fin = fx.finDuTour(joueur);
-    fx.cause = fin;
-    fx.viderReserves();
-    const JoueurId suivant = fx.etat.joueurActif;
-    fx.degager(suivant);
-    fx.piocher(suivant);
-}
-
-static void executerFinDePhase(Effets& fx, JoueurId joueur) {
-    const Phase avant = fx.etat.phase;
-    if (avant == Phase::Principale2) {
-        executerFinDuTour(fx, joueur);
-        return;
-    }
-    const Phase vers = avant == Phase::Principale1 ? Phase::Attaquants : Phase::Principale2;
-    fx.cause = fx.changerPhase(joueur, vers);
-    fx.viderReserves();
+void commencerPartie(Effets& fx) {
+    fx.etat.etape = Etape::Degagement;
+    entrerEtape(fx, Etape::Degagement, -1);
+    fx.cause = -1;
 }
 
 void executer(Effets& fx, JoueurId joueur, const Action& action) {
@@ -50,7 +101,7 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             fx.changerVie(action.cible, action.delta);
             break;
         case TypeAction::FinDuTour:
-            executerFinDuTour(fx, joueur);
+            entrerEtape(fx, Etape::Nettoyage, -1);
             break;
         case TypeAction::JouerTerrain:
             fx.jouerTerrain(joueur, action.objet);

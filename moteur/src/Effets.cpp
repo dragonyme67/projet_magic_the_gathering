@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j) : etat(e), journal(j) {}
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "fin_de_phase", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -41,10 +41,10 @@ ObjetId Effets::piocher(JoueurId joueur) {
     return objet;
 }
 
-int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination) {
+int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle) {
     const Zone origine = etat.objets[objet].zone;
     etat.deplacer(objet, destination);
-    return noter("deplacer", {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}});
+    return noter("deplacer", regle, {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}}, "moteur");
 }
 
 int Effets::jouerTerrain(JoueurId joueur, ObjetId objet) {
@@ -81,10 +81,17 @@ int Effets::degager(JoueurId joueur) {
     return noter("degagement", {{"joueur", joueur}, {"cartes", degagees}});
 }
 
-int Effets::changerPhase(JoueurId joueur, Phase vers) {
-    const Phase depuis = etat.phase;
-    etat.phase = vers;
-    return noter("fin_de_phase", {{"joueur", joueur}, {"depuis", static_cast<int>(depuis)}, {"vers", static_cast<int>(vers)}});
+int Effets::finEtape(JoueurId joueur) {
+    return noter("fin_d_etape", {{"joueur", joueur}, {"etape", static_cast<int>(etat.etape)}});
+}
+
+int Effets::entrerEtape(Etape etape) {
+    etat.etape = etape;
+    return noter("debut_etape", {{"joueur", etat.joueurActif}, {"tour", etat.tour}, {"etape", static_cast<int>(etape)}});
+}
+
+int Effets::sauterPioche(JoueurId joueur) {
+    return noter("pioche_sautee", {{"joueur", joueur}});
 }
 
 int Effets::finDuTour(JoueurId joueur) {

@@ -3,14 +3,20 @@ import type { Partie, ReponseAction } from "../interfaces/Partie"
 import JoueurComponent from '../components/JoueurComponent';
 import InfoPartieComponent from '../components/InfoPartieComponent';
 
-const nomsDesPhases: Record<string, string> = {
-  debut: 'Début du tour',
+const nomsDesEtapes: Record<string, string> = {
+  degagement: 'Dégagement',
+  entretien: 'Entretien',
+  pioche: 'Pioche',
   principale1: 'Phase principale 1',
-  attaquants: 'Attaquants',
-  bloqueurs: 'Bloqueurs',
-  degats: 'Dégâts',
+  debut_combat: 'Début du combat',
+  attaquants: 'Déclaration des attaquants',
+  bloqueurs: 'Déclaration des bloqueurs',
+  degats_initiative: 'Dégâts de combat (initiative)',
+  degats: 'Dégâts de combat',
+  fin_combat: 'Fin du combat',
   principale2: 'Phase principale 2',
   fin: 'Fin du tour',
+  nettoyage: 'Nettoyage',
 }
 
 function Jeu() {
@@ -74,7 +80,7 @@ function Jeu() {
             nom_joueur_haut={haut.nom}
             nom_joueur_bas={bas.nom}
             joueur_actif={partie?.joueurs[partie.joueurActif].nom}
-            phase={nomsDesPhases[partie.phase] ?? partie.phase}
+            phase={nomsDesEtapes[partie.etape] ?? partie.etape}
             refus={refus}
             onFinDePhase={finDePhase}
           />

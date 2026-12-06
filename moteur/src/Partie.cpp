@@ -34,6 +34,9 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         }
         fx.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}});
     }
+
+    commencerPartie(fx);
+    stabiliser(fx, 0);
 }
 
 Resultat Partie::appliquer(JoueurId joueur, const Action& action) {

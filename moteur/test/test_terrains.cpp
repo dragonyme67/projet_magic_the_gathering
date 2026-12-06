@@ -6,19 +6,22 @@ static void testTerrainSelonLaPhase() {
     const magic::ObjetId premier = alice.zone(magic::Zone::Main)[0];
     const magic::ObjetId second = alice.zone(magic::Zone::Main)[1];
 
-    partie.appliquer(0, magic::Action::finDePhase());
+    magic::Resultat entretien = partie.appliquer(0, magic::Action::jouerTerrain(premier));
+    verifier(!entretien.accepte && entretien.regle == "terrain_hors_phase", "pas de terrain à l'entretien");
+
+    allerEn(partie, magic::Etape::Attaquants);
     magic::Resultat horsPhase = partie.appliquer(0, magic::Action::jouerTerrain(premier));
     verifier(!horsPhase.accepte && horsPhase.refus == "On ne joue un terrain qu'en phase principale.", "pas de terrain pendant la phase des attaquants");
     verifier(horsPhase.regle == "terrain_hors_phase", "règle : terrain_hors_phase");
 
-    partie.appliquer(0, magic::Action::finDePhase());
+    allerEn(partie, magic::Etape::Principale2);
     verifier(partie.appliquer(0, magic::Action::jouerTerrain(premier)).accepte, "un terrain se joue en phase principale 2");
     verifier(!partie.appliquer(0, magic::Action::jouerTerrain(second)).accepte, "toujours un seul terrain par tour");
 }
 
 static void testJouerTerrain() {
     magic::Partie partie(creerDecks(10, "Basic Land — Plains"), 1);
-    partie.modeBac(true);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::Joueur& alice = partie.etat().joueurs[0];
     const magic::ObjetId premier = alice.zone(magic::Zone::Main)[0];
     const magic::ObjetId second = alice.zone(magic::Zone::Main)[1];
@@ -34,14 +37,18 @@ static void testJouerTerrain() {
     verifier(!deuxieme.accepte, "un seul terrain par tour");
     verifier(deuxieme.refus == "Vous avez déjà joué un terrain ce tour-ci.", "message de refus");
 
+    partie.modeBac(true);
     partie.appliquer(0, magic::Action::finDuTour());
     partie.appliquer(1, magic::Action::finDuTour());
+    partie.modeBac(false);
+    allerEn(partie, magic::Etape::Principale1);
     verifier(alice.terrainsJoues == 0, "le compteur est remis à zéro");
     verifier(partie.appliquer(0, magic::Action::jouerTerrain(second)).accepte, "un nouveau terrain au tour suivant");
 }
 
 static void testJouerTerrainRefuse() {
     magic::Partie partie(creerDecks(10, "Creature — Bear"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::Joueur& alice = partie.etat().joueurs[0];
     const magic::ObjetId creature = alice.zone(magic::Zone::Main)[0];
     const magic::ObjetId enBibliotheque = alice.zone(magic::Zone::Bibliotheque)[0];
@@ -61,8 +68,10 @@ static void testJouerTerrainRefuse() {
 
     verifier(alice.zone(magic::Zone::Main).size() == 7, "la main ne change pas");
     verifier(alice.terrainsJoues == 0, "aucun terrain n'est compté");
-    verifier(partie.journal().size() == 6, "seuls les 4 refus sont notés dans le journal");
-    verifier(partie.journal()[2].type == "refus" && partie.journal()[2].source == "arbitre", "un refus est un événement de l'arbitre");
+    const int total = partie.journal().size();
+    verifier(partie.journal()[total - 1].type == "refus" && partie.journal()[total - 4].type == "refus", "les 4 refus sont notés dans le journal");
+    verifier(partie.journal()[total - 1].source == "arbitre", "un refus est un événement de l'arbitre");
+    verifier(partie.journal()[total - 5].type == "debut_etape", "aucun autre événement avant eux");
 }
 
 int main() {

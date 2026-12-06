@@ -22,6 +22,7 @@ static void testManaProductible() {
 
 static void testCapaciteManaAjouteMana() {
     magic::Partie partie(creerDecksDeTerrains("Basic Land — Plains", "({T}: Add {W}.)"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
 
     magic::Resultat enMain = partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
@@ -41,6 +42,7 @@ static void testCapaciteManaAjouteMana() {
 
 static void testCapaciteManaSansMana() {
     magic::Partie partie(creerDecks(10, "Basic Land — Plains"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
 
@@ -50,6 +52,7 @@ static void testCapaciteManaSansMana() {
 
 static void testTerrainDeuxCouleurs() {
     magic::Partie partie(creerDecksDeTerrains("Land", "{T}: Add {B} or {G}."), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
 
@@ -63,24 +66,26 @@ static void testTerrainDeuxCouleurs() {
     verifier(partie.etat().joueurs[0].reserve[static_cast<int>(magic::Mana::Vert)] == 1, "un mana vert en réserve");
 }
 
-static void testReserveVideeAuChangementDePhase() {
+static void testReserveVideeAuChangementDEtape() {
     magic::Partie partie(creerDecksDeTerrains("Basic Land — Plains", "({T}: Add {W}.)"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
 
-    magic::Resultat phase = partie.appliquer(0, magic::Action::finDePhase());
-    verifier(phase.evenements.size() == 2 && phase.evenements[1].regle == "vider_reserve", "événement vider_reserve");
-    verifier(phase.evenements[1].cause == phase.evenements[0].id, "le vidage est causé par la fin de phase");
-    verifier(phase.evenements[1].parametres.at("mana") == 1, "un mana perdu");
+    magic::Resultat suite = partie.appliquer(0, magic::Action::finDePhase());
+    verifier(suite.evenements.size() == 3 && suite.evenements[2].regle == "vider_reserve", "événement vider_reserve");
+    verifier(suite.evenements[2].cause == suite.evenements[1].id, "le vidage est causé par le début de l'étape");
+    verifier(suite.evenements[2].parametres.at("mana") == 1, "un mana perdu");
     verifier(partie.etat().joueurs[0].reserve[kBlanc] == 0, "la réserve est vide");
 
     magic::Resultat suivante = partie.appliquer(0, magic::Action::finDePhase());
-    verifier(suivante.evenements.size() == 1, "réserve déjà vide : pas d'événement de vidage");
+    verifier(suivante.evenements.size() == 2, "réserve déjà vide : pas d'événement de vidage");
 }
 
 static void testReserveVideeALaFinDuTour() {
     magic::Partie partie(creerDecksDeTerrains("Basic Land — Plains", "({T}: Add {W}.)"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
@@ -95,7 +100,7 @@ int main() {
     testCapaciteManaAjouteMana();
     testCapaciteManaSansMana();
     testTerrainDeuxCouleurs();
-    testReserveVideeAuChangementDePhase();
+    testReserveVideeAuChangementDEtape();
     testReserveVideeALaFinDuTour();
     return resumer();
 }

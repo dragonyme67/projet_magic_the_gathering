@@ -23,6 +23,7 @@ static std::string valeur(const Etat& etat, const std::string& genre, int v) {
     if (genre == "objet") return etat.objetValide(v) ? etat.objets[v].carte->nomAffiche() : "?";
     if (genre == "zone") return v >= 0 && v < kNbZones ? nomZone(static_cast<Zone>(v)) : "?";
     if (genre == "phase") return nomPhase(static_cast<Phase>(v));
+    if (genre == "etape") return nomEtape(static_cast<Etape>(v));
     if (genre == "mana") return std::string("{") + nomDeMana(v) + "}";
     return std::to_string(v);
 }

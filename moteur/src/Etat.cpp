@@ -20,15 +20,55 @@ const char* nomPhase(Phase phase) {
     switch (phase) {
         case Phase::Debut:       return "de début de tour";
         case Phase::Principale1: return "principale 1";
-        case Phase::Attaquants:  return "des attaquants";
-        case Phase::Bloqueurs:   return "des bloqueurs";
-        case Phase::Degats:      return "des dégâts";
+        case Phase::Combat:      return "de combat";
         case Phase::Principale2: return "principale 2";
         case Phase::Fin:         return "de fin de tour";
     }
     return "?";
 }
 
+const char* nomEtape(Etape etape) {
+    switch (etape) {
+        case Etape::Degagement:       return "dégagement";
+        case Etape::Entretien:        return "entretien";
+        case Etape::Pioche:           return "pioche";
+        case Etape::Principale1:      return "principale 1";
+        case Etape::DebutCombat:      return "début du combat";
+        case Etape::Attaquants:       return "déclaration des attaquants";
+        case Etape::Bloqueurs:        return "déclaration des bloqueurs";
+        case Etape::DegatsInitiative: return "dégâts de combat (initiative)";
+        case Etape::Degats:           return "dégâts de combat";
+        case Etape::FinCombat:        return "fin du combat";
+        case Etape::Principale2:      return "principale 2";
+        case Etape::Fin:              return "fin du tour";
+        case Etape::Nettoyage:        return "nettoyage";
+    }
+    return "?";
+}
+
+Phase phaseDe(Etape etape) {
+    switch (etape) {
+        case Etape::Degagement:
+        case Etape::Entretien:
+        case Etape::Pioche:
+            return Phase::Debut;
+        case Etape::Principale1:
+            return Phase::Principale1;
+        case Etape::DebutCombat:
+        case Etape::Attaquants:
+        case Etape::Bloqueurs:
+        case Etape::DegatsInitiative:
+        case Etape::Degats:
+        case Etape::FinCombat:
+            return Phase::Combat;
+        case Etape::Principale2:
+            return Phase::Principale2;
+        case Etape::Fin:
+        case Etape::Nettoyage:
+            return Phase::Fin;
+    }
+    return Phase::Debut;
+}
 
 ObjetId Etat::creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietaire, Zone zone) {
     Joueur& joueur = joueurs.at(proprietaire);
@@ -84,7 +124,8 @@ void Etat::finDuTour() {
     joueurAttendu = joueurActif;
     for (Joueur& joueur : joueurs) 
         joueur.terrainsJoues = 0;
-    phase = Phase::Principale1;
+    etape = Etape::Degagement;
+    combat = Combat();
     ++tour;
 }
 

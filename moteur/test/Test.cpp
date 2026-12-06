@@ -37,3 +37,10 @@ std::vector<magic::Deck> creerDecksDeTerrains(const std::string& ligneType, cons
     }
     return decks;
 }
+
+void allerEn(magic::Partie& partie, magic::Etape etape) {
+    for (int i = 0; i < 60 && partie.etat().etape != etape; ++i) {
+        partie.appliquer(partie.etat().joueurAttendu, magic::Action::finDePhase());
+    }
+    verifier(partie.etat().etape == etape, "l'étape voulue est atteinte");
+}

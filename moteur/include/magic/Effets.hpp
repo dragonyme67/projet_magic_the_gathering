@@ -28,14 +28,17 @@ public:
 
     // kAucunObjet si la bibliothèque est vide
     ObjetId piocher(JoueurId joueur);
-    int deplacer(JoueurId joueur, ObjetId objet, Zone destination);
+    // `regle` : pourquoi la carte change de zone (« defausser »…)
+    int deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle = "deplacer");
     int jouerTerrain(JoueurId joueur, ObjetId objet);
     int engager(JoueurId joueur, ObjetId objet, bool engage);
     int produireMana(JoueurId joueur, ObjetId source, Mana mana);
     int changerVie(JoueurId cible, int delta);
     void viderReserves();
     int degager(JoueurId joueur);
-    int changerPhase(JoueurId joueur, Phase vers);
+    int finEtape(JoueurId joueur);
+    int entrerEtape(Etape etape);
+    int sauterPioche(JoueurId joueur);
     int finDuTour(JoueurId joueur);
 };
 

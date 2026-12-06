@@ -20,6 +20,7 @@ export interface Partie {
   graine: number
   tour: number
   phase: string
+  etape: string
   joueurActif: number
   joueurAttendu: number
   modeBac: boolean

@@ -13,7 +13,10 @@ const Gabarit kGabarits[] = {
     {"changer_vie", "{cible:joueur} change de {variation} points de vie ({vie} PV).", ""},
     {"vider_reserve", "La réserve de {joueur:joueur} se vide ({mana} mana perdu).", ""},
     {"degagement", "{joueur:joueur} dégage {cartes} carte(s).", ""},
-    {"fin_de_phase", "{joueur:joueur} passe de la phase {depuis:phase} à la phase {vers:phase}.", ""},
+    {"fin_d_etape", "{joueur:joueur} termine l'étape {etape:etape}.", ""},
+    {"debut_etape", "Tour {tour} de {joueur:joueur} : étape {etape:etape}.", ""},
+    {"pioche_sautee", "{joueur:joueur} saute sa pioche (premier tour de la partie).", "103.8a"},
+    {"defausser", "{joueur:joueur} défausse {objet:objet}.", "514.1"},
     {"fin_du_tour", "Fin du tour de {joueur:joueur}. Tour {tour} : {joueurActif:joueur} joue.", ""},
 
     // refus de l'arbitre de base
@@ -23,7 +26,6 @@ const Gabarit kGabarits[] = {
     {"action_debug", "Cette action n'existe que dans le bac à sable.", ""},
     {"bibliotheque_vide", "La bibliothèque est vide.", ""},
     {"pas_son_tour", "Ce n'est pas votre tour.", ""},
-    {"phase_non_terminable", "Cette phase ne se termine pas par cette action.", ""},
     {"terrain_hors_phase", "On ne joue un terrain qu'en phase principale.", "305.1"},
     {"terrain_pas_en_main", "Ce terrain n'est pas dans votre main.", ""},
     {"terrain_pas_un_terrain", "Cette carte n'est pas un terrain.", ""},

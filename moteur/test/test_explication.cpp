@@ -30,6 +30,7 @@ static std::vector<std::string> reglesDuChr() {
 
 static void testChaineDeCauses() {
     magic::Partie partie(creerDecksDeTerrains("Basic Land — Plains", "({T}: Add {W}.)"), 1);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     const std::string nom = partie.etat().objets[terrain].carte->nomAffiche();
 
@@ -46,11 +47,14 @@ static void testChaineDeCauses() {
 
 static void testChaineFinDuTour() {
     magic::Partie partie(creerDecks(), 1);
-    partie.modeBac(true);
-    magic::Resultat fin = partie.appliquer(0, magic::Action::finDuTour());
-    const std::string explication = magic::Explicateur::explication(partie.journal(), fin.evenements[1].id);
-    verifier(explication.substr(0, 30) == "Fin du tour de Alice. Tour 2 :", "la chaîne commence par la fin du tour : " + explication);
-    verifier(fin.evenements[1].texte.substr(0, 10) == "Bob pioche", "phrase de la pioche");
+    allerEn(partie, magic::Etape::Fin);
+    magic::Resultat fin = partie.appliquer(0, magic::Action::finDePhase());
+    partie.appliquer(1, magic::Action::finDePhase());
+    const magic::Evenement& pioche = partie.journal().back();
+    verifier(pioche.regle == "piocher", "Bob pioche");
+    const std::string explication = magic::Explicateur::explication(partie.journal(), pioche.id);
+    verifier(explication == "Bob termine l'étape entretien. → Tour 2 de Bob : étape pioche. → Bob pioche " + partie.etat().objets[pioche.parametres.at("objet")].carte->nomAffiche() + ".",
+             "chaîne de la pioche : " + explication);
 }
 
 static void testRefusJournalise() {
@@ -68,11 +72,12 @@ static void testRefusJournalise() {
 
 static void testTousLesEvenementsOntUnTexte() {
     magic::Partie partie(creerDecksDeTerrains("Basic Land — Plains", "({T}: Add {W}.)"), 1);
-    partie.modeBac(true);
+    allerEn(partie, magic::Etape::Principale1);
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
     partie.appliquer(0, magic::Action::finDePhase());
+    partie.modeBac(true);
     partie.appliquer(0, magic::Action::deplacer(terrain, magic::Zone::Cimetiere));
     partie.appliquer(0, magic::Action::changerVie(1, -2));
     partie.appliquer(0, magic::Action::engager(terrain));

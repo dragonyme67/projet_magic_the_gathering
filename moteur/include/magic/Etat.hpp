@@ -14,11 +14,20 @@ using ObjetId = int;   // indice dans Etat::objets
 
 const ObjetId kAucunObjet = -1;
 
-enum class Phase { Debut, Principale1, Attaquants, Bloqueurs, Degats, Principale2, Fin };
+enum class Phase { Debut, Principale1, Combat, Principale2, Fin };
+enum class Etape {
+    Degagement, Entretien, Pioche,
+    Principale1,
+    DebutCombat, Attaquants, Bloqueurs, DegatsInitiative, Degats, FinCombat,
+    Principale2,
+    Fin, Nettoyage
+};
 enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Nombre };
 constexpr int kNbZones = static_cast<int>(Zone::Nombre);
 const char* nomZone(Zone zone);
 const char* nomPhase(Phase phase);
+const char* nomEtape(Etape etape);
+Phase phaseDe(Etape etape);
 
 // Exemplaire d'une carte en jeu
 struct Objet {
@@ -27,6 +36,10 @@ struct Objet {
     JoueurId proprietaire = 0;
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
+};
+
+struct Combat {
+    std::vector<ObjetId> attaquants;
 };
 
 struct Joueur {
@@ -46,10 +59,12 @@ struct Etat {
     std::vector<Objet> objets;  // indexé par ObjetId, jamais supprimé
     JoueurId joueurActif = 0;
     int tour = 1;
-    Phase phase = Phase::Principale1;
+    Etape etape = Etape::Principale1;
+    Combat combat;
     JoueurId joueurAttendu = 0;
     bool modeBac = false;  // actions de bac à sable autorisées
 
+    Phase phase() const { return phaseDe(etape); }
     int nbJoueurs() const { return static_cast<int>(joueurs.size()); }
     int nbObjets() const { return static_cast<int>(objets.size()); }
     bool joueurValide(JoueurId id) const { return id >= 0 && id < nbJoueurs(); }

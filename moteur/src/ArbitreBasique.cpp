@@ -13,7 +13,6 @@ static const char* const kRegles[] = {
     "action_debug",
     "bibliotheque_vide",
     "pas_son_tour",
-    "phase_non_terminable",
     "terrain_hors_phase",
     "terrain_pas_en_main",
     "terrain_pas_un_terrain",
@@ -68,12 +67,6 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
     }
 
     if (joueur != etat.joueurAttendu) return refuser("pas_son_tour");
-
-    if (type == TypeAction::FinDePhase) {
-        if (etat.phase != Phase::Principale1 && etat.phase != Phase::Attaquants && etat.phase != Phase::Principale2) {
-            return refuser("phase_non_terminable");
-        }
-    }
 
     if (type == TypeAction::JouerTerrain) {
         if (!phase_principale(etat)) return refuser("terrain_hors_phase");

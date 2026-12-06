@@ -10,7 +10,7 @@
 namespace magic {
 
 // Transforme les événements en phrases : un gabarit par règle, rempli avec les paramètres
-// Gabarit : {cle} = entier ; {cle:joueur} {cle:objet} {cle:zone} {cle:phase} {cle:mana} = nom lu dans l'état
+// Gabarit : {cle} = entier ; {cle:joueur} {cle:objet} {cle:zone} {cle:phase} {cle:etape} {cle:mana} = nom lu dans l'état
 class Explicateur {
 public:
     static bool aUnGabarit(const std::string& regle);
