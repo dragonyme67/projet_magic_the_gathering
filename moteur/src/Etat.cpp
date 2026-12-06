@@ -122,6 +122,14 @@ ObjetId Etat::piocher(JoueurId joueur) {
     return id;
 }
 
+void Etat::mettreAuFond(ObjetId id) {
+    Objet& objet = objets.at(id);
+    deplacer(id, Zone::Bibliotheque);
+    std::vector<ObjetId>& bibliotheque = joueurs.at(objet.proprietaire).zone(Zone::Bibliotheque);
+    bibliotheque.pop_back();
+    bibliotheque.insert(bibliotheque.begin(), id);
+}
+
 void Etat::engager(ObjetId id, bool engage) {
     objets.at(id).engage = engage;
 }

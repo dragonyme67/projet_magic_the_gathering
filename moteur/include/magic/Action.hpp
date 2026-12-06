@@ -7,11 +7,12 @@
 namespace magic {
 
 
-// Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour et Empiler sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort };
+// Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
-// ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement)
+// ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
+// Choisir (choix) · Surveiller (delta = nombre de cartes)
 struct Action {
     TypeAction type = TypeAction::Piocher;
     ObjetId objet = kAucunObjet;
@@ -21,6 +22,9 @@ struct Action {
     Mana mana = Mana::Nombre;  // couleur choisie (Nombre = pas de choix)
     int x = 0;                 // valeur de {X}
     std::vector<int> paiement;  // mana dépensé par couleur ; vide = appariement automatique
+    std::vector<Cible> cibles;  // dans l'ordre des « target » du texte
+    int mode = 0;               // « Choose one » : numéro du mode
+    std::vector<int> choix;     // réponse à un choix en attente
 
     static Action piocher() {
         Action a;
@@ -81,6 +85,18 @@ struct Action {
         a.type = TypeAction::LancerSort;
         a.objet = objet;
         a.x = x;
+        return a;
+    }
+    static Action choisir(const std::vector<int>& choix) {
+        Action a;
+        a.type = TypeAction::Choisir;
+        a.choix = choix;
+        return a;
+    }
+    static Action surveiller(int nombre) {
+        Action a;
+        a.type = TypeAction::Surveiller;
+        a.delta = nombre;
         return a;
     }
     static Action empiler(ObjetId objet) {

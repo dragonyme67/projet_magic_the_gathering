@@ -27,6 +27,11 @@ void Game::modeBac(bool actif) {
     partie_->modeBac(actif);
 }
 
+std::vector<std::vector<Cible>> Game::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const {
+    exigerPartie();
+    return partie_->ciblesPossibles(joueur, objet, mode);
+}
+
 Resultat Game::appliquer(JoueurId joueur, const Action& action) {
     if (!enCours()) {
         Resultat resultat;

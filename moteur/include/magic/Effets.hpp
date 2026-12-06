@@ -40,13 +40,19 @@ public:
     int degager(JoueurId joueur);
     int passerPriorite(JoueurId joueur);
     // le sort va sur la pile ; son contrôleur reçoit la priorité
-    int empiler(JoueurId joueur, ObjetId objet, int x = 0);
+    int empiler(JoueurId joueur, ObjetId objet, int x = 0, const std::vector<Cible>& cibles = std::vector<Cible>(), int mode = 0);
+    int cibler(JoueurId joueur, ObjetId source, const Cible& cible);
     // annonce d'un sort : événement racine des mouvements et paiements qui suivent
     int lancerSort(JoueurId joueur, ObjetId objet, int x);
     int payerMana(JoueurId joueur, ObjetId objet, const std::vector<int>& depense);
     int payerEnergie(JoueurId joueur, ObjetId objet, int quantite);
     // l'arbitre en résout l'effet, puis la carte va dans sa zone
     int resoudreSommet();
+    // le joueur doit répondre par Choisir avant que la partie continue
+    int demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<int>& options, int min, int max, ObjetId source);
+    int choixFait(const ChoixEnAttente& choix);
+    int surveiller(JoueurId joueur, int nombre);
+    int mettreAuFond(JoueurId joueur, ObjetId objet);
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);
     int sauterPioche(JoueurId joueur);

@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+#include "Tools.hpp"
 #include "magic/Executeur.hpp"
 #include "magic/Explicateur.hpp"
 
@@ -81,6 +82,16 @@ void Partie::stabiliser(Effets& fx, int curseur) {
         if (!change && curseur == static_cast<int>(journal_.evenements.size())) return;
     }
     throw std::runtime_error("L'arbitre ne se stabilise pas.");
+}
+
+std::vector<std::vector<Cible>> Partie::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const {
+    std::vector<std::vector<Cible>> resultat;
+    if (!etat_.joueurValide(joueur) || !etat_.objetValide(objet)) return resultat;
+
+    for (const Exigence& exigence : lireExigences(*etat_.objets[objet].carte, mode)) {
+        resultat.push_back(cibles_possibles(etat_, joueur, objet, exigence));
+    }
+    return resultat;
 }
 
 int Partie::tirer(int max) {

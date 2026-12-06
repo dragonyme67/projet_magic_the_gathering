@@ -19,6 +19,8 @@ public:
     ADD_METHOD_TO(JeuController::changerVie, "/api/jeu/vie", drogon::Post);
     ADD_METHOD_TO(JeuController::finDuTour, "/api/jeu/fin-du-tour", drogon::Post);
     ADD_METHOD_TO(JeuController::passerPriorite, "/api/jeu/passer-priorite", drogon::Post);
+    ADD_METHOD_TO(JeuController::cibles, "/api/jeu/cibles", drogon::Get);
+    ADD_METHOD_TO(JeuController::choisir, "/api/jeu/choisir", drogon::Post);
     ADD_METHOD_TO(JeuController::lancerSort, "/api/jeu/lancer", drogon::Post);
     ADD_METHOD_TO(JeuController::empiler, "/api/jeu/empiler", drogon::Post);
     ADD_METHOD_TO(JeuController::jouerTerrain, "/api/jeu/jouer-terrain", drogon::Post);
@@ -46,6 +48,10 @@ public:
     void finDuTour(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void passerPriorite(const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void cibles(const drogon::HttpRequestPtr &req,
+        std::function<void(const drogon::HttpResponsePtr &)> &&callback);
+    void choisir(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);
     void lancerSort(const drogon::HttpRequestPtr &req,
         std::function<void(const drogon::HttpResponsePtr &)> &&callback);

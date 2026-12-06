@@ -40,6 +40,38 @@ struct Objet {
     int entreEnJeuAuTour = 0;  // tour où il est arrivé sur le champ de bataille
 };
 
+// Joueur ou objet visé par un sort ou une capacité
+struct Cible {
+    bool joueur = false;  // vrai : `id` est un JoueurId, sinon un ObjetId
+    int id = 0;
+
+    static Cible deJoueur(JoueurId id) {
+        Cible c;
+        c.joueur = true;
+        c.id = id;
+        return c;
+    }
+    static Cible deObjet(ObjetId id) {
+        Cible c;
+        c.id = id;
+        return c;
+    }
+};
+
+enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre };
+
+// Décision d'un joueur sans laquelle la partie ne peut pas continuer ; `options` = identifiants permis
+struct ChoixEnAttente {
+    bool actif = false;
+    GenreChoix genre = GenreChoix::Defausse;
+    JoueurId joueur = 0;
+    std::vector<int> options;
+    int min = 0;
+    int max = 0;
+    ObjetId source = kAucunObjet;
+    int cause = -1;  // événement qui a demandé le choix
+};
+
 enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
 
 // Sort (source = la carte) ou capacité (source = le permanent qui la porte)
@@ -49,6 +81,8 @@ struct ElementPile {
     JoueurId controleur = 0;
     int cause = -1;  // événement qui l'a mis sur la pile
     int x = 0;       // valeur choisie pour {X}
+    int mode = 0;
+    std::vector<Cible> cibles;
 };
 
 struct Combat {
@@ -75,6 +109,8 @@ struct Etat {
     int tour = 1;
     Etape etape = Etape::Principale1;
     Combat combat;
+    ChoixEnAttente choix;
+    std::vector<int> dernierChoix;  // réponse au dernier choix, lue par l'arbitre
     std::vector<ElementPile> pile;  // le sommet est le dernier
     JoueurId joueurAvecPriorite = 0;
     int passesConsecutives = 0;
@@ -96,6 +132,8 @@ struct Etat {
     void deplacer(ObjetId id, Zone destination);
     // kAucunObjet si la bibliothèque est vide
     ObjetId piocher(JoueurId joueur);
+    // sous la bibliothèque de son propriétaire
+    void mettreAuFond(ObjetId id);
     void engager(ObjetId id, bool engage);
     void changerVie(JoueurId joueur, int delta);
     void finDuTour();

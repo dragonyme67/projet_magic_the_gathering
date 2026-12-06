@@ -117,6 +117,9 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
     else if (commande == "lancer" || commande == "l") lancer(args);
+    else if (commande == "cibles") cibles(args);
+    else if (commande == "choisir" || commande == "ch") choisir(args);
+    else if (commande == "surveiller") surveiller(args);
     else if (commande == "empiler") empiler(args);
     else if (commande == "carte" || commande == "c") carte(args);
     else if (commande == "voir" || commande == "v") voir(args);
@@ -155,17 +158,80 @@ void Console::engager(const std::vector<std::string>& args, bool engage) {
     else appliquer(Action::degager(id));
 }
 
+// lancer <id> [x=N] [mode=N] [cible...] : une cible = n° de carte, ou j1 / j2 pour un joueur
 void Console::lancer(const std::vector<std::string>& args) {
-    if (!argumentsSuffisants(args, 1, "lancer <id> [x]")) return;
+    if (!argumentsSuffisants(args, 1, "lancer <id> [x=N] [mode=N] [cibles : <id carte> ou j1 / j2]")) return;
 
     ObjetId id = kAucunObjet;
     if (!lireObjet(args[0], id)) return;
-    int x = 0;
-    if (args.size() > 1 && !lireEntier(args[1], x)) {
-        std::cout << "Valeur de X invalide : " << args[1] << '\n';
+    Action action = Action::lancerSort(id);
+    const int nombre = args.size();
+    for (int i = 1; i < nombre; ++i) {
+        const std::string& mot = args[i];
+        int valeur = 0;
+        if (mot.substr(0, 2) == "x=" && lireEntier(mot.substr(2), valeur)) {
+            action.x = valeur;
+        } else if (mot.substr(0, 5) == "mode=" && lireEntier(mot.substr(5), valeur)) {
+            action.mode = valeur;
+        } else if (mot.substr(0, 1) == "j" && lireEntier(mot.substr(1), valeur)) {
+            action.cibles.push_back(Cible::deJoueur(valeur - 1));
+        } else if (lireEntier(mot, valeur)) {
+            action.cibles.push_back(Cible::deObjet(valeur));
+        } else {
+            std::cout << "Argument inconnu : " << mot << '\n';
+            return;
+        }
+    }
+    appliquer(action);
+}
+
+void Console::cibles(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "cibles <id> [mode]")) return;
+
+    ObjetId id = kAucunObjet;
+    if (!lireObjet(args[0], id)) return;
+    int mode = 0;
+    if (args.size() > 1 && !lireEntier(args[1], mode)) {
+        std::cout << "Mode invalide : " << args[1] << '\n';
         return;
     }
-    appliquer(Action::lancerSort(id, x));
+
+    const Etat& etat = jeu_.etat();
+    const std::vector<std::vector<Cible>> parCible = jeu_.ciblesPossibles(etat.joueurAttendu, id, mode);
+    if (parCible.empty()) std::cout << "Ce sort n'a pas de cible.\n";
+    const int nombre = parCible.size();
+    for (int i = 0; i < nombre; ++i) {
+        std::cout << "  cible " << i + 1 << " :";
+        for (const Cible& cible : parCible[i]) {
+            if (cible.joueur) std::cout << " j" << cible.id + 1 << " (" << etat.joueurs[cible.id].nom << ")";
+            else std::cout << " " << cible.id << " (" << etat.objets[cible.id].carte->nomAffiche() << ")";
+        }
+        std::cout << '\n';
+    }
+}
+
+void Console::choisir(const std::vector<std::string>& args) {
+    Action action = Action::choisir(std::vector<int>());
+    for (const std::string& mot : args) {
+        int valeur = 0;
+        if (!lireEntier(mot, valeur)) {
+            std::cout << "Nombre invalide : " << mot << '\n';
+            return;
+        }
+        action.choix.push_back(valeur);
+    }
+    appliquer(action);
+}
+
+void Console::surveiller(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "surveiller <n>")) return;
+
+    int nombre = 0;
+    if (!lireEntier(args[0], nombre)) {
+        std::cout << "Nombre invalide : " << args[0] << '\n';
+        return;
+    }
+    appliquer(Action::surveiller(nombre));
 }
 
 void Console::empiler(const std::vector<std::string>& args) {

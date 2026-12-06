@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -86,18 +86,63 @@ int Effets::passerPriorite(JoueurId joueur) {
     return noter("passer_priorite", {{"joueur", joueur}});
 }
 
-int Effets::empiler(JoueurId joueur, ObjetId objet, int x) {
+int Effets::empiler(JoueurId joueur, ObjetId objet, int x, const std::vector<Cible>& cibles, int mode) {
     ElementPile element;
     element.genre = GenreElement::Sort;
     element.source = objet;
     element.controleur = joueur;
     element.cause = cause;
     element.x = x;
+    element.cibles = cibles;
+    element.mode = mode;
     etat.deplacer(objet, Zone::Pile);
     etat.pile.push_back(element);
     etat.passesConsecutives = 0;
     etat.donnerPriorite(joueur);
     return noter("empiler", {{"joueur", joueur}, {"objet", objet}});
+}
+
+int Effets::cibler(JoueurId joueur, ObjetId source, const Cible& cible) {
+    if (cible.joueur) return noter("cibler_joueur", {{"joueur", joueur}, {"objet", source}, {"cible", cible.id}});
+    return noter("cibler_objet", {{"joueur", joueur}, {"objet", source}, {"cible", cible.id}});
+}
+
+int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<int>& options, int min, int max, ObjetId source) {
+    const char* regle = "choix_defausse";
+    if (genre == GenreChoix::Surveillance) regle = "choix_surveillance";
+    if (genre == GenreChoix::OuiNon) regle = "choix_oui_non";
+    if (genre == GenreChoix::Mode) regle = "choix_mode";
+    if (genre == GenreChoix::Ordre) regle = "choix_ordre";
+
+    const int id = noter(regle, {{"joueur", joueur}, {"min", min}, {"max", max}, {"objet", source}});
+    etat.choix.actif = true;
+    etat.choix.genre = genre;
+    etat.choix.joueur = joueur;
+    etat.choix.options = options;
+    etat.choix.min = min;
+    etat.choix.max = max;
+    etat.choix.source = source;
+    etat.choix.cause = id;
+    etat.joueurAttendu = joueur;
+    return id;
+}
+
+int Effets::choixFait(const ChoixEnAttente& choix) {
+    return noter("choix_fait", {{"joueur", choix.joueur}, {"cartes", static_cast<int>(etat.dernierChoix.size())}});
+}
+
+int Effets::surveiller(JoueurId joueur, int nombre) {
+    const std::vector<ObjetId>& bibliotheque = etat.joueurs[joueur].zone(Zone::Bibliotheque);
+    std::vector<int> options;
+    for (int i = static_cast<int>(bibliotheque.size()) - 1; i >= 0 && static_cast<int>(options.size()) < nombre; --i) {
+        options.push_back(bibliotheque[i]);
+    }
+    return demanderChoix(GenreChoix::Surveillance, joueur, options, 0, options.size(), kAucunObjet);
+}
+
+int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {
+    etat.mettreAuFond(objet);
+    return noter("surveillance_fond", {{"joueur", joueur}, {"objet", objet}});
 }
 
 int Effets::lancerSort(JoueurId joueur, ObjetId objet, int x) {

@@ -132,13 +132,21 @@ static void testNettoyageDefausse() {
 
     allerEn(partie, magic::Etape::Fin);
     magic::Resultat fin = avancerEtape(partie);
-    verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 7, "Alice défausse jusqu'à 7 cartes");
-    verifier(partie.etat().joueurs[0].zone(magic::Zone::Cimetiere).size() == 2, "deux cartes au cimetière");
+    verifier(partie.etat().etape == magic::Etape::Nettoyage && partie.etat().choix.actif, "le nettoyage attend un choix");
+    verifier(partie.etat().joueurAttendu == 0 && partie.etat().choix.min == 2 && partie.etat().choix.max == 2, "Alice doit défausser 2 cartes");
+    verifier(fin.evenements.back().regle == "choix_defausse", "événement choix_defausse");
+
+    const std::vector<magic::ObjetId> main = partie.etat().joueurs[0].zone(magic::Zone::Main);
+    magic::Resultat defausse = partie.appliquer(0, magic::Action::choisir({main[0], main[3]}));
+    verifier(defausse.accepte, "la défausse choisie est acceptée");
+    verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 7, "Alice a 7 cartes");
+    verifier(partie.etat().objets[main[0]].zone == magic::Zone::Cimetiere && partie.etat().objets[main[3]].zone == magic::Zone::Cimetiere, "les cartes choisies sont au cimetière");
     int defausses = 0;
-    for (const magic::Evenement& e : fin.evenements) {
+    for (const magic::Evenement& e : defausse.evenements) {
         if (e.regle == "defausser") ++defausses;
     }
     verifier(defausses == 2, "deux événements defausser");
+    verifier(partie.etat().tour == 2 && partie.etat().etape == magic::Etape::Entretien && partie.etat().joueurAttendu == 1, "le tour de Bob commence");
 }
 
 static void testPiocheAutomatiqueBibliothequeVide() {

@@ -27,16 +27,21 @@ static Etape etapeSuivante(const Etat& etat) {
 
 static void entrerEtape(Effets& fx, Etape etape, int cause);
 
-static void nettoyer(Effets& fx, int cause) {
-    const JoueurId actif = fx.etat.joueurActif;
-    std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
-    while (static_cast<int>(main.size()) > kTailleDeMain) {
-        fx.deplacer(actif, main.back(), Zone::Cimetiere, "defausser");
-    }
-
-    const int fin = fx.finDuTour(actif);
+static void terminerNettoyage(Effets& fx) {
+    const int fin = fx.finDuTour(fx.etat.joueurActif);
     entrerEtape(fx, Etape::Degagement, fin);
-    fx.cause = cause;
+}
+
+// défausse jusqu'à la taille de main maximale (au choix du joueur), puis fin du tour
+static void nettoyer(Effets& fx) {
+    const JoueurId actif = fx.etat.joueurActif;
+    const std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
+    const int exces = static_cast<int>(main.size()) - kTailleDeMain;
+    if (exces > 0) {
+        fx.demanderChoix(GenreChoix::Defausse, actif, main, exces, exces, kAucunObjet);
+        return;
+    }
+    terminerNettoyage(fx);
 }
 
 // Actions de tour de l'étape, puis enchaînement des étapes où personne ne reçoit la priorité
@@ -59,7 +64,7 @@ static void entrerEtape(Effets& fx, Etape etape, int cause) {
             else fx.piocher(actif);
             break;
         case Etape::Nettoyage:
-            nettoyer(fx, debut);
+            nettoyer(fx);
             break;
         default:
             break;
@@ -100,7 +105,8 @@ static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& acti
 static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action) {
     const int lancer = fx.lancerSort(joueur, action.objet, action.x);
     fx.cause = lancer;
-    fx.empiler(joueur, action.objet, action.x);
+    fx.empiler(joueur, action.objet, action.x, action.cibles, action.mode);
+    for (const Cible& cible : action.cibles) fx.cibler(joueur, action.objet, cible);
 
     const Cout cout = cout_effectif(fx.etat, joueur, action.objet);
     std::vector<int> depense = action.paiement;
@@ -110,6 +116,31 @@ static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action
     }
     if (cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
     if (cout.energie > 0) fx.payerEnergie(joueur, action.objet, cout.energie);
+}
+
+// réponse au choix en attente ; ce qui dépend des règles est laissé à l'arbitre (événement choix_fait)
+static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
+    Etat& etat = fx.etat;
+    const ChoixEnAttente choix = etat.choix;
+    etat.choix.actif = false;
+    etat.dernierChoix = action.choix;
+    fx.cause = choix.cause;
+    fx.cause = fx.choixFait(choix);
+
+    switch (choix.genre) {
+        case GenreChoix::Defausse:
+            for (int objet : action.choix) fx.deplacer(joueur, objet, Zone::Cimetiere, "defausser");
+            if (etat.etape == Etape::Nettoyage) terminerNettoyage(fx);
+            break;
+        case GenreChoix::Surveillance:
+            for (int objet : action.choix) fx.mettreAuFond(joueur, objet);
+            break;
+        case GenreChoix::OuiNon:
+        case GenreChoix::Mode:
+        case GenreChoix::Ordre:
+            break;
+    }
+    if (!etat.choix.actif) etat.joueurAttendu = etat.joueurAvecPriorite;
 }
 
 void commencerPartie(Effets& fx) {
@@ -145,6 +176,12 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::PasserPriorite:
             executerPasserPriorite(fx, joueur);
+            break;
+        case TypeAction::Choisir:
+            executerChoisir(fx, joueur, action);
+            break;
+        case TypeAction::Surveiller:
+            fx.surveiller(joueur, action.delta);
             break;
         case TypeAction::LancerSort:
             executerLancerSort(fx, joueur, action);

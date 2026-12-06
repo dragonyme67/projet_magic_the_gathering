@@ -32,6 +32,9 @@ public:
     // chaîne de causes de l'événement, de la cause initiale à l'événement
     bool explication(int id, Json::Value& resultat);
 
+    // pour chaque « target » du sort, les cibles légales ; false si aucune partie
+    bool cibles(magic::JoueurId joueur, magic::ObjetId objet, int mode, Json::Value& resultat);
+
     // false si aucune partie ; refus du moteur : reponse.accepte == false
     bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
 

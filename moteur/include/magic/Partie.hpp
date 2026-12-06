@@ -31,6 +31,9 @@ public:
 
     Resultat appliquer(JoueurId joueur, const Action& action);
 
+    // pour chaque « target » du sort (mode choisi), les cibles légales ; vide si l'objet est inconnu
+    std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode) const;
+
     void modeBac(bool actif) { etat_.modeBac = actif; }
 
     const Etat& etat() const { return etat_; }

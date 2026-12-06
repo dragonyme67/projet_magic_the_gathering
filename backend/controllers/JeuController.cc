@@ -224,6 +224,51 @@ void JeuController::passerPriorite(
     callback(appliquer(joueur, magic::Action::passerPriorite()));
 }
 
+void JeuController::cibles(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        int joueur = 0;
+        int objet = 0;
+        int mode = 0;
+        if (!lireEntierRequete(req, "joueur", joueur) || !lireEntierRequete(req, "objet", objet)) {
+            callback(erreur(drogon::k400BadRequest, "Paramètres attendus : ?joueur=<entier>&objet=<entier>[&mode=<entier>]"));
+            return;
+        }
+        lireEntierRequete(req, "mode", mode);
+        Json::Value json;
+        if (!service_.cibles(joueur, objet, mode, json)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
+void JeuController::choisir(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    if (!lireEntier(req, "joueur", joueur) || !(*corps)["choix"].isArray()) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"choix\": [<entier>, ...]}"));
+        return;
+    }
+    std::vector<int> choix;
+    for (const Json::Value& valeur : (*corps)["choix"]) {
+        if (!valeur.isInt()) {
+            callback(erreur(drogon::k400BadRequest, "\"choix\" ne contient que des entiers."));
+            return;
+        }
+        choix.push_back(valeur.asInt());
+    }
+    callback(appliquer(joueur, magic::Action::choisir(choix)));
+}
+
 void JeuController::lancerSort(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback
@@ -238,8 +283,17 @@ void JeuController::lancerSort(
     }
     magic::Action action = magic::Action::lancerSort(objet);
     lireEntier(req, "x", action.x);
+    lireEntier(req, "mode", action.mode);
 
     const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    for (const Json::Value& cible : (*corps)["cibles"]) {
+        if (!cible.isObject() || !cible["id"].isInt()) {
+            callback(erreur(drogon::k400BadRequest, "Chaque cible : {\"joueur\": <booléen>, \"id\": <entier>}"));
+            return;
+        }
+        action.cibles.push_back(cible["joueur"].asBool() ? magic::Cible::deJoueur(cible["id"].asInt()) : magic::Cible::deObjet(cible["id"].asInt()));
+    }
+
     const Json::Value& paiement = (*corps)["paiement"];
     if (paiement.isObject()) {
         action.paiement = std::vector<int>(magic::kNbMana, 0);

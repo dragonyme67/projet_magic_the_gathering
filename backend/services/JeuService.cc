@@ -86,6 +86,14 @@ static Json::Value evenementJson(const magic::Evenement& evenement) {
     return json;
 }
 
+static Json::Value cibleJson(const magic::Etat& etat, const magic::Cible& cible) {
+    Json::Value json;
+    json["joueur"] = cible.joueur;
+    json["id"] = cible.id;
+    json["nom"] = cible.joueur ? etat.joueurs[cible.id].nom : etat.objets[cible.id].carte->nomAffiche();
+    return json;
+}
+
 static Json::Value partieJson(const magic::Game& jeu) {
     const magic::Etat& etat = jeu.etat();
     Json::Value json;
@@ -98,12 +106,26 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["modeBac"] = etat.modeBac;
     json["joueurAvecPriorite"] = etat.joueurAvecPriorite;
     json["passesConsecutives"] = etat.passesConsecutives;
+    json["choixEnAttente"] = Json::nullValue;
+    if (etat.choix.actif) {
+        Json::Value choix;
+        choix["joueur"] = etat.choix.joueur;
+        choix["min"] = etat.choix.min;
+        choix["max"] = etat.choix.max;
+        choix["source"] = etat.choix.source;
+        choix["options"] = Json::arrayValue;
+        for (int option : etat.choix.options) choix["options"].append(carteJson(etat, option));
+        json["choixEnAttente"] = choix;
+    }
     json["pile"] = Json::arrayValue;
     for (const magic::ElementPile& element : etat.pile) {
         Json::Value e;
         e["genre"] = element.genre == magic::GenreElement::Sort ? "sort" : (element.genre == magic::GenreElement::CapaciteActivee ? "capacite_activee" : "capacite_declenchee");
         e["controleur"] = element.controleur;
         e["source"] = carteJson(etat, element.source);
+        e["x"] = element.x;
+        e["cibles"] = Json::arrayValue;
+        for (const magic::Cible& cible : element.cibles) e["cibles"].append(cibleJson(etat, cible));
         json["pile"].append(e);
     }
     json["joueurs"] = Json::arrayValue;
@@ -160,6 +182,18 @@ bool JeuService::etat(Json::Value& resultat) {
     std::lock_guard<std::mutex> verrou(mutex_);
     if (!jeu_) return false;
     resultat = partieJson(*jeu_);
+    return true;
+}
+
+bool JeuService::cibles(magic::JoueurId joueur, magic::ObjetId objet, int mode, Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!jeu_) return false;
+    resultat = Json::Value(Json::arrayValue);
+    for (const std::vector<magic::Cible>& parCible : jeu_->ciblesPossibles(joueur, objet, mode)) {
+        Json::Value liste(Json::arrayValue);
+        for (const magic::Cible& cible : parCible) liste.append(cibleJson(jeu_->etat(), cible));
+        resultat.append(liste);
+    }
     return true;
 }
 

@@ -4,6 +4,7 @@
 
 #include "magic/Etat.hpp"
 #include "magic/Action.hpp"
+#include "magic/Ciblage.hpp"
 #include "magic/Cout.hpp"
 
 struct Verdict {
@@ -34,3 +35,6 @@ bool peut_etre_lance_maintenant(const magic::Etat& etat, int joueur, int objet);
 int nb_artefacts(const magic::Etat& etat, int joueur);
 // coût de la carte avec les réductions (Affinity) ; {X} reste à remplacer par la valeur choisie
 magic::Cout cout_effectif(const magic::Etat& etat, int joueur, int objet);
+// `lanceur` : contrôleur du sort ; `source` : la carte qui cible (jamais sa propre cible)
+bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence, const magic::Cible& cible);
+std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence);

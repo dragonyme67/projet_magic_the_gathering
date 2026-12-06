@@ -57,6 +57,11 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
         sortie << "       " << etiquette(etat.objets[etat.pile[i].source], true) << "  (" << etat.joueurs[etat.pile[i].controleur].nom << ")\n";
     }
     sortie << "  priorité : " << etat.joueurs[etat.joueurAvecPriorite].nom << '\n';
+    if (etat.choix.actif) {
+        sortie << "  CHOIX EN ATTENTE : " << etat.joueurs[etat.choix.joueur].nom << " choisit entre " << etat.choix.min << " et "
+               << etat.choix.max << " parmi :\n";
+        for (int option : etat.choix.options) sortie << "       " << etiquette(etat.objets[option], true) << '\n';
+    }
 }
 
 void afficherZone(std::ostream& sortie, const Etat& etat, JoueurId joueur, Zone zone) {
@@ -78,7 +83,9 @@ void afficherCarte(std::ostream& sortie, const Objet& objet) {
 void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
-              "  lancer <id> [x]            (l)  lance un sort de la main ; le mana de la réserve est dépensé tout seul\n"
+              "  lancer <id> [x=N] [mode=N] [cibles]  (l)  lance un sort ; cible = n° de carte ou j1 / j2 (un joueur)\n"
+              "  cibles <id> [mode]              les cibles légales de chaque « target » du sort\n"
+              "  choisir <ids…>             (ch) répond à la décision en attente (défausse, surveillance…)\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
               "  passer                     (n)  passe la priorité (deux passes de suite : on résout la pile ou on change d'étape)\n"
               "  carte <id>                 (c)  détail d'une carte\n"
@@ -96,5 +103,6 @@ void afficherAide(std::ostream& sortie) {
               "  degager <id>               (g)  dégage une carte\n"
               "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
               "  empiler <id>                    met la carte sur la pile\n"
+              "  surveiller <n>                  surveillance de n cartes\n"
               "  fin                        (f)  fin du tour\n";
 }

@@ -100,3 +100,47 @@ magic::Cout cout_effectif(const magic::Etat& etat, int joueur, int objet) {
     }
     return cout;
 }
+
+static bool genre_attendu(const magic::Exigence& exigence, magic::GenreCible genre) {
+    for (magic::GenreCible g : exigence.genres) {
+        if (g == genre) return true;
+    }
+    return false;
+}
+
+bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence, const magic::Cible& cible) {
+    if (cible.joueur) {
+        if (!genre_attendu(exigence, magic::GenreCible::Joueur) || !etat.joueurValide(cible.id)) return false;
+        if (exigence.controleur == 1) return cible.id == lanceur;
+        if (exigence.controleur == 2) return cible.id != lanceur;
+        return true;
+    }
+
+    if (!etat.objetValide(cible.id) || cible.id == source) return false;
+    const magic::Objet& objet = etat.objets[cible.id];
+    if (objet.zone == magic::Zone::Pile) return genre_attendu(exigence, magic::GenreCible::Sort);
+    if (objet.zone != magic::Zone::ChampDeBataille) return false;
+
+    if (exigence.controleur == 1 && objet.controleur != lanceur) return false;
+    if (exigence.controleur == 2 && objet.controleur == lanceur) return false;
+    if (objet.controleur != lanceur && a_un_mot_cle(etat, cible.id, "Hexproof")) return false;
+
+    if (genre_attendu(exigence, magic::GenreCible::Permanent)) return true;
+    if (genre_attendu(exigence, magic::GenreCible::Creature) && a_le_type(etat, cible.id, "Creature")) return true;
+    if (genre_attendu(exigence, magic::GenreCible::Planeswalker) && a_le_type(etat, cible.id, "Planeswalker")) return true;
+    if (genre_attendu(exigence, magic::GenreCible::Artefact) && a_le_type(etat, cible.id, "Artifact")) return true;
+    return genre_attendu(exigence, magic::GenreCible::Terrain) && a_le_type(etat, cible.id, "Land");
+}
+
+std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence) {
+    std::vector<magic::Cible> possibles;
+    for (magic::JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
+        const magic::Cible cible = magic::Cible::deJoueur(id);
+        if (cible_legale(etat, lanceur, source, exigence, cible)) possibles.push_back(cible);
+    }
+    for (const magic::Objet& objet : etat.objets) {
+        const magic::Cible cible = magic::Cible::deObjet(objet.id);
+        if (cible_legale(etat, lanceur, source, exigence, cible)) possibles.push_back(cible);
+    }
+    return possibles;
+}
