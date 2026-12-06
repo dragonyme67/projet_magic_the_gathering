@@ -12,8 +12,9 @@ static const char* const kRegles[] = {
     "zone_inconnue",
     "action_debug",
     "bibliotheque_vide",
-    "pas_son_tour",
+    "pas_la_priorite",
     "terrain_hors_phase",
+    "terrain_pile_non_vide",
     "terrain_pas_en_main",
     "terrain_pas_un_terrain",
     "terrain_deja_joue",
@@ -44,12 +45,13 @@ static Verdict refuser(const std::string& regle) {
 
 static bool estActionDebug(TypeAction type) {
     return type == TypeAction::Piocher || type == TypeAction::Deplacer || type == TypeAction::Engager ||
-           type == TypeAction::Degager || type == TypeAction::ChangerVie || type == TypeAction::FinDuTour;
+           type == TypeAction::Degager || type == TypeAction::ChangerVie || type == TypeAction::FinDuTour ||
+           type == TypeAction::Empiler;
 }
 
 static bool utiliseUnObjet(TypeAction type) {
     return type == TypeAction::Deplacer || type == TypeAction::Engager || type == TypeAction::Degager ||
-           type == TypeAction::JouerTerrain || type == TypeAction::ActiverCapaciteMana;
+           type == TypeAction::Empiler || type == TypeAction::JouerTerrain || type == TypeAction::ActiverCapaciteMana;
 }
 
 Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action& action) const {
@@ -66,10 +68,11 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
         return Verdict();
     }
 
-    if (joueur != etat.joueurAttendu) return refuser("pas_son_tour");
+    if (joueur != etat.joueurAttendu) return refuser("pas_la_priorite");
 
     if (type == TypeAction::JouerTerrain) {
         if (!phase_principale(etat)) return refuser("terrain_hors_phase");
+        if (!etat.pile.empty()) return refuser("terrain_pile_non_vide");
         if (!dans_la_main(etat, joueur, action.objet)) return refuser("terrain_pas_en_main");
         if (!est_un_terrain(etat, action.objet)) return refuser("terrain_pas_un_terrain");
         if (terrains_joues(etat, joueur) >= 1) return refuser("terrain_deja_joue");

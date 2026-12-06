@@ -96,6 +96,16 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["phase"] = clePhase(etat.phase());
     json["etape"] = cleEtape(etat.etape);
     json["modeBac"] = etat.modeBac;
+    json["joueurAvecPriorite"] = etat.joueurAvecPriorite;
+    json["passesConsecutives"] = etat.passesConsecutives;
+    json["pile"] = Json::arrayValue;
+    for (const magic::ElementPile& element : etat.pile) {
+        Json::Value e;
+        e["genre"] = element.genre == magic::GenreElement::Sort ? "sort" : (element.genre == magic::GenreElement::CapaciteActivee ? "capacite_activee" : "capacite_declenchee");
+        e["controleur"] = element.controleur;
+        e["source"] = carteJson(etat, element.source);
+        json["pile"].append(e);
+    }
     json["joueurs"] = Json::arrayValue;
     for (const magic::Joueur& joueur : etat.joueurs) {
         Json::Value j;

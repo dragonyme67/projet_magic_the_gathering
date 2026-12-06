@@ -48,12 +48,12 @@ static void testChaineDeCauses() {
 static void testChaineFinDuTour() {
     magic::Partie partie(creerDecks(), 1);
     allerEn(partie, magic::Etape::Fin);
-    magic::Resultat fin = partie.appliquer(0, magic::Action::finDePhase());
-    partie.appliquer(1, magic::Action::finDePhase());
+    avancerEtape(partie);
+    avancerEtape(partie);
     const magic::Evenement& pioche = partie.journal().back();
     verifier(pioche.regle == "piocher", "Bob pioche");
     const std::string explication = magic::Explicateur::explication(partie.journal(), pioche.id);
-    verifier(explication == "Bob termine l'étape entretien. → Tour 2 de Bob : étape pioche. → Bob pioche " + partie.etat().objets[pioche.parametres.at("objet")].carte->nomAffiche() + ".",
+    verifier(explication == "Alice passe la priorité. → Bob termine l'étape entretien. → Tour 2 de Bob : étape pioche. → Bob pioche " + partie.etat().objets[pioche.parametres.at("objet")].carte->nomAffiche() + ".",
              "chaîne de la pioche : " + explication);
 }
 
@@ -61,11 +61,11 @@ static void testRefusJournalise() {
     magic::Partie partie(creerDecks(), 1);
     const int avant = partie.journal().size();
 
-    magic::Resultat refus = partie.appliquer(1, magic::Action::finDePhase());
-    verifier(!refus.accepte && refus.refus == "Ce n'est pas votre tour.", "texte du refus");
+    magic::Resultat refus = partie.appliquer(1, magic::Action::passerPriorite());
+    verifier(!refus.accepte && refus.refus == "Vous n'avez pas la priorité.", "texte du refus");
     verifier(static_cast<int>(partie.journal().size()) == avant + 1, "le refus est dans le journal");
     const magic::Evenement& evenement = partie.journal().back();
-    verifier(evenement.regle == "pas_son_tour" && evenement.type == "refus" && evenement.source == "arbitre", "règle, type et source du refus");
+    verifier(evenement.regle == "pas_la_priorite" && evenement.type == "refus" && evenement.source == "arbitre", "règle, type et source du refus");
     verifier(evenement.parametres.at("joueur") == 1, "paramètre joueur : Bob");
     verifier(refus.evenements.size() == 1 && refus.evenements[0].id == evenement.id, "le refus fait partie du résultat");
 }
@@ -76,7 +76,7 @@ static void testTousLesEvenementsOntUnTexte() {
     const magic::ObjetId terrain = partie.etat().joueurs[0].zone(magic::Zone::Main)[0];
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
-    partie.appliquer(0, magic::Action::finDePhase());
+    avancerEtape(partie);
     partie.modeBac(true);
     partie.appliquer(0, magic::Action::deplacer(terrain, magic::Zone::Cimetiere));
     partie.appliquer(0, magic::Action::changerVie(1, -2));

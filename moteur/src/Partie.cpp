@@ -21,7 +21,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         etat_.joueurs.push_back(joueur);
     }
 
-    Effets fx(etat_, journal_);
+    Effets fx(etat_, journal_, arbitre_.get());
     for (JoueurId id = 0; id < etat_.nbJoueurs(); ++id) {
         for (const Carte& carte : decks[id].cartes) {
             etat_.creerObjet(std::make_shared<const Carte>(carte), id, Zone::Bibliotheque);
@@ -43,7 +43,7 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     Resultat resultat;
     const int debut = journal_.evenements.size();
 
-    Effets fx(etat_, journal_);
+    Effets fx(etat_, journal_, arbitre_.get());
     const Verdict verdict = arbitre_->valider(etat_, joueur, action);
     if (verdict.refuse()) {
         std::map<std::string, int> parametres = verdict.parametres;

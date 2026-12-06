@@ -22,7 +22,7 @@ enum class Etape {
     Principale2,
     Fin, Nettoyage
 };
-enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Nombre };
+enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Pile, Nombre };
 constexpr int kNbZones = static_cast<int>(Zone::Nombre);
 const char* nomZone(Zone zone);
 const char* nomPhase(Phase phase);
@@ -36,6 +36,16 @@ struct Objet {
     JoueurId proprietaire = 0;
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
+};
+
+enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
+
+// Sort (source = la carte) ou capacité (source = le permanent qui la porte)
+struct ElementPile {
+    GenreElement genre = GenreElement::Sort;
+    ObjetId source = kAucunObjet;
+    JoueurId controleur = 0;
+    int cause = -1;  // événement qui l'a mis sur la pile
 };
 
 struct Combat {
@@ -61,6 +71,9 @@ struct Etat {
     int tour = 1;
     Etape etape = Etape::Principale1;
     Combat combat;
+    std::vector<ElementPile> pile;  // le sommet est le dernier
+    JoueurId joueurAvecPriorite = 0;
+    int passesConsecutives = 0;
     JoueurId joueurAttendu = 0;
     bool modeBac = false;  // actions de bac à sable autorisées
 
@@ -69,6 +82,9 @@ struct Etat {
     int nbObjets() const { return static_cast<int>(objets.size()); }
     bool joueurValide(JoueurId id) const { return id >= 0 && id < nbJoueurs(); }
     bool objetValide(ObjetId id) const { return id >= 0 && id < nbObjets(); }
+
+    // le joueur reçoit la priorité et devient le joueur attendu
+    void donnerPriorite(JoueurId joueur);
 
     ObjetId creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietaire, Zone zone);
 

@@ -45,6 +45,8 @@ static void entrerEtape(Effets& fx, Etape etape, int cause) {
     fx.viderReserves();
 
     const JoueurId actif = fx.etat.joueurActif;
+    fx.etat.passesConsecutives = 0;
+    fx.etat.donnerPriorite(actif);
     switch (etape) {
         case Etape::Degagement:
             fx.degager(actif);
@@ -62,9 +64,25 @@ static void entrerEtape(Effets& fx, Etape etape, int cause) {
     }
 }
 
-static void executerFinDePhase(Effets& fx, JoueurId joueur) {
-    const int fin = fx.finEtape(joueur);
-    entrerEtape(fx, etapeSuivante(fx.etat), fin);
+// priorité au joueur suivant ; quand tous ont passé : résolution du sommet de la pile, sinon étape suivante
+static void executerPasserPriorite(Effets& fx, JoueurId joueur) {
+    Etat& etat = fx.etat;
+    const int passe = fx.passerPriorite(joueur);
+    fx.cause = passe;
+
+    if (etat.passesConsecutives < etat.nbJoueurs()) {
+        etat.donnerPriorite((joueur + 1) % etat.nbJoueurs());
+        return;
+    }
+
+    etat.passesConsecutives = 0;
+    if (!etat.pile.empty()) {
+        fx.resoudreSommet();
+        etat.donnerPriorite(etat.joueurActif);
+        return;
+    }
+    const int fin = fx.finEtape(etat.joueurActif);
+    entrerEtape(fx, etapeSuivante(etat), fin);
 }
 
 static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& action) {
@@ -84,6 +102,7 @@ void commencerPartie(Effets& fx) {
 
 void executer(Effets& fx, JoueurId joueur, const Action& action) {
     fx.cause = -1;
+    if (action.type != TypeAction::PasserPriorite) fx.etat.passesConsecutives = 0;
     switch (action.type) {
         case TypeAction::Piocher:
             fx.piocher(joueur);
@@ -106,8 +125,11 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
         case TypeAction::JouerTerrain:
             fx.jouerTerrain(joueur, action.objet);
             break;
-        case TypeAction::FinDePhase:
-            executerFinDePhase(fx, joueur);
+        case TypeAction::PasserPriorite:
+            executerPasserPriorite(fx, joueur);
+            break;
+        case TypeAction::Empiler:
+            fx.empiler(joueur, action.objet);
             break;
         case TypeAction::ActiverCapaciteMana:
             executerCapaciteMana(fx, joueur, action);

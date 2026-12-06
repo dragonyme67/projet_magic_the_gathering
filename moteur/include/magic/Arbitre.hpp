@@ -6,7 +6,6 @@
 #include "magic/Action.hpp"
 #include "magic/Etat.hpp"
 #include "magic/Evenement.hpp"
-#include "magic/Pile.hpp"
 
 namespace magic {
 

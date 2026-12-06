@@ -24,17 +24,18 @@ static void testDemarrage() {
 static void testTourComplet() {
     magic::Partie partie(creerDecks(), 1);
 
-    magic::Resultat pioche = partie.appliquer(0, magic::Action::finDePhase());
+    magic::Resultat pioche = avancerEtape(partie);
     verifier(partie.etat().etape == magic::Etape::Pioche, "après l'entretien : la pioche");
-    verifier(pioche.evenements.size() == 3 && pioche.evenements[0].regle == "fin_d_etape" && pioche.evenements[1].regle == "debut_etape", "fin d'étape puis début d'étape");
-    verifier(pioche.evenements[2].regle == "pioche_sautee", "le premier joueur saute sa pioche au premier tour");
-    verifier(pioche.evenements[1].cause == pioche.evenements[0].id, "le début de l'étape a pour cause la fin de la précédente");
-    verifier(pioche.evenements[1].parametres.at("etape") == static_cast<int>(magic::Etape::Pioche), "paramètre etape");
-    verifier(pioche.evenements[1].texte == "Tour 1 de Alice : étape pioche.", "phrase : " + pioche.evenements[1].texte);
+    verifier(pioche.evenements.size() == 5 && pioche.evenements[2].regle == "fin_d_etape" && pioche.evenements[3].regle == "debut_etape", "fin d'étape puis début d'étape");
+    verifier(pioche.evenements[4].regle == "pioche_sautee", "le premier joueur saute sa pioche au premier tour");
+    verifier(pioche.evenements[2].cause == pioche.evenements[1].id, "la fin de l'étape a pour cause le dernier passage");
+    verifier(pioche.evenements[3].cause == pioche.evenements[2].id, "le début de l'étape a pour cause la fin de la précédente");
+    verifier(pioche.evenements[3].parametres.at("etape") == static_cast<int>(magic::Etape::Pioche), "paramètre etape");
+    verifier(pioche.evenements[3].texte == "Tour 1 de Alice : étape pioche.", "phrase : " + pioche.evenements[3].texte);
 
-    magic::Resultat principale = partie.appliquer(0, magic::Action::finDePhase());
+    magic::Resultat principale = avancerEtape(partie);
     verifier(partie.etat().etape == magic::Etape::Principale1, "puis la phase principale 1");
-    verifier(principale.evenements.size() == 2 && principale.evenements[1].regle == "debut_etape", "début de la phase principale 1");
+    verifier(principale.evenements.size() == 4 && principale.evenements[3].regle == "debut_etape", "début de la phase principale 1");
     verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 7, "Alice garde 7 cartes");
 
     const magic::Etape attendues[] = {
@@ -42,12 +43,12 @@ static void testTourComplet() {
         magic::Etape::Principale2, magic::Etape::Fin,
     };
     for (magic::Etape etape : attendues) {
-        partie.appliquer(0, magic::Action::finDePhase());
+        avancerEtape(partie);
         verifier(partie.etat().etape == etape, std::string("étape attendue : ") + magic::nomEtape(etape));
     }
     verifier(partie.etat().phase() == magic::Phase::Fin, "l'étape de fin est dans la phase de fin");
 
-    magic::Resultat fin = partie.appliquer(0, magic::Action::finDePhase());
+    magic::Resultat fin = avancerEtape(partie);
     verifier(fin.accepte, "terminer l'étape de fin est accepté");
     verifier(partie.etat().tour == 2 && partie.etat().joueurActif == 1 && partie.etat().joueurAttendu == 1, "le tour de Bob commence");
     verifier(partie.etat().etape == magic::Etape::Entretien, "Bob attend à l'entretien");
@@ -61,18 +62,18 @@ static void testTourComplet() {
     }
     verifier(nettoyage && finDuTour && degagement, "nettoyage, fin du tour et dégagement s'enchaînent sans priorité");
 
-    partie.appliquer(1, magic::Action::finDePhase());
+    avancerEtape(partie);
     verifier(partie.etat().joueurs[1].zone(magic::Zone::Main).size() == 8, "Bob pioche à l'étape de pioche du tour 2");
     verifier(partie.journal().back().regle == "piocher", "l'événement de pioche est noté");
     verifier(partie.journal().back().cause == partie.journal()[partie.journal().size() - 2].id, "il a pour cause le début de l'étape de pioche");
 }
 
-static void testFinDePhasePasSonTour() {
+static void testPasLaPriorite() {
     magic::Partie partie(creerDecks(), 1);
 
-    magic::Resultat resultat = partie.appliquer(1, magic::Action::finDePhase());
-    verifier(!resultat.accepte && resultat.refus == "Ce n'est pas votre tour.", "Bob ne peut pas terminer l'étape d'Alice");
-    verifier(resultat.regle == "pas_son_tour", "règle du refus : pas_son_tour");
+    magic::Resultat resultat = partie.appliquer(1, magic::Action::passerPriorite());
+    verifier(!resultat.accepte && resultat.refus == "Vous n'avez pas la priorité.", "Bob ne peut pas passer la priorité d'Alice");
+    verifier(resultat.regle == "pas_la_priorite", "règle du refus : pas_la_priorite");
     verifier(partie.etat().etape == magic::Etape::Entretien, "l'étape ne change pas");
 }
 
@@ -95,9 +96,9 @@ static void testReserveVideeAChaqueEtape() {
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
 
-    magic::Resultat suite = partie.appliquer(0, magic::Action::finDePhase());
-    verifier(suite.evenements.size() == 3 && suite.evenements[2].regle == "vider_reserve", "la réserve se vide au changement d'étape");
-    verifier(suite.evenements[2].cause == suite.evenements[1].id, "la cause est le début de l'étape");
+    magic::Resultat suite = avancerEtape(partie);
+    verifier(suite.evenements[4].regle == "vider_reserve", "la réserve se vide au changement d'étape");
+    verifier(suite.evenements[4].cause == suite.evenements[3].id, "la cause est le début de l'étape");
     verifier(partie.etat().joueurs[0].reserve[static_cast<int>(magic::Mana::Blanc)] == 0, "réserve vide");
 }
 
@@ -130,7 +131,7 @@ static void testNettoyageDefausse() {
     verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 9, "Alice a 9 cartes");
 
     allerEn(partie, magic::Etape::Fin);
-    magic::Resultat fin = partie.appliquer(0, magic::Action::finDePhase());
+    magic::Resultat fin = avancerEtape(partie);
     verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 7, "Alice défausse jusqu'à 7 cartes");
     verifier(partie.etat().joueurs[0].zone(magic::Zone::Cimetiere).size() == 2, "deux cartes au cimetière");
     int defausses = 0;
@@ -143,8 +144,8 @@ static void testNettoyageDefausse() {
 static void testPiocheAutomatiqueBibliothequeVide() {
     magic::Partie partie(creerDecks(7), 1);
     allerEn(partie, magic::Etape::Fin);
-    partie.appliquer(0, magic::Action::finDePhase());
-    partie.appliquer(1, magic::Action::finDePhase());
+    avancerEtape(partie);
+    avancerEtape(partie);
     verifier(partie.etat().etape == magic::Etape::Pioche, "Bob est à l'étape de pioche");
     verifier(partie.etat().joueurs[1].zone(magic::Zone::Main).size() == 7, "bibliothèque vide : la main de Bob ne change pas");
 }
@@ -165,7 +166,7 @@ static void testArbitreRecoitLesEtapes() {
     magic::Partie partie(creerDecks(), 1, std::unique_ptr<magic::Arbitre>(espion));
     verifier(espion->debutsDEtape == 2, "l'arbitre reçoit les débuts d'étape du démarrage");
 
-    partie.appliquer(0, magic::Action::finDePhase());
+    avancerEtape(partie);
     verifier(espion->debutsDEtape == 3, "et chaque début d'étape suivant");
     verifier(espion->evenements == static_cast<int>(partie.journal().size()), "tous les événements du journal passent par reagir");
 }
@@ -174,7 +175,7 @@ int main() {
     testDemarrage();
     testMiseEnPlace();
     testTourComplet();
-    testFinDePhasePasSonTour();
+    testPasLaPriorite();
     testReserveVideeAChaqueEtape();
     testDegagementAuDebutDuTour();
     testNettoyageDefausse();

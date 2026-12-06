@@ -73,14 +73,14 @@ static void testReserveVideeAuChangementDEtape() {
     partie.appliquer(0, magic::Action::jouerTerrain(terrain));
     partie.appliquer(0, magic::Action::activerCapaciteMana(terrain));
 
-    magic::Resultat suite = partie.appliquer(0, magic::Action::finDePhase());
-    verifier(suite.evenements.size() == 3 && suite.evenements[2].regle == "vider_reserve", "événement vider_reserve");
-    verifier(suite.evenements[2].cause == suite.evenements[1].id, "le vidage est causé par le début de l'étape");
-    verifier(suite.evenements[2].parametres.at("mana") == 1, "un mana perdu");
+    magic::Resultat suite = avancerEtape(partie);
+    verifier(suite.evenements.size() == 5 && suite.evenements[4].regle == "vider_reserve", "événement vider_reserve");
+    verifier(suite.evenements[4].cause == suite.evenements[3].id, "le vidage est causé par le début de l'étape");
+    verifier(suite.evenements[4].parametres.at("mana") == 1, "un mana perdu");
     verifier(partie.etat().joueurs[0].reserve[kBlanc] == 0, "la réserve est vide");
 
-    magic::Resultat suivante = partie.appliquer(0, magic::Action::finDePhase());
-    verifier(suivante.evenements.size() == 2, "réserve déjà vide : pas d'événement de vidage");
+    magic::Resultat suivante = avancerEtape(partie);
+    verifier(suivante.evenements.size() == 4, "réserve déjà vide : pas d'événement de vidage");
 }
 
 static void testReserveVideeALaFinDuTour() {

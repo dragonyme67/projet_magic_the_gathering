@@ -41,10 +41,10 @@ function Jeu() {
     return () => { ignore = true }
   }, [])
 
-  async function finDePhase() {
+  async function passerPriorite() {
     if (!partie) return
     try {
-      const response = await fetch('/api/jeu/fin-de-phase', {
+      const response = await fetch('/api/jeu/passer-priorite', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ joueur: partie.joueurAttendu }),
@@ -82,7 +82,7 @@ function Jeu() {
             joueur_actif={partie?.joueurs[partie.joueurActif].nom}
             phase={nomsDesEtapes[partie.etape] ?? partie.etape}
             refus={refus}
-            onFinDePhase={finDePhase}
+            onPasserPriorite={passerPriorite}
           />
         </div>
         <div className="flex flex-1 min-h-0 flex-col h-full w-full gap-2 p-2">

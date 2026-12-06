@@ -51,6 +51,11 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
         if (id != etat.joueurActif) afficherJoueur(sortie, etat, id);
     }
     afficherJoueur(sortie, etat, etat.joueurActif);
+    sortie << "\n  pile (" << etat.pile.size() << ")" << (etat.pile.empty() ? "" : " — sommet en premier") << '\n';
+    for (int i = static_cast<int>(etat.pile.size()) - 1; i >= 0; --i) {
+        sortie << "       " << etiquette(etat.objets[etat.pile[i].source], true) << "  (" << etat.joueurs[etat.pile[i].controleur].nom << ")\n";
+    }
+    sortie << "  priorité : " << etat.joueurs[etat.joueurAvecPriorite].nom << '\n';
 }
 
 void afficherZone(std::ostream& sortie, const Etat& etat, JoueurId joueur, Zone zone) {
@@ -73,7 +78,7 @@ void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"
-              "  phase                      (n)  passe à l'étape suivante\n"
+              "  passer                     (n)  passe la priorité (deux passes de suite : on résout la pile ou on change d'étape)\n"
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"
               "  journal [n]                     les n derniers événements (10 par défaut)\n"
@@ -88,5 +93,6 @@ void afficherAide(std::ostream& sortie) {
               "  engager <id>               (e)  engage une carte, sans mana\n"
               "  degager <id>               (g)  dégage une carte\n"
               "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
+              "  empiler <id>                    met la carte sur la pile\n"
               "  fin                        (f)  fin du tour\n";
 }

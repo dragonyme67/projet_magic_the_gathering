@@ -7,11 +7,11 @@ interface InfoPartieComponentProps {
     joueur_actif: string;
     phase: string;
     refus: string | null;
-    onFinDePhase: () => void;
+    onPasserPriorite: () => void;
 }
 
 
-function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur_haut, nom_joueur_bas, joueur_actif, phase, refus, onFinDePhase }: InfoPartieComponentProps) {
+function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur_haut, nom_joueur_bas, joueur_actif, phase, refus, onPasserPriorite }: InfoPartieComponentProps) {
     return (
         <>
             <div className="flex flex-col flex-1 min-h-0 overflow-hidden gap-2 justify-between items-center p-3">
@@ -27,9 +27,9 @@ function InfoPartieComponent({ vie_joueur_haut, vie_joueur_bas, tour, nom_joueur
                     <span className="mt-1 font-titre text-base text-[#f2efe4]">{phase}</span>
                     <button
                         className="mt-2 rounded-full border border-[#d8c27c]/60 bg-[#2a4d3f]/80 px-4 py-1 font-titre font-bold text-[#e4d194] hover:bg-[#2a4d3f]"
-                        onClick={onFinDePhase}
+                        onClick={onPasserPriorite}
                     >
-                        Fin de phase
+                        Passer la priorité
                     </button>
                     {refus && <span className="mt-1 text-sm text-[#f3c5b8]">{refus}</span>}
                 </div>

@@ -4,11 +4,11 @@
 
 namespace magic {
 
-Effets::Effets(Etat& e, Journal& j) : etat(e), journal(j) {}
+Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a) {}
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -79,6 +79,39 @@ int Effets::degager(JoueurId joueur) {
     const int degagees = etat.degagerTout(joueur);
     if (degagees == 0) return -1;
     return noter("degagement", {{"joueur", joueur}, {"cartes", degagees}});
+}
+
+int Effets::passerPriorite(JoueurId joueur) {
+    ++etat.passesConsecutives;
+    return noter("passer_priorite", {{"joueur", joueur}});
+}
+
+int Effets::empiler(JoueurId joueur, ObjetId objet) {
+    ElementPile element;
+    element.genre = GenreElement::Sort;
+    element.source = objet;
+    element.controleur = joueur;
+    element.cause = cause;
+    etat.deplacer(objet, Zone::Pile);
+    etat.pile.push_back(element);
+    etat.passesConsecutives = 0;
+    etat.donnerPriorite(joueur);
+    return noter("empiler", {{"joueur", joueur}, {"objet", objet}});
+}
+
+int Effets::resoudreSommet() {
+    const ElementPile element = etat.pile.back();
+    etat.pile.pop_back();
+    const int resolution = noter("resolution", {{"joueur", element.controleur}, {"objet", element.source}});
+    const int avant = cause;
+    cause = resolution;
+    if (arbitre != nullptr) arbitre->resoudre(etat, element, *this);
+    if (element.genre == GenreElement::Sort && etat.objets[element.source].zone == Zone::Pile) {
+        const bool permanent = etat.objets[element.source].carte->estPermanent();
+        deplacer(element.controleur, element.source, permanent ? Zone::ChampDeBataille : Zone::Cimetiere);
+    }
+    cause = avant;
+    return resolution;
 }
 
 int Effets::finEtape(JoueurId joueur) {

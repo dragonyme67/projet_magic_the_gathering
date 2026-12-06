@@ -38,9 +38,19 @@ std::vector<magic::Deck> creerDecksDeTerrains(const std::string& ligneType, cons
     return decks;
 }
 
-void allerEn(magic::Partie& partie, magic::Etape etape) {
-    for (int i = 0; i < 60 && partie.etat().etape != etape; ++i) {
-        partie.appliquer(partie.etat().joueurAttendu, magic::Action::finDePhase());
+magic::Resultat avancerEtape(magic::Partie& partie) {
+    magic::Resultat total;
+    const magic::Etape depart = partie.etat().etape;
+    const int tour = partie.etat().tour;
+    for (int i = 0; i < 4 && partie.etat().etape == depart && partie.etat().tour == tour; ++i) {
+        magic::Resultat passe = partie.appliquer(partie.etat().joueurAttendu, magic::Action::passerPriorite());
+        total.accepte = passe.accepte;
+        for (const magic::Evenement& e : passe.evenements) total.evenements.push_back(e);
     }
+    return total;
+}
+
+void allerEn(magic::Partie& partie, magic::Etape etape) {
+    for (int i = 0; i < 60 && partie.etat().etape != etape; ++i) avancerEtape(partie);
     verifier(partie.etat().etape == etape, "l'étape voulue est atteinte");
 }

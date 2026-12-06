@@ -11,6 +11,7 @@ const char* nomZone(Zone zone) {
         case Zone::ChampDeBataille: return "champ de bataille";
         case Zone::Cimetiere:       return "cimetière";
         case Zone::Exil:            return "exil";
+        case Zone::Pile:            return "pile";
         case Zone::Nombre:          break;
     }
     return "?";
@@ -68,6 +69,11 @@ Phase phaseDe(Etape etape) {
             return Phase::Fin;
     }
     return Phase::Debut;
+}
+
+void Etat::donnerPriorite(JoueurId joueur) {
+    joueurAvecPriorite = joueur;
+    joueurAttendu = joueur;
 }
 
 ObjetId Etat::creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietaire, Zone zone) {

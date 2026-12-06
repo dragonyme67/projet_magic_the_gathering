@@ -22,6 +22,7 @@ const NomDeZone kNomsDeZones[] = {
     {"champ", Zone::ChampDeBataille}, {"champ_de_bataille", Zone::ChampDeBataille},
     {"cimetiere", Zone::Cimetiere}, {"cimetière", Zone::Cimetiere},
     {"exil", Zone::Exil},
+    {"pile", Zone::Pile},
 };
 
 std::string minuscules(std::string texte) {
@@ -114,7 +115,8 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "degager" || commande == "g") engager(args, false);
     else if (commande == "vie") vie(args);
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
-    else if (commande == "phase" || commande == "n") appliquer(Action::finDePhase());
+    else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
+    else if (commande == "empiler") empiler(args);
     else if (commande == "carte" || commande == "c") carte(args);
     else if (commande == "voir" || commande == "v") voir(args);
     else if (commande == "journal") journal(args);
@@ -136,7 +138,7 @@ void Console::deplacer(const std::vector<std::string>& args) {
 
     const Zone zone = zoneNommee(args[1]);
     if (zone == Zone::Nombre) {
-        std::cout << "Zone inconnue : " << args[1] << " (bibliotheque, main, champ, cimetiere, exil)\n";
+        std::cout << "Zone inconnue : " << args[1] << " (bibliotheque, main, champ, cimetiere, exil, pile)\n";
         return;
     }
     ObjetId id = kAucunObjet;
@@ -150,6 +152,13 @@ void Console::engager(const std::vector<std::string>& args, bool engage) {
     if (!lireObjet(args[0], id)) return;
     if (engage) appliquer(Action::engager(id));
     else appliquer(Action::degager(id));
+}
+
+void Console::empiler(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 1, "empiler <id>")) return;
+
+    ObjetId id = kAucunObjet;
+    if (lireObjet(args[0], id)) appliquer(Action::empiler(id));
 }
 
 void Console::mana(const std::vector<std::string>& args) {

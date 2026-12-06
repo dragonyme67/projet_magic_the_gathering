@@ -212,7 +212,7 @@ void JeuController::finDuTour(
     callback(appliquer(joueur, magic::Action::finDuTour()));
 }
 
-void JeuController::finDePhase(
+void JeuController::passerPriorite(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback
 ) {
@@ -221,7 +221,20 @@ void JeuController::finDePhase(
         callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>}"));
         return;
     }
-    callback(appliquer(joueur, magic::Action::finDePhase()));
+    callback(appliquer(joueur, magic::Action::passerPriorite()));
+}
+
+void JeuController::empiler(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::empiler(objet)));
 }
 
 void JeuController::jouerTerrain(

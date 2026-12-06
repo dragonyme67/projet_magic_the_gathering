@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "magic/Arbitre.hpp"
 #include "magic/Etat.hpp"
 #include "magic/Journal.hpp"
 
@@ -12,11 +13,12 @@ namespace magic {
 // Primitives d'écriture : chaque appel modifie l'état et note un événement dont la cause est `cause`
 class Effets {
 public:
-    Effets(Etat& etat, Journal& journal);
+    Effets(Etat& etat, Journal& journal, Arbitre* arbitre = nullptr);
 
     Etat& etat;
     Journal& journal;
-    int cause = -1;  // événement en cours, -1 = action du joueur
+    Arbitre* arbitre;  // consulté pour résoudre la pile
+    int cause = -1;    // événement en cours, -1 = action du joueur
 
     // le texte et le numéro de règle viennent de l'Explicateur
     int noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source);
@@ -36,6 +38,11 @@ public:
     int changerVie(JoueurId cible, int delta);
     void viderReserves();
     int degager(JoueurId joueur);
+    int passerPriorite(JoueurId joueur);
+    // le sort va sur la pile ; son contrôleur reçoit la priorité
+    int empiler(JoueurId joueur, ObjetId objet);
+    // l'arbitre en résout l'effet, puis la carte va dans sa zone
+    int resoudreSommet();
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);
     int sauterPioche(JoueurId joueur);

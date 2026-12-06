@@ -31,6 +31,8 @@ struct Carte {
     bool estTerrain() const { return ligneType.find("Land") != std::string::npos; }
     // couleurs que produit « {T}: Add ... » (vide si la carte n'en produit pas)
     std::vector<Mana> manaProductible() const;
+    // ni éphémère ni rituel
+    bool estPermanent() const { return ligneType.find("Instant") == std::string::npos && ligneType.find("Sorcery") == std::string::npos; }
     bool estCreature() const { return ligneType.find("Creature") != std::string::npos; }
 
     const std::string& nomAffiche() const { return nomImprime.empty() ? nom : nomImprime; }

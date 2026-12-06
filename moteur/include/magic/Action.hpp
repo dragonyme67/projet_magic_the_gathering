@@ -5,11 +5,11 @@
 namespace magic {
 
 
-// Piocher, Deplacer, Engager, Degager, ChangerVie et FinDuTour sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, FinDePhase, ActiverCapaciteMana };
+// Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour et Empiler sont des actions de bac à sable (Etat::modeBac)
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
-// ActiverCapaciteMana (objet, mana)
+// ActiverCapaciteMana (objet, mana) · Empiler (objet)
 struct Action {
     TypeAction type = TypeAction::Piocher;
     ObjetId objet = kAucunObjet;
@@ -67,9 +67,15 @@ struct Action {
         a.objet = objet;
         return a;
     }
-    static Action finDePhase() {
+    static Action passerPriorite() {
         Action a;
-        a.type = TypeAction::FinDePhase;
+        a.type = TypeAction::PasserPriorite;
+        return a;
+    }
+    static Action empiler(ObjetId objet) {
+        Action a;
+        a.type = TypeAction::Empiler;
+        a.objet = objet;
         return a;
     }
 

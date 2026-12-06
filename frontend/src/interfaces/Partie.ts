@@ -23,6 +23,8 @@ export interface Partie {
   etape: string
   joueurActif: number
   joueurAttendu: number
+  joueurAvecPriorite: number
+  pile: { genre: string; controleur: number; source: CarteEnJeu }[]
   modeBac: boolean
   joueurs: JoueurPartie[]
 }
