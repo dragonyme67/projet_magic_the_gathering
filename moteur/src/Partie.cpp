@@ -12,10 +12,10 @@ namespace magic {
 
 static const int kPassesMaximum = 1000;
 
-Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
-               std::unique_ptr<Arbitre> arbitre, int mainInitiale)
+Partie::Partie(const std::vector<Deck>& decks, unsigned graine, std::unique_ptr<Arbitre> arbitre, const Options& options)
     : arbitre_(std::move(arbitre)) {
-    std::srand(graine);  // même graine = même mélange
+    std::srand(graine);  // même graine, même mélange
+    etat_.modeBac = options.modeBac;
     for (const Deck& deck : decks) {
         Joueur joueur;
         joueur.nom = deck.joueur;
@@ -27,13 +27,32 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
         for (const Carte& carte : decks[id].cartes) {
             etat_.creerObjet(std::make_shared<const Carte>(carte), id, Zone::Bibliotheque);
         }
-        melanger(etat_.joueurs[id].zone(Zone::Bibliotheque));
+        etat_.melanger(etat_.joueurs[id].zone(Zone::Bibliotheque));
+    }
 
+    JoueurId premier = options.premierJoueur;
+    if (premier < 0 || premier >= etat_.nbJoueurs()) {
+        premier = etat_.tirer(etat_.nbJoueurs());
+        fx.noter("premier_joueur", {{"joueur", premier}});
+    }
+    etat_.joueurActif = premier;
+    etat_.donnerPriorite(premier);
+
+    for (JoueurId id = 0; id < etat_.nbJoueurs(); ++id) {
         int piochees = 0;
-        while (piochees < mainInitiale && etat_.piocher(id) != kAucunObjet) {
+        while (piochees < options.mainInitiale && etat_.piocher(id) != kAucunObjet) {
             ++piochees;
         }
         fx.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}});
+    }
+
+    if (options.mulligan) {
+        etat_.miseEnPlace.active = true;
+        etat_.miseEnPlace.mainInitiale = options.mainInitiale;
+        etat_.miseEnPlace.decideur = premier;
+        etat_.miseEnPlace.mulligans = std::vector<int>(etat_.nbJoueurs(), 0);
+        etat_.joueurAttendu = premier;
+        return;
     }
 
     commencerPartie(fx);
@@ -41,6 +60,11 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine,
 }
 
 Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
+    ActionJouee jouee;
+    jouee.joueur = joueur;
+    jouee.action = action;
+    historique_.push_back(jouee);
+
     Resultat resultat;
     const int debut = journal_.evenements.size();
 
@@ -102,21 +126,6 @@ std::vector<std::vector<Cible>> Partie::ciblesPossibles(JoueurId joueur, ObjetId
         resultat.push_back(cibles_possibles(etat_, joueur, objet, exigence));
     }
     return resultat;
-}
-
-int Partie::tirer(int max) {
-    return std::rand() % max;
-}
-
-// Fisher-Yates
-void Partie::melanger(std::vector<ObjetId>& cartes) {
-    const int taille = cartes.size();
-    for (int i = taille - 1; i > 0; --i) {
-        const int j = tirer(i + 1);
-        const ObjetId temporaire = cartes[i];
-        cartes[i] = cartes[j];
-        cartes[j] = temporaire;
-    }
 }
 
 }

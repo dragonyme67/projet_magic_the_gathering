@@ -91,7 +91,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
 
     std::string sql =
         "SELECT id, oracle_id, nom, nom_imprime, cout_mana, ligne_type, ligne_type_imprimee,"
-        " texte_oracle, texte_imprime, force, endurance, image_png, mots_cles, loyaute FROM Cartes WHERE id IN (";
+        " texte_oracle, texte_imprime, force, endurance, image_png, mots_cles, loyaute, code_set FROM Cartes WHERE id IN (";
     for (size_t i = 0; i < lignes.size(); ++i) sql += (i == 0 ? "?" : ",?");
     sql += ")";
 
@@ -123,6 +123,7 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
         carte.image = colonne(requete.get(), 11);
         carte.motsCles = lireMotsCles(colonne(requete.get(), 12));
         carte.loyaute = colonne(requete.get(), 13);
+        carte.codeSet = colonne(requete.get(), 14);
         parId[carte.id] = carte;
     }
     if (etat != SQLITE_DONE) {

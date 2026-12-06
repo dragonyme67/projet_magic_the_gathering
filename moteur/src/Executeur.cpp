@@ -150,6 +150,7 @@ static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action
 }
 
 static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs);
+static void joueurSuivantDeLaMiseEnPlace(Effets& fx);
 
 // réponse au choix en attente ; ce qui dépend des règles est laissé à l'arbitre (événement choix_fait)
 static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
@@ -171,12 +172,38 @@ static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
         case GenreChoix::Ordre:
             empilerDansLOrdre(fx, action.choix);
             break;
+        case GenreChoix::Fond:
+            for (int objet : action.choix) fx.mettreAuFond(joueur, objet);
+            joueurSuivantDeLaMiseEnPlace(fx);
+            break;
         case GenreChoix::OuiNon:
         case GenreChoix::Mode:
         case GenreChoix::Legende:
             break;
     }
-    if (!etat.choix.actif) etat.joueurAttendu = etat.joueurAvecPriorite;
+    if (!etat.choix.actif && !etat.miseEnPlace.active) etat.joueurAttendu = etat.joueurAvecPriorite;
+}
+
+static void joueurSuivantDeLaMiseEnPlace(Effets& fx) {
+    Etat& etat = fx.etat;
+    ++etat.miseEnPlace.decisions;
+    if (etat.miseEnPlace.decisions >= etat.nbJoueurs()) {
+        etat.miseEnPlace.active = false;
+        commencerPartie(fx);
+        return;
+    }
+    etat.miseEnPlace.decideur = (etat.miseEnPlace.decideur + 1) % etat.nbJoueurs();
+    etat.joueurAttendu = etat.miseEnPlace.decideur;
+}
+
+static void executerGarderMain(Effets& fx, JoueurId joueur) {
+    const int fond = fx.etat.miseEnPlace.mulligans[joueur];
+    fx.cause = fx.garderMain(joueur, fond);
+    if (fond > 0) {
+        fx.demanderChoix(GenreChoix::Fond, joueur, fx.etat.joueurs[joueur].zone(Zone::Main), fond, fond, kAucunObjet);
+        return;
+    }
+    joueurSuivantDeLaMiseEnPlace(fx);
 }
 
 static void executerDeclarerAttaquants(Effets& fx, JoueurId joueur, const Action& action) {
@@ -304,6 +331,12 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::ActiverCapacite:
             executerActiverCapacite(fx, joueur, action);
+            break;
+        case TypeAction::Mulligan:
+            fx.mulligan(joueur);
+            break;
+        case TypeAction::GarderMain:
+            executerGarderMain(fx, joueur);
             break;
         case TypeAction::Piloter:
             fx.piloter(joueur, action.objet, action.choix);

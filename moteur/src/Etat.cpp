@@ -1,5 +1,6 @@
 #include "magic/Etat.hpp"
 
+#include <cstdlib>
 #include <utility>
 
 namespace magic {
@@ -73,6 +74,20 @@ Phase phaseDe(Etape etape) {
 }
 
 // efface les effets qui visent l'objet ou qui durent tant qu'il est en jeu
+int Etat::tirer(int max) {
+    return std::rand() % max;
+}
+
+void Etat::melanger(std::vector<ObjetId>& cartes) {
+    const int taille = cartes.size();
+    for (int i = taille - 1; i > 0; --i) {
+        const int j = tirer(i + 1);
+        const ObjetId temporaire = cartes[i];
+        cartes[i] = cartes[j];
+        cartes[j] = temporaire;
+    }
+}
+
 void Etat::retirerEffets(ObjetId id) {
     std::vector<EffetContinu> restants;
     for (const EffetContinu& effet : effets) {

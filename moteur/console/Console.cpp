@@ -63,10 +63,10 @@ JoueurId joueurNomme(const Etat& etat, const std::string& texte) {
     return -1;
 }
 
-// cachées : bibliothèques et main de l'adversaire
+// cachées : bibliothèques et main de l'autre joueur (celui qui n'est pas attendu)
 bool zoneCachee(const Etat& etat, JoueurId proprietaire, Zone zone) {
     if (zone == Zone::Bibliotheque) return true;
-    return zone == Zone::Main && proprietaire != etat.joueurActif;
+    return zone == Zone::Main && proprietaire != etat.joueurAttendu;
 }
 
 }
@@ -119,6 +119,9 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
     else if (commande == "lancer" || commande == "l") lancer(args);
     else if (commande == "abandonner") appliquer(Action::abandonner());
+    else if (commande == "mulligan") appliquer(Action::mulligan());
+    else if (commande == "garder") appliquer(Action::garderMain());
+    else if (commande == "sauvegarde") sauvegarde();
     else if (commande == "attaquer" || commande == "a") attaquer(args);
     else if (commande == "bloquer" || commande == "b") bloquer(args);
     else if (commande == "repartir") repartir(args);
@@ -391,6 +394,12 @@ void Console::piloter(const std::vector<std::string>& args) {
         equipage.push_back(creature);
     }
     appliquer(Action::piloter(vehicule, equipage));
+}
+
+// affiche la graine et les actions jouées : de quoi rejouer la partie
+void Console::sauvegarde() {
+    const Sauvegarde sauvegarde = jeu_.sauvegarde();
+    std::cout << "graine " << sauvegarde.graine << " · " << sauvegarde.actions.size() << " action(s) jouée(s) : relancer avec cette graine et les mêmes actions redonne la même partie\n";
 }
 
 void Console::bac() {

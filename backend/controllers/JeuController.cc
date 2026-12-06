@@ -50,9 +50,12 @@ static bool lireTexte(const drogon::HttpRequestPtr& req, const char* cle, std::s
 void JeuController::creer( const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
     try {
         const bool bac = req->getParameter("bac") == "1";
-        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac));
+        const bool rapide = req->getParameter("rapide") == "1";
+        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac, rapide));
         reponse->setStatusCode(drogon::k201Created);
         callback(reponse);
+    } catch (const std::invalid_argument& e) {
+        callback(erreur(drogon::k400BadRequest, e.what()));
     } catch (const std::exception& e) {
         callback(erreurInterne(e));
     }
@@ -238,6 +241,68 @@ static bool lireLiens(const drogon::HttpRequestPtr& req, std::vector<magic::Lien
         liens.push_back(lien);
     }
     return true;
+}
+
+void JeuController::mulligan(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    if (!lireEntier(req, "joueur", joueur)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::mulligan()));
+}
+
+void JeuController::garderMain(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    if (!lireEntier(req, "joueur", joueur)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::garderMain()));
+}
+
+void JeuController::sauvegarde(
+    const drogon::HttpRequestPtr&,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        Json::Value json;
+        if (!service_.sauvegarde(json)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
+void JeuController::reprendre(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+        if (!corps) {
+            callback(erreur(drogon::k400BadRequest, "Corps attendu : une sauvegarde obtenue par GET /api/jeu/sauvegarde"));
+            return;
+        }
+        Json::Value json;
+        std::string message;
+        if (!service_.reprendre(*corps, json, message)) {
+            callback(erreur(drogon::k400BadRequest, message));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
 }
 
 void JeuController::abandonner(

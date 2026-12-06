@@ -5,6 +5,10 @@ namespace magic {
 const Gabarit kGabarits[] = {
     // événements du moteur
     {"mise_en_place", "{joueur:joueur} mélange son deck et pioche {cartes} cartes.", ""},
+    {"premier_joueur", "Le tirage au sort désigne {joueur:joueur} pour jouer en premier.", "103.1"},
+    {"mulligan", "{joueur:joueur} fait un mulligan : nouvelle main de {cartes} cartes ({nombre} mulligan(s)).", "103.5"},
+    {"garder_main", "{joueur:joueur} garde sa main et remet {fond} carte(s) sous sa bibliothèque.", "103.5"},
+    {"choix_fond", "{joueur:joueur} doit remettre {min} carte(s) sous sa bibliothèque.", "103.5"},
     {"piocher", "{joueur:joueur} pioche {objet:objet}.", ""},
     {"deplacer", "{joueur:joueur} déplace {objet:objet} : {origine:zone} → {arrivee:zone}.", ""},
     {"jouer_terrain", "{joueur:joueur} joue {objet:objet}.", "305.1"},
@@ -86,6 +90,10 @@ const Gabarit kGabarits[] = {
     {"zone_inconnue", "Zone inconnue.", ""},
     {"action_debug", "Cette action n'existe que dans le bac à sable.", ""},
     {"partie_terminee", "La partie est terminée.", "104.1"},
+    {"mise_en_place_en_cours", "La partie n'a pas commencé : chaque joueur doit garder sa main ou faire un mulligan.", "103.5"},
+    {"pas_a_vous_de_decider", "Ce n'est pas à vous de décider.", "103.5"},
+    {"mulligan_impossible", "Vous ne pouvez plus faire de mulligan.", "103.5"},
+    {"pas_de_mise_en_place", "La mise en place est terminée.", "103.5"},
     {"choix_en_attente", "Une décision est attendue avant toute autre action.", ""},
     {"aucun_choix", "Aucun choix n'est en attente.", ""},
     {"pas_a_vous_de_choisir", "Ce n'est pas à vous de choisir.", ""},

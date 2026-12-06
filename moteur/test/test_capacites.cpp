@@ -277,9 +277,10 @@ static void testEffetsSimples() {
     magic::Partie partie = partieEnPrincipale();
     const magic::ObjetId fuite = mettre(partie, 0, "Fuite", magic::Zone::Main);
     produire(partie, 0, 1);
+    const size_t avant = partie.etat().joueurs[0].zone(magic::Zone::Main).size();
     partie.appliquer(0, magic::Action::lancerSort(fuite));
     passerLesDeux(partie);
-    verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 8, "« Draw a card » : Alice pioche");
+    verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == avant, "« Draw a card » : Alice lance le sort (-1) et pioche (+1)");
     verifier(partie.etat().choix.actif && partie.etat().choix.genre == magic::GenreChoix::Surveillance, "« Scry 1 » : choix de surveillance");
 }
 

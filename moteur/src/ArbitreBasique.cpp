@@ -15,6 +15,10 @@ static const char* const kRegles[] = {
     "zone_inconnue",
     "action_debug",
     "partie_terminee",
+    "mise_en_place_en_cours",
+    "pas_a_vous_de_decider",
+    "mulligan_impossible",
+    "pas_de_mise_en_place",
     "choix_en_attente",
     "aucun_choix",
     "pas_a_vous_de_choisir",
@@ -393,6 +397,18 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
         return Verdict();
     }
     if (type == TypeAction::Abandonner) return Verdict();
+
+    if (etat.miseEnPlace.active) {
+        if (type == TypeAction::Mulligan || type == TypeAction::GarderMain) {
+            if (etat.choix.actif) return refuser("choix_en_attente");
+            if (joueur != etat.miseEnPlace.decideur) return refuser("pas_a_vous_de_decider");
+            if (type == TypeAction::Mulligan && etat.miseEnPlace.mulligans[joueur] >= etat.miseEnPlace.mainInitiale - 1) return refuser("mulligan_impossible");
+            return Verdict();
+        }
+        if (type != TypeAction::Choisir) return refuser("mise_en_place_en_cours");
+    } else if (type == TypeAction::Mulligan || type == TypeAction::GarderMain) {
+        return refuser("pas_de_mise_en_place");
+    }
 
     if (type == TypeAction::Choisir) return verifierChoix(etat, joueur, action);
     if (etat.choix.actif) return refuser("choix_en_attente");

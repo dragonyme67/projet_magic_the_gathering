@@ -11,6 +11,7 @@
 #include "magic/Effets.hpp"
 #include "magic/Etat.hpp"
 #include "magic/Journal.hpp"
+#include "magic/Options.hpp"
 
 namespace magic {
 
@@ -24,12 +25,18 @@ struct Resultat {
     int vainqueur = -1;  // -1 : pas de vainqueur (partie en cours ou nulle)
 };
 
+// Une action demandée, acceptée ou non : la liste suffit à rejouer la partie
+struct ActionJouee {
+    JoueurId joueur = 0;
+    Action action;
+};
+
 class Partie {
 public:
-    // un joueur par deck ; même graine = même mélange
+    // un joueur par deck ; même graine et mêmes actions = même partie
     Partie(const std::vector<Deck>& decks, unsigned graine,
            std::unique_ptr<Arbitre> arbitre = std::make_unique<ArbitreBasique>(),
-           int mainInitiale = 7);
+           const Options& options = Options());
 
     Resultat appliquer(JoueurId joueur, const Action& action);
 
@@ -40,16 +47,16 @@ public:
 
     const Etat& etat() const { return etat_; }
     const std::vector<Evenement>& journal() const { return journal_.evenements; }
+    const std::vector<ActionJouee>& historique() const { return historique_; }
 
 private:
-    int tirer(int max);  // 0 .. max-1
-    void melanger(std::vector<ObjetId>& cartes);
     // réactions de l'arbitre jusqu'à ce que plus rien ne change ; `curseur` = premier événement à traiter
     void stabiliser(Effets& fx, int curseur);
 
     Etat etat_;
     Journal journal_;
     std::unique_ptr<Arbitre> arbitre_;
+    std::vector<ActionJouee> historique_;
 };
 
 }

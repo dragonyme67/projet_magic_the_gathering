@@ -1,8 +1,10 @@
 #include "JeuService.h"
 #include <cstdlib>
+#include <ctime>
 
 #include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
+#include "magic/io/SauvegardeJson.hpp"
 #include <vector>
 
 struct Participant {
@@ -121,7 +123,15 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["joueurActif"] = etat.joueurActif;
     json["joueurAttendu"] = etat.joueurAttendu;
     json["phase"] = clePhase(etat.phase());
-    json["etape"] = cleEtape(etat.etape);
+    json["etape"] = etat.miseEnPlace.active ? "mise_en_place" : cleEtape(etat.etape);
+    json["miseEnPlace"] = Json::nullValue;
+    if (etat.miseEnPlace.active) {
+        Json::Value mise;
+        mise["decideur"] = etat.miseEnPlace.decideur;
+        mise["mulligans"] = Json::arrayValue;
+        for (int n : etat.miseEnPlace.mulligans) mise["mulligans"].append(n);
+        json["miseEnPlace"] = mise;
+    }
     json["modeBac"] = etat.modeBac;
     json["partieTerminee"] = etat.partieTerminee;
     json["vainqueur"] = etat.vainqueur;
@@ -197,19 +207,42 @@ bool zoneDepuisCle(const std::string& cle, magic::Zone& zone) {
 JeuService::JeuService()
     : decks_(env("DECKS_DIR", "../resources"), env("CARTES_DB", "../data/database.sqlite")) {}
 
-Json::Value JeuService::creer(bool bac) {
-    std::lock_guard<std::mutex> verrou(mutex_);
-
+std::vector<magic::Deck> JeuService::chargerLesDecks() {
     std::vector<magic::Deck> decks;
     for (const Participant& participant : kParticipants) {
         decks.push_back(decks_.charger(participant.deck, participant.nom));
     }
+    return decks;
+}
 
-    auto jeu = std::make_unique<magic::Game>(decks);
-    jeu->lancer();
-    if (bac) jeu->modeBac(true);
+Json::Value JeuService::creer(bool bac, bool rapide) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+
+    auto jeu = std::make_unique<magic::Game>(chargerLesDecks());
+    magic::Options options = rapide ? magic::Options() : magic::Options::reglesCompletes();
+    options.modeBac = bac;
+    jeu->lancer(static_cast<unsigned>(std::time(nullptr)), options);
     jeu_ = std::move(jeu);
     return partieJson(*jeu_);
+}
+
+bool JeuService::sauvegarde(Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!jeu_) return false;
+    resultat = magic::sauvegardeVersJson(jeu_->sauvegarde());
+    return true;
+}
+
+bool JeuService::reprendre(const Json::Value& sauvegarde, Json::Value& resultat, std::string& erreur) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+
+    magic::Sauvegarde lue;
+    if (!magic::sauvegardeDepuisJson(sauvegarde, lue, erreur)) return false;
+    auto jeu = std::make_unique<magic::Game>(chargerLesDecks());
+    jeu->reprendre(lue);
+    jeu_ = std::move(jeu);
+    resultat = partieJson(*jeu_);
+    return true;
 }
 
 bool JeuService::etat(Json::Value& resultat) {

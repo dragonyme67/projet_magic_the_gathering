@@ -5,6 +5,7 @@
 #include <memory>
 #include <mutex>
 #include <string>
+#include <vector>
 
 #include "magic/Game.hpp"
 #include "magic/io/DeckRepository.hpp"
@@ -21,8 +22,14 @@ class JeuService {
 public:
     JeuService();
 
-    // bac : actions de bac à sable autorisées
-    Json::Value creer(bool bac);
+    // bac : actions de bac à sable autorisées ; rapide : Alice commence et pas de mulligan.
+    // Un deck invalide : std::invalid_argument avec l'explication
+    Json::Value creer(bool bac, bool rapide);
+
+    // false si aucune partie
+    bool sauvegarde(Json::Value& resultat);
+    // false avec l'explication si la sauvegarde est invalide
+    bool reprendre(const Json::Value& sauvegarde, Json::Value& resultat, std::string& erreur);
 
     // false si aucune partie
     bool etat(Json::Value& resultat);
@@ -39,6 +46,8 @@ public:
     bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
 
 private:
+    std::vector<magic::Deck> chargerLesDecks();
+
     std::mutex mutex_;
     magic::DeckRepository decks_;
     std::unique_ptr<magic::Game> jeu_;

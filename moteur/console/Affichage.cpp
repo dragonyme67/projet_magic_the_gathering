@@ -41,7 +41,7 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
     for (ObjetId o : champ) sortie << "       " << etiquette(etat.objets[o], false) << '\n';
 
     const std::vector<ObjetId>& main = joueur.zone(Zone::Main);
-    if (actif) {
+    if (id == etat.joueurAttendu) {
         sortie << "     main (" << main.size() << ")\n";
         for (ObjetId o : main) sortie << "       " << etiquette(etat.objets[o], true) << '\n';
     } else {
@@ -53,7 +53,7 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
 
 void afficherEtat(std::ostream& sortie, const Etat& etat) {
     sortie << "\n══════ Tour " << etat.tour << " · au tour de " << etat.joueurs[etat.joueurActif].nom
-           << " · étape " << nomEtape(etat.etape) << " ══════\n";
+           << " · " << (etat.miseEnPlace.active ? "mise en place" : std::string("étape ") + nomEtape(etat.etape)) << " ══════\n";
     for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
         if (id != etat.joueurActif) afficherJoueur(sortie, etat, id);
     }
@@ -63,6 +63,9 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
         sortie << "       " << etiquette(etat.objets[etat.pile[i].source], true) << "  (" << etat.joueurs[etat.pile[i].controleur].nom << ")\n";
     }
     sortie << "  priorité : " << etat.joueurs[etat.joueurAvecPriorite].nom << '\n';
+    if (etat.miseEnPlace.active) {
+        sortie << "  MISE EN PLACE : " << etat.joueurs[etat.miseEnPlace.decideur].nom << " garde sa main (« garder ») ou fait un mulligan (« mulligan »)\n";
+    }
     if (!etat.declencheursEnAttente.empty()) sortie << "  déclencheurs en attente : " << etat.declencheursEnAttente.size() << '\n';
     if (!etat.combat.attaques.empty()) {
         sortie << "  combat :\n";
@@ -118,6 +121,8 @@ void afficherAide(std::ostream& sortie) {
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"
               "  journal [n]                     les n derniers événements (10 par défaut)\n"
               "  expliquer <n°>             (x)  la chaîne de causes d'un événement du journal\n"
+              "  mulligan / garder               mise en place : nouvelle main de 7 cartes, ou garder sa main\n"
+              "  sauvegarde                      graine et nombre d'actions jouées\n"
               "  abandonner                      abandonne la partie\n"
               "  etat                            réaffiche la partie\n"
               "  bac                             active ou désactive le bac à sable\n"

@@ -85,6 +85,10 @@ public:
     int detacher(ObjetId objet);
     // pilotage : les créatures s'engagent, la capacité passe sur la pile
     int piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& equipage);
+    // la main retourne dans la bibliothèque, qu'on mélange, puis on pioche une nouvelle main
+    int mulligan(JoueurId joueur);
+    // `fond` : cartes à remettre sous la bibliothèque
+    int garderMain(JoueurId joueur, int fond);
     int finEtape(JoueurId joueur);
     int entrerEtape(Etape etape);
     int sauterPioche(JoueurId joueur);

@@ -8,7 +8,7 @@ namespace magic {
 Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a) {}
 
 static const char* const kRegles[] = {
-    "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
+    "mise_en_place", "premier_joueur", "mulligan", "garder_main", "choix_fond", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
     "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
@@ -195,6 +195,7 @@ int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<i
     if (genre == GenreChoix::Mode) regle = "choix_mode";
     if (genre == GenreChoix::Ordre) regle = "choix_ordre";
     if (genre == GenreChoix::Legende) regle = "choix_legende";
+    if (genre == GenreChoix::Fond) regle = "choix_fond";
 
     const int id = noter(regle, {{"joueur", joueur}, {"min", min}, {"max", max}, {"objet", source}});
     etat.choix.actif = true;
@@ -369,6 +370,21 @@ int Effets::piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& e
     etat.donnerPriorite(joueur);
     cause = avant;
     return racine;
+}
+
+int Effets::mulligan(JoueurId joueur) {
+    std::vector<ObjetId> main = etat.joueurs[joueur].zone(Zone::Main);
+    for (ObjetId carte : main) etat.deplacer(carte, Zone::Bibliotheque);
+    etat.melanger(etat.joueurs[joueur].zone(Zone::Bibliotheque));
+
+    int piochees = 0;
+    while (piochees < etat.miseEnPlace.mainInitiale && etat.piocher(joueur) != kAucunObjet) ++piochees;
+    const int nombre = ++etat.miseEnPlace.mulligans[joueur];
+    return noter("mulligan", {{"joueur", joueur}, {"nombre", nombre}, {"cartes", piochees}});
+}
+
+int Effets::garderMain(JoueurId joueur, int fond) {
+    return noter("garder_main", {{"joueur", joueur}, {"fond", fond}});
 }
 
 int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {

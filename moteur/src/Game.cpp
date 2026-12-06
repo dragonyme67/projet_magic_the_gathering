@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 #include "magic/Explicateur.hpp"
+#include "magic/ValidateurDeck.hpp"
 
 namespace magic {
 
@@ -14,8 +15,32 @@ void Game::lancer() {
 }
 
 void Game::lancer(unsigned graine) {
+    lancer(graine, Options::reglesCompletes());
+}
+
+void Game::lancer(unsigned graine, const Options& options) {
+    for (const Deck& deck : decks_) {
+        const std::string raison = validerDeck(deck);
+        if (!raison.empty()) throw std::invalid_argument(raison);
+    }
     graine_ = graine;
-    partie_ = std::make_unique<Partie>(decks_, graine_);
+    options_ = options;
+    partie_ = std::make_unique<Partie>(decks_, graine_, std::make_unique<ArbitreBasique>(), options_);
+}
+
+Sauvegarde Game::sauvegarde() const {
+    exigerPartie();
+    Sauvegarde sauvegarde;
+    sauvegarde.graine = graine_;
+    sauvegarde.options = options_;
+    sauvegarde.options.modeBac = partie_->etat().modeBac;  // une partie jouée en bac à sable ne se rejoue pas toujours à l'identique
+    sauvegarde.actions = partie_->historique();
+    return sauvegarde;
+}
+
+void Game::reprendre(const Sauvegarde& sauvegarde) {
+    lancer(sauvegarde.graine, sauvegarde.options);
+    for (const ActionJouee& jouee : sauvegarde.actions) partie_->appliquer(jouee.joueur, jouee.action);
 }
 
 void Game::terminer() {

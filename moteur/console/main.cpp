@@ -1,5 +1,7 @@
-// Usage : console_moteur [graine]  (depuis la racine du projet)
+// Usage : console_moteur [graine] [--complet]  (depuis la racine du projet)
+// --complet : tirage au sort du premier joueur et mulligan ; sinon Alice commence, sans mulligan
 
+#include <ctime>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -17,18 +19,25 @@ int main(int argc, char** argv) {
             decks.charger("deck_2", "Bob"),
         });
 
-        if (argc > 1) {
-            unsigned graine = 0;
+        bool complet = false;
+        bool graineDonnee = false;
+        unsigned graine = 0;
+        for (int i = 1; i < argc; ++i) {
+            const std::string mot = argv[i];
+            if (mot == "--complet") {
+                complet = true;
+                continue;
+            }
             char reste;
-            std::istringstream flux(argv[1]);
+            std::istringstream flux(mot);
             if (!(flux >> graine) || (flux >> reste)) {
-                std::cerr << "Graine invalide : " << argv[1] << " (un nombre entier est attendu)\n";
+                std::cerr << "Argument invalide : " << mot << " (une graine entière ou --complet)\n";
                 return 1;
             }
-            jeu.lancer(graine);
-        } else {
-            jeu.lancer();
+            graineDonnee = true;
         }
+        if (!graineDonnee) graine = static_cast<unsigned>(std::time(nullptr));
+        jeu.lancer(graine, complet ? magic::Options::reglesCompletes() : magic::Options());
 
         Console console(jeu);
         console.run();

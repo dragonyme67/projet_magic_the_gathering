@@ -112,7 +112,7 @@ struct Attaque {
     std::vector<int> repartition;    // dégâts voulus : un nombre par bloqueur puis le surplus piétiné ; vide = automatique
 };
 
-enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende };
+enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende, Fond };
 
 // Décision d'un joueur sans laquelle la partie ne peut pas continuer ; `options` = identifiants permis
 struct ChoixEnAttente {
@@ -125,6 +125,15 @@ struct ChoixEnAttente {
     ObjetId source = kAucunObjet;
     int cause = -1;  // événement qui a demandé le choix
     ElementPile element;  // sort ou capacité en cours de résolution (réponse oui/non)
+};
+
+// Avant le premier tour : chaque joueur, le premier d'abord, garde sa main ou fait un mulligan (Londres)
+struct MiseEnPlace {
+    bool active = false;
+    JoueurId decideur = 0;
+    int decisions = 0;  // joueurs qui ont déjà gardé leur main
+    std::vector<int> mulligans;  // par joueur
+    int mainInitiale = 7;
 };
 
 struct Combat {
@@ -170,6 +179,7 @@ struct Etat {
     JoueurId joueurAvecPriorite = 0;
     int passesConsecutives = 0;
     JoueurId joueurAttendu = 0;
+    MiseEnPlace miseEnPlace;
     bool partieTerminee = false;
     JoueurId vainqueur = -1;  // -1 : partie en cours ou nulle
     bool modeBac = false;  // actions de bac à sable autorisées
@@ -179,6 +189,11 @@ struct Etat {
     int nbObjets() const { return static_cast<int>(objets.size()); }
     bool joueurValide(JoueurId id) const { return id >= 0 && id < nbJoueurs(); }
     bool objetValide(ObjetId id) const { return id >= 0 && id < nbObjets(); }
+
+    // 0 .. max-1 ; std::rand : la graine est donnée par srand à la création de la partie
+    int tirer(int max);
+    // Fisher-Yates
+    void melanger(std::vector<ObjetId>& cartes);
 
     // le joueur reçoit la priorité et devient le joueur attendu
     void donnerPriorite(JoueurId joueur);

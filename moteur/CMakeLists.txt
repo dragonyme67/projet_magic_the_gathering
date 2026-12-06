@@ -31,6 +31,7 @@ add_library(magic_core STATIC
     src/Gabarits.cpp
     src/Partie.cpp
     src/Script.cpp
+    src/ValidateurDeck.cpp
     regles/Tools.cpp
     ${DOSSIER_CHR}/ReglesARBITRE.cpp
     ${DOSSIER_CHR}/Regles_chr.cpp
@@ -38,7 +39,7 @@ add_library(magic_core STATIC
 target_include_directories(magic_core PUBLIC include PRIVATE regles ${DOSSIER_CHR} /usr/local/include/chrpp)
 
 # Chargement des decks (SQLite + JSON)
-add_library(magic_io STATIC io/src/DeckRepository.cpp)
+add_library(magic_io STATIC io/src/DeckRepository.cpp io/src/SauvegardeJson.cpp)
 target_include_directories(magic_io PUBLIC io/include /usr/include/jsoncpp)
 target_link_libraries(magic_io PUBLIC magic_core sqlite3 jsoncpp)
 
@@ -56,7 +57,11 @@ enable_testing()
 add_library(test_outils STATIC test/Test.cpp)
 target_link_libraries(test_outils PUBLIC magic_core)
 
-foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites kaladesh)
+add_executable(test_sauvegarde test/test_sauvegarde.cpp)
+target_link_libraries(test_sauvegarde PRIVATE test_outils magic_io)
+add_test(NAME sauvegarde COMMAND test_sauvegarde)
+
+foreach(domaine tour terrains mana debug cartes arbitre_chr explication pile cout sorts ciblage choix combat abe capacites kaladesh partie)
     add_executable(test_${domaine} test/test_${domaine}.cpp)
     target_link_libraries(test_${domaine} PRIVATE test_outils)
     target_include_directories(test_${domaine} PRIVATE regles)
