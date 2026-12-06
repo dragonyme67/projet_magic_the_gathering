@@ -24,6 +24,19 @@ static const ZoneNommee kZones[] = {
     {magic::Zone::Exil, "exil"},
 };
 
+static const char* clePhase(magic::Phase phase) {
+    switch (phase) {
+        case magic::Phase::Debut: return "debut";
+        case magic::Phase::Principale1: return "principale1";
+        case magic::Phase::Attaquants: return "attaquants";
+        case magic::Phase::Bloqueurs: return "bloqueurs";
+        case magic::Phase::Degats: return "degats";
+        case magic::Phase::Principale2: return "principale2";
+        case magic::Phase::Fin: return "fin";
+    }
+    return "inconnue";
+}
+
 static std::string env(const char* nom, const char* defaut) {
     const char* valeur = std::getenv(nom);
     return valeur ? valeur : defaut;
@@ -56,11 +69,14 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["graine"] = jeu.graine();
     json["tour"] = etat.tour;
     json["joueurActif"] = etat.joueurActif;
+    json["joueurAttendu"] = etat.joueurAttendu;
+    json["phase"] = clePhase(etat.phase);
     json["joueurs"] = Json::arrayValue;
     for (const magic::Joueur& joueur : etat.joueurs) {
         Json::Value j;
         j["nom"] = joueur.nom;
         j["vie"] = joueur.vie;
+        j["terrainsJoues"] = joueur.terrainsJoues;
         j["bibliotheque"] = static_cast<int>(joueur.zone(magic::Zone::Bibliotheque).size());
         for (const ZoneNommee& nommee : kZones) {
             if (nommee.zone == magic::Zone::Bibliotheque) continue;

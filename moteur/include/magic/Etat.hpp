@@ -18,6 +18,7 @@ enum class Phase { Debut, Principale1, Attaquants, Bloqueurs, Degats, Principale
 enum class Zone { Bibliotheque, Main, ChampDeBataille, Cimetiere, Exil, Nombre };
 constexpr int kNbZones = static_cast<int>(Zone::Nombre);
 const char* nomZone(Zone zone);
+const char* nomPhase(Phase phase);
 
 // Exemplaire d'une carte en jeu
 struct Objet {

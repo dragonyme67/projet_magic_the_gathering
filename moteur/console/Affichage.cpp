@@ -40,7 +40,7 @@ void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
 
 void afficherEtat(std::ostream& sortie, const Etat& etat) {
     sortie << "\n══════ Tour " << etat.tour << " · au tour de " << etat.joueurs[etat.joueurActif].nom
-           << " ══════\n";
+           << " · phase " << nomPhase(etat.phase) << " ══════\n";
     for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
         if (id != etat.joueurActif) afficherJoueur(sortie, etat, id);
     }
@@ -66,11 +66,12 @@ void afficherCarte(std::ostream& sortie, const Objet& objet) {
 void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur dont c'est le tour. <id> est le numéro entre [crochets].\n"
               "  piocher                    (p)  pioche une carte\n"
-              "  jouer <id>                 (j)  main → champ de bataille\n"
+              "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
               "  deplacer <id> <zone>       (d)  zone : bibliotheque, main, champ, cimetiere, exil\n"
               "  engager <id>               (e)  engage une carte\n"
               "  degager <id>               (g)  dégage une carte\n"
               "  vie <n> [joueur]                gagne n PV (négatif pour en perdre) ; joueur = nom ou 1/2\n"
+              "  phase                      (n)  termine la phase en cours\n"
               "  fin                        (f)  fin du tour\n"
               "  carte <id>                 (c)  détail d'une carte\n"
               "  voir <zone> [joueur]       (v)  contenu d'une zone (cimetière, exil…)\n"

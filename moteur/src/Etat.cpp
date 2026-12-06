@@ -16,6 +16,20 @@ const char* nomZone(Zone zone) {
     return "?";
 }
 
+const char* nomPhase(Phase phase) {
+    switch (phase) {
+        case Phase::Debut:       return "de début de tour";
+        case Phase::Principale1: return "principale 1";
+        case Phase::Attaquants:  return "des attaquants";
+        case Phase::Bloqueurs:   return "des bloqueurs";
+        case Phase::Degats:      return "des dégâts";
+        case Phase::Principale2: return "principale 2";
+        case Phase::Fin:         return "de fin de tour";
+    }
+    return "?";
+}
+
+
 ObjetId Etat::creerObjet(std::shared_ptr<const Carte> carte, JoueurId proprietaire, Zone zone) {
     Joueur& joueur = joueurs.at(proprietaire);
 

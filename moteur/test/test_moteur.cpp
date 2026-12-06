@@ -28,6 +28,49 @@ static std::vector<magic::Deck> creerDecks(int cartesParDeck = 10, const std::st
     return decks;
 }
 
+static void testFinDePhase() {
+    magic::Partie partie(creerDecks(), 1);
+
+    magic::Resultat premiere = partie.appliquer(0, magic::Action::finDePhase());
+    verifier(premiere.accepte, "terminer la phase principale 1 est accepté");
+    verifier(partie.etat().phase == magic::Phase::Attaquants, "on passe à la phase des attaquants");
+    verifier(premiere.evenements.size() == 1 && premiere.evenements[0].regle == "fin_de_phase", "événement fin_de_phase");
+    verifier(partie.etat().joueurAttendu == 0, "Alice reste attendue");
+
+    partie.appliquer(0, magic::Action::finDePhase());
+    verifier(partie.etat().phase == magic::Phase::Principale2, "sans attaque, on passe à la phase principale 2");
+
+    magic::Resultat fin = partie.appliquer(0, magic::Action::finDePhase());
+    verifier(fin.accepte, "terminer la phase principale 2 est accepté");
+    verifier(!fin.evenements.empty() && fin.evenements[0].regle == "fin_du_tour", "la fin de la phase principale 2 termine le tour");
+    verifier(partie.etat().joueurActif == 1, "le tour passe à Bob");
+    verifier(partie.etat().phase == magic::Phase::Principale1, "Bob commence en phase principale 1");
+}
+
+static void testFinDePhasePasSonTour() {
+    magic::Partie partie(creerDecks(), 1);
+
+    magic::Resultat resultat = partie.appliquer(1, magic::Action::finDePhase());
+    verifier(!resultat.accepte && resultat.refus == "Ce n'est pas votre tour.", "Bob ne peut pas terminer la phase d'Alice");
+    verifier(partie.etat().phase == magic::Phase::Principale1, "la phase ne change pas");
+}
+
+static void testTerrainSelonLaPhase() {
+    magic::Partie partie(creerDecks(10, "Basic Land — Plains"), 1);
+    const magic::Joueur& alice = partie.etat().joueurs[0];
+    const magic::ObjetId premier = alice.zone(magic::Zone::Main)[0];
+    const magic::ObjetId second = alice.zone(magic::Zone::Main)[1];
+
+    partie.appliquer(0, magic::Action::finDePhase());  // phase des attaquants
+    magic::Resultat horsPhase = partie.appliquer(0, magic::Action::jouerTerrain(premier));
+    verifier(!horsPhase.accepte && horsPhase.refus == "On ne joue un terrain qu'en phase principale.", "pas de terrain pendant la phase des attaquants");
+
+    partie.appliquer(0, magic::Action::finDePhase());  // phase principale 2
+    verifier(partie.appliquer(0, magic::Action::jouerTerrain(premier)).accepte, "un terrain se joue en phase principale 2");
+    verifier(!partie.appliquer(0, magic::Action::jouerTerrain(second)).accepte, "toujours un seul terrain par tour");
+}
+
+
 static void testJouerTerrain() {
     magic::Partie partie(creerDecks(10, "Basic Land — Plains"), 1);
     const magic::Joueur& alice = partie.etat().joueurs[0];
@@ -265,6 +308,9 @@ int main() {
     testDeplacer();
     testChangerVie();
     testTypesDeCartes();
+    testTerrainSelonLaPhase();
+    testFinDePhase();
+    testFinDePhasePasSonTour();
     if (echecs == 0) std::cout << "Tous les tests passent." << std::endl;
     return echecs == 0 ? 0 : 1;
 }

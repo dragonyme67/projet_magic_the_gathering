@@ -146,6 +146,31 @@ void JeuController::finDuTour(
     callback(appliquer(joueur, magic::Action::finDuTour()));
 }
 
+void JeuController::finDePhase(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    if (!lireEntier(req, "joueur", joueur)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::finDePhase()));
+}
+
+void JeuController::jouerTerrain(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::jouerTerrain(objet)));
+}
+
 drogon::HttpResponsePtr JeuController::appliquer(magic::JoueurId joueur, const magic::Action& action) {
     try {
         ReponseAction reponse;

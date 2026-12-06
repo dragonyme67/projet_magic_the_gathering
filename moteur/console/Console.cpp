@@ -111,6 +111,7 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "degager" || commande == "g") engager(args, false);
     else if (commande == "vie") vie(args);
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
+    else if (commande == "phase" || commande == "n") appliquer(Action::finDePhase());
     else if (commande == "carte" || commande == "c") carte(args);
     else if (commande == "voir" || commande == "v") voir(args);
     else if (commande == "journal") journal(args);
@@ -123,7 +124,7 @@ void Console::jouer(const std::vector<std::string>& args) {
     if (!argumentsSuffisants(args, 1, "jouer <id>")) return;
 
     ObjetId id = kAucunObjet;
-    if (lireObjet(args[0], id)) appliquer(Action::deplacer(id, Zone::ChampDeBataille));
+    if (lireObjet(args[0], id)) appliquer(Action::jouerTerrain(id));
 }
 
 void Console::deplacer(const std::vector<std::string>& args) {
