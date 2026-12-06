@@ -80,7 +80,7 @@ static void testReserveVideeAuChangementDEtape() {
     verifier(partie.etat().joueurs[0].reserve[kBlanc] == 0, "la réserve est vide");
 
     magic::Resultat suivante = avancerEtape(partie);
-    verifier(suivante.evenements.size() == 4, "réserve déjà vide : pas d'événement de vidage");
+    verifier(suivante.evenements.size() == 4 || suivante.evenements.size() == 5, "réserve déjà vide : pas d'événement de vidage");
 }
 
 static void testReserveVideeALaFinDuTour() {

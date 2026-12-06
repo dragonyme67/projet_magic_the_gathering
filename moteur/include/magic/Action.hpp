@@ -8,11 +8,18 @@ namespace magic {
 
 
 // Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
-enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller };
+enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats };
 
 // Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
 // ActiverCapaciteMana (objet, mana) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
 // Choisir (choix) · Surveiller (delta = nombre de cartes)
+// DeclarerAttaquants, DeclarerBloqueurs (liens) · RepartirDegats (objet = l'attaquant, choix = dégâts par bloqueur puis surplus)
+// attaquant → joueur ou planeswalker attaqué, ou bloqueur → attaquant (`vers.id`)
+struct Lien {
+    ObjetId de = kAucunObjet;
+    Cible vers;
+};
+
 struct Action {
     TypeAction type = TypeAction::Piocher;
     ObjetId objet = kAucunObjet;
@@ -25,6 +32,7 @@ struct Action {
     std::vector<Cible> cibles;  // dans l'ordre des « target » du texte
     int mode = 0;               // « Choose one » : numéro du mode
     std::vector<int> choix;     // réponse à un choix en attente
+    std::vector<Lien> liens;
 
     static Action piocher() {
         Action a;
@@ -91,6 +99,25 @@ struct Action {
         Action a;
         a.type = TypeAction::Choisir;
         a.choix = choix;
+        return a;
+    }
+    static Action declarerAttaquants(const std::vector<Lien>& liens) {
+        Action a;
+        a.type = TypeAction::DeclarerAttaquants;
+        a.liens = liens;
+        return a;
+    }
+    static Action declarerBloqueurs(const std::vector<Lien>& liens) {
+        Action a;
+        a.type = TypeAction::DeclarerBloqueurs;
+        a.liens = liens;
+        return a;
+    }
+    static Action repartirDegats(ObjetId attaquant, const std::vector<int>& quantites) {
+        Action a;
+        a.type = TypeAction::RepartirDegats;
+        a.objet = attaquant;
+        a.choix = quantites;
         return a;
     }
     static Action surveiller(int nombre) {

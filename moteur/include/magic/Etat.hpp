@@ -1,6 +1,7 @@
 #pragma once
 
 #include <array>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -38,6 +39,9 @@ struct Objet {
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
     int entreEnJeuAuTour = 0;  // tour où il est arrivé sur le champ de bataille
+    int degats = 0;            // dégâts marqués, retirés au nettoyage
+    std::vector<ObjetId> sourcesDeDegats;  // qui les a infligés
+    std::map<std::string, int> compteurs;  // « +1/+1 », « -1/-1 », « loyaute »
 };
 
 // Joueur ou objet visé par un sort ou une capacité
@@ -85,9 +89,19 @@ struct ElementPile {
     std::vector<Cible> cibles;
 };
 
-struct Combat {
-    std::vector<ObjetId> attaquants;
+struct Attaque {
+    ObjetId attaquant = kAucunObjet;
+    Cible cible;  // joueur ou planeswalker attaqué
+    std::vector<ObjetId> bloqueurs;  // dans l'ordre de déclaration
+    std::vector<int> repartition;    // dégâts voulus : un nombre par bloqueur puis le surplus piétiné ; vide = automatique
 };
+
+struct Combat {
+    std::vector<Attaque> attaques;
+};
+
+// décision attendue du joueur actif (attaquants) ou du défenseur (bloqueurs)
+enum class Declaration { Aucune, Attaquants, Bloqueurs };
 
 struct Joueur {
     std::string nom;
@@ -109,6 +123,7 @@ struct Etat {
     int tour = 1;
     Etape etape = Etape::Principale1;
     Combat combat;
+    Declaration declaration = Declaration::Aucune;
     ChoixEnAttente choix;
     std::vector<int> dernierChoix;  // réponse au dernier choix, lue par l'arbitre
     std::vector<ElementPile> pile;  // le sommet est le dernier

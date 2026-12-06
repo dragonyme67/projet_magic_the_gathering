@@ -38,3 +38,19 @@ magic::Cout cout_effectif(const magic::Etat& etat, int joueur, int objet);
 // `lanceur` : contrôleur du sort ; `source` : la carte qui cible (jamais sa propre cible)
 bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence, const magic::Cible& cible);
 std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence);
+
+// caractéristiques courantes : valeur imprimée + compteurs (« * » compte pour 0)
+int force_courante(const magic::Etat& etat, int objet);
+int endurance_courante(const magic::Etat& etat, int objet);
+bool peut_attaquer(const magic::Etat& etat, int objet);
+bool existe_attaquant_possible(const magic::Etat& etat, int joueur);
+bool existe_bloqueur_possible(const magic::Etat& etat, int joueur);
+// vol et portée
+bool peut_bloquer(const magic::Etat& etat, int bloqueur, int attaquant);
+bool a_l_initiative(const magic::Etat& etat, int objet);
+bool inflige_des_degats_dans(const magic::Etat& etat, int objet, magic::Etape etape);
+// dégâts qui suffisent à détruire `cible` si `source` les inflige (1 avec le contact mortel)
+int degats_letaux(const magic::Etat& etat, int source, int cible);
+bool est_dans_le_combat(const magic::Etat& etat, int objet);
+bool y_a_t_il_un_combat(const magic::Etat& etat);
+bool une_creature_a_l_initiative(const magic::Etat& etat);

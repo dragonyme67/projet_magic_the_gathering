@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "magic/Action.hpp"
 #include "magic/Arbitre.hpp"
 #include "magic/Etat.hpp"
 #include "magic/Journal.hpp"
@@ -19,6 +20,7 @@ public:
     Journal& journal;
     Arbitre* arbitre;  // consulté pour résoudre la pile
     int cause = -1;    // événement en cours, -1 = action du joueur
+    std::string auteur = "moteur";  // « arbitre » pendant que l'arbitre écrit
 
     // le texte et le numéro de règle viennent de l'Explicateur
     int noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source);
@@ -35,7 +37,14 @@ public:
     int jouerTerrain(JoueurId joueur, ObjetId objet);
     int engager(JoueurId joueur, ObjetId objet, bool engage);
     int produireMana(JoueurId joueur, ObjetId source, Mana mana);
-    int changerVie(JoueurId cible, int delta);
+    // `regle` : pourquoi la vie change (« lien_de_vie »…) ; `source` s'il y en a une
+    int changerVie(JoueurId cible, int delta, const std::string& regle = "changer_vie", ObjetId source = kAucunObjet);
+    // dégâts à un joueur, une créature ou un planeswalker ; renvoie l'événement
+    int infligerDegats(ObjetId source, const Cible& cible, int montant, bool combat);
+    int retirerDegats();
+    int declarerAttaquants(JoueurId joueur, const std::vector<Lien>& liens);
+    int declarerBloqueurs(JoueurId joueur, const std::vector<Lien>& liens);
+    int repartirDegats(JoueurId joueur, ObjetId attaquant, const std::vector<int>& quantites);
     void viderReserves();
     int degager(JoueurId joueur);
     int passerPriorite(JoueurId joueur);

@@ -13,8 +13,8 @@ static Etape etapeSuivante(const Etat& etat) {
         case Etape::Pioche:           return Etape::Principale1;
         case Etape::Principale1:      return Etape::DebutCombat;
         case Etape::DebutCombat:      return Etape::Attaquants;
-        case Etape::Attaquants:       return etat.combat.attaquants.empty() ? Etape::FinCombat : Etape::Bloqueurs;
-        case Etape::Bloqueurs:        return Etape::Degats;
+        case Etape::Attaquants:       return Etape::Bloqueurs;
+        case Etape::Bloqueurs:        return une_creature_a_l_initiative(etat) ? Etape::DegatsInitiative : Etape::Degats;
         case Etape::DegatsInitiative: return Etape::Degats;
         case Etape::Degats:           return Etape::FinCombat;
         case Etape::FinCombat:        return Etape::Principale2;
@@ -27,6 +27,11 @@ static Etape etapeSuivante(const Etat& etat) {
 
 static void entrerEtape(Effets& fx, Etape etape, int cause);
 
+// à deux joueurs : l'adversaire du joueur actif
+static JoueurId defenseur(const Etat& etat) {
+    return (etat.joueurActif + 1) % etat.nbJoueurs();
+}
+
 static void terminerNettoyage(Effets& fx) {
     const int fin = fx.finDuTour(fx.etat.joueurActif);
     entrerEtape(fx, Etape::Degagement, fin);
@@ -34,6 +39,7 @@ static void terminerNettoyage(Effets& fx) {
 
 // défausse jusqu'à la taille de main maximale (au choix du joueur), puis fin du tour
 static void nettoyer(Effets& fx) {
+    fx.retirerDegats();
     const JoueurId actif = fx.etat.joueurActif;
     const std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
     const int exces = static_cast<int>(main.size()) - kTailleDeMain;
@@ -62,6 +68,23 @@ static void entrerEtape(Effets& fx, Etape etape, int cause) {
         case Etape::Pioche:
             if (fx.etat.tour == 1) fx.sauterPioche(actif);
             else fx.piocher(actif);
+            break;
+        case Etape::Attaquants:
+            if (existe_attaquant_possible(fx.etat, actif)) {
+                fx.etat.declaration = Declaration::Attaquants;
+                fx.etat.joueurAttendu = actif;
+            } else {
+                entrerEtape(fx, Etape::FinCombat, debut);
+            }
+            break;
+        case Etape::Bloqueurs:
+            if (existe_bloqueur_possible(fx.etat, defenseur(fx.etat))) {
+                fx.etat.declaration = Declaration::Bloqueurs;
+                fx.etat.joueurAttendu = defenseur(fx.etat);
+            }
+            break;
+        case Etape::Principale2:
+            fx.etat.combat = Combat();
             break;
         case Etape::Nettoyage:
             nettoyer(fx);
@@ -143,6 +166,22 @@ static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
     if (!etat.choix.actif) etat.joueurAttendu = etat.joueurAvecPriorite;
 }
 
+static void executerDeclarerAttaquants(Effets& fx, JoueurId joueur, const Action& action) {
+    fx.etat.declaration = Declaration::Aucune;
+    const int declaration = fx.declarerAttaquants(joueur, action.liens);
+    if (action.liens.empty()) {
+        entrerEtape(fx, Etape::FinCombat, declaration);
+        return;
+    }
+    fx.etat.donnerPriorite(fx.etat.joueurActif);
+}
+
+static void executerDeclarerBloqueurs(Effets& fx, JoueurId joueur, const Action& action) {
+    fx.etat.declaration = Declaration::Aucune;
+    fx.declarerBloqueurs(joueur, action.liens);
+    fx.etat.donnerPriorite(fx.etat.joueurActif);
+}
+
 void commencerPartie(Effets& fx) {
     fx.etat.etape = Etape::Degagement;
     entrerEtape(fx, Etape::Degagement, -1);
@@ -176,6 +215,15 @@ void executer(Effets& fx, JoueurId joueur, const Action& action) {
             break;
         case TypeAction::PasserPriorite:
             executerPasserPriorite(fx, joueur);
+            break;
+        case TypeAction::DeclarerAttaquants:
+            executerDeclarerAttaquants(fx, joueur, action);
+            break;
+        case TypeAction::DeclarerBloqueurs:
+            executerDeclarerBloqueurs(fx, joueur, action);
+            break;
+        case TypeAction::RepartirDegats:
+            fx.repartirDegats(joueur, action.objet, action.choix);
             break;
         case TypeAction::Choisir:
             executerChoisir(fx, joueur, action);

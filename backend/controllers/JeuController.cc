@@ -224,6 +224,63 @@ void JeuController::passerPriorite(
     callback(appliquer(joueur, magic::Action::passerPriorite()));
 }
 
+// liens : [{"de": <objet>, "joueur": <booléen>, "vers": <entier>}] ; false si le format est mauvais
+static bool lireLiens(const drogon::HttpRequestPtr& req, std::vector<magic::Lien>& liens) {
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    if (!corps || !corps->isObject() || !(*corps)["liens"].isArray()) return false;
+    for (const Json::Value& json : (*corps)["liens"]) {
+        if (!json.isObject() || !json["de"].isInt() || !json["vers"].isInt()) return false;
+        magic::Lien lien;
+        lien.de = json["de"].asInt();
+        lien.vers = json["joueur"].asBool() ? magic::Cible::deJoueur(json["vers"].asInt()) : magic::Cible::deObjet(json["vers"].asInt());
+        liens.push_back(lien);
+    }
+    return true;
+}
+
+void JeuController::declarerAttaquants(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    std::vector<magic::Lien> liens;
+    if (!lireEntier(req, "joueur", joueur) || !lireLiens(req, liens)) {
+        callback(erreur(drogon::k400BadRequest,
+                        "Corps attendu : {\"joueur\": <entier>, \"liens\": [{\"de\": <attaquant>, \"joueur\": <booléen>, \"vers\": <joueur ou planeswalker>}]}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::declarerAttaquants(liens)));
+}
+
+void JeuController::declarerBloqueurs(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    std::vector<magic::Lien> liens;
+    if (!lireEntier(req, "joueur", joueur) || !lireLiens(req, liens)) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"liens\": [{\"de\": <bloqueur>, \"vers\": <attaquant>}]}"));
+        return;
+    }
+    callback(appliquer(joueur, magic::Action::declarerBloqueurs(liens)));
+}
+
+void JeuController::repartirDegats(
+    const drogon::HttpRequestPtr& req,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    int joueur = 0;
+    int objet = 0;
+    const std::shared_ptr<Json::Value> corps = req->getJsonObject();
+    if (!lireEntier(req, "joueur", joueur) || !lireEntier(req, "objet", objet) || !(*corps)["quantites"].isArray()) {
+        callback(erreur(drogon::k400BadRequest, "Corps attendu : {\"joueur\": <entier>, \"objet\": <attaquant>, \"quantites\": [<entier>, ...]}"));
+        return;
+    }
+    std::vector<int> quantites;
+    for (const Json::Value& valeur : (*corps)["quantites"]) quantites.push_back(valeur.asInt());
+    callback(appliquer(joueur, magic::Action::repartirDegats(objet, quantites)));
+}
+
 void JeuController::cibles(
     const drogon::HttpRequestPtr& req,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback

@@ -145,6 +145,7 @@ void Etat::finDuTour() {
         joueur.terrainsJoues = 0;
     etape = Etape::Degagement;
     combat = Combat();
+    declaration = Declaration::Aucune;
     ++tour;
 }
 

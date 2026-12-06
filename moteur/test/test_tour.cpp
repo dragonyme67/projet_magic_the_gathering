@@ -39,7 +39,7 @@ static void testTourComplet() {
     verifier(partie.etat().joueurs[0].zone(magic::Zone::Main).size() == 7, "Alice garde 7 cartes");
 
     const magic::Etape attendues[] = {
-        magic::Etape::DebutCombat, magic::Etape::Attaquants, magic::Etape::FinCombat,
+        magic::Etape::DebutCombat, magic::Etape::FinCombat,
         magic::Etape::Principale2, magic::Etape::Fin,
     };
     for (magic::Etape etape : attendues) {

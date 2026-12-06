@@ -18,6 +18,30 @@ static const char* const kRegles[] = {
     "pas_a_vous_de_choisir",
     "choix_hors_options",
     "choix_nombre",
+    "declaration_en_attente",
+    "pas_de_declaration",
+    "attaquant_pas_a_vous",
+    "attaquant_pas_creature",
+    "attaquant_engage",
+    "attaquant_mal_d_invocation",
+    "attaquant_defenseur",
+    "attaquant_double",
+    "cible_attaque_invalide",
+    "bloqueur_pas_a_vous",
+    "bloqueur_pas_creature",
+    "bloqueur_engage",
+    "bloqueur_double",
+    "pas_un_attaquant",
+    "bloqueur_vol",
+    "menace",
+    "repartition_hors_etape",
+    "repartition_pas_a_vous",
+    "repartition_pas_bloque",
+    "repartition_nombre",
+    "repartition_somme",
+    "repartition_pietinement",
+    "repartition_letal",
+    "lien_de_vie",
     "pas_la_priorite",
     "terrain_hors_phase",
     "terrain_pile_non_vide",
@@ -69,7 +93,7 @@ static bool estActionDebug(TypeAction type) {
 
 static bool utiliseUnObjet(TypeAction type) {
     return type == TypeAction::Deplacer || type == TypeAction::Engager || type == TypeAction::Degager ||
-           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::ActiverCapaciteMana;
+           type == TypeAction::Empiler || type == TypeAction::LancerSort || type == TypeAction::JouerTerrain || type == TypeAction::RepartirDegats || type == TypeAction::ActiverCapaciteMana;
 }
 
 static Verdict verifierChoix(const Etat& etat, JoueurId joueur, const Action& action) {
@@ -97,6 +121,113 @@ static Verdict verifierChoix(const Etat& etat, JoueurId joueur, const Action& ac
     return Verdict();
 }
 
+static Verdict refusDeLInstance(const std::string& regle, ObjetId objet) {
+    Verdict verdict = refuser(regle);
+    verdict.parametres["objet"] = objet;
+    return verdict;
+}
+
+static Verdict verifierAttaquants(const Etat& etat, JoueurId joueur, const Action& action) {
+    const int nombre = action.liens.size();
+    for (int i = 0; i < nombre; ++i) {
+        const Lien& lien = action.liens[i];
+        const ObjetId objet = lien.de;
+        if (!etat.objetValide(objet)) return refuser("objet_inconnu");
+        if (!est_un_permanent_controle(etat, joueur, objet)) return refusDeLInstance("attaquant_pas_a_vous", objet);
+        if (!a_le_type(etat, objet, "Creature")) return refusDeLInstance("attaquant_pas_creature", objet);
+        if (deja_engage(etat, objet)) return refusDeLInstance("attaquant_engage", objet);
+        if (a_le_mal_d_invocation(etat, objet)) return refusDeLInstance("attaquant_mal_d_invocation", objet);
+        if (a_un_mot_cle(etat, objet, "Defender")) return refusDeLInstance("attaquant_defenseur", objet);
+        for (int j = 0; j < i; ++j) {
+            if (action.liens[j].de == objet) return refusDeLInstance("attaquant_double", objet);
+        }
+
+        bool valide = false;
+        if (lien.vers.joueur) {
+            valide = etat.joueurValide(lien.vers.id) && lien.vers.id != joueur;
+        } else if (etat.objetValide(lien.vers.id)) {
+            valide = a_le_type(etat, lien.vers.id, "Planeswalker") && est_un_permanent_controle(etat, etat.objets[lien.vers.id].controleur, lien.vers.id) &&
+                     etat.objets[lien.vers.id].controleur != joueur;
+        }
+        if (!valide) return refusDeLInstance("cible_attaque_invalide", objet);
+    }
+    return Verdict();
+}
+
+static Verdict verifierBloqueurs(const Etat& etat, JoueurId joueur, const Action& action) {
+    const int nombre = action.liens.size();
+    for (int i = 0; i < nombre; ++i) {
+        const ObjetId bloqueur = action.liens[i].de;
+        const ObjetId attaquant = action.liens[i].vers.id;
+        if (!etat.objetValide(bloqueur) || !etat.objetValide(attaquant)) return refuser("objet_inconnu");
+        if (!est_un_permanent_controle(etat, joueur, bloqueur)) return refusDeLInstance("bloqueur_pas_a_vous", bloqueur);
+        if (!a_le_type(etat, bloqueur, "Creature")) return refusDeLInstance("bloqueur_pas_creature", bloqueur);
+        if (deja_engage(etat, bloqueur)) return refusDeLInstance("bloqueur_engage", bloqueur);
+        for (int j = 0; j < i; ++j) {
+            if (action.liens[j].de == bloqueur) return refusDeLInstance("bloqueur_double", bloqueur);
+        }
+
+        bool attaque = false;
+        for (const Attaque& a : etat.combat.attaques) {
+            if (a.attaquant == attaquant) attaque = true;
+        }
+        if (action.liens[i].vers.joueur || !attaque) return refusDeLInstance("pas_un_attaquant", attaquant);
+        if (!peut_bloquer(etat, bloqueur, attaquant)) return refusDeLInstance("bloqueur_vol", bloqueur);
+    }
+
+    for (const Attaque& a : etat.combat.attaques) {
+        int bloqueurs = 0;
+        for (const Lien& lien : action.liens) {
+            if (lien.vers.id == a.attaquant) ++bloqueurs;
+        }
+        if (bloqueurs == 1 && a_un_mot_cle(etat, a.attaquant, "Menace")) return refusDeLInstance("menace", a.attaquant);
+    }
+    return Verdict();
+}
+
+static Verdict verifierDeclaration(const Etat& etat, JoueurId joueur, const Action& action) {
+    const Declaration voulue = action.type == TypeAction::DeclarerAttaquants ? Declaration::Attaquants : Declaration::Bloqueurs;
+    if (etat.declaration != voulue || joueur != etat.joueurAttendu) return refuser("pas_de_declaration");
+    return voulue == Declaration::Attaquants ? verifierAttaquants(etat, joueur, action) : verifierBloqueurs(etat, joueur, action);
+}
+
+// dégâts à répartir avant les dégâts de combat : un nombre par bloqueur, puis le surplus piétiné
+static Verdict verifierRepartition(const Etat& etat, JoueurId joueur, const Action& action) {
+    if (etat.etape != Etape::Bloqueurs) return refuser("repartition_hors_etape");
+    if (!est_un_permanent_controle(etat, joueur, action.objet)) return refusDeLInstance("repartition_pas_a_vous", action.objet);
+
+    for (const Attaque& attaque : etat.combat.attaques) {
+        if (attaque.attaquant != action.objet) continue;
+        const int bloqueurs = attaque.bloqueurs.size();
+        if (bloqueurs == 0) return refusDeLInstance("repartition_pas_bloque", action.objet);
+        if (static_cast<int>(action.choix.size()) != bloqueurs + 1) {
+            Verdict verdict = refuser("repartition_nombre");
+            verdict.parametres["attendu"] = bloqueurs + 1;
+            return verdict;
+        }
+
+        int somme = 0;
+        for (int quantite : action.choix) {
+            if (quantite < 0) return refusDeLInstance("repartition_somme", action.objet);
+            somme += quantite;
+        }
+        if (somme != force_courante(etat, action.objet)) {
+            Verdict verdict = refusDeLInstance("repartition_somme", action.objet);
+            verdict.parametres["force"] = force_courante(etat, action.objet);
+            return verdict;
+        }
+        const int surplus = action.choix[bloqueurs];
+        if (surplus > 0 && !a_un_mot_cle(etat, action.objet, "Trample")) return refusDeLInstance("repartition_pietinement", action.objet);
+        if (surplus > 0) {
+            for (int i = 0; i < bloqueurs; ++i) {
+                if (action.choix[i] < degats_letaux(etat, action.objet, attaque.bloqueurs[i])) return refusDeLInstance("repartition_letal", action.objet);
+            }
+        }
+        return Verdict();
+    }
+    return refusDeLInstance("repartition_pas_bloque", action.objet);
+}
+
 Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action& action) const {
     const TypeAction type = action.type;
 
@@ -113,7 +244,11 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
 
     if (type == TypeAction::Choisir) return verifierChoix(etat, joueur, action);
     if (etat.choix.actif) return refuser("choix_en_attente");
+    if (type == TypeAction::DeclarerAttaquants || type == TypeAction::DeclarerBloqueurs) return verifierDeclaration(etat, joueur, action);
+    if (etat.declaration != Declaration::Aucune) return refuser("declaration_en_attente");
     if (joueur != etat.joueurAttendu) return refuser("pas_la_priorite");
+
+    if (type == TypeAction::RepartirDegats) return verifierRepartition(etat, joueur, action);
 
     if (type == TypeAction::JouerTerrain) {
         if (!phase_principale(etat)) return refuser("terrain_hors_phase");
@@ -199,6 +334,102 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
 
     fx.noter("echec_cible", "echec_cible", {{"joueur", element.controleur}, {"objet", element.source}}, "arbitre");
     if (etat.objets[element.source].carte->estPermanent()) fx.deplacer(element.controleur, element.source, Zone::Cimetiere, "au_cimetiere");
+}
+
+}
+
+namespace magic {
+
+struct DegatPrevu {
+    ObjetId source = kAucunObjet;
+    Cible cible;
+    int montant = 0;
+};
+
+// dégâts d'un attaquant : bloqué ou non, piétinement, répartition choisie ou automatique
+static void degatsDeLAttaquant(const Etat& etat, const Attaque& attaque, std::vector<DegatPrevu>& prevus) {
+    const ObjetId a = attaque.attaquant;
+    const int force = force_courante(etat, a);
+    if (force <= 0) return;
+
+    DegatPrevu vers;
+    vers.source = a;
+    vers.cible = attaque.cible;
+    const bool cibleEnJeu = attaque.cible.joueur || etat.objets[attaque.cible.id].zone == Zone::ChampDeBataille;
+
+    std::vector<ObjetId> vivants;
+    std::vector<int> voulus;
+    const int nombre = attaque.bloqueurs.size();
+    for (int i = 0; i < nombre; ++i) {
+        if (etat.objets[attaque.bloqueurs[i]].zone != Zone::ChampDeBataille) continue;
+        vivants.push_back(attaque.bloqueurs[i]);
+        if (!attaque.repartition.empty()) voulus.push_back(attaque.repartition[i]);
+    }
+    const bool pietine = a_un_mot_cle(etat, a, "Trample");
+
+    if (nombre == 0 || (vivants.empty() && pietine)) {
+        if (cibleEnJeu) {
+            vers.montant = force;
+            prevus.push_back(vers);
+        }
+        return;
+    }
+
+    int reste = force;
+    const int nbVivants = vivants.size();
+    for (int i = 0; i < nbVivants; ++i) {
+        DegatPrevu sur;
+        sur.source = a;
+        sur.cible = Cible::deObjet(vivants[i]);
+        if (!voulus.empty()) {
+            sur.montant = voulus[i];
+        } else {
+            const int letal = degats_letaux(etat, a, vivants[i]);
+            sur.montant = (i == nbVivants - 1 && !pietine) ? reste : (letal < reste ? letal : reste);
+        }
+        reste -= sur.montant;
+        prevus.push_back(sur);
+    }
+    if (pietine && cibleEnJeu) {
+        vers.montant = attaque.repartition.empty() ? reste : attaque.repartition[nombre];
+        prevus.push_back(vers);
+    }
+}
+
+static void degatsDeCombat(const Etat& etat, Etape etape, Effets& fx) {
+    std::vector<DegatPrevu> prevus;
+    for (const Attaque& attaque : etat.combat.attaques) {
+        if (etat.objets[attaque.attaquant].zone == Zone::ChampDeBataille && inflige_des_degats_dans(etat, attaque.attaquant, etape)) {
+            degatsDeLAttaquant(etat, attaque, prevus);
+        }
+        for (ObjetId bloqueur : attaque.bloqueurs) {
+            if (etat.objets[bloqueur].zone != Zone::ChampDeBataille || !inflige_des_degats_dans(etat, bloqueur, etape)) continue;
+            DegatPrevu retour;
+            retour.source = bloqueur;
+            retour.cible = Cible::deObjet(attaque.attaquant);
+            retour.montant = force_courante(etat, bloqueur);
+            prevus.push_back(retour);
+        }
+    }
+    for (const DegatPrevu& degat : prevus) {
+        if (degat.montant > 0) fx.infligerDegats(degat.source, degat.cible, degat.montant, true);
+    }
+}
+
+void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets& fx) {
+    if (evenement.type == "declarer_attaquant") {
+        const ObjetId objet = evenement.parametres.at("objet");
+        if (!a_un_mot_cle(etat, objet, "Vigilance")) fx.engager(etat.objets[objet].controleur, objet, true);
+    } else if (evenement.type == "debut_etape") {
+        const Etape etape = static_cast<Etape>(evenement.parametres.at("etape"));
+        if (etape == Etape::DegatsInitiative || etape == Etape::Degats) degatsDeCombat(etat, etape, fx);
+    } else if (evenement.type == "degats") {
+        const ObjetId source = evenement.parametres.at("objet");
+        const int montant = evenement.parametres.at("montant");
+        if (montant > 0 && a_un_mot_cle(etat, source, "Lifelink")) {
+            fx.changerVie(etat.objets[source].controleur, montant, "lien_de_vie", source);
+        }
+    }
 }
 
 }

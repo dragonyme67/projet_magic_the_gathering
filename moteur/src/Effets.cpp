@@ -8,7 +8,7 @@ Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a
 
 static const char* const kRegles[] = {
     "mise_en_place", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
 std::vector<std::string> Effets::regles() {
@@ -30,7 +30,7 @@ int Effets::noter(const std::string& type, const std::string& regle, const std::
 }
 
 int Effets::noter(const std::string& regle, const std::map<std::string, int>& parametres) {
-    return noter(regle, regle, parametres, "moteur");
+    return noter(regle, regle, parametres, auteur);
 }
 
 ObjetId Effets::piocher(JoueurId joueur) {
@@ -63,9 +63,73 @@ int Effets::produireMana(JoueurId joueur, ObjetId source, Mana mana) {
     return noter("produire_mana", {{"joueur", joueur}, {"objet", source}, {"mana", static_cast<int>(mana)}});
 }
 
-int Effets::changerVie(JoueurId cible, int delta) {
+int Effets::changerVie(JoueurId cible, int delta, const std::string& regle, ObjetId source) {
     etat.changerVie(cible, delta);
-    return noter("changer_vie", {{"cible", cible}, {"variation", delta}, {"vie", etat.joueurs[cible].vie}});
+    std::map<std::string, int> parametres = {{"cible", cible}, {"variation", delta}, {"vie", etat.joueurs[cible].vie}};
+    if (source != kAucunObjet) parametres["objet"] = source;
+    return noter("changer_vie", regle, parametres, auteur);
+}
+
+int Effets::infligerDegats(ObjetId source, const Cible& cible, int montant, bool combat) {
+    if (cible.joueur) {
+        etat.changerVie(cible.id, -montant);
+        return noter("degats", "degats_joueur", {{"objet", source}, {"cible", cible.id}, {"montant", montant}, {"combat", combat ? 1 : 0}, {"vie", etat.joueurs[cible.id].vie}}, auteur);
+    }
+    Objet& objet = etat.objets[cible.id];
+    if (objet.carte->ligneType.find("Planeswalker") != std::string::npos) {  // npos = introuvable
+        objet.compteurs["loyaute"] -= montant;
+    } else {
+        objet.degats += montant;
+    }
+    objet.sourcesDeDegats.push_back(source);
+    return noter("degats", "degats_objet", {{"objet", source}, {"cible", cible.id}, {"montant", montant}, {"combat", combat ? 1 : 0}}, auteur);
+}
+
+int Effets::retirerDegats() {
+    int cartes = 0;
+    for (Objet& objet : etat.objets) {
+        if (objet.degats > 0 || !objet.sourcesDeDegats.empty()) ++cartes;
+        objet.degats = 0;
+        objet.sourcesDeDegats.clear();
+    }
+    if (cartes == 0) return -1;
+    return noter("retirer_degats", {{"cartes", cartes}});
+}
+
+int Effets::declarerAttaquants(JoueurId joueur, const std::vector<Lien>& liens) {
+    const int racine = noter(liens.empty() ? "aucune_attaque" : "declarer_attaquants", {{"joueur", joueur}, {"nombre", static_cast<int>(liens.size())}});
+    const int avant = cause;
+    cause = racine;
+    for (const Lien& lien : liens) {
+        etat.combat.attaques.push_back(Attaque());
+        Attaque& attaque = etat.combat.attaques.back();
+        attaque.attaquant = lien.de;
+        attaque.cible = lien.vers;
+        noter("declarer_attaquant", lien.vers.joueur ? "attaquant_vers_joueur" : "attaquant_vers_objet", {{"joueur", joueur}, {"objet", lien.de}, {"cible", lien.vers.id}}, auteur);
+    }
+    cause = avant;
+    return racine;
+}
+
+int Effets::declarerBloqueurs(JoueurId joueur, const std::vector<Lien>& liens) {
+    const int racine = noter(liens.empty() ? "aucun_blocage" : "declarer_bloqueurs", {{"joueur", joueur}, {"nombre", static_cast<int>(liens.size())}});
+    const int avant = cause;
+    cause = racine;
+    for (const Lien& lien : liens) {
+        for (Attaque& attaque : etat.combat.attaques) {
+            if (attaque.attaquant == lien.vers.id) attaque.bloqueurs.push_back(lien.de);
+        }
+        noter("declarer_bloqueur", "bloquer", {{"joueur", joueur}, {"objet", lien.de}, {"cible", lien.vers.id}}, auteur);
+    }
+    cause = avant;
+    return racine;
+}
+
+int Effets::repartirDegats(JoueurId joueur, ObjetId attaquant, const std::vector<int>& quantites) {
+    for (Attaque& attaque : etat.combat.attaques) {
+        if (attaque.attaquant == attaquant) attaque.repartition = quantites;
+    }
+    return noter("repartir_degats", {{"joueur", joueur}, {"objet", attaquant}});
 }
 
 void Effets::viderReserves() {
@@ -171,7 +235,10 @@ int Effets::resoudreSommet() {
     const int resolution = noter("resolution", {{"joueur", element.controleur}, {"objet", element.source}});
     const int avant = cause;
     cause = resolution;
+    const std::string avantAuteur = auteur;
+    auteur = "arbitre";
     if (arbitre != nullptr) arbitre->resoudre(etat, element, *this);
+    auteur = avantAuteur;
     if (element.genre == GenreElement::Sort && etat.objets[element.source].zone == Zone::Pile) {
         const bool permanent = etat.objets[element.source].carte->estPermanent();
         deplacer(element.controleur, element.source, permanent ? Zone::ChampDeBataille : Zone::Cimetiere);

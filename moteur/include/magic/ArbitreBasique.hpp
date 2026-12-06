@@ -12,6 +12,7 @@ class ArbitreBasique : public Arbitre {
 public:
     Verdict valider(const Etat& etat, JoueurId joueur, const Action& action) const override;
 
+    void reagir(const Etat& etat, const Evenement& evenement, Effets& fx) override;
     void resoudre(const Etat& etat, const ElementPile& element, Effets& fx) override;
 
     static std::vector<std::string> regles();

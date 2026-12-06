@@ -68,6 +68,9 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
     json["mana"] = objet.carte->coutMana;
     json["description"] = objet.carte->texteAffiche();
     json["engage"] = objet.engage;
+    json["degats"] = objet.degats;
+    json["force"] = objet.carte->force;
+    json["endurance"] = objet.carte->endurance;
     return json;
 }
 
@@ -106,6 +109,16 @@ static Json::Value partieJson(const magic::Game& jeu) {
     json["modeBac"] = etat.modeBac;
     json["joueurAvecPriorite"] = etat.joueurAvecPriorite;
     json["passesConsecutives"] = etat.passesConsecutives;
+    json["declaration"] = etat.declaration == magic::Declaration::Aucune ? "aucune" : (etat.declaration == magic::Declaration::Attaquants ? "attaquants" : "bloqueurs");
+    json["combat"] = Json::arrayValue;
+    for (const magic::Attaque& attaque : etat.combat.attaques) {
+        Json::Value a;
+        a["attaquant"] = attaque.attaquant;
+        a["cible"] = cibleJson(etat, attaque.cible);
+        a["bloqueurs"] = Json::arrayValue;
+        for (magic::ObjetId bloqueur : attaque.bloqueurs) a["bloqueurs"].append(bloqueur);
+        json["combat"].append(a);
+    }
     json["choixEnAttente"] = Json::nullValue;
     if (etat.choix.actif) {
         Json::Value choix;

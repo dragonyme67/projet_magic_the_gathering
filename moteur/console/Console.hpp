@@ -20,6 +20,9 @@ private:
     void deplacer(const std::vector<std::string>& args);
     void engager(const std::vector<std::string>& args, bool engage);
     void lancer(const std::vector<std::string>& args);
+    void attaquer(const std::vector<std::string>& args);
+    void bloquer(const std::vector<std::string>& args);
+    void repartir(const std::vector<std::string>& args);
     void cibles(const std::vector<std::string>& args);
     void choisir(const std::vector<std::string>& args);
     void surveiller(const std::vector<std::string>& args);

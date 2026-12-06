@@ -117,6 +117,9 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "fin" || commande == "f") appliquer(Action::finDuTour());
     else if (commande == "passer" || commande == "phase" || commande == "n") appliquer(Action::passerPriorite());
     else if (commande == "lancer" || commande == "l") lancer(args);
+    else if (commande == "attaquer" || commande == "a") attaquer(args);
+    else if (commande == "bloquer" || commande == "b") bloquer(args);
+    else if (commande == "repartir") repartir(args);
     else if (commande == "cibles") cibles(args);
     else if (commande == "choisir" || commande == "ch") choisir(args);
     else if (commande == "surveiller") surveiller(args);
@@ -183,6 +186,72 @@ void Console::lancer(const std::vector<std::string>& args) {
         }
     }
     appliquer(action);
+}
+
+// attaquer <ids...> [vers j2 | vers <id d'un planeswalker>] : par défaut, l'adversaire
+void Console::attaquer(const std::vector<std::string>& args) {
+    const Etat& etat = jeu_.etat();
+    Cible vers = Cible::deJoueur((etat.joueurActif + 1) % etat.nbJoueurs());
+    Action action = Action::declarerAttaquants(std::vector<Lien>());
+    const int nombre = args.size();
+    for (int i = 0; i < nombre; ++i) {
+        int valeur = 0;
+        if (args[i] == "vers" && i + 1 < nombre) {
+            const std::string& mot = args[i + 1];
+            if (mot.substr(0, 1) == "j" && lireEntier(mot.substr(1), valeur)) vers = Cible::deJoueur(valeur - 1);
+            else if (lireEntier(mot, valeur)) vers = Cible::deObjet(valeur);
+            ++i;
+        } else if (lireEntier(args[i], valeur)) {
+            Lien lien;
+            lien.de = valeur;
+            action.liens.push_back(lien);
+        } else {
+            std::cout << "Argument inconnu : " << args[i] << '\n';
+            return;
+        }
+    }
+    for (Lien& lien : action.liens) lien.vers = vers;
+    appliquer(action);
+}
+
+// bloquer <bloqueur>:<attaquant> ... (sans argument : aucun blocage)
+void Console::bloquer(const std::vector<std::string>& args) {
+    Action action = Action::declarerBloqueurs(std::vector<Lien>());
+    for (const std::string& mot : args) {
+        const int taille = mot.size();
+        int deux = -1;
+        for (int i = 0; i < taille; ++i) {
+            if (mot[i] == ':') deux = i;
+        }
+        int bloqueur = 0;
+        int attaquant = 0;
+        if (deux < 0 || !lireEntier(mot.substr(0, deux), bloqueur) || !lireEntier(mot.substr(deux + 1), attaquant)) {
+            std::cout << "Format attendu : <bloqueur>:<attaquant> (« " << mot << " » invalide)\n";
+            return;
+        }
+        Lien lien;
+        lien.de = bloqueur;
+        lien.vers = Cible::deObjet(attaquant);
+        action.liens.push_back(lien);
+    }
+    appliquer(action);
+}
+
+void Console::repartir(const std::vector<std::string>& args) {
+    if (!argumentsSuffisants(args, 2, "repartir <attaquant> <dégâts par bloqueur…> <surplus piétiné>")) return;
+
+    ObjetId attaquant = kAucunObjet;
+    if (!lireObjet(args[0], attaquant)) return;
+    std::vector<int> quantites;
+    for (int i = 1; i < static_cast<int>(args.size()); ++i) {
+        int valeur = 0;
+        if (!lireEntier(args[i], valeur)) {
+            std::cout << "Nombre invalide : " << args[i] << '\n';
+            return;
+        }
+        quantites.push_back(valeur);
+    }
+    appliquer(Action::repartirDegats(attaquant, quantites));
 }
 
 void Console::cibles(const std::vector<std::string>& args) {

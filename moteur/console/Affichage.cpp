@@ -12,6 +12,7 @@ std::string etiquette(const Objet& objet, bool avecCout) {
     if (avecCout && !carte.coutMana.empty()) texte += " " + carte.coutMana;
     if (!carte.force.empty() || !carte.endurance.empty()) texte += "  " + carte.force + "/" + carte.endurance;
     if (objet.engage) texte += "  (engagé)";
+    if (objet.degats > 0) texte += "  (" + std::to_string(objet.degats) + " dégâts)";
     return texte;
 }
 
@@ -57,6 +58,19 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
         sortie << "       " << etiquette(etat.objets[etat.pile[i].source], true) << "  (" << etat.joueurs[etat.pile[i].controleur].nom << ")\n";
     }
     sortie << "  priorité : " << etat.joueurs[etat.joueurAvecPriorite].nom << '\n';
+    if (!etat.combat.attaques.empty()) {
+        sortie << "  combat :\n";
+        for (const Attaque& attaque : etat.combat.attaques) {
+            sortie << "       [" << attaque.attaquant << "] " << etat.objets[attaque.attaquant].carte->nomAffiche() << " attaque "
+                   << (attaque.cible.joueur ? etat.joueurs[attaque.cible.id].nom : etat.objets[attaque.cible.id].carte->nomAffiche());
+            for (ObjetId bloqueur : attaque.bloqueurs) sortie << " · bloqué par [" << bloqueur << "] " << etat.objets[bloqueur].carte->nomAffiche();
+            sortie << '\n';
+        }
+    }
+    if (etat.declaration != Declaration::Aucune) {
+        sortie << "  DÉCLARATION ATTENDUE : " << etat.joueurs[etat.joueurAttendu].nom << " déclare ses "
+               << (etat.declaration == Declaration::Attaquants ? "attaquants" : "bloqueurs") << '\n';
+    }
     if (etat.choix.actif) {
         sortie << "  CHOIX EN ATTENTE : " << etat.joueurs[etat.choix.joueur].nom << " choisit entre " << etat.choix.min << " et "
                << etat.choix.max << " parmi :\n";
@@ -84,6 +98,9 @@ void afficherAide(std::ostream& sortie) {
     sortie << "Les commandes s'appliquent au joueur attendu. <id> est le numéro entre [crochets].\n"
               "  jouer <id>                 (j)  joue un terrain de la main (un par tour)\n"
               "  lancer <id> [x=N] [mode=N] [cibles]  (l)  lance un sort ; cible = n° de carte ou j1 / j2 (un joueur)\n"
+              "  attaquer <ids…> [vers j2|<id>] (a)  déclare les attaquants (aucun id : on n'attaque pas)\n"
+              "  bloquer <bloqueur>:<attaquant>… (b) déclare les bloqueurs (sans argument : aucun blocage)\n"
+              "  repartir <attaquant> <n…>       répartit les dégâts : un nombre par bloqueur, puis le surplus piétiné\n"
               "  cibles <id> [mode]              les cibles légales de chaque « target » du sort\n"
               "  choisir <ids…>             (ch) répond à la décision en attente (défausse, surveillance…)\n"
               "  mana <id> [mana]           (m)  engage une source de mana ; W U B R G C si plusieurs choix\n"

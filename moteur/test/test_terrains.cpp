@@ -9,9 +9,9 @@ static void testTerrainSelonLaPhase() {
     magic::Resultat entretien = partie.appliquer(0, magic::Action::jouerTerrain(premier));
     verifier(!entretien.accepte && entretien.regle == "terrain_hors_phase", "pas de terrain à l'entretien");
 
-    allerEn(partie, magic::Etape::Attaquants);
+    allerEn(partie, magic::Etape::DebutCombat);
     magic::Resultat horsPhase = partie.appliquer(0, magic::Action::jouerTerrain(premier));
-    verifier(!horsPhase.accepte && horsPhase.refus == "On ne joue un terrain qu'en phase principale.", "pas de terrain pendant la phase des attaquants");
+    verifier(!horsPhase.accepte && horsPhase.refus == "On ne joue un terrain qu'en phase principale.", "pas de terrain pendant la phase de combat");
     verifier(horsPhase.regle == "terrain_hors_phase", "règle : terrain_hors_phase");
 
     allerEn(partie, magic::Etape::Principale2);

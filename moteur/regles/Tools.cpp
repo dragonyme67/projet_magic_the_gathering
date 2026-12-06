@@ -144,3 +144,95 @@ std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur,
     }
     return possibles;
 }
+
+static int valeur_imprimee(const std::string& texte) {
+    if (texte.empty() || texte[0] < '0' || texte[0] > '9') return 0;
+    return std::stoi(texte);
+}
+
+static int compteur(const magic::Etat& etat, int objet, const std::string& nom) {
+    const std::map<std::string, int>& compteurs = etat.objets[objet].compteurs;
+    return compteurs.count(nom) == 0 ? 0 : compteurs.at(nom);
+}
+
+int force_courante(const magic::Etat& etat, int objet) {
+    return valeur_imprimee(etat.objets[objet].carte->force) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1");
+}
+
+int endurance_courante(const magic::Etat& etat, int objet) {
+    return valeur_imprimee(etat.objets[objet].carte->endurance) + compteur(etat, objet, "+1/+1") - compteur(etat, objet, "-1/-1");
+}
+
+bool peut_attaquer(const magic::Etat& etat, int objet) {
+    if (!etat.objetValide(objet)) return false;
+    const magic::Objet& carte = etat.objets[objet];
+    if (carte.zone != magic::Zone::ChampDeBataille || carte.engage) return false;
+    if (!a_le_type(etat, objet, "Creature") || a_le_mal_d_invocation(etat, objet)) return false;
+    return !a_un_mot_cle(etat, objet, "Defender");
+}
+
+bool existe_attaquant_possible(const magic::Etat& etat, int joueur) {
+    for (const magic::Objet& objet : etat.objets) {
+        if (objet.controleur == joueur && peut_attaquer(etat, objet.id)) return true;
+    }
+    return false;
+}
+
+static bool peut_bloquer_en_general(const magic::Etat& etat, int objet) {
+    const magic::Objet& carte = etat.objets[objet];
+    return carte.zone == magic::Zone::ChampDeBataille && !carte.engage && a_le_type(etat, objet, "Creature");
+}
+
+bool existe_bloqueur_possible(const magic::Etat& etat, int joueur) {
+    for (const magic::Objet& objet : etat.objets) {
+        if (objet.controleur == joueur && peut_bloquer_en_general(etat, objet.id)) return true;
+    }
+    return false;
+}
+
+bool peut_bloquer(const magic::Etat& etat, int bloqueur, int attaquant) {
+    if (!etat.objetValide(bloqueur) || !etat.objetValide(attaquant) || !peut_bloquer_en_general(etat, bloqueur)) return false;
+    if (a_un_mot_cle(etat, attaquant, "Flying")) {
+        return a_un_mot_cle(etat, bloqueur, "Flying") || a_un_mot_cle(etat, bloqueur, "Reach");
+    }
+    return true;
+}
+
+bool a_l_initiative(const magic::Etat& etat, int objet) {
+    return a_un_mot_cle(etat, objet, "First strike") || a_un_mot_cle(etat, objet, "Double strike");
+}
+
+bool inflige_des_degats_dans(const magic::Etat& etat, int objet, magic::Etape etape) {
+    if (etape == magic::Etape::DegatsInitiative) return a_l_initiative(etat, objet);
+    return !a_un_mot_cle(etat, objet, "First strike") || a_un_mot_cle(etat, objet, "Double strike");
+}
+
+int degats_letaux(const magic::Etat& etat, int source, int cible) {
+    const int restant = endurance_courante(etat, cible) - etat.objets[cible].degats;
+    if (restant <= 0) return 0;
+    return a_un_mot_cle(etat, source, "Deathtouch") ? 1 : restant;
+}
+
+bool est_dans_le_combat(const magic::Etat& etat, int objet) {
+    for (const magic::Attaque& attaque : etat.combat.attaques) {
+        if (attaque.attaquant == objet) return true;
+        for (magic::ObjetId bloqueur : attaque.bloqueurs) {
+            if (bloqueur == objet) return true;
+        }
+    }
+    return false;
+}
+
+bool y_a_t_il_un_combat(const magic::Etat& etat) {
+    return !etat.combat.attaques.empty();
+}
+
+bool une_creature_a_l_initiative(const magic::Etat& etat) {
+    for (const magic::Attaque& attaque : etat.combat.attaques) {
+        if (a_l_initiative(etat, attaque.attaquant)) return true;
+        for (magic::ObjetId bloqueur : attaque.bloqueurs) {
+            if (a_l_initiative(etat, bloqueur)) return true;
+        }
+    }
+    return false;
+}

@@ -73,12 +73,15 @@ void Partie::stabiliser(Effets& fx, int curseur) {
         while (curseur < static_cast<int>(journal_.evenements.size())) {
             const Evenement evenement = journal_.evenements[curseur];
             fx.cause = evenement.id;
+            fx.auteur = "arbitre";
             arbitre_->reagir(etat_, evenement, fx);
             ++curseur;
         }
         fx.cause = -1;
+        fx.auteur = "arbitre";
 
         const bool change = arbitre_->verifierEtat(etat_, fx);
+        fx.auteur = "moteur";
         if (!change && curseur == static_cast<int>(journal_.evenements.size())) return;
     }
     throw std::runtime_error("L'arbitre ne se stabilise pas.");
