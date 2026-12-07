@@ -15,8 +15,8 @@ function JournalComponent({ evenements }: JournalProps) {
 
   const recents = evenements.slice(-60).reverse()
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-1">
-      <h3 className="font-titre text-base font-bold text-[#e4d194]">Journal (cliquer pour l'explication)</h3>
+    <div className="flex h-56 shrink-0 flex-col gap-1">
+      <h3 className="font-titre text-base font-bold text-[#e4d194]">Journal</h3>
       {chaine.length > 0 && (
         <div className="rounded-lg border border-[#d8c27c]/60 bg-[#eee2c3] p-2 text-xs text-[#35281a]">
           <div className="mb-1 flex justify-between font-bold">

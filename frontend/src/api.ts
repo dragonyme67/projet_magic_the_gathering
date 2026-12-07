@@ -26,6 +26,13 @@ export async function creerPartie(parametres: string): Promise<Partie> {
   return json
 }
 
+// la partie en cours si le serveur en a une, sinon une nouvelle
+export async function partieEnCours(): Promise<Partie> {
+  const reponse = await fetch('/api/jeu')
+  if (reponse.ok) return lireJson<Partie>(reponse)
+  return creerPartie('')
+}
+
 export async function lireJournal(): Promise<Evenement[]> {
   const reponse = await fetch('/api/jeu/journal')
   return lireJson<Evenement[]>(reponse)

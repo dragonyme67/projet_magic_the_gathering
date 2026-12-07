@@ -31,15 +31,20 @@ const bouton = 'rounded-full border border-[#d8c27c]/60 bg-[#2a4d3f]/80 px-3 py-
 function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPile, onPauseSurLaPile, onPasser, onAbandonner, onNouvelle }: InfoPartieProps) {
   const actif = partie.joueurs[partie.joueurActif]
 
+  const carteJoueur = (indice: number) => {
+    const joueur = partie.joueurs[indice]
+    return (
+      <div className={`rounded-xl border bg-[#2a4d3f]/50 p-2 text-center ${indice === partie.joueurActif ? 'border-[#d8c27c] text-[#e4d194]' : 'border-[#cfe0d0]/25 text-[#f2efe4]/80'}`}>
+        <div className="font-titre text-lg font-bold">{joueur.nom}</div>
+        <div className="font-titre text-4xl font-bold tabular-nums">{joueur.vie}</div>
+        <div className="font-titre text-xs italic">points de vie</div>
+      </div>
+    )
+  }
+
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 text-sm">
-      {partie.joueurs.map((joueur, i) => (
-        <div key={joueur.nom} className={`rounded-xl border p-2 text-center ${i === partie.joueurActif ? 'border-[#d8c27c] text-[#e4d194]' : 'border-[#cfe0d0]/25 text-[#f2efe4]/80'} bg-[#2a4d3f]/50`}>
-          <div className="font-titre text-lg font-bold">{joueur.nom}</div>
-          <div className="font-titre text-4xl font-bold tabular-nums">{joueur.vie}</div>
-          <div className="font-titre text-xs italic">points de vie</div>
-        </div>
-      ))}
+      {carteJoueur(0)}
 
       <div className="rounded-xl border border-[#d8c27c]/45 bg-[#2a4d3f]/60 p-2 text-center">
         <div className="font-titre italic">Tour {partie.tour}</div>
@@ -62,13 +67,13 @@ function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPil
             {partie.joueurs[partie.joueurAttendu].nom} passe la priorité
           </button>
           <button className={bouton} onClick={onAbandonner} disabled={partie.partieTerminee}>{partie.joueurs[partie.joueurAttendu].nom} abandonne</button>
+          <button className={bouton} onClick={() => onNouvelle('')}>Nouvelle partie</button>
           <button className={bouton} onClick={() => onNouvelle('?bac=1')}>Bac à sable</button>
-          <button className={bouton} onClick={() => onNouvelle('?complet=1')}>Règles complètes (mulligan)</button>
           <div className="text-xs opacity-70">graine {partie.graine}{partie.modeBac ? ' · bac à sable' : ''}</div>
         </div>
       </details>
 
-      <button className={`${bouton} mt-auto`} onClick={() => onNouvelle('')}>Nouvelle partie</button>
+      <div className="mt-auto">{carteJoueur(1)}</div>
     </div>
   )
 }

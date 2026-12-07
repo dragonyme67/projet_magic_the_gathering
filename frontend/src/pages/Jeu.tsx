@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { CarteEnJeu, Cible, Evenement, Partie, ReponseAction } from "../interfaces/Partie"
-import { creerPartie, envoyer, lireCibles, lireJournal } from '../api'
+import { creerPartie, envoyer, lireCibles, lireJournal, partieEnCours } from '../api'
 import JoueurComponent from '../components/JoueurComponent'
 import type { ZoneClic } from '../components/JoueurComponent'
 import InfoPartieComponent from '../components/InfoPartieComponent'
-import GuideComponent from '../components/GuideComponent'
+import ActionComponent from '../components/ActionComponent'
 import MenuCarteComponent from '../components/MenuCarteComponent'
 import CiblesComponent from '../components/CiblesComponent'
 import ChoixComponent from '../components/ChoixComponent'
@@ -38,13 +38,10 @@ interface Suite {
   corps: object
 }
 
-// Prochaine action automatique, ou null si le joueur doit décider.
-// terminer : tour que le joueur a demandé de terminer (plus d'attaque, on va jusqu'à la fin du tour).
-function automatique(partie: Partie, pause: boolean, terminer: number | null): Suite | null {
+// Prochaine action automatique, ou null si le joueur doit décider
+function automatique(partie: Partie, pause: boolean): Suite | null {
   if (partie.partieTerminee || partie.choixEnAttente || partie.etape === 'mise_en_place') return null
-  const veutTerminer = terminer === partie.tour
-  if (partie.declaration === 'attaquants') return veutTerminer ? { route: 'attaquer', corps: { joueur: partie.joueurAttendu, liens: [] } } : null
-  if (partie.declaration === 'bloqueurs') return null
+  if (partie.declaration !== 'aucune') return null
   if (partie.pile.length > 0) return pause ? null : { route: 'resoudre', corps: {} }
 
   switch (partie.etape) {
@@ -58,10 +55,7 @@ function automatique(partie: Partie, pause: boolean, terminer: number | null): S
     case 'degats_initiative':
     case 'degats':
     case 'fin_combat':
-      return { route: 'avancer', corps: { jusqua: veutTerminer ? 'fin' : 'principale2' } }
-    case 'principale1':
-    case 'principale2':
-      return veutTerminer ? { route: 'avancer', corps: { jusqua: 'fin' } } : null
+      return { route: 'avancer', corps: { jusqua: 'principale2' } }
     default:
       return null
   }
@@ -77,7 +71,6 @@ function Jeu() {
   const [equipage, setEquipage] = useState<{ vehicule: CarteEnJeu; force: number; choisis: number[] } | null>(null)
   const [voirAdverse, setVoirAdverse] = useState(false)
   const [pause, setPause] = useState(false)
-  const [terminer, setTerminer] = useState<number | null>(null)  // tour que le joueur a demandé de terminer
   const [attaquants, setAttaquants] = useState<number[]>([])
   const [cibleAttaque, setCibleAttaque] = useState('joueur')
   const [bloqueur, setBloqueur] = useState<number | null>(null)
@@ -91,7 +84,6 @@ function Jeu() {
     setBloqueur(null)
     setBlocages([])
     setCibleAttaque('joueur')
-    setTerminer(null)
   }
 
   async function nouvelle(parametres: string) {
@@ -107,7 +99,7 @@ function Jeu() {
 
   useEffect(() => {
     let ignore = false
-    creerPartie('')
+    partieEnCours()
       .then(async (p) => {
         if (ignore) return
         setPartie(p)
@@ -135,12 +127,12 @@ function Jeu() {
   // les étapes où personne n'a de décision à prendre se passent toutes seules
   useEffect(() => {
     if (!partie) return
-    const suite = automatique(partie, pause, terminer)
+    const suite = automatique(partie, pause)
     if (!suite) return
     const minuteur = setTimeout(() => { void agir(suite.route, suite.corps) }, 350)
     return () => clearTimeout(minuteur)
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [partie, pause, terminer])
+  }, [partie, pause])
 
   if (erreur && !partie) {
     return <main className="flex flex-1 items-center justify-center bg-[#41705b] text-[#f3c5b8]">Erreur : {erreur}</main>
@@ -232,31 +224,6 @@ function Jeu() {
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1 p-2">
-        <GuideComponent
-          partie={partie}
-          journal={journal}
-          pause={pause}
-          onAllerAuCombat={() => void agir('avancer', { jusqua: 'principale2' })}
-          onTerminerLeTour={() => setTerminer(partie.tour)}
-          onResoudre={() => void agir('resoudre', {})}
-        />
-        {declaration === 'attaquants' && (
-          <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1 text-sm">
-            <span className="font-bold">{partie.joueurs[attendu].nom} déclare ses attaquants : cliquez ses créatures ({attaquants.length} choisie(s)).</span>
-            <select className="rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1" value={cibleAttaque} onChange={(e) => setCibleAttaque(e.target.value)}>
-              <option value="joueur">Attaquer {partie.joueurs[autre].nom}</option>
-              {planeswalkersAdverses.map((p) => <option key={p.id} value={`objet:${p.id}`}>Attaquer {p.nom}</option>)}
-            </select>
-            <button className={bouton} onClick={() => void validerAttaquants()}>{attaquants.length === 0 ? "N'attaquer avec personne" : 'Valider les attaquants'}</button>
-          </div>
-        )}
-        {declaration === 'bloqueurs' && (
-          <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1 text-sm">
-            <span className="font-bold">{partie.joueurs[attendu].nom} déclare ses bloqueurs : cliquez un de ses bloqueurs, puis l'attaquant à bloquer ({blocages.length} blocage(s)).</span>
-            <button className={bouton} onClick={() => void validerBlocages()}>{blocages.length === 0 ? 'Ne pas bloquer' : 'Valider les blocages'}</button>
-          </div>
-        )}
-
         {partie.joueurs.map((joueur, i) => (
           <JoueurComponent
             key={joueur.nom}
@@ -276,6 +243,20 @@ function Jeu() {
       <div className="flex w-72 shrink-0 flex-col gap-2 border-l border-[#cfe0d0]/25 bg-[#2a4d3f]/55 p-2">
         <PileComponent partie={partie} />
         <JournalComponent evenements={journal} />
+        <ActionComponent
+          partie={partie}
+          journal={journal}
+          pause={pause}
+          nbAttaquants={attaquants.length}
+          nbBlocages={blocages.length}
+          cibleAttaque={cibleAttaque}
+          onCibleAttaque={setCibleAttaque}
+          adversaires={planeswalkersAdverses.map((p) => ({ joueur: false, id: p.id, nom: p.nom }))}
+          onPhaseSuivante={() => void agir('avancer', { jusqua: partie.etape === 'principale1' ? 'principale2' : 'fin' })}
+          onResoudre={() => void agir('resoudre', {})}
+          onValiderAttaquants={() => void validerAttaquants()}
+          onValiderBlocages={() => void validerBlocages()}
+        />
       </div>
 
       {menu && (
