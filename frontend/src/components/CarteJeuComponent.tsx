@@ -18,16 +18,14 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
 
   return (
     <>
-      <div
-        className={`relative flex h-full min-h-0 min-w-0 items-center justify-center ${onClick ? 'cursor-pointer' : ''}`}
-        onClick={onClick}
-        onMouseEnter={() => setSurvolee(true)}
-        onMouseLeave={() => setSurvolee(false)}
-      >
+      <div className="relative flex h-full min-h-0 min-w-0 items-center justify-center">
         <img
           src={dos ? DOS : carte.image}
           alt={dos ? 'Carte cachée' : carte.nom}
-          className={`block h-full object-contain rounded-xl transition duration-150 hover:brightness-110
+          onClick={onClick}
+          onMouseEnter={() => setSurvolee(true)}
+          onMouseLeave={() => setSurvolee(false)}
+          className={`block max-h-full max-w-full rounded-xl transition duration-150 hover:brightness-110 ${onClick ? 'cursor-pointer' : ''}
             ${carte.engage ? 'rotate-6 opacity-70 grayscale-[40%]' : ''}
             ${selectionnee ? 'ring-4 ring-[#e4d194]' : ''}`}
         />
