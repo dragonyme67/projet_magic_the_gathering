@@ -1,6 +1,6 @@
 # Structure du projet
 
-Jeu de Magic: The Gathering en ligne, limité au set Kaladesh (~264 cartes), dont l'arbitre est un moteur de règles CHR++ qui valide chaque action et explique chaque enchaînement d'effets. Sources : `docs/Cahier des charges — Magic: The Gathering CHRPP.pdf`, `docs/2026_2027___Sujet_Master_2___CHR_et_Magic_the_gathering.pdf`, `docs/Diagramme d'architecture.drawio.png`.
+Jeu de Magic: The Gathering en ligne, limité au set Kaladesh (~264 cartes), dont l'arbitre est un moteur de règles CHR++ qui valide chaque action et explique chaque enchaînement d'effets. Sources : `docs/Cahier_des_charges_Magic_The_Gathering_CHRPP.pdf`, `docs/2026_2027___Sujet_Master_2___CHR_et_Magic_the_gathering.pdf`, `docs/Diagramme d'architecture.drawio.png`.
 
 ## Moteur et Drogon : un seul programme
 
