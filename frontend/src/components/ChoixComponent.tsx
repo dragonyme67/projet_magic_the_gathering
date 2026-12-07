@@ -35,7 +35,12 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
 
   return (
     <ModalComponent titre={`${joueur} : ${TITRES[choix.genre]}`}>
-      {source && <div className="mb-2 text-sm opacity-80">Source : {source.nom}</div>}
+      {source && (
+        <div className="mb-3 text-sm">
+          <div className="font-bold">{source.nom}</div>
+          {(choix.genre === 'oui_non' || choix.genre === 'mode') && <div className="whitespace-pre-line opacity-80">{source.description}</div>}
+        </div>
+      )}
       {choix.genre === 'oui_non' && (
         <div className="flex gap-3">
           <button className={bouton} onClick={() => onChoisir([1])}>Oui</button>
