@@ -4,6 +4,7 @@ import { creerPartie, envoyer, lireCibles, lireJournal } from '../api'
 import JoueurComponent from '../components/JoueurComponent'
 import type { ZoneClic } from '../components/JoueurComponent'
 import InfoPartieComponent from '../components/InfoPartieComponent'
+import GuideComponent from '../components/GuideComponent'
 import MenuCarteComponent from '../components/MenuCarteComponent'
 import CiblesComponent from '../components/CiblesComponent'
 import ChoixComponent from '../components/ChoixComponent'
@@ -32,6 +33,40 @@ interface Blocage {
 
 const bouton = 'rounded-full border border-[#d8c27c]/60 bg-[#41705b] px-3 py-1 text-sm font-bold text-[#f2efe4] hover:bg-[#53876f] disabled:opacity-40'
 
+interface Suite {
+  route: string
+  corps: object
+}
+
+// Prochaine action automatique, ou null si le joueur doit décider.
+// terminer : tour que le joueur a demandé de terminer (plus d'attaque, on va jusqu'à la fin du tour).
+function automatique(partie: Partie, pause: boolean, terminer: number | null): Suite | null {
+  if (partie.partieTerminee || partie.choixEnAttente || partie.etape === 'mise_en_place') return null
+  const veutTerminer = terminer === partie.tour
+  if (partie.declaration === 'attaquants') return veutTerminer ? { route: 'attaquer', corps: { joueur: partie.joueurAttendu, liens: [] } } : null
+  if (partie.declaration === 'bloqueurs') return null
+  if (partie.pile.length > 0) return pause ? null : { route: 'resoudre', corps: {} }
+
+  switch (partie.etape) {
+    case 'entretien':
+    case 'pioche':
+    case 'fin':
+      return { route: 'avancer', corps: { jusqua: 'principale1' } }
+    case 'debut_combat':
+    case 'attaquants':
+    case 'bloqueurs':
+    case 'degats_initiative':
+    case 'degats':
+    case 'fin_combat':
+      return { route: 'avancer', corps: { jusqua: veutTerminer ? 'fin' : 'principale2' } }
+    case 'principale1':
+    case 'principale2':
+      return veutTerminer ? { route: 'avancer', corps: { jusqua: 'fin' } } : null
+    default:
+      return null
+  }
+}
+
 function Jeu() {
   const [partie, setPartie] = useState<Partie | null>(null)
   const [journal, setJournal] = useState<Evenement[]>([])
@@ -41,6 +76,8 @@ function Jeu() {
   const [demande, setDemande] = useState<DemandeDeCibles | null>(null)
   const [equipage, setEquipage] = useState<{ vehicule: CarteEnJeu; force: number; choisis: number[] } | null>(null)
   const [voirAdverse, setVoirAdverse] = useState(false)
+  const [pause, setPause] = useState(false)
+  const [terminer, setTerminer] = useState<number | null>(null)  // tour que le joueur a demandé de terminer
   const [attaquants, setAttaquants] = useState<number[]>([])
   const [cibleAttaque, setCibleAttaque] = useState('joueur')
   const [bloqueur, setBloqueur] = useState<number | null>(null)
@@ -54,6 +91,7 @@ function Jeu() {
     setBloqueur(null)
     setBlocages([])
     setCibleAttaque('joueur')
+    setTerminer(null)
   }
 
   async function nouvelle(parametres: string) {
@@ -94,6 +132,16 @@ function Jeu() {
     return false
   }
 
+  // les étapes où personne n'a de décision à prendre se passent toutes seules
+  useEffect(() => {
+    if (!partie) return
+    const suite = automatique(partie, pause, terminer)
+    if (!suite) return
+    const minuteur = setTimeout(() => { void agir(suite.route, suite.corps) }, 350)
+    return () => clearTimeout(minuteur)
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [partie, pause, terminer])
+
   if (erreur && !partie) {
     return <main className="flex flex-1 items-center justify-center bg-[#41705b] text-[#f3c5b8]">Erreur : {erreur}</main>
   }
@@ -104,10 +152,6 @@ function Jeu() {
   const attendu = partie.joueurAttendu
   const autre = 1 - attendu
   const declaration = partie.declaration
-
-  async function avancer(cle: string) {
-    await agir('avancer', { jusqua: cle })
-  }
 
   async function lancer(carte: CarteEnJeu, x: number, mode: number) {
     const exigences = await lireCibles(attendu, carte.id, mode, -1)
@@ -179,18 +223,25 @@ function Jeu() {
           partie={partie}
           voirAdverse={voirAdverse}
           onVoirAdverse={setVoirAdverse}
+          pauseSurLaPile={pause}
+          onPauseSurLaPile={setPause}
           onPasser={() => void agir('passer-priorite', {})}
-          onAvancer={(cle) => void avancer(cle)}
           onAbandonner={() => void agir('abandonner', {})}
           onNouvelle={(parametres) => void nouvelle(parametres)}
-          onMulligan={() => void agir('mulligan', {})}
-          onGarder={() => void agir('garder-main', {})}
         />
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-1 p-2">
+        <GuideComponent
+          partie={partie}
+          journal={journal}
+          pause={pause}
+          onAllerAuCombat={() => void agir('avancer', { jusqua: 'principale2' })}
+          onTerminerLeTour={() => setTerminer(partie.tour)}
+          onResoudre={() => void agir('resoudre', {})}
+        />
         {declaration === 'attaquants' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1 text-sm">
             <span className="font-bold">{partie.joueurs[attendu].nom} déclare ses attaquants : cliquez ses créatures ({attaquants.length} choisie(s)).</span>
             <select className="rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1" value={cibleAttaque} onChange={(e) => setCibleAttaque(e.target.value)}>
               <option value="joueur">Attaquer {partie.joueurs[autre].nom}</option>
@@ -200,34 +251,26 @@ function Jeu() {
           </div>
         )}
         {declaration === 'bloqueurs' && (
-          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 rounded-lg border border-[#d8c27c] bg-[#2a4d3f] px-3 py-1 text-sm">
             <span className="font-bold">{partie.joueurs[attendu].nom} déclare ses bloqueurs : cliquez un de ses bloqueurs, puis l'attaquant à bloquer ({blocages.length} blocage(s)).</span>
             <button className={bouton} onClick={() => void validerBlocages()}>{blocages.length === 0 ? 'Ne pas bloquer' : 'Valider les blocages'}</button>
           </div>
         )}
 
-        <JoueurComponent
-          joueur={partie.joueurs[autre]}
-          indice={autre}
-          enBas={false}
-          actif={partie.joueurActif === autre}
-          attendu={false}
-          mainVisible={voirAdverse}
-          selection={selection}
-          etiquettes={etiquettes}
-          onCarte={surClicCarte}
-        />
-        <JoueurComponent
-          joueur={partie.joueurs[attendu]}
-          indice={attendu}
-          enBas
-          actif={partie.joueurActif === attendu}
-          attendu
-          mainVisible
-          selection={selection}
-          etiquettes={etiquettes}
-          onCarte={surClicCarte}
-        />
+        {partie.joueurs.map((joueur, i) => (
+          <JoueurComponent
+            key={joueur.nom}
+            joueur={joueur}
+            indice={i}
+            enHaut={i === 0}
+            actif={partie.joueurActif === i}
+            attendu={attendu === i}
+            mainVisible={attendu === i || voirAdverse}
+            selection={selection}
+            etiquettes={etiquettes}
+            onCarte={surClicCarte}
+          />
+        ))}
       </div>
 
       <div className="flex w-72 shrink-0 flex-col gap-2 border-l border-[#cfe0d0]/25 bg-[#2a4d3f]/55 p-2">

@@ -50,7 +50,7 @@ static bool lireTexte(const drogon::HttpRequestPtr& req, const char* cle, std::s
 void JeuController::creer( const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
     try {
         const bool bac = req->getParameter("bac") == "1";
-        const bool rapide = req->getParameter("rapide") == "1";
+        const bool rapide = req->getParameter("complet") != "1";
         int graine = 0;
         lireEntierRequete(req, "graine", graine);
         auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(bac, rapide, graine));
@@ -243,6 +243,22 @@ static bool lireLiens(const drogon::HttpRequestPtr& req, std::vector<magic::Lien
         liens.push_back(lien);
     }
     return true;
+}
+
+void JeuController::resoudre(
+    const drogon::HttpRequestPtr&,
+    std::function<void(const drogon::HttpResponsePtr&)>&& callback
+) {
+    try {
+        ReponseAction reponse;
+        if (!service_.resoudre(reponse)) {
+            callback(erreur(drogon::k404NotFound, "Aucune partie en cours."));
+            return;
+        }
+        callback(drogon::HttpResponse::newHttpJsonResponse(reponse.json));
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
 }
 
 void JeuController::avancer(

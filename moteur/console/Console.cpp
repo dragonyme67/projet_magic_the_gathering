@@ -120,6 +120,11 @@ bool Console::traiter(const std::string& commande, const std::vector<std::string
     else if (commande == "lancer" || commande == "l") lancer(args);
     else if (commande == "abandonner") appliquer(Action::abandonner());
     else if (commande == "jusqua") jusqua(args);
+    else if (commande == "resoudre") {
+        const Resultat resultat = jeu_.resoudrePile();
+        for (const Evenement& e : resultat.evenements) std::cout << "  [" << e.id << "] " << e.texte << '\n';
+        afficherEtat(std::cout, jeu_.etat());
+    }
     else if (commande == "mulligan") appliquer(Action::mulligan());
     else if (commande == "garder") appliquer(Action::garderMain());
     else if (commande == "sauvegarde") sauvegarde();

@@ -22,13 +22,16 @@ class JeuService {
 public:
     JeuService();
 
-    // bac : actions de bac à sable autorisées ; rapide : Alice commence et pas de mulligan.
+    // bac : actions de bac à sable autorisées ; rapide : Alice commence et pas de mulligan (sinon tirage au sort et mulligan).
     // Un deck invalide : std::invalid_argument avec l'explication
     Json::Value creer(bool bac, bool rapide, unsigned graine);
 
     // passe la priorité jusqu'à l'étape (clé : entretien, pioche, principale1, debut_combat, attaquants, bloqueurs, degats, fin_combat, principale2, fin)
     // false si aucune partie ou clé inconnue
     bool avancer(const std::string& cle, ReponseAction& reponse);
+
+    // les joueurs passent la priorité jusqu'à ce que le sommet de la pile se résolve ; false si aucune partie
+    bool resoudre(ReponseAction& reponse);
 
     // false si aucune partie
     bool sauvegarde(Json::Value& resultat);
@@ -50,6 +53,7 @@ public:
     bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
 
 private:
+    void remplir(const magic::Resultat& resultat, ReponseAction& reponse);
     std::vector<magic::Deck> chargerLesDecks();
 
     std::mutex mutex_;

@@ -176,6 +176,23 @@ static void testAvancerJusqua() {
     verifier(mulligan.etat().miseEnPlace.active, "la mise en place attend les joueurs");
 }
 
+static void testResoudrePile() {
+    magic::Game jeu(creerDecks(40));
+    jeu.lancer(3, magic::Options());
+    jeu.modeBac(true);
+    jeu.appliquer(0, magic::Action::empiler(jeu.etat().joueurs[0].zone(magic::Zone::Main)[0]));
+    jeu.appliquer(0, magic::Action::empiler(jeu.etat().joueurs[0].zone(magic::Zone::Main)[0]));
+    jeu.modeBac(false);
+    verifier(jeu.etat().pile.size() == 2, "deux éléments sur la pile");
+
+    magic::Resultat resultat = jeu.resoudrePile();
+    verifier(resultat.accepte && jeu.etat().pile.size() == 1, "un seul élément se résout");
+    verifier(jeu.etat().etape == magic::Etape::Entretien && jeu.etat().joueurAttendu == 0, "l'étape ne change pas, le joueur actif a la priorité");
+    jeu.resoudrePile();
+    verifier(jeu.etat().pile.empty(), "puis le suivant");
+    verifier(jeu.resoudrePile().evenements.empty(), "pile vide : rien ne se passe");
+}
+
 int main() {
     testPremierJoueurAuHasard();
     testGarderLaMain();
@@ -185,5 +202,6 @@ int main() {
     testValidationDesDecks();
     testRejeu();
     testAvancerJusqua();
+    testResoudrePile();
     return resumer();
 }

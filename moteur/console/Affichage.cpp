@@ -122,6 +122,7 @@ void afficherAide(std::ostream& sortie) {
               "  journal [n]                     les n derniers événements (10 par défaut)\n"
               "  expliquer <n°>             (x)  la chaîne de causes d'un événement du journal\n"
               "  jusqua <étape>                  passe la priorité des deux joueurs jusqu'à l'étape (s'arrête si la pile ou une décision attend)\n"
+              "  resoudre                        les deux joueurs passent : le sommet de la pile se résout\n"
               "  mulligan / garder               mise en place : nouvelle main de 7 cartes, ou garder sa main\n"
               "  sauvegarde                      graine et nombre d'actions jouées\n"
               "  abandonner                      abandonne la partie\n"

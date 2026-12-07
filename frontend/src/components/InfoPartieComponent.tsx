@@ -1,96 +1,74 @@
 import type { Partie } from "../interfaces/Partie"
 
-const ETAPES: { cle: string; nom: string }[] = [
-  { cle: 'entretien', nom: 'Entretien' },
-  { cle: 'pioche', nom: 'Pioche' },
-  { cle: 'principale1', nom: 'Principale 1' },
-  { cle: 'debut_combat', nom: 'Début du combat' },
-  { cle: 'attaquants', nom: 'Attaquants' },
-  { cle: 'bloqueurs', nom: 'Bloqueurs' },
-  { cle: 'degats', nom: 'Dégâts' },
-  { cle: 'fin_combat', nom: 'Fin du combat' },
-  { cle: 'principale2', nom: 'Principale 2' },
-  { cle: 'fin', nom: 'Fin du tour' },
-]
+const ETAPES: Record<string, string> = {
+  entretien: 'Entretien',
+  pioche: 'Pioche',
+  principale1: 'Phase principale 1',
+  debut_combat: 'Début du combat',
+  attaquants: 'Attaquants',
+  bloqueurs: 'Bloqueurs',
+  degats_initiative: 'Dégâts (initiative)',
+  degats: 'Dégâts de combat',
+  fin_combat: 'Fin du combat',
+  principale2: 'Phase principale 2',
+  fin: 'Fin du tour',
+  nettoyage: 'Nettoyage',
+}
 
 interface InfoPartieProps {
   partie: Partie
   voirAdverse: boolean
   onVoirAdverse: (valeur: boolean) => void
+  pauseSurLaPile: boolean
+  onPauseSurLaPile: (valeur: boolean) => void
   onPasser: () => void
-  onAvancer: (cle: string) => void
   onAbandonner: () => void
   onNouvelle: (parametres: string) => void
-  onMulligan: () => void
-  onGarder: () => void
 }
 
 const bouton = 'rounded-full border border-[#d8c27c]/60 bg-[#2a4d3f]/80 px-3 py-1 text-sm font-bold text-[#e4d194] hover:bg-[#41705b] disabled:opacity-40'
 
-function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, onPasser, onAvancer, onAbandonner, onNouvelle, onMulligan, onGarder }: InfoPartieProps) {
-  const attendu = partie.joueurs[partie.joueurAttendu]
+function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPile, onPauseSurLaPile, onPasser, onAbandonner, onNouvelle }: InfoPartieProps) {
   const actif = partie.joueurs[partie.joueurActif]
-  const mise = partie.miseEnPlace
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2 text-sm">
+      {partie.joueurs.map((joueur, i) => (
+        <div key={joueur.nom} className={`rounded-xl border p-2 text-center ${i === partie.joueurActif ? 'border-[#d8c27c] text-[#e4d194]' : 'border-[#cfe0d0]/25 text-[#f2efe4]/80'} bg-[#2a4d3f]/50`}>
+          <div className="font-titre text-lg font-bold">{joueur.nom}</div>
+          <div className="font-titre text-4xl font-bold tabular-nums">{joueur.vie}</div>
+          <div className="font-titre text-xs italic">points de vie</div>
+        </div>
+      ))}
+
       <div className="rounded-xl border border-[#d8c27c]/45 bg-[#2a4d3f]/60 p-2 text-center">
-        <div className="font-titre text-sm italic">Tour {partie.tour} · {actif.nom} joue</div>
-        <div className="font-titre text-lg font-bold text-[#e4d194]">À {attendu.nom} d'agir</div>
-        {partie.partieTerminee && (
-          <div className="mt-1 rounded bg-[#a63d2f] px-2 py-1 font-bold">
-            Partie terminée : {partie.vainqueur >= 0 ? `${partie.joueurs[partie.vainqueur].nom} gagne` : 'partie nulle'}
-          </div>
-        )}
+        <div className="font-titre italic">Tour {partie.tour}</div>
+        <div className="font-titre text-lg font-bold text-[#e4d194]">{actif.nom} joue</div>
+        <div>{ETAPES[partie.etape] ?? partie.etape}</div>
       </div>
 
-      {mise ? (
-        <div className="rounded-xl border border-[#d8c27c]/45 bg-[#2a4d3f]/60 p-2">
-          <div className="font-bold">Mise en place</div>
-          <div className="mb-1">{partie.joueurs[mise.decideur].nom} regarde sa main : mulligans pris {mise.mulligans[mise.decideur]}.</div>
-          <div className="flex gap-2">
-            <button className={bouton} onClick={onGarder} disabled={partie.choixEnAttente !== null}>Garder</button>
-            <button className={bouton} onClick={onMulligan} disabled={partie.choixEnAttente !== null}>Mulligan</button>
-          </div>
-        </div>
-      ) : (
-        <ol className="rounded-xl border border-[#cfe0d0]/25 bg-[#2a4d3f]/40 p-1">
-          {ETAPES.map((etape) => (
-            <li key={etape.cle} className={`rounded px-2 ${partie.etape === etape.cle ? 'bg-[#d8c27c] font-bold text-[#10241c]' : 'opacity-70'}`}>{etape.nom}</li>
-          ))}
-        </ol>
-      )}
-
-      {!mise && (
-        <div className="flex flex-col gap-1">
+      <details className="rounded-xl border border-[#cfe0d0]/25 bg-[#2a4d3f]/40 p-2">
+        <summary className="cursor-pointer font-bold">Options</summary>
+        <div className="mt-2 flex flex-col gap-2">
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={voirAdverse} onChange={(e) => onVoirAdverse(e.target.checked)} />
+            Voir la main de l'autre joueur
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={pauseSurLaPile} onChange={(e) => onPauseSurLaPile(e.target.checked)} />
+            S'arrêter sur la pile (pour répondre)
+          </label>
           <button className={bouton} onClick={onPasser} disabled={partie.partieTerminee || partie.declaration !== 'aucune' || partie.choixEnAttente !== null}>
-            {attendu.nom} passe la priorité
+            {partie.joueurs[partie.joueurAttendu].nom} passe la priorité
           </button>
-          <select
-            className="rounded border border-[#cfe0d0]/40 bg-[#2a4d3f] px-2 py-1"
-            value=""
-            onChange={(e) => e.target.value && onAvancer(e.target.value)}
-            disabled={partie.partieTerminee}
-          >
-            <option value="">Avancer jusqu'à…</option>
-            {ETAPES.map((etape) => <option key={etape.cle} value={etape.cle}>{etape.nom}</option>)}
-          </select>
-          <div className="text-xs opacity-80">Priorité : {partie.joueurs[partie.joueurAvecPriorite].nom} · passes : {partie.passesConsecutives}</div>
+          <button className={bouton} onClick={onAbandonner} disabled={partie.partieTerminee}>{partie.joueurs[partie.joueurAttendu].nom} abandonne</button>
+          <button className={bouton} onClick={() => onNouvelle('?bac=1')}>Bac à sable</button>
+          <button className={bouton} onClick={() => onNouvelle('?complet=1')}>Règles complètes (mulligan)</button>
+          <div className="text-xs opacity-70">graine {partie.graine}{partie.modeBac ? ' · bac à sable' : ''}</div>
         </div>
-      )}
+      </details>
 
-      <label className="flex items-center gap-2">
-        <input type="checkbox" checked={voirAdverse} onChange={(e) => onVoirAdverse(e.target.checked)} />
-        Voir la main de l'autre joueur
-      </label>
-
-      <div className="mt-auto flex flex-col gap-1">
-        <button className={bouton} onClick={onAbandonner} disabled={partie.partieTerminee}>{attendu.nom} abandonne</button>
-        <button className={bouton} onClick={() => onNouvelle('')}>Nouvelle partie (règles complètes)</button>
-        <button className={bouton} onClick={() => onNouvelle('?rapide=1')}>Nouvelle partie rapide</button>
-        <button className={bouton} onClick={() => onNouvelle('?bac=1&rapide=1')}>Bac à sable</button>
-        <div className="text-xs opacity-70">graine {partie.graine}{partie.modeBac ? ' · bac à sable' : ''}</div>
-      </div>
+      <button className={`${bouton} mt-auto`} onClick={() => onNouvelle('')}>Nouvelle partie</button>
     </div>
   )
 }

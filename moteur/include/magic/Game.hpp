@@ -44,6 +44,10 @@ public:
     // n'est pas vide, si une décision (choix, déclaration, mise en place) est attendue ou si la partie finit.
     Resultat avancerJusqua(Etape etape);
 
+    // Les joueurs passent la priorité jusqu'à ce que le sommet de la pile se résolve (un seul élément). S'arrête avant si une
+    // décision est attendue ; ne fait rien si la pile est vide.
+    Resultat resoudrePile();
+
     // sans partie : std::runtime_error
     const Etat& etat() const;
     const std::vector<Evenement>& journal() const;

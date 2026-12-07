@@ -8,6 +8,8 @@
 
 namespace magic {
 
+static const int kPassesPourUneResolution = 4;
+
 Game::Game(const std::vector<Deck>& decks) : decks_(decks) {}
 
 void Game::lancer() {
@@ -80,6 +82,35 @@ Resultat Game::avancerJusqua(Etape etape) {
         const Etat& e = partie_->etat();
         const bool attend = e.partieTerminee || e.choix.actif || e.declaration != Declaration::Aucune || e.miseEnPlace.active || !e.pile.empty();
         if (e.etape == etape || attend) break;
+
+        const Resultat passe = partie_->appliquer(e.joueurAttendu, Action::passerPriorite());
+        for (const Evenement& evenement : passe.evenements) total.evenements.push_back(evenement);
+        if (!passe.accepte) {
+            total.accepte = false;
+            total.regle = passe.regle;
+            total.refus = passe.refus;
+            break;
+        }
+    }
+    total.partieTerminee = partie_->etat().partieTerminee;
+    total.vainqueur = partie_->etat().vainqueur;
+    return total;
+}
+
+Resultat Game::resoudrePile() {
+    Resultat total;
+    if (!enCours()) {
+        total.regle = "aucune_partie";
+        total.refus = Explicateur::texte("aucune_partie");
+        return total;
+    }
+
+    total.accepte = true;
+    const int depart = partie_->etat().pile.size();
+    for (int i = 0; i < kPassesPourUneResolution; ++i) {
+        const Etat& e = partie_->etat();
+        const bool attend = e.partieTerminee || e.choix.actif || e.declaration != Declaration::Aucune || e.miseEnPlace.active;
+        if (attend || static_cast<int>(e.pile.size()) < depart || e.pile.empty()) break;
 
         const Resultat passe = partie_->appliquer(e.joueurAttendu, Action::passerPriorite());
         for (const Evenement& evenement : passe.evenements) total.evenements.push_back(evenement);

@@ -60,7 +60,7 @@ paths:
       tags: [jeu]
       summary: "Créer une partie (la précédente est remplacée)"
       parameters:
-        - {name: rapide, in: query, schema: {type: string, enum: ['1']}, description: "Alice commence, pas de mulligan."}
+        - {name: complet, in: query, schema: {type: string, enum: ['1']}, description: "Règles complètes : tirage au sort du premier joueur et mulligan. Par défaut : une main aléatoire, Alice commence, pas de mulligan."}
         - {name: bac, in: query, schema: {type: string, enum: ['1']}, description: Actions de bac à sable permises.}
         - {name: graine, in: query, schema: {type: integer}, description: Graine du mélange (l'heure par défaut).}
       responses:
@@ -794,6 +794,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ReponseAction'
+
+  /api/jeu/resoudre:
+    post:
+      tags: [jeu]
+      summary: "Les deux joueurs passent la priorité : le sommet de la pile se résout"
+      description: "Ne fait rien si la pile est vide ; s'arrête avant si une décision est attendue. Ne demande pas le champ joueur."
+      responses:
+        '200':
+          description: Événements de la résolution et nouvelle partie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReponseAction'
+        '404':
+          description: Aucune partie en cours
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erreur'
 
   /api/jeu/avancer:
     post:

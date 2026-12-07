@@ -245,6 +245,20 @@ Json::Value JeuService::creer(bool bac, bool rapide, unsigned graine) {
     return partieJson(*jeu_);
 }
 
+void JeuService::remplir(const magic::Resultat& resultat, ReponseAction& reponse) {
+    reponse.accepte = resultat.accepte;
+    reponse.json = Json::Value();
+    reponse.json["accepte"] = resultat.accepte;
+    reponse.json["refus"] = resultat.refus;
+    reponse.json["regle"] = resultat.regle;
+    reponse.json["partieTerminee"] = resultat.partieTerminee;
+    reponse.json["vainqueur"] = resultat.vainqueur;
+    Json::Value evenements(Json::arrayValue);
+    for (const magic::Evenement& evenement : resultat.evenements) evenements.append(evenementJson(evenement));
+    reponse.json["evenements"] = evenements;
+    reponse.json["partie"] = partieJson(*jeu_);
+}
+
 bool JeuService::avancer(const std::string& cle, ReponseAction& reponse) {
     std::lock_guard<std::mutex> verrou(mutex_);
     if (!jeu_) return false;
@@ -259,18 +273,14 @@ bool JeuService::avancer(const std::string& cle, ReponseAction& reponse) {
     }
     if (!connue) return false;
 
-    const magic::Resultat resultat = jeu_->avancerJusqua(etape);
-    reponse.accepte = resultat.accepte;
-    reponse.json = Json::Value();
-    reponse.json["accepte"] = resultat.accepte;
-    reponse.json["refus"] = resultat.refus;
-    reponse.json["regle"] = resultat.regle;
-    reponse.json["partieTerminee"] = resultat.partieTerminee;
-    reponse.json["vainqueur"] = resultat.vainqueur;
-    Json::Value evenements(Json::arrayValue);
-    for (const magic::Evenement& evenement : resultat.evenements) evenements.append(evenementJson(evenement));
-    reponse.json["evenements"] = evenements;
-    reponse.json["partie"] = partieJson(*jeu_);
+    remplir(jeu_->avancerJusqua(etape), reponse);
+    return true;
+}
+
+bool JeuService::resoudre(ReponseAction& reponse) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!jeu_) return false;
+    remplir(jeu_->resoudrePile(), reponse);
     return true;
 }
 

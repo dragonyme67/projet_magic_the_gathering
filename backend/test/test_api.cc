@@ -72,6 +72,8 @@ static void testUnePartieJouee(JeuService& service) {
     ReponseAction avance;
     verifier(service.avancer("principale1", avance) && avance.accepte, "avancer jusqu'à la phase principale 1");
     verifier(avance.json["partie"]["etape"].asString() == "principale1", "on y est");
+    ReponseAction videPile;
+    verifier(service.resoudre(videPile) && videPile.accepte && videPile.json["evenements"].size() == 0, "résoudre une pile vide ne fait rien");
     ReponseAction inconnue;
     verifier(!service.avancer("n_importe_quoi", inconnue), "étape inconnue");
 
