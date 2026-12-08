@@ -2,6 +2,9 @@ A faire :
 
 UX/UI :
 
-Enlever bande infos et mettre mana colonne gauche et tour au milieu de la colonne
+
 Fix bug affichage terrains engagés (fond qui ressort)
-Enlever menu quand engagement terrain
+
+Fait :
+Enlever menu quand engagement terrain 
+Enlever bande infos et mettre mana colonne gauche et tour au milieu de la colonne
