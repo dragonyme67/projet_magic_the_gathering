@@ -11,10 +11,10 @@
 
 namespace magic {
 
-// Primitives d'écriture : chaque appel modifie l'état et note un événement dont la cause est `cause`
-class Effets {
+
+class Operation {
 public:
-    Effets(Etat& etat, Journal& journal, Arbitre* arbitre = nullptr);
+    Operation(Etat& etat, Journal& journal, Arbitre* arbitre = nullptr);
 
     Etat& etat;
     Journal& journal;
@@ -22,17 +22,16 @@ public:
     int cause = -1;    // événement en cours, -1 = action du joueur
     std::string auteur = "moteur";  // « arbitre » pendant que l'arbitre écrit
 
-    // le texte et le numéro de règle viennent de l'Explicateur
+    // le texte et le numéro de règle
     int noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source);
-    // événement du moteur : type et règle identiques
     int noter(const std::string& regle, const std::map<std::string, int>& parametres);
 
-    // règles des événements que les primitives écrivent
+    // règles des événements
     static std::vector<std::string> regles();
 
     // kAucunObjet si la bibliothèque est vide
     ObjetId piocher(JoueurId joueur);
-    // `regle` : pourquoi la carte change de zone (« defausser »…)
+    // pourquoi la carte change de zone
     int deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle = "deplacer");
     int jouerTerrain(JoueurId joueur, ObjetId objet);
     int engager(JoueurId joueur, ObjetId objet, bool engage);

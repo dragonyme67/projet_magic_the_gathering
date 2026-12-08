@@ -8,7 +8,7 @@
 #include "magic/Action.hpp"
 #include "magic/ArbitreBasique.hpp"
 #include "magic/Carte.hpp"
-#include "magic/Effets.hpp"
+#include "magic/Operation.hpp"
 #include "magic/Etat.hpp"
 #include "magic/Journal.hpp"
 #include "magic/Options.hpp"
@@ -22,7 +22,7 @@ struct Resultat {
     std::map<std::string, int> parametres;
     std::vector<Evenement> evenements;
     bool partieTerminee = false;
-    int vainqueur = -1;  // -1 : pas de vainqueur (partie en cours ou nulle)
+    int vainqueur = -1;  // -1 = pas de vainqueur (partie en cours ou nulle)
 };
 
 // Une action demandée, acceptée ou non : la liste suffit à rejouer la partie
@@ -33,15 +33,16 @@ struct ActionJouee {
 
 class Partie {
 public:
-    // un joueur par deck ; même graine et mêmes actions = même partie
+  
+
     Partie(const std::vector<Deck>& decks, unsigned graine,
            std::unique_ptr<Arbitre> arbitre = std::make_unique<ArbitreBasique>(),
            const Options& options = Options());
 
     Resultat appliquer(JoueurId joueur, const Action& action);
 
-    // pour chaque « target » du sort (mode choisi), les cibles légales ; vide si l'objet est inconnu
-    // `capacite` >= 0 : cibles de cette capacité (rang dans lireCapacites) au lieu de celles du sort
+    
+
     std::vector<std::vector<Cible>> ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite = -1) const;
 
     void modeBac(bool actif) { etat_.modeBac = actif; }
@@ -51,8 +52,8 @@ public:
     const std::vector<ActionJouee>& historique() const { return historique_; }
 
 private:
-    // réactions de l'arbitre jusqu'à ce que plus rien ne change ; `curseur` = premier événement à traiter
-    void stabiliser(Effets& fx, int curseur);
+    // réactions de l'arbitre jusqu'à ce que plus rien ne change
+    void stabiliser(Operation& operation, int curseur);
 
     Etat etat_;
     Journal journal_;

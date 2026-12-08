@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "magic/Carte.hpp"
-#include "magic/Effets.hpp"
+#include "magic/Operation.hpp"
 #include "magic/Etat.hpp"
 
 namespace magic {
@@ -17,9 +17,9 @@ public:
     virtual ~ScriptCarte() {}
 
     // résolution d'un sort (element.capacite == -1) ou d'une capacité de la carte
-    virtual void resoudre(const Etat& etat, const ElementPile& element, Effets& fx) = 0;
+    virtual void resoudre(const Etat& etat, const ElementPile& element, Operation& operation) = 0;
     // capacités statiques : s'installent quand la carte arrive sur le champ de bataille
-    virtual void entreEnJeu(const Etat&, ObjetId, Effets&) {}
+    virtual void entreEnJeu(const Etat&, ObjetId, Operation&) {}
 };
 
 // Une carte sans script reste jouable : un permanent normal ; un sort ou une capacité
@@ -36,13 +36,13 @@ public:
 
 // Effets simples lus dans le texte (« you get {E}{E} », « you gain 3 life », « draw a card », « scry 2 »).
 // Renvoie faux si une phrase n'est pas comprise : ce qui l'était a été fait quand même.
-bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Effets& fx);
+bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Operation& operation);
 
 // Le même texte est-il compris, sans rien faire ?
 bool effetCompris(const std::string& effet);
 
 // « Enchanted creature gets +2/+2 and has flying », « Equipped creature gets +1/+1 » :
 // installe les effets qui suivent l'objet auquel la carte est attachée
-void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx);
+void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Operation& operation);
 
 }

@@ -23,7 +23,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine, std::unique_ptr<
         etat_.joueurs.push_back(joueur);
     }
 
-    Effets fx(etat_, journal_, arbitre_.get());
+    Operation operation(etat_, journal_, arbitre_.get());
     for (JoueurId id = 0; id < etat_.nbJoueurs(); ++id) {
         for (const Carte& carte : decks[id].cartes) {
             etat_.creerObjet(std::make_shared<const Carte>(carte), id, Zone::Bibliotheque);
@@ -34,7 +34,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine, std::unique_ptr<
     JoueurId premier = options.premierJoueur;
     if (premier < 0 || premier >= etat_.nbJoueurs()) {
         premier = etat_.tirer(etat_.nbJoueurs());
-        fx.noter("premier_joueur", {{"joueur", premier}});
+        operation.noter("premier_joueur", {{"joueur", premier}});
     }
     etat_.joueurActif = premier;
     etat_.donnerPriorite(premier);
@@ -44,7 +44,7 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine, std::unique_ptr<
         while (piochees < options.mainInitiale && etat_.piocher(id) != kAucunObjet) {
             ++piochees;
         }
-        fx.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}});
+        operation.noter("mise_en_place", {{"joueur", id}, {"cartes", piochees}});
     }
 
     if (options.mulligan) {
@@ -56,8 +56,8 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine, std::unique_ptr<
         return;
     }
 
-    commencerPartie(fx);
-    stabiliser(fx, 0);
+    commencerPartie(operation);
+    stabiliser(operation, 0);
 }
 
 Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
@@ -69,12 +69,12 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     Resultat resultat;
     const int debut = journal_.evenements.size();
 
-    Effets fx(etat_, journal_, arbitre_.get());
+    Operation operation(etat_, journal_, arbitre_.get());
     const Verdict verdict = arbitre_->valider(etat_, joueur, action);
     if (verdict.refuse()) {
         std::map<std::string, int> parametres = verdict.parametres;
         if (etat_.joueurValide(joueur)) parametres["joueur"] = joueur;
-        const int id = fx.noter("refus", verdict.regle, parametres, "arbitre");
+        const int id = operation.noter("refus", verdict.regle, parametres, "arbitre");
         resultat.regle = verdict.regle;
         resultat.parametres = verdict.parametres;
         resultat.refus = journal_.evenements[id].texte;
@@ -84,8 +84,8 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
         return resultat;
     }
 
-    executer(fx, joueur, action);
-    stabiliser(fx, debut);
+    executer(operation, joueur, action);
+    stabiliser(operation, debut);
 
     resultat.accepte = true;
     resultat.partieTerminee = etat_.partieTerminee;
@@ -97,22 +97,22 @@ Resultat Partie::appliquer(JoueurId joueur, const Action& action) {
     return resultat;
 }
 
-void Partie::stabiliser(Effets& fx, int curseur) {
+void Partie::stabiliser(Operation& operation, int curseur) {
     for (int passe = 0; passe < kPassesMaximum; ++passe) {
         while (curseur < static_cast<int>(journal_.evenements.size())) {
             const Evenement evenement = journal_.evenements[curseur];
-            fx.cause = evenement.id;
-            fx.auteur = "arbitre";
-            arbitre_->reagir(etat_, evenement, fx);
+            operation.cause = evenement.id;
+            operation.auteur = "arbitre";
+            arbitre_->reagir(etat_, evenement, operation);
             ++curseur;
         }
-        fx.cause = -1;
-        fx.auteur = "arbitre";
+        operation.cause = -1;
+        operation.auteur = "arbitre";
 
-        const bool change = arbitre_->verifierEtat(etat_, fx);
-        fx.auteur = "moteur";
+        const bool change = arbitre_->verifierEtat(etat_, operation);
+        operation.auteur = "moteur";
         if (!change && curseur == static_cast<int>(journal_.evenements.size())) {
-            if (empilerLesDeclencheurs(fx)) continue;
+            if (empilerLesDeclencheurs(operation)) continue;
             return;
         }
     }

@@ -13,7 +13,7 @@ namespace magic {
 // Gabarit : {cle} = entier ; {cle:joueur} {cle:objet} {cle:zone} {cle:phase} {cle:etape} {cle:mana} = nom lu dans l'état
 class Explicateur {
 public:
-    static bool aUnGabarit(const std::string& regle);
+    static bool aUnLibelle(const std::string& regle);
     // règles décrites, pour vérifier qu'aucune règle n'en manque
     static std::vector<std::string> reglesDecrites();
 

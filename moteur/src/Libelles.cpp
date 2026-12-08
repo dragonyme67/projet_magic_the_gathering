@@ -1,8 +1,8 @@
-#include "Gabarits.hpp"
+#include "Libelles.hpp"
 
 namespace magic {
 
-const Gabarit kGabarits[] = {
+const Libelle kLibelles[] = {
     // événements du moteur
     {"mise_en_place", "{joueur:joueur} mélange son deck et pioche {cartes} cartes.", ""},
     {"premier_joueur", "Le tirage au sort désigne {joueur:joueur} pour jouer en premier.", "103.1"},
@@ -169,6 +169,6 @@ const Gabarit kGabarits[] = {
     {"aucune_partie", "Aucune partie en cours.", ""},
 };
 
-const int kNbGabarits = sizeof(kGabarits) / sizeof(kGabarits[0]);
+const int kNbLibelles = sizeof(kLibelles) / sizeof(kLibelles[0]);
 
 }

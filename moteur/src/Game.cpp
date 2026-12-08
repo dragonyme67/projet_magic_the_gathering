@@ -3,6 +3,7 @@
 #include <ctime>
 #include <stdexcept>
 
+#include "magic/ArbitreChr.hpp"
 #include "magic/Explicateur.hpp"
 #include "magic/ValidateurDeck.hpp"
 
@@ -27,7 +28,7 @@ void Game::lancer(unsigned graine, const Options& options) {
     }
     graine_ = graine;
     options_ = options;
-    partie_ = std::make_unique<Partie>(decks_, graine_, std::make_unique<ArbitreBasique>(), options_);
+    partie_ = std::make_unique<Partie>(decks_, graine_, std::make_unique<ArbitreChr>(), options_);
 }
 
 Sauvegarde Game::sauvegarde() const {

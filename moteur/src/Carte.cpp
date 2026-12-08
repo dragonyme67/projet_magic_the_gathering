@@ -10,7 +10,7 @@ static std::string minuscules(std::string texte) {
     return texte;
 }
 
-// lignes du texte oracle
+
 static std::vector<std::string> lignes(const std::string& texte) {
     std::vector<std::string> resultat;
     std::string courante;
@@ -49,7 +49,9 @@ bool manaDepuisSymbole(const std::string& symbole, Mana& mana) {
     return false;
 }
 
-// Premier « {T}: Add {X} or {Y}. » du texte oracle ; le reste (énergie...) est ignoré
+
+
+
 std::vector<Mana> Carte::manaProductible() const {
     const std::string motif = "{T}: Add ";
     std::vector<Mana> resultat;
@@ -71,12 +73,12 @@ std::vector<Mana> Carte::manaProductible() const {
     }
     return resultat;
 }
-
 }
+
 
 namespace magic {
 
-// ligne sans son texte de rappel entre parenthèses
+// ligne sans son texte de rappel
 static std::string sansRappel(const std::string& ligne) {
     const int taille = ligne.size();
     int fin = taille;

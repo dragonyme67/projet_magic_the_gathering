@@ -10,8 +10,8 @@
 
 namespace magic {
 
-using JoueurId = int;  // indice dans Etat::joueurs
-using ObjetId = int;   // indice dans Etat::objets
+using JoueurId = int; 
+using ObjetId = int;
 
 const ObjetId kAucunObjet = -1;
 
@@ -42,14 +42,14 @@ struct Objet {
     bool jeton = false;        // disparaît s'il quitte le champ de bataille
     ObjetId attacheA = kAucunObjet;  // aura ou équipement
     int activeAuTour = 0;      // dernier tour où sa capacité de loyauté a été activée
-    int degats = 0;            // dégâts marqués, retirés au nettoyage
-    std::vector<ObjetId> sourcesDeDegats;  // qui les a infligés
-    std::map<std::string, int> compteurs;  // « +1/+1 », « -1/-1 », « loyaute »
+    int degats = 0;            // dégâts marqués
+    std::vector<ObjetId> sourcesDeDegats; 
+    std::map<std::string, int> compteurs;
 };
 
-// Joueur ou objet visé par un sort ou une capacité
+
 struct Cible {
-    bool joueur = false;  // vrai : `id` est un JoueurId, sinon un ObjetId
+    bool joueur = false;  // vrai = JoueurId, sinon un ObjetId
     int id = 0;
 
     static Cible deJoueur(JoueurId id) {
@@ -65,7 +65,6 @@ struct Cible {
     }
 };
 
-// Modification de caractéristiques qui dure (« jusqu'à la fin du tour », « tant que la source est en jeu »)
 enum class PorteeEffet { Objet, ObjetAttache, AutresCreaturesDuControleur, ToutesLesCreatures };
 enum class DureeEffet { FinDuTour, TantQueSource, Permanent };
 enum class GenreEffet { Statistiques, MotCle, Type };
@@ -79,27 +78,28 @@ struct EffetContinu {
     GenreEffet genre = GenreEffet::Statistiques;
     int force = 0;
     int endurance = 0;
-    std::string valeur;  // mot-clé ou type ajouté
+    std::string valeur; 
     int horodatage = 0;
 };
 
-// Capacité déclenchée qui attend d'être mise sur la pile
+
+
 struct Declencheur {
     ObjetId source = kAucunObjet;
-    int capacite = 0;  // rang dans lireCapacites
+    int capacite = 0;
     JoueurId controleur = 0;
     int cause = -1;
 };
 
 enum class GenreElement { Sort, CapaciteActivee, CapaciteDeclenchee };
 
-// Sort (source = la carte) ou capacité (source = le permanent qui la porte)
+
 struct ElementPile {
     GenreElement genre = GenreElement::Sort;
     ObjetId source = kAucunObjet;
     JoueurId controleur = 0;
-    int cause = -1;  // événement qui l'a mis sur la pile
-    int capacite = -1;  // capacité (rang dans lireCapacites) ; -1 pour un sort
+    int cause = -1;
+    int capacite = -1;
     int x = 0;       // valeur choisie pour {X}
     int mode = 0;
     std::vector<Cible> cibles;
@@ -108,13 +108,14 @@ struct ElementPile {
 struct Attaque {
     ObjetId attaquant = kAucunObjet;
     Cible cible;  // joueur ou planeswalker attaqué
-    std::vector<ObjetId> bloqueurs;  // dans l'ordre de déclaration
-    std::vector<int> repartition;    // dégâts voulus : un nombre par bloqueur puis le surplus piétiné ; vide = automatique
+    std::vector<ObjetId> bloqueurs; 
+    std::vector<int> repartition; 
 };
 
 enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende, Fond };
 
-// Décision d'un joueur sans laquelle la partie ne peut pas continuer ; `options` = identifiants permis
+
+
 struct ChoixEnAttente {
     bool actif = false;
     GenreChoix genre = GenreChoix::Defausse;
@@ -123,16 +124,16 @@ struct ChoixEnAttente {
     int min = 0;
     int max = 0;
     ObjetId source = kAucunObjet;
-    int cause = -1;  // événement qui a demandé le choix
-    ElementPile element;  // sort ou capacité en cours de résolution (réponse oui/non)
+    int cause = -1;
+    ElementPile element;
 };
 
-// Avant le premier tour : chaque joueur, le premier d'abord, garde sa main ou fait un mulligan (Londres)
+
 struct MiseEnPlace {
     bool active = false;
     JoueurId decideur = 0;
-    int decisions = 0;  // joueurs qui ont déjà gardé leur main
-    std::vector<int> mulligans;  // par joueur
+    int decisions = 0; 
+    std::vector<int> mulligans;
     int mainInitiale = 7;
 };
 
@@ -140,7 +141,7 @@ struct Combat {
     std::vector<Attaque> attaques;
 };
 
-// décision attendue du joueur actif (attaquants) ou du défenseur (bloqueurs)
+
 enum class Declaration { Aucune, Attaquants, Bloqueurs };
 
 enum class StatutJoueur { EnJeu, Perdu };

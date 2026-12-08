@@ -1,24 +1,24 @@
-#include "magic/Effets.hpp"
+#include "magic/Operation.hpp"
 
 #include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
 
 namespace magic {
 
-Effets::Effets(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a) {}
+Operation::Operation(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a) {}
 
 static const char* const kRegles[] = {
     "mise_en_place", "premier_joueur", "mulligan", "garder_main", "choix_fond", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
     "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
-std::vector<std::string> Effets::regles() {
+std::vector<std::string> Operation::regles() {
     std::vector<std::string> noms;
     for (const char* nom : kRegles) noms.push_back(nom);
     return noms;
 }
 
-int Effets::noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source) {
+int Operation::noter(const std::string& type, const std::string& regle, const std::map<std::string, int>& parametres, const std::string& source) {
     Evenement evenement;
     evenement.cause = cause;
     evenement.source = source;
@@ -30,11 +30,11 @@ int Effets::noter(const std::string& type, const std::string& regle, const std::
     return journal.noter(evenement);
 }
 
-int Effets::noter(const std::string& regle, const std::map<std::string, int>& parametres) {
+int Operation::noter(const std::string& regle, const std::map<std::string, int>& parametres) {
     return noter(regle, regle, parametres, auteur);
 }
 
-ObjetId Effets::piocher(JoueurId joueur) {
+ObjetId Operation::piocher(JoueurId joueur) {
     const ObjetId objet = etat.piocher(joueur);
     if (objet == kAucunObjet) {
         etat.joueurs[joueur].aPiocheAVide = true;
@@ -46,7 +46,7 @@ ObjetId Effets::piocher(JoueurId joueur) {
     return objet;
 }
 
-int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle) {
+int Operation::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std::string& regle) {
     const Zone origine = etat.objets[objet].zone;
     if (arbitre != nullptr) {
         const Zone voulue = arbitre->remplacerZone(etat, objet, origine, destination);
@@ -64,30 +64,30 @@ int Effets::deplacer(JoueurId joueur, ObjetId objet, Zone destination, const std
     return noter("deplacer", regle, {{"joueur", joueur}, {"objet", objet}, {"origine", static_cast<int>(origine)}, {"arrivee", static_cast<int>(destination)}}, auteur);
 }
 
-int Effets::jouerTerrain(JoueurId joueur, ObjetId objet) {
+int Operation::jouerTerrain(JoueurId joueur, ObjetId objet) {
     etat.deplacer(objet, Zone::ChampDeBataille);
     ++etat.joueurs[joueur].terrainsJoues;
     return noter("jouer_terrain", {{"joueur", joueur}, {"objet", objet}});
 }
 
-int Effets::engager(JoueurId joueur, ObjetId objet, bool engage) {
+int Operation::engager(JoueurId joueur, ObjetId objet, bool engage) {
     etat.engager(objet, engage);
     return noter("engager", {{"joueur", joueur}, {"objet", objet}, {"engage", engage ? 1 : 0}});
 }
 
-int Effets::produireMana(JoueurId joueur, ObjetId source, Mana mana) {
+int Operation::produireMana(JoueurId joueur, ObjetId source, Mana mana) {
     etat.ajouterMana(joueur, mana, 1);
     return noter("produire_mana", {{"joueur", joueur}, {"objet", source}, {"mana", static_cast<int>(mana)}});
 }
 
-int Effets::changerVie(JoueurId cible, int delta, const std::string& regle, ObjetId source) {
+int Operation::changerVie(JoueurId cible, int delta, const std::string& regle, ObjetId source) {
     etat.changerVie(cible, delta);
     std::map<std::string, int> parametres = {{"cible", cible}, {"variation", delta}, {"vie", etat.joueurs[cible].vie}};
     if (source != kAucunObjet) parametres["objet"] = source;
     return noter("changer_vie", regle, parametres, auteur);
 }
 
-int Effets::infligerDegats(ObjetId source, const Cible& cible, int montant, bool combat) {
+int Operation::infligerDegats(ObjetId source, const Cible& cible, int montant, bool combat) {
     if (cible.joueur) {
         etat.changerVie(cible.id, -montant);
         return noter("degats", "degats_joueur", {{"objet", source}, {"cible", cible.id}, {"montant", montant}, {"combat", combat ? 1 : 0}, {"vie", etat.joueurs[cible.id].vie}}, auteur);
@@ -102,7 +102,7 @@ int Effets::infligerDegats(ObjetId source, const Cible& cible, int montant, bool
     return noter("degats", "degats_objet", {{"objet", source}, {"cible", cible.id}, {"montant", montant}, {"combat", combat ? 1 : 0}}, auteur);
 }
 
-int Effets::retirerDegats() {
+int Operation::retirerDegats() {
     int cartes = 0;
     for (Objet& objet : etat.objets) {
         if (objet.degats > 0 || !objet.sourcesDeDegats.empty()) ++cartes;
@@ -113,7 +113,7 @@ int Effets::retirerDegats() {
     return noter("retirer_degats", {{"cartes", cartes}});
 }
 
-int Effets::declarerAttaquants(JoueurId joueur, const std::vector<Lien>& liens) {
+int Operation::declarerAttaquants(JoueurId joueur, const std::vector<Lien>& liens) {
     const int racine = noter(liens.empty() ? "aucune_attaque" : "declarer_attaquants", {{"joueur", joueur}, {"nombre", static_cast<int>(liens.size())}});
     const int avant = cause;
     cause = racine;
@@ -128,7 +128,7 @@ int Effets::declarerAttaquants(JoueurId joueur, const std::vector<Lien>& liens) 
     return racine;
 }
 
-int Effets::declarerBloqueurs(JoueurId joueur, const std::vector<Lien>& liens) {
+int Operation::declarerBloqueurs(JoueurId joueur, const std::vector<Lien>& liens) {
     const int racine = noter(liens.empty() ? "aucun_blocage" : "declarer_bloqueurs", {{"joueur", joueur}, {"nombre", static_cast<int>(liens.size())}});
     const int avant = cause;
     cause = racine;
@@ -142,32 +142,32 @@ int Effets::declarerBloqueurs(JoueurId joueur, const std::vector<Lien>& liens) {
     return racine;
 }
 
-int Effets::repartirDegats(JoueurId joueur, ObjetId attaquant, const std::vector<int>& quantites) {
+int Operation::repartirDegats(JoueurId joueur, ObjetId attaquant, const std::vector<int>& quantites) {
     for (Attaque& attaque : etat.combat.attaques) {
         if (attaque.attaquant == attaquant) attaque.repartition = quantites;
     }
     return noter("repartir_degats", {{"joueur", joueur}, {"objet", attaquant}});
 }
 
-void Effets::viderReserves() {
+void Operation::viderReserves() {
     for (JoueurId id = 0; id < etat.nbJoueurs(); ++id) {
         const int perdu = etat.viderReserve(id);
         if (perdu > 0) noter("vider_reserve", {{"joueur", id}, {"mana", perdu}});
     }
 }
 
-int Effets::degager(JoueurId joueur) {
+int Operation::degager(JoueurId joueur) {
     const int degagees = etat.degagerTout(joueur);
     if (degagees == 0) return -1;
     return noter("degagement", {{"joueur", joueur}, {"cartes", degagees}});
 }
 
-int Effets::passerPriorite(JoueurId joueur) {
+int Operation::passerPriorite(JoueurId joueur) {
     ++etat.passesConsecutives;
     return noter("passer_priorite", {{"joueur", joueur}});
 }
 
-int Effets::empiler(JoueurId joueur, ObjetId objet, int x, const std::vector<Cible>& cibles, int mode) {
+int Operation::empiler(JoueurId joueur, ObjetId objet, int x, const std::vector<Cible>& cibles, int mode) {
     ElementPile element;
     element.genre = GenreElement::Sort;
     element.source = objet;
@@ -183,12 +183,12 @@ int Effets::empiler(JoueurId joueur, ObjetId objet, int x, const std::vector<Cib
     return noter("empiler", {{"joueur", joueur}, {"objet", objet}});
 }
 
-int Effets::cibler(JoueurId joueur, ObjetId source, const Cible& cible) {
+int Operation::cibler(JoueurId joueur, ObjetId source, const Cible& cible) {
     if (cible.joueur) return noter("cibler_joueur", {{"joueur", joueur}, {"objet", source}, {"cible", cible.id}});
     return noter("cibler_objet", {{"joueur", joueur}, {"objet", source}, {"cible", cible.id}});
 }
 
-int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<int>& options, int min, int max, ObjetId source) {
+int Operation::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<int>& options, int min, int max, ObjetId source) {
     const char* regle = "choix_defausse";
     if (genre == GenreChoix::Surveillance) regle = "choix_surveillance";
     if (genre == GenreChoix::OuiNon) regle = "choix_oui_non";
@@ -210,11 +210,11 @@ int Effets::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vector<i
     return id;
 }
 
-int Effets::choixFait(const ChoixEnAttente& choix) {
+int Operation::choixFait(const ChoixEnAttente& choix) {
     return noter("choix_fait", {{"joueur", choix.joueur}, {"genre", static_cast<int>(choix.genre)}, {"cartes", static_cast<int>(etat.dernierChoix.size())}});
 }
 
-int Effets::surveiller(JoueurId joueur, int nombre) {
+int Operation::surveiller(JoueurId joueur, int nombre) {
     const std::vector<ObjetId>& bibliotheque = etat.joueurs[joueur].zone(Zone::Bibliotheque);
     std::vector<int> options;
     for (int i = static_cast<int>(bibliotheque.size()) - 1; i >= 0 && static_cast<int>(options.size()) < nombre; --i) {
@@ -223,25 +223,25 @@ int Effets::surveiller(JoueurId joueur, int nombre) {
     return demanderChoix(GenreChoix::Surveillance, joueur, options, 0, options.size(), kAucunObjet);
 }
 
-int Effets::perdre(JoueurId joueur, const std::string& regle) {
+int Operation::perdre(JoueurId joueur, const std::string& regle) {
     etat.joueurs[joueur].statut = StatutJoueur::Perdu;
     etat.joueurs[joueur].aPiocheAVide = false;
     return noter("perdre", regle, {{"joueur", joueur}, {"vie", etat.joueurs[joueur].vie}}, auteur);
 }
 
-int Effets::terminerPartie(JoueurId gagnant) {
+int Operation::terminerPartie(JoueurId gagnant) {
     etat.partieTerminee = true;
     etat.vainqueur = gagnant;
     if (gagnant < 0) return noter("fin_de_partie", "partie_nulle", std::map<std::string, int>(), auteur);
     return noter("fin_de_partie", "victoire", {{"gagnant", gagnant}}, auteur);
 }
 
-int Effets::gagnerEnergie(JoueurId joueur, int quantite, ObjetId source) {
+int Operation::gagnerEnergie(JoueurId joueur, int quantite, ObjetId source) {
     etat.joueurs[joueur].energie += quantite;
     return noter("gagner_energie", {{"joueur", joueur}, {"objet", source}, {"energie", quantite}, {"total", etat.joueurs[joueur].energie}});
 }
 
-int Effets::declencher(ObjetId source, int capacite, JoueurId controleur) {
+int Operation::declencher(ObjetId source, int capacite, JoueurId controleur) {
     Declencheur declencheur;
     declencheur.source = source;
     declencheur.capacite = capacite;
@@ -252,7 +252,7 @@ int Effets::declencher(ObjetId source, int capacite, JoueurId controleur) {
     return id;
 }
 
-int Effets::empilerDeclencheur(int rang) {
+int Operation::empilerDeclencheur(int rang) {
     const Declencheur declencheur = etat.declencheursEnAttente[rang];
     etat.declencheursEnAttente.erase(etat.declencheursEnAttente.begin() + rang);
     etat.passesConsecutives = 0;
@@ -271,11 +271,11 @@ int Effets::empilerDeclencheur(int rang) {
     return id;
 }
 
-int Effets::activerCapacite(JoueurId joueur, ObjetId source, int capacite) {
+int Operation::activerCapacite(JoueurId joueur, ObjetId source, int capacite) {
     return noter("activer_capacite", {{"joueur", joueur}, {"objet", source}, {"capacite", capacite}});
 }
 
-int Effets::empilerCapacite(JoueurId joueur, ObjetId source, int capacite, const std::vector<Cible>& cibles) {
+int Operation::empilerCapacite(JoueurId joueur, ObjetId source, int capacite, const std::vector<Cible>& cibles) {
     ElementPile element;
     element.genre = GenreElement::CapaciteActivee;
     element.source = source;
@@ -289,7 +289,7 @@ int Effets::empilerCapacite(JoueurId joueur, ObjetId source, int capacite, const
     return noter("empiler_capacite", {{"joueur", joueur}, {"objet", source}});
 }
 
-int Effets::ajouterEffet(const EffetContinu& modele) {
+int Operation::ajouterEffet(const EffetContinu& modele) {
     EffetContinu effet = modele;
     effet.id = ++etat.horodatage;
     effet.horodatage = effet.id;
@@ -299,7 +299,7 @@ int Effets::ajouterEffet(const EffetContinu& modele) {
     return noter("effet_continu", {{"objet", effet.source}, {"cible", effet.cible}, {"force", effet.force}, {"endurance", effet.endurance}});
 }
 
-int Effets::retirerEffetsDeFinDeTour() {
+int Operation::retirerEffetsDeFinDeTour() {
     std::vector<EffetContinu> restants;
     int retires = 0;
     for (const EffetContinu& effet : etat.effets) {
@@ -311,11 +311,11 @@ int Effets::retirerEffetsDeFinDeTour() {
     return noter("fin_des_effets", {{"nombre", retires}});
 }
 
-int Effets::effetNonImplemente(ObjetId source, JoueurId controleur) {
+int Operation::effetNonImplemente(ObjetId source, JoueurId controleur) {
     return noter("effet_non_implemente", "effet_non_implemente", {{"objet", source}, {"joueur", controleur}}, "arbitre");
 }
 
-int Effets::poserCompteur(ObjetId objet, const std::string& nom, int quantite, ObjetId source) {
+int Operation::poserCompteur(ObjetId objet, const std::string& nom, int quantite, ObjetId source) {
     int& total = etat.objets[objet].compteurs[nom];
     total += quantite;
     if (nom == "loyaute") return noter("changer_loyaute", {{"objet", objet}, {"variation", quantite}, {"total", total}});
@@ -335,7 +335,7 @@ static Carte carteDeJeton(const std::string& nom) {
     return carte;
 }
 
-ObjetId Effets::creerJeton(JoueurId joueur, const std::string& nom, ObjetId source) {
+ObjetId Operation::creerJeton(JoueurId joueur, const std::string& nom, ObjetId source) {
     const ObjetId id = etat.creerObjet(std::make_shared<const Carte>(carteDeJeton(nom)), joueur, Zone::ChampDeBataille);
     etat.objets[id].jeton = true;
     etat.objets[id].entreEnJeuAuTour = etat.tour;
@@ -343,17 +343,17 @@ ObjetId Effets::creerJeton(JoueurId joueur, const std::string& nom, ObjetId sour
     return id;
 }
 
-int Effets::attacher(ObjetId objet, ObjetId cible) {
+int Operation::attacher(ObjetId objet, ObjetId cible) {
     etat.objets[objet].attacheA = cible;
     return noter("attacher", {{"objet", objet}, {"cible", cible}});
 }
 
-int Effets::detacher(ObjetId objet) {
+int Operation::detacher(ObjetId objet) {
     etat.objets[objet].attacheA = kAucunObjet;
     return noter("detacher", {{"objet", objet}});
 }
 
-int Effets::piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& equipage) {
+int Operation::piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& equipage) {
     const int racine = noter("piloter", {{"joueur", joueur}, {"objet", vehicule}, {"nombre", static_cast<int>(equipage.size())}});
     const int avant = cause;
     cause = racine;
@@ -372,7 +372,7 @@ int Effets::piloter(JoueurId joueur, ObjetId vehicule, const std::vector<int>& e
     return racine;
 }
 
-int Effets::mulligan(JoueurId joueur) {
+int Operation::mulligan(JoueurId joueur) {
     std::vector<ObjetId> main = etat.joueurs[joueur].zone(Zone::Main);
     for (ObjetId carte : main) etat.deplacer(carte, Zone::Bibliotheque);
     etat.melanger(etat.joueurs[joueur].zone(Zone::Bibliotheque));
@@ -383,20 +383,20 @@ int Effets::mulligan(JoueurId joueur) {
     return noter("mulligan", {{"joueur", joueur}, {"nombre", nombre}, {"cartes", piochees}});
 }
 
-int Effets::garderMain(JoueurId joueur, int fond) {
+int Operation::garderMain(JoueurId joueur, int fond) {
     return noter("garder_main", {{"joueur", joueur}, {"fond", fond}});
 }
 
-int Effets::mettreAuFond(JoueurId joueur, ObjetId objet) {
+int Operation::mettreAuFond(JoueurId joueur, ObjetId objet) {
     etat.mettreAuFond(objet);
     return noter("surveillance_fond", {{"joueur", joueur}, {"objet", objet}});
 }
 
-int Effets::lancerSort(JoueurId joueur, ObjetId objet, int x) {
+int Operation::lancerSort(JoueurId joueur, ObjetId objet, int x) {
     return noter("lancer_sort", {{"joueur", joueur}, {"objet", objet}, {"x", x}});
 }
 
-int Effets::payerMana(JoueurId joueur, ObjetId objet, const std::vector<int>& depense) {
+int Operation::payerMana(JoueurId joueur, ObjetId objet, const std::vector<int>& depense) {
     etat.retirerMana(joueur, depense);
     std::map<std::string, int> parametres = {{"joueur", joueur}, {"objet", objet}, {"total", 0}};
     for (int i = 0; i < kNbMana; ++i) {
@@ -407,12 +407,12 @@ int Effets::payerMana(JoueurId joueur, ObjetId objet, const std::vector<int>& de
     return noter("payer_mana", parametres);
 }
 
-int Effets::payerEnergie(JoueurId joueur, ObjetId objet, int quantite) {
+int Operation::payerEnergie(JoueurId joueur, ObjetId objet, int quantite) {
     etat.joueurs[joueur].energie -= quantite;
     return noter("payer_energie", {{"joueur", joueur}, {"objet", objet}, {"energie", quantite}, {"reste", etat.joueurs[joueur].energie}});
 }
 
-int Effets::resoudreSommet() {
+int Operation::resoudreSommet() {
     const ElementPile element = etat.pile.back();
     etat.pile.pop_back();
     const int avant = cause;
@@ -434,20 +434,20 @@ int Effets::resoudreSommet() {
     return resolution;
 }
 
-int Effets::finEtape(JoueurId joueur) {
+int Operation::finEtape(JoueurId joueur) {
     return noter("fin_d_etape", {{"joueur", joueur}, {"etape", static_cast<int>(etat.etape)}});
 }
 
-int Effets::entrerEtape(Etape etape) {
+int Operation::entrerEtape(Etape etape) {
     etat.etape = etape;
     return noter("debut_etape", {{"joueur", etat.joueurActif}, {"tour", etat.tour}, {"etape", static_cast<int>(etape)}});
 }
 
-int Effets::sauterPioche(JoueurId joueur) {
+int Operation::sauterPioche(JoueurId joueur) {
     return noter("pioche_sautee", {{"joueur", joueur}});
 }
 
-int Effets::finDuTour(JoueurId joueur) {
+int Operation::finDuTour(JoueurId joueur) {
     etat.finDuTour();
     return noter("fin_du_tour", {{"joueur", joueur}, {"tour", etat.tour}, {"joueurActif", etat.joueurActif}});
 }

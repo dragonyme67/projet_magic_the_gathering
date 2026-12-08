@@ -46,8 +46,6 @@ Cout analyserCout(const std::string& texte) {
     }
     return cout;
 }
-
-// besoin par couleur pour un choix de côté des hybrides (bit à 1 = deuxième couleur)
 static std::vector<int> besoinParCouleur(const Cout& cout, int masque) {
     std::vector<int> besoin = cout.couleurs;
     const int nombre = cout.hybrides.size();

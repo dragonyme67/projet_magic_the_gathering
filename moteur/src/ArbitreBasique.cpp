@@ -4,7 +4,7 @@
 
 #include "Tools.hpp"
 #include "magic/Capacite.hpp"
-#include "magic/Effets.hpp"
+#include "magic/Operation.hpp"
 #include "magic/Script.hpp"
 
 namespace magic {
@@ -461,7 +461,7 @@ Zone ArbitreBasique::remplacerZone(const Etat& etat, ObjetId objet, Zone, Zone d
 }
 
 // effet d'un sort ou d'une capacité : cibles, script de la carte, effets simples lus dans le texte
-void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effets& fx) {
+void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Operation& operation) {
     const Carte& carte = *etat.objets[element.source].carte;
     const std::vector<Capacite> capacites = lireCapacites(carte);
     const bool sort = element.genre == GenreElement::Sort;
@@ -474,7 +474,7 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
         effet.genre = GenreEffet::Type;
         effet.valeur = "Creature";
         effet.duree = DureeEffet::FinDuTour;
-        fx.ajouterEffet(effet);
+        operation.ajouterEffet(effet);
         return;
     }
 
@@ -490,15 +490,15 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
             if (i < static_cast<int>(exigences.size()) && cible_legale(etat, element.controleur, element.source, exigences[i], element.cibles[i])) uneLegale = true;
         }
         if (!uneLegale) {
-            fx.noter("echec_cible", "echec_cible", {{"joueur", element.controleur}, {"objet", element.source}}, "arbitre");
-            if (sort && carte.estPermanent()) fx.deplacer(element.controleur, element.source, Zone::Cimetiere, "au_cimetiere");
+            operation.noter("echec_cible", "echec_cible", {{"joueur", element.controleur}, {"objet", element.source}}, "arbitre");
+            if (sort && carte.estPermanent()) operation.deplacer(element.controleur, element.source, Zone::Cimetiere, "au_cimetiere");
             return;
         }
     }
 
     const std::shared_ptr<ScriptCarte> script = Registre::trouver(carte);
     if (script) {
-        script->resoudre(etat, element, fx);
+        script->resoudre(etat, element, operation);
         return;
     }
     if (sort && carte.estPermanent()) return;
@@ -506,22 +506,22 @@ void ArbitreBasique::resoudre(const Etat& etat, const ElementPile& element, Effe
 
     const std::string brut = capaciteConnue ? capacites[element.capacite].effet : "";
     if (!sort && brut.substr(0, 9) == "Fabricate") {
-        fx.demanderChoix(GenreChoix::Mode, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
-        fx.etat.choix.element = element;
+        operation.demanderChoix(GenreChoix::Mode, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
+        operation.etat.choix.element = element;
         return;
     }
     if (!sort && brut.substr(0, 16) == "Attach to target") {
-        fx.attacher(element.source, element.cibles[0].id);
+        operation.attacher(element.source, element.cibles[0].id);
         return;
     }
 
     if (!sort && capacites[element.capacite].facultative) {
-        fx.demanderChoix(GenreChoix::OuiNon, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
-        fx.etat.choix.element = element;
+        operation.demanderChoix(GenreChoix::OuiNon, element.controleur, std::vector<int>{0, 1}, 1, 1, element.source);
+        operation.etat.choix.element = element;
         return;
     }
     const std::string effet = sort ? carte.texteOracle : capacites[element.capacite].effet;
-    if (!effetGenerique(effet, element.controleur, element.source, fx)) fx.effetNonImplemente(element.source, element.controleur);
+    if (!effetGenerique(effet, element.controleur, element.source, operation)) operation.effetNonImplemente(element.source, element.controleur);
 }
 
 // capacités déclenchées par l'événement : elles attendent d'être mises sur la pile
@@ -549,7 +549,7 @@ static bool declencheurCorrespond(const Etat& etat, const Evenement& evenement, 
     return false;
 }
 
-static void chercherLesDeclencheurs(const Etat& etat, const Evenement& evenement, Effets& fx) {
+static void chercherLesDeclencheurs(const Etat& etat, const Evenement& evenement, Operation& operation) {
     for (const Objet& objet : etat.objets) {
         const bool enJeu = objet.zone == Zone::ChampDeBataille;
         const bool concerne = evenement.parametres.count("objet") > 0 && evenement.parametres.at("objet") == objet.id;
@@ -557,7 +557,7 @@ static void chercherLesDeclencheurs(const Etat& etat, const Evenement& evenement
 
         for (const Capacite& capacite : lireCapacites(*objet.carte)) {
             if (capacite.genre != GenreCapacite::Declenchee || !capacite.supportee) continue;
-            if (declencheurCorrespond(etat, evenement, objet, capacite.declencheur)) fx.declencher(objet.id, capacite.indice, objet.controleur);
+            if (declencheurCorrespond(etat, evenement, objet, capacite.declencheur)) operation.declencher(objet.id, capacite.indice, objet.controleur);
         }
     }
 }
@@ -622,7 +622,7 @@ static void degatsDeLAttaquant(const Etat& etat, const Attaque& attaque, std::ve
     }
 }
 
-static void degatsDeCombat(const Etat& etat, Etape etape, Effets& fx) {
+static void degatsDeCombat(const Etat& etat, Etape etape, Operation& operation) {
     std::vector<DegatPrevu> prevus;
     for (const Attaque& attaque : etat.combat.attaques) {
         if (etat.objets[attaque.attaquant].zone == Zone::ChampDeBataille && inflige_des_degats_dans(etat, attaque.attaquant, etape)) {
@@ -638,53 +638,53 @@ static void degatsDeCombat(const Etat& etat, Etape etape, Effets& fx) {
         }
     }
     for (const DegatPrevu& degat : prevus) {
-        if (degat.montant > 0) fx.infligerDegats(degat.source, degat.cible, degat.montant, true);
+        if (degat.montant > 0) operation.infligerDegats(degat.source, degat.cible, degat.montant, true);
     }
 }
 
-void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Effets& fx) {
-    chercherLesDeclencheurs(etat, evenement, fx);
+void ArbitreBasique::reagir(const Etat& etat, const Evenement& evenement, Operation& operation) {
+    chercherLesDeclencheurs(etat, evenement, operation);
     if (evenement.type == "deplacer" && evenement.parametres.at("arrivee") == static_cast<int>(Zone::ChampDeBataille)) {
         const ObjetId objet = evenement.parametres.at("objet");
         const Carte& carte = *etat.objets[objet].carte;
         const std::shared_ptr<ScriptCarte> script = Registre::trouver(carte);
-        if (script) script->entreEnJeu(etat, objet, fx);
+        if (script) script->entreEnJeu(etat, objet, operation);
 
-        if (a_le_type(etat, objet, "Planeswalker") && !carte.loyaute.empty()) fx.poserCompteur(objet, "loyaute", std::stoi(carte.loyaute), objet);
-        if (a_le_type(etat, objet, "Aura") || a_le_type(etat, objet, "Equipment")) installerEffetsDAttachement(carte, objet, fx);
+        if (a_le_type(etat, objet, "Planeswalker") && !carte.loyaute.empty()) operation.poserCompteur(objet, "loyaute", std::stoi(carte.loyaute), objet);
+        if (a_le_type(etat, objet, "Aura") || a_le_type(etat, objet, "Equipment")) installerEffetsDAttachement(carte, objet, operation);
     }
 
     if (evenement.type == "declarer_attaquant") {
         const ObjetId objet = evenement.parametres.at("objet");
-        if (!a_un_mot_cle(etat, objet, "Vigilance")) fx.engager(etat.objets[objet].controleur, objet, true);
+        if (!a_un_mot_cle(etat, objet, "Vigilance")) operation.engager(etat.objets[objet].controleur, objet, true);
     } else if (evenement.type == "debut_etape") {
         const Etape etape = static_cast<Etape>(evenement.parametres.at("etape"));
-        if (etape == Etape::DegatsInitiative || etape == Etape::Degats) degatsDeCombat(etat, etape, fx);
+        if (etape == Etape::DegatsInitiative || etape == Etape::Degats) degatsDeCombat(etat, etape, operation);
     } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::OuiNon)) {
         const ElementPile& element = etat.choix.element;
         const std::vector<Capacite> capacites = lireCapacites(*etat.objets[element.source].carte);
-        if (etat.dernierChoix[0] == 1 && !effetGenerique(capacites[element.capacite].effet, element.controleur, element.source, fx)) {
-            fx.effetNonImplemente(element.source, element.controleur);
+        if (etat.dernierChoix[0] == 1 && !effetGenerique(capacites[element.capacite].effet, element.controleur, element.source, operation)) {
+            operation.effetNonImplemente(element.source, element.controleur);
         }
     } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Mode)) {
         const ElementPile& element = etat.choix.element;
         const std::vector<Capacite> capacites = lireCapacites(*etat.objets[element.source].carte);
         const int nombre = std::stoi(capacites[element.capacite].effet.substr(10));  // « Fabricate 2. »
         if (etat.dernierChoix[0] == 0) {
-            if (etat.objets[element.source].zone == Zone::ChampDeBataille) fx.poserCompteur(element.source, "+1/+1", nombre, element.source);
+            if (etat.objets[element.source].zone == Zone::ChampDeBataille) operation.poserCompteur(element.source, "+1/+1", nombre, element.source);
         } else {
-            for (int i = 0; i < nombre; ++i) fx.creerJeton(element.controleur, "Servo", element.source);
+            for (int i = 0; i < nombre; ++i) operation.creerJeton(element.controleur, "Servo", element.source);
         }
     } else if (evenement.type == "choix_fait" && evenement.parametres.at("genre") == static_cast<int>(GenreChoix::Legende)) {
         const ObjetId gardee = etat.dernierChoix[0];
         for (int copie : etat.choix.options) {
-            if (copie != gardee) fx.deplacer(etat.objets[copie].proprietaire, copie, Zone::Cimetiere, "regle_des_legendes");
+            if (copie != gardee) operation.deplacer(etat.objets[copie].proprietaire, copie, Zone::Cimetiere, "regle_des_legendes");
         }
     } else if (evenement.type == "degats") {
         const ObjetId source = evenement.parametres.at("objet");
         const int montant = evenement.parametres.at("montant");
         if (montant > 0 && a_un_mot_cle(etat, source, "Lifelink")) {
-            fx.changerVie(etat.objets[source].controleur, montant, "lien_de_vie", source);
+            operation.changerVie(etat.objets[source].controleur, montant, "lien_de_vie", source);
         }
     }
 }
@@ -737,7 +737,7 @@ static void permanentsMorts(const Etat& etat, const std::vector<Evenement>& jour
 }
 
 // deux légendes de même nom sous le même contrôle : le joueur en garde une (CR 704.5j)
-static bool demanderLaRegleDesLegendes(const Etat& etat, Effets& fx) {
+static bool demanderLaRegleDesLegendes(const Etat& etat, Operation& operation) {
     for (const Objet& a : etat.objets) {
         if (a.zone != Zone::ChampDeBataille || !a_le_type(etat, a.id, "Legendary")) continue;
         std::vector<int> copies;
@@ -745,18 +745,18 @@ static bool demanderLaRegleDesLegendes(const Etat& etat, Effets& fx) {
             if (b.zone == Zone::ChampDeBataille && b.controleur == a.controleur && b.carte->nom == a.carte->nom) copies.push_back(b.id);
         }
         if (copies.size() < 2) continue;
-        fx.demanderChoix(GenreChoix::Legende, a.controleur, copies, 1, 1, kAucunObjet);
+        operation.demanderChoix(GenreChoix::Legende, a.controleur, copies, 1, 1, kAucunObjet);
         return true;
     }
     return false;
 }
 
 // jetons hors du champ de bataille, auras sans objet, équipements mal attachés, compteurs +1/+1 et -1/-1
-static bool nettoyerLesObjets(const Etat& etat, Effets& fx) {
+static bool nettoyerLesObjets(const Etat& etat, Operation& operation) {
     bool change = false;
     for (const Objet& objet : etat.objets) {
         if (objet.jeton && objet.zone != Zone::ChampDeBataille && objet.zone != Zone::Disparu) {
-            fx.deplacer(objet.proprietaire, objet.id, Zone::Disparu, "jeton_disparait");
+            operation.deplacer(objet.proprietaire, objet.id, Zone::Disparu, "jeton_disparait");
             change = true;
             continue;
         }
@@ -764,11 +764,11 @@ static bool nettoyerLesObjets(const Etat& etat, Effets& fx) {
 
         const bool attacheEnJeu = objet.attacheA != kAucunObjet && etat.objets[objet.attacheA].zone == Zone::ChampDeBataille;
         if (a_le_type(etat, objet.id, "Aura") && !attacheEnJeu) {
-            fx.deplacer(objet.proprietaire, objet.id, Zone::Cimetiere, "aura_orpheline");
+            operation.deplacer(objet.proprietaire, objet.id, Zone::Cimetiere, "aura_orpheline");
             change = true;
         } else if (a_le_type(etat, objet.id, "Equipment") && objet.attacheA != kAucunObjet &&
                    (!attacheEnJeu || !a_le_type(etat, objet.attacheA, "Creature"))) {
-            fx.detacher(objet.id);
+            operation.detacher(objet.id);
             change = true;
         }
 
@@ -776,17 +776,17 @@ static bool nettoyerLesObjets(const Etat& etat, Effets& fx) {
         const int moins = nb_compteurs(etat, objet.id, "-1/-1");
         if (plus > 0 && moins > 0) {
             const int retires = plus < moins ? plus : moins;
-            fx.poserCompteur(objet.id, "+1/+1", -retires, objet.id);
-            fx.poserCompteur(objet.id, "-1/-1", -retires, objet.id);
+            operation.poserCompteur(objet.id, "+1/+1", -retires, objet.id);
+            operation.poserCompteur(objet.id, "-1/-1", -retires, objet.id);
             change = true;
         }
     }
     return change;
 }
 
-bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
+bool ArbitreBasique::verifierEtat(const Etat& etat, Operation& operation) {
     if (etat.partieTerminee || etat.choix.actif) return false;
-    const std::vector<Evenement>& journal = fx.journal.evenements;
+    const std::vector<Evenement>& journal = operation.journal.evenements;
     bool change = false;
 
     std::vector<JoueurId> perdants;
@@ -809,23 +809,23 @@ bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
     }
     const int nbPerdants = perdants.size();
     for (int i = 0; i < nbPerdants; ++i) {
-        fx.cause = causes[i];
-        fx.perdre(perdants[i], motifs[i]);
+        operation.cause = causes[i];
+        operation.perdre(perdants[i], motifs[i]);
         change = true;
     }
 
     std::vector<Sanction> morts;
     permanentsMorts(etat, journal, morts);
     for (const Sanction& mort : morts) {
-        fx.cause = mort.cause;
-        fx.deplacer(etat.objets[mort.objet].proprietaire, mort.objet, Zone::Cimetiere, mort.regle);
+        operation.cause = mort.cause;
+        operation.deplacer(etat.objets[mort.objet].proprietaire, mort.objet, Zone::Cimetiere, mort.regle);
         change = true;
     }
-    if (nettoyerLesObjets(etat, fx)) change = true;
-    fx.cause = -1;
+    if (nettoyerLesObjets(etat, operation)) change = true;
+    operation.cause = -1;
     if (change) return true;
 
-    if (demanderLaRegleDesLegendes(etat, fx)) return true;
+    if (demanderLaRegleDesLegendes(etat, operation)) return true;
 
     int restants = 0;
     JoueurId dernier = -1;
@@ -836,7 +836,7 @@ bool ArbitreBasique::verifierEtat(const Etat& etat, Effets& fx) {
         }
     }
     if (restants <= 1) {
-        fx.terminerPartie(restants == 1 ? dernier : -1);
+        operation.terminerPartie(restants == 1 ? dernier : -1);
         return true;
     }
     return false;

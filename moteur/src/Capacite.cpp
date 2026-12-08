@@ -58,7 +58,6 @@ static std::string sansRappel(const std::string& ligne) {
     return resultat.substr(debut, fin - debut);
 }
 
-// position de « sep » dans le texte, -1 si absent
 static int position(const std::string& texte, const std::string& sep) {
     const int taille = texte.size();
     const int tailleSep = sep.size();
@@ -83,7 +82,8 @@ static std::string classerDeclencheur(const std::string& condition) {
     return "";
 }
 
-// le coût ne contient que des symboles {…}, « Pay » et des virgules
+
+
 static bool coutSupporte(const std::string& cout) {
     std::string reste;
     int dansAccolades = 0;
@@ -106,7 +106,7 @@ static bool coutSupporte(const std::string& cout) {
     return lettres == 0;
 }
 
-// « +1 » → 1, « −3 » (signe moins typographique) → -3, « 0 » → 0 ; faux si ce n'est pas de la loyauté
+
 static bool lireLoyaute(const std::string& cout, int& valeur) {
     const std::string moins = "−";
     int debut = 0;

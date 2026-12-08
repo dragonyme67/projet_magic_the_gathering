@@ -26,70 +26,70 @@ static Etape etapeSuivante(const Etat& etat) {
     return Etape::Degagement;
 }
 
-static void entrerEtape(Effets& fx, Etape etape, int cause);
+static void entrerEtape(Operation& operation, Etape etape, int cause);
 
 // à deux joueurs : l'adversaire du joueur actif
 static JoueurId defenseur(const Etat& etat) {
     return (etat.joueurActif + 1) % etat.nbJoueurs();
 }
 
-static void terminerNettoyage(Effets& fx) {
-    const int fin = fx.finDuTour(fx.etat.joueurActif);
-    entrerEtape(fx, Etape::Degagement, fin);
+static void terminerNettoyage(Operation& operation) {
+    const int fin = operation.finDuTour(operation.etat.joueurActif);
+    entrerEtape(operation, Etape::Degagement, fin);
 }
 
 // défausse jusqu'à la taille de main maximale (au choix du joueur), puis fin du tour
-static void nettoyer(Effets& fx) {
-    fx.retirerDegats();
-    fx.retirerEffetsDeFinDeTour();
-    const JoueurId actif = fx.etat.joueurActif;
-    const std::vector<ObjetId>& main = fx.etat.joueurs[actif].zone(Zone::Main);
+static void nettoyer(Operation& operation) {
+    operation.retirerDegats();
+    operation.retirerEffetsDeFinDeTour();
+    const JoueurId actif = operation.etat.joueurActif;
+    const std::vector<ObjetId>& main = operation.etat.joueurs[actif].zone(Zone::Main);
     const int exces = static_cast<int>(main.size()) - kTailleDeMain;
     if (exces > 0) {
-        fx.demanderChoix(GenreChoix::Defausse, actif, main, exces, exces, kAucunObjet);
+        operation.demanderChoix(GenreChoix::Defausse, actif, main, exces, exces, kAucunObjet);
         return;
     }
-    terminerNettoyage(fx);
+    terminerNettoyage(operation);
 }
 
 // Actions de tour de l'étape, puis enchaînement des étapes où personne ne reçoit la priorité
-static void entrerEtape(Effets& fx, Etape etape, int cause) {
-    fx.cause = cause;
-    const int debut = fx.entrerEtape(etape);
-    fx.cause = debut;
-    fx.viderReserves();
+static void entrerEtape(Operation& operation, Etape etape, int cause) {
+    operation.cause = cause;
+    const int debut = operation.entrerEtape(etape);
+    operation.cause = debut;
+    operation.viderReserves();
 
-    const JoueurId actif = fx.etat.joueurActif;
-    fx.etat.passesConsecutives = 0;
-    fx.etat.donnerPriorite(actif);
+    const JoueurId actif = operation.etat.joueurActif;
+    operation.etat.passesConsecutives = 0;
+    operation.etat.donnerPriorite(actif);
     switch (etape) {
         case Etape::Degagement:
-            fx.degager(actif);
-            entrerEtape(fx, Etape::Entretien, debut);
+            operation.degager(actif);
+            entrerEtape(operation, Etape::Entretien, debut);
             break;
         case Etape::Pioche:
-            if (fx.etat.tour == 1) fx.sauterPioche(actif);
-            else fx.piocher(actif);
+            if (operation.etat.tour == 1) operation.sauterPioche(actif);
+            else operation.piocher(actif);
             break;
         case Etape::Attaquants:
-            if (existe_attaquant_possible(fx.etat, actif)) {
-                fx.etat.declaration = Declaration::Attaquants;
-                fx.etat.joueurAttendu = actif;
+            if (existe_attaquant_possible(operation.etat, actif)) {
+                operation.etat.declaration = Declaration::Attaquants;
+                operation.etat.joueurAttendu = actif;
             } else {
-                entrerEtape(fx, Etape::FinCombat, debut);
+                entrerEtape(operation, Etape::FinCombat, debut);
             }
             break;
         case Etape::Bloqueurs:
-            if (existe_bloqueur_possible(fx.etat, defenseur(fx.etat))) {
-                fx.etat.declaration = Declaration::Bloqueurs;
-                fx.etat.joueurAttendu = defenseur(fx.etat);
+            if (existe_bloqueur_possible(operation.etat, defenseur(operation.etat))) {
+                operation.etat.declaration = Declaration::Bloqueurs;
+                operation.etat.joueurAttendu = defenseur(operation.etat);
             }
             break;
         case Etape::Principale2:
-            fx.etat.combat = Combat();
+            operation.etat.combat = Combat();
             break;
         case Etape::Nettoyage:
-            nettoyer(fx);
+            nettoyer(operation);
             break;
         default:
             break;
@@ -97,10 +97,10 @@ static void entrerEtape(Effets& fx, Etape etape, int cause) {
 }
 
 // priorité au joueur suivant ; quand tous ont passé : résolution du sommet de la pile, sinon étape suivante
-static void executerPasserPriorite(Effets& fx, JoueurId joueur) {
-    Etat& etat = fx.etat;
-    const int passe = fx.passerPriorite(joueur);
-    fx.cause = passe;
+static void executerPasserPriorite(Operation& operation, JoueurId joueur) {
+    Etat& etat = operation.etat;
+    const int passe = operation.passerPriorite(joueur);
+    operation.cause = passe;
 
     if (etat.passesConsecutives < etat.nbJoueurs()) {
         etat.donnerPriorite((joueur + 1) % etat.nbJoueurs());
@@ -109,72 +109,72 @@ static void executerPasserPriorite(Effets& fx, JoueurId joueur) {
 
     etat.passesConsecutives = 0;
     if (!etat.pile.empty()) {
-        fx.resoudreSommet();
+        operation.resoudreSommet();
         etat.donnerPriorite(etat.joueurActif);
         return;
     }
-    const int fin = fx.finEtape(etat.joueurActif);
-    entrerEtape(fx, etapeSuivante(etat), fin);
+    const int fin = operation.finEtape(etat.joueurActif);
+    entrerEtape(operation, etapeSuivante(etat), fin);
 }
 
-static void executerCapaciteMana(Effets& fx, JoueurId joueur, const Action& action) {
+static void executerCapaciteMana(Operation& operation, JoueurId joueur, const Action& action) {
     std::vector<Capacite> capacitesDeMana;
-    for (const Capacite& capacite : lireCapacites(*fx.etat.objets[action.objet].carte)) {
+    for (const Capacite& capacite : lireCapacites(*operation.etat.objets[action.objet].carte)) {
         if (capacite.genre == GenreCapacite::Mana) capacitesDeMana.push_back(capacite);
     }
     const Capacite& capacite = capacitesDeMana[action.capacite];
     const std::vector<Mana> possibles = capacite.mana();
     const Mana mana = action.mana == Mana::Nombre ? possibles[0] : action.mana;
 
-    const int racine = capacite.cout.engager ? fx.engager(joueur, action.objet, true) : -1;
-    fx.cause = racine;
-    if (capacite.cout.energie > 0) fx.payerEnergie(joueur, action.objet, capacite.cout.energie);
-    fx.produireMana(joueur, action.objet, mana);
+    const int racine = capacite.cout.engager ? operation.engager(joueur, action.objet, true) : -1;
+    operation.cause = racine;
+    if (capacite.cout.energie > 0) operation.payerEnergie(joueur, action.objet, capacite.cout.energie);
+    operation.produireMana(joueur, action.objet, mana);
 }
 
 // la carte va sur la pile, puis le coût est payé (CR 601.2)
-static void executerLancerSort(Effets& fx, JoueurId joueur, const Action& action) {
-    const int lancer = fx.lancerSort(joueur, action.objet, action.x);
-    fx.cause = lancer;
-    fx.empiler(joueur, action.objet, action.x, action.cibles, action.mode);
-    for (const Cible& cible : action.cibles) fx.cibler(joueur, action.objet, cible);
+static void executerLancerSort(Operation& operation, JoueurId joueur, const Action& action) {
+    const int lancer = operation.lancerSort(joueur, action.objet, action.x);
+    operation.cause = lancer;
+    operation.empiler(joueur, action.objet, action.x, action.cibles, action.mode);
+    for (const Cible& cible : action.cibles) operation.cibler(joueur, action.objet, cible);
 
-    const Cout cout = cout_effectif(fx.etat, joueur, action.objet);
+    const Cout cout = cout_effectif(operation.etat, joueur, action.objet);
     std::vector<int> depense = action.paiement;
     if (depense.empty()) {
         int manque = 0;
-        payerCout(fx.etat.joueurs[joueur].reserve, cout, action.x, depense, manque);
+        payerCout(operation.etat.joueurs[joueur].reserve, cout, action.x, depense, manque);
     }
-    if (cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
-    if (cout.energie > 0) fx.payerEnergie(joueur, action.objet, cout.energie);
+    if (cout.total(action.x) > 0) operation.payerMana(joueur, action.objet, depense);
+    if (cout.energie > 0) operation.payerEnergie(joueur, action.objet, cout.energie);
 }
 
-static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs);
-static void joueurSuivantDeLaMiseEnPlace(Effets& fx);
+static void empilerDansLOrdre(Operation& operation, const std::vector<int>& rangs);
+static void joueurSuivantDeLaMiseEnPlace(Operation& operation);
 
 // réponse au choix en attente ; ce qui dépend des règles est laissé à l'arbitre (événement choix_fait)
-static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
-    Etat& etat = fx.etat;
+static void executerChoisir(Operation& operation, JoueurId joueur, const Action& action) {
+    Etat& etat = operation.etat;
     const ChoixEnAttente choix = etat.choix;
     etat.choix.actif = false;
     etat.dernierChoix = action.choix;
-    fx.cause = choix.cause;
-    fx.cause = fx.choixFait(choix);
+    operation.cause = choix.cause;
+    operation.cause = operation.choixFait(choix);
 
     switch (choix.genre) {
         case GenreChoix::Defausse:
-            for (int objet : action.choix) fx.deplacer(joueur, objet, Zone::Cimetiere, "defausser");
-            if (etat.etape == Etape::Nettoyage) terminerNettoyage(fx);
+            for (int objet : action.choix) operation.deplacer(joueur, objet, Zone::Cimetiere, "defausser");
+            if (etat.etape == Etape::Nettoyage) terminerNettoyage(operation);
             break;
         case GenreChoix::Surveillance:
-            for (int objet : action.choix) fx.mettreAuFond(joueur, objet);
+            for (int objet : action.choix) operation.mettreAuFond(joueur, objet);
             break;
         case GenreChoix::Ordre:
-            empilerDansLOrdre(fx, action.choix);
+            empilerDansLOrdre(operation, action.choix);
             break;
         case GenreChoix::Fond:
-            for (int objet : action.choix) fx.mettreAuFond(joueur, objet);
-            joueurSuivantDeLaMiseEnPlace(fx);
+            for (int objet : action.choix) operation.mettreAuFond(joueur, objet);
+            joueurSuivantDeLaMiseEnPlace(operation);
             break;
         case GenreChoix::OuiNon:
         case GenreChoix::Mode:
@@ -184,67 +184,67 @@ static void executerChoisir(Effets& fx, JoueurId joueur, const Action& action) {
     if (!etat.choix.actif && !etat.miseEnPlace.active) etat.joueurAttendu = etat.joueurAvecPriorite;
 }
 
-static void joueurSuivantDeLaMiseEnPlace(Effets& fx) {
-    Etat& etat = fx.etat;
+static void joueurSuivantDeLaMiseEnPlace(Operation& operation) {
+    Etat& etat = operation.etat;
     ++etat.miseEnPlace.decisions;
     if (etat.miseEnPlace.decisions >= etat.nbJoueurs()) {
         etat.miseEnPlace.active = false;
-        commencerPartie(fx);
+        commencerPartie(operation);
         return;
     }
     etat.miseEnPlace.decideur = (etat.miseEnPlace.decideur + 1) % etat.nbJoueurs();
     etat.joueurAttendu = etat.miseEnPlace.decideur;
 }
 
-static void executerGarderMain(Effets& fx, JoueurId joueur) {
-    const int fond = fx.etat.miseEnPlace.mulligans[joueur];
-    fx.cause = fx.garderMain(joueur, fond);
+static void executerGarderMain(Operation& operation, JoueurId joueur) {
+    const int fond = operation.etat.miseEnPlace.mulligans[joueur];
+    operation.cause = operation.garderMain(joueur, fond);
     if (fond > 0) {
-        fx.demanderChoix(GenreChoix::Fond, joueur, fx.etat.joueurs[joueur].zone(Zone::Main), fond, fond, kAucunObjet);
+        operation.demanderChoix(GenreChoix::Fond, joueur, operation.etat.joueurs[joueur].zone(Zone::Main), fond, fond, kAucunObjet);
         return;
     }
-    joueurSuivantDeLaMiseEnPlace(fx);
+    joueurSuivantDeLaMiseEnPlace(operation);
 }
 
-static void executerDeclarerAttaquants(Effets& fx, JoueurId joueur, const Action& action) {
-    fx.etat.declaration = Declaration::Aucune;
-    const int declaration = fx.declarerAttaquants(joueur, action.liens);
+static void executerDeclarerAttaquants(Operation& operation, JoueurId joueur, const Action& action) {
+    operation.etat.declaration = Declaration::Aucune;
+    const int declaration = operation.declarerAttaquants(joueur, action.liens);
     if (action.liens.empty()) {
-        entrerEtape(fx, Etape::FinCombat, declaration);
+        entrerEtape(operation, Etape::FinCombat, declaration);
         return;
     }
-    fx.etat.donnerPriorite(fx.etat.joueurActif);
+    operation.etat.donnerPriorite(operation.etat.joueurActif);
 }
 
-static void executerDeclarerBloqueurs(Effets& fx, JoueurId joueur, const Action& action) {
-    fx.etat.declaration = Declaration::Aucune;
-    fx.declarerBloqueurs(joueur, action.liens);
-    fx.etat.donnerPriorite(fx.etat.joueurActif);
+static void executerDeclarerBloqueurs(Operation& operation, JoueurId joueur, const Action& action) {
+    operation.etat.declaration = Declaration::Aucune;
+    operation.declarerBloqueurs(joueur, action.liens);
+    operation.etat.donnerPriorite(operation.etat.joueurActif);
 }
 
-static void executerActiverCapacite(Effets& fx, JoueurId joueur, const Action& action) {
-    const std::vector<Capacite> capacites = lireCapacites(*fx.etat.objets[action.objet].carte);
+static void executerActiverCapacite(Operation& operation, JoueurId joueur, const Action& action) {
+    const std::vector<Capacite> capacites = lireCapacites(*operation.etat.objets[action.objet].carte);
     const Capacite& capacite = capacites[action.capacite];
-    const int racine = fx.activerCapacite(joueur, action.objet, action.capacite);
-    fx.cause = racine;
+    const int racine = operation.activerCapacite(joueur, action.objet, action.capacite);
+    operation.cause = racine;
 
-    if (capacite.cout.engager) fx.engager(joueur, action.objet, true);
+    if (capacite.cout.engager) operation.engager(joueur, action.objet, true);
     std::vector<int> depense = action.paiement;
     if (depense.empty()) {
         int manque = 0;
-        payerCout(fx.etat.joueurs[joueur].reserve, capacite.cout, action.x, depense, manque);
+        payerCout(operation.etat.joueurs[joueur].reserve, capacite.cout, action.x, depense, manque);
     }
-    if (capacite.cout.total(action.x) > 0) fx.payerMana(joueur, action.objet, depense);
-    if (capacite.cout.energie > 0) fx.payerEnergie(joueur, action.objet, capacite.cout.energie);
+    if (capacite.cout.total(action.x) > 0) operation.payerMana(joueur, action.objet, depense);
+    if (capacite.cout.energie > 0) operation.payerEnergie(joueur, action.objet, capacite.cout.energie);
     if (capacite.genre == GenreCapacite::Loyaute) {
-        fx.poserCompteur(action.objet, "loyaute", capacite.loyaute, action.objet);
-        fx.etat.objets[action.objet].activeAuTour = fx.etat.tour;
+        operation.poserCompteur(action.objet, "loyaute", capacite.loyaute, action.objet);
+        operation.etat.objets[action.objet].activeAuTour = operation.etat.tour;
     }
-    fx.empilerCapacite(joueur, action.objet, action.capacite, action.cibles);
+    operation.empilerCapacite(joueur, action.objet, action.capacite, action.cibles);
 }
 
-bool empilerLesDeclencheurs(Effets& fx) {
-    Etat& etat = fx.etat;
+bool empilerLesDeclencheurs(Operation& operation) {
+    Etat& etat = operation.etat;
     if (etat.declencheursEnAttente.empty() || etat.choix.actif) return false;
 
     for (int k = 0; k < etat.nbJoueurs(); ++k) {
@@ -256,16 +256,16 @@ bool empilerLesDeclencheurs(Effets& fx) {
         }
         if (rangs.empty()) continue;
 
-        if (rangs.size() == 1) fx.empilerDeclencheur(rangs[0]);
-        else fx.demanderChoix(GenreChoix::Ordre, joueur, rangs, rangs.size(), rangs.size(), kAucunObjet);
+        if (rangs.size() == 1) operation.empilerDeclencheur(rangs[0]);
+        else operation.demanderChoix(GenreChoix::Ordre, joueur, rangs, rangs.size(), rangs.size(), kAucunObjet);
         return true;
     }
     return false;
 }
 
 // les déclencheurs choisis passent sur la pile dans l'ordre donné : le premier se résoudra en dernier
-static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs) {
-    Etat& etat = fx.etat;
+static void empilerDansLOrdre(Operation& operation, const std::vector<int>& rangs) {
+    Etat& etat = operation.etat;
     std::vector<Declencheur> choisis;
     for (int rang : rangs) choisis.push_back(etat.declencheursEnAttente[rang]);
 
@@ -282,85 +282,85 @@ static void empilerDansLOrdre(Effets& fx, const std::vector<int>& rangs) {
 
     for (const Declencheur& declencheur : choisis) {
         etat.declencheursEnAttente.push_back(declencheur);
-        fx.empilerDeclencheur(static_cast<int>(etat.declencheursEnAttente.size()) - 1);
+        operation.empilerDeclencheur(static_cast<int>(etat.declencheursEnAttente.size()) - 1);
     }
 }
 
-void commencerPartie(Effets& fx) {
-    fx.etat.etape = Etape::Degagement;
-    entrerEtape(fx, Etape::Degagement, -1);
-    fx.cause = -1;
+void commencerPartie(Operation& operation) {
+    operation.etat.etape = Etape::Degagement;
+    entrerEtape(operation, Etape::Degagement, -1);
+    operation.cause = -1;
 }
 
-void executer(Effets& fx, JoueurId joueur, const Action& action) {
-    fx.cause = -1;
-    if (action.type != TypeAction::PasserPriorite) fx.etat.passesConsecutives = 0;
+void executer(Operation& operation, JoueurId joueur, const Action& action) {
+    operation.cause = -1;
+    if (action.type != TypeAction::PasserPriorite) operation.etat.passesConsecutives = 0;
     switch (action.type) {
         case TypeAction::Piocher:
-            fx.piocher(joueur);
+            operation.piocher(joueur);
             break;
         case TypeAction::Deplacer:
-            fx.deplacer(joueur, action.objet, action.zone);
+            operation.deplacer(joueur, action.objet, action.zone);
             break;
         case TypeAction::Engager:
-            fx.engager(joueur, action.objet, true);
+            operation.engager(joueur, action.objet, true);
             break;
         case TypeAction::Degager:
-            fx.engager(joueur, action.objet, false);
+            operation.engager(joueur, action.objet, false);
             break;
         case TypeAction::ChangerVie:
-            fx.changerVie(action.cible, action.delta);
+            operation.changerVie(action.cible, action.delta);
             break;
         case TypeAction::FinDuTour:
-            entrerEtape(fx, Etape::Nettoyage, -1);
+            entrerEtape(operation, Etape::Nettoyage, -1);
             break;
         case TypeAction::JouerTerrain:
-            fx.jouerTerrain(joueur, action.objet);
+            operation.jouerTerrain(joueur, action.objet);
             break;
         case TypeAction::PasserPriorite:
-            executerPasserPriorite(fx, joueur);
+            executerPasserPriorite(operation, joueur);
             break;
         case TypeAction::DeclarerAttaquants:
-            executerDeclarerAttaquants(fx, joueur, action);
+            executerDeclarerAttaquants(operation, joueur, action);
             break;
         case TypeAction::DeclarerBloqueurs:
-            executerDeclarerBloqueurs(fx, joueur, action);
+            executerDeclarerBloqueurs(operation, joueur, action);
             break;
         case TypeAction::RepartirDegats:
-            fx.repartirDegats(joueur, action.objet, action.choix);
+            operation.repartirDegats(joueur, action.objet, action.choix);
             break;
         case TypeAction::ActiverCapacite:
-            executerActiverCapacite(fx, joueur, action);
+            executerActiverCapacite(operation, joueur, action);
             break;
         case TypeAction::Mulligan:
-            fx.mulligan(joueur);
+            operation.mulligan(joueur);
             break;
         case TypeAction::GarderMain:
-            executerGarderMain(fx, joueur);
+            executerGarderMain(operation, joueur);
             break;
         case TypeAction::Piloter:
-            fx.piloter(joueur, action.objet, action.choix);
+            operation.piloter(joueur, action.objet, action.choix);
             break;
         case TypeAction::Abandonner:
-            fx.perdre(joueur, "abandon");
+            operation.perdre(joueur, "abandon");
             break;
         case TypeAction::Choisir:
-            executerChoisir(fx, joueur, action);
+            executerChoisir(operation, joueur, action);
             break;
         case TypeAction::Surveiller:
-            fx.surveiller(joueur, action.delta);
+            operation.surveiller(joueur, action.delta);
             break;
         case TypeAction::LancerSort:
-            executerLancerSort(fx, joueur, action);
+            executerLancerSort(operation, joueur, action);
             break;
         case TypeAction::Empiler:
-            fx.empiler(joueur, action.objet);
+            operation.empiler(joueur, action.objet);
             break;
         case TypeAction::ActiverCapaciteMana:
-            executerCapaciteMana(fx, joueur, action);
+            executerCapaciteMana(operation, joueur, action);
             break;
     }
-    fx.cause = -1;
+    operation.cause = -1;
 }
 
 }

@@ -59,16 +59,16 @@ static int nombreDEnergie(const std::string& phrase) {
 }
 
 // une phrase simple ; faux si elle n'est pas comprise
-// `fx` nul : on vérifie seulement que la phrase est comprise
-static bool phraseGenerique(const std::string& phrase, JoueurId controleur, ObjetId source, Effets* fx) {
+// `operation` nul : on vérifie seulement que la phrase est comprise
+static bool phraseGenerique(const std::string& phrase, JoueurId controleur, ObjetId source, Operation* operation) {
     if (commencePar(phrase, "you get {e}")) {
-        if (fx != nullptr) fx->gagnerEnergie(controleur, nombreDEnergie(phrase), source);
+        if (operation != nullptr) operation->gagnerEnergie(controleur, nombreDEnergie(phrase), source);
         return true;
     }
     if (commencePar(phrase, "you gain ") && phrase.size() > 14 && phrase.substr(phrase.size() - 5) == " life") {
         const int n = lireNombre(phrase.substr(9, phrase.size() - 14));
         if (n < 0) return false;
-        if (fx != nullptr) fx->changerVie(controleur, n, "gagner_vie", source);
+        if (operation != nullptr) operation->changerVie(controleur, n, "gagner_vie", source);
         return true;
     }
     if (commencePar(phrase, "draw ") && (phrase.substr(phrase.size() - 4) == "card" || phrase.substr(phrase.size() - 5) == "cards")) {
@@ -76,21 +76,21 @@ static bool phraseGenerique(const std::string& phrase, JoueurId controleur, Obje
         if (fin < 0 || fin > static_cast<int>(phrase.size())) return false;
         const int n = lireNombre(phrase.substr(5, fin - 5));
         if (n < 0) return false;
-        if (fx != nullptr) {
-            for (int i = 0; i < n; ++i) fx->piocher(controleur);
+        if (operation != nullptr) {
+            for (int i = 0; i < n; ++i) operation->piocher(controleur);
         }
         return true;
     }
     if (commencePar(phrase, "scry ")) {
         const int n = lireNombre(phrase.substr(5));
         if (n < 0) return false;
-        if (fx != nullptr) fx->surveiller(controleur, n);
+        if (operation != nullptr) operation->surveiller(controleur, n);
         return true;
     }
     return false;
 }
 
-static bool lirePhrases(const std::string& effet, JoueurId controleur, ObjetId source, Effets* fx) {
+static bool lirePhrases(const std::string& effet, JoueurId controleur, ObjetId source, Operation* operation) {
     const std::string bas = minuscules(effet);
     bool tout = true;
     std::string phrase;
@@ -111,15 +111,15 @@ static bool lirePhrases(const std::string& effet, JoueurId controleur, ObjetId s
         while (!phrase.empty() && phrase[0] == ' ') phrase = phrase.substr(1);
         while (!phrase.empty() && phrase[phrase.size() - 1] == ' ') phrase = phrase.substr(0, phrase.size() - 1);
         if (commencePar(phrase, "you may ")) phrase = "you " + phrase.substr(8);  // la réponse « oui » a déjà été donnée
-        if (!phrase.empty() && !phraseGenerique(phrase, controleur, source, fx)) tout = false;
+        if (!phrase.empty() && !phraseGenerique(phrase, controleur, source, operation)) tout = false;
         phrase.clear();
     }
     return tout;
 }
 
 
-bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Effets& fx) {
-    return lirePhrases(effet, controleur, source, &fx);
+bool effetGenerique(const std::string& effet, JoueurId controleur, ObjetId source, Operation& operation) {
+    return lirePhrases(effet, controleur, source, &operation);
 }
 
 bool effetCompris(const std::string& effet) {
@@ -165,7 +165,7 @@ static bool lireBonus(const std::string& texte, int debut, int& force, int& endu
 
 static const char* const kMotsCles[] = {"flying", "vigilance", "haste", "trample", "reach", "menace", "lifelink", "deathtouch", "first strike", "double strike", "indestructible", "hexproof"};
 
-void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx) {
+void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Operation& operation) {
     std::string ligne;
     std::vector<std::string> lignes;
     for (char c : carte.texteOracle + "\n") {
@@ -194,7 +194,7 @@ void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx) 
                 effet.genre = GenreEffet::Statistiques;
                 effet.force = force;
                 effet.endurance = endurance;
-                fx.ajouterEffet(effet);
+                operation.ajouterEffet(effet);
             }
         }
         for (const char* mot : kMotsCles) {
@@ -209,7 +209,7 @@ void installerEffetsDAttachement(const Carte& carte, ObjetId objet, Effets& fx) 
                     std::string nom = mot;
                     nom[0] = nom[0] - 'a' + 'A';
                     effet.valeur = nom;
-                    fx.ajouterEffet(effet);
+                    operation.ajouterEffet(effet);
                 }
             }
         }

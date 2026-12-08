@@ -41,19 +41,19 @@ Aujourd'hui : `demande(joueur, type, objet, mana)` → un `Verdict` (une règle 
 ```
 Arbitre {
   valider(etat, joueur, action)  -> Verdict{regle, params}         // lecture seule
-  reagir(etat, evenement, fx)    -> void   // déclencheurs, remplacements ; écrit via fx
-  verifierEtat(etat, fx)         -> bool   // une passe d'ABE ; true si quelque chose a changé
-  resoudre(etat, element, fx)    -> void   // effet d'un sort ou d'une capacité
+  reagir(etat, evenement, operation)    -> void   // déclencheurs, remplacements ; écrit via operation
+  verifierEtat(etat, operation)         -> bool   // une passe d'ABE ; true si quelque chose a changé
+  resoudre(etat, element, operation)    -> void   // effet d'un sort ou d'une capacité
 }
-Effets fx : primitives d'écriture (deplacer, infliger_degats, changer_vie, piocher, creer_jeton,
+Operation operation : primitives d'écriture (deplacer, infliger_degats, changer_vie, piocher, creer_jeton,
             poser_compteur, ajouter_mana, gagner_energie, attacher, detruire, ...).
-            Chaque appel : fx.xxx("nom_de_regle", params...) → un Evenement avec cause = événement en cours.
+            Chaque appel : operation.xxx("nom_de_regle", params...) → un Evenement avec cause = événement en cours.
 ```
 
 - `ArbitrePermissif` et un `ArbitreBasique` en C++ implémentent ces crochets, donc **chaque étape se teste et se joue sans CHR**.
 - `ArbitreBasique` contient les règles générales minimales dont une partie a besoin (légalité, ABE, résolution des permanents). Toute règle y est écrite comme une règle nommée, dans un seul fichier, pour être traduite ensuite en `.chrpp` sans surprise. Il ne faut jamais en mettre dans l'Executeur.
 - Hors lot, mais conseillé : une **règle témoin** `.chrpp` par crochet, pour vérifier que le contrat tient côté CHR avant d'avoir bâti dessus. À décider à l'étape 4 (une demi-journée) ; sans elle, le risque est un contrat conçu à l'aveugle.
-- Les arguments de contrainte CHR restent des entiers (identifiants) ; les règles lisent le reste par des fonctions de `Tools` (`etat.actionCourante`, `sur_le_champ(...)`). À valider par prototype : comment `chrppc` gère les paramètres mutables (`Effets&`) et la durée de vie du magasin.
+- Les arguments de contrainte CHR restent des entiers (identifiants) ; les règles lisent le reste par des fonctions de `Tools` (`etat.actionCourante`, `sur_le_champ(...)`). À valider par prototype : comment `chrppc` gère les paramètres mutables (`Operation&`) et la durée de vie du magasin.
 - Magasin CHR **recréé à chaque passe** (Etat reste la source de vérité). Cela règle le point ouvert « contrainte `demande` jamais consommée » ; sinon, ajouter une dernière règle `accepte @ demande(_,_,_) <=> true`.
 
 Boucle d'une action (dans `Partie::appliquer`) :
@@ -148,7 +148,7 @@ Règle de livraison : chaque étape finit avec ses tests dans `test/`, sa comman
 
 **Étape 12 — Capacités, événements, effets continus** · L
 - Objectif : activées, déclenchées, statiques ; effets de durée ; effets de remplacement minimaux.
-- Fichiers : `Etat.hpp` (contrôleur, compteurs, jetons, attachement, `EffetContinu{portee, duree, horodatage}`), nouveau `Effets.hpp/.cpp`, `Registre.hpp` (carte → effet ; une carte sans effet écrit est **jouable** : permanent normal ; sort ou capacité sans effet = résolution à vide, journalisée `effet_non_implemente` et affichée dans l'explication, jamais en silence ; refus au lancer en option de config), `Executeur.cpp` (bus d'événements), `Tools.*` (caractéristiques courantes = base + compteurs + effets continus).
+- Fichiers : `Etat.hpp` (contrôleur, compteurs, jetons, attachement, `EffetContinu{portee, duree, horodatage}`), nouveau `Operation.hpp/.cpp`, `Registre.hpp` (carte → effet ; une carte sans effet écrit est **jouable** : permanent normal ; sort ou capacité sans effet = résolution à vide, journalisée `effet_non_implemente` et affichée dans l'explication, jamais en silence ; refus au lancer en option de config), `Executeur.cpp` (bus d'événements), `Tools.*` (caractéristiques courantes = base + compteurs + effets continus).
 - Contenu : bus d'événements (entre en jeu, quitte une zone, meurt, dégâts, pioche, début d'étape, sort lancé…) ; déclencheurs en attente → pile en ordre APNAP au prochain octroi de priorité ; capacités activées (coût + effet, `ActiverCapacite`) ; effets « jusqu'à la fin du tour » ; **couches 613 exclues** : un horodatage simple suffit pour le set. Hook `avant(evenement)` pour les remplacements : une seule carte du set contient « instead » (Torrential Gearhulk), donc le garder minimal.
 - Fin : un script de test C++ pose un déclencheur « quand ceci entre en jeu » ; il se met sur la pile, se résout, journal avec chaîne `entrer_en_jeu → declencheur → effet` ; effet « +2/+2 jusqu'à la fin du tour » disparu au nettoyage.
 
