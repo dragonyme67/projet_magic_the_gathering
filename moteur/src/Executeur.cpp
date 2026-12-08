@@ -130,6 +130,21 @@ static void executerCapaciteMana(Operation& operation, JoueurId joueur, const Ac
     operation.cause = racine;
     if (capacite.cout.energie > 0) operation.payerEnergie(joueur, action.objet, capacite.cout.energie);
     operation.produireMana(joueur, action.objet, mana);
+    if (capacite.cout.engager) {
+        operation.etat.objets[action.objet].manaProduit = mana;
+        operation.etat.objets[action.objet].energiePayeePourMana = capacite.cout.energie;
+    }
+}
+
+static void executerDegager(Operation& operation, JoueurId joueur, const Action& action) {
+    const Objet& objet = operation.etat.objets[action.objet];
+    const Mana mana = objet.manaProduit;
+    const int energie = objet.energiePayeePourMana;
+    const int racine = operation.engager(joueur, action.objet, false);
+    if (mana != Mana::Nombre && operation.etat.joueurs[joueur].reserve[static_cast<int>(mana)] > 0) {
+        operation.cause = racine;
+        operation.annulerMana(joueur, action.objet, mana, energie);
+    }
 }
 
 // la carte va sur la pile, puis le coût est payé (CR 601.2)
@@ -306,7 +321,7 @@ void executer(Operation& operation, JoueurId joueur, const Action& action) {
             operation.engager(joueur, action.objet, true);
             break;
         case TypeAction::Degager:
-            operation.engager(joueur, action.objet, false);
+            executerDegager(operation, joueur, action);
             break;
         case TypeAction::ChangerVie:
             operation.changerVie(action.cible, action.delta);

@@ -8,7 +8,7 @@ namespace magic {
 Operation::Operation(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arbitre(a) {}
 
 static const char* const kRegles[] = {
-    "mise_en_place", "premier_joueur", "mulligan", "garder_main", "choix_fond", "piocher", "deplacer", "jouer_terrain", "engager", "produire_mana",
+    "mise_en_place", "premier_joueur", "mulligan", "garder_main", "choix_fond", "piocher", "deplacer", "jouer_terrain", "engager", "degager", "produire_mana", "annuler_mana",
     "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
 };
 
@@ -72,12 +72,18 @@ int Operation::jouerTerrain(JoueurId joueur, ObjetId objet) {
 
 int Operation::engager(JoueurId joueur, ObjetId objet, bool engage) {
     etat.engager(objet, engage);
-    return noter("engager", {{"joueur", joueur}, {"objet", objet}, {"engage", engage ? 1 : 0}});
+    return noter(engage ? "engager" : "degager", {{"joueur", joueur}, {"objet", objet}, {"engage", engage ? 1 : 0}});
 }
 
 int Operation::produireMana(JoueurId joueur, ObjetId source, Mana mana) {
     etat.ajouterMana(joueur, mana, 1);
     return noter("produire_mana", {{"joueur", joueur}, {"objet", source}, {"mana", static_cast<int>(mana)}});
+}
+
+int Operation::annulerMana(JoueurId joueur, ObjetId source, Mana mana, int energie) {
+    etat.ajouterMana(joueur, mana, -1);
+    if (energie > 0) etat.joueurs.at(joueur).energie += energie;
+    return noter("annuler_mana", {{"joueur", joueur}, {"objet", source}, {"mana", static_cast<int>(mana)}});
 }
 
 int Operation::changerVie(JoueurId cible, int delta, const std::string& regle, ObjetId source) {
