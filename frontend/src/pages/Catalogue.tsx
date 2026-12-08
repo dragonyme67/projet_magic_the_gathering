@@ -9,7 +9,7 @@ function Catalogue() {
     const [chargement, setChargement] = useState(true)
 
     useEffect(() => {
-    fetch('/api/cartes/test')
+    fetch('/api/cartes/catalogue')
       .then((response) => {
         if (!response.ok) {
           throw new Error(`Erreur HTTP : ${response.status}`)

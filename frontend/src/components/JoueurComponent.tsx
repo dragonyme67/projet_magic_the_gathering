@@ -2,7 +2,6 @@ import { useState } from "react"
 import type { CarteEnJeu, JoueurPartie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
 import ModalComponent from "./ModalComponent"
-import formaterDescription from "../utils/formaterDescription"
 import { PaquetVisibleComponent, PiocheComponent } from './PileCarteComponent'
 
 export type ZoneClic = 'main' | 'champ' | 'cimetiere' | 'exil'
@@ -19,7 +18,7 @@ interface JoueurProps {
   onCarte: (carte: CarteEnJeu, zone: ZoneClic, proprietaire: number) => void
 }
 
-function JoueurComponent({ joueur, indice, enHaut, actif, attendu, mainVisible, selection, etiquettes, onCarte }: JoueurProps) {
+function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiquettes, onCarte }: JoueurProps) {
   const [ouverte, setOuverte] = useState<ZoneClic | null>(null)
 
   // Séparation des terrains et des non-terrains sur le champ de bataille
