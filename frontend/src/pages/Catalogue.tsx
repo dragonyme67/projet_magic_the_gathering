@@ -28,27 +28,29 @@ function Catalogue() {
     }, [])
 
     return (
-    <main>
-    <h1 className="text-4xl font-bold text-center my-8">Magic the Gathering - Catalogue</h1>
+    <div className="flex flex-col h-full">
+      <h1 className="text-4xl font-bold text-center my-4">Magic the Gathering - Catalogue</h1>
 
-    {chargement && <p>Chargement des cartes...</p>}
-    {erreur && <p>Erreur : {erreur}</p>}
+      {chargement && <p>Chargement des cartes...</p>}
+      {erreur && <p>Erreur : {erreur}</p>}
 
-    {!chargement && !erreur && cartes.length === 0 && (
-        <p>Aucune carte.</p>
-    )}
+      {!chargement && !erreur && cartes.length === 0 && (
+          <p>Aucune carte.</p>
+      )}
 
-    <div className="grid grid-cols-7 gap-4">
-        {cartes.map((carte) => (
+      <div className="h-full min-h-0 overflow-y-auto">
+        <div className="grid grid-cols-6 gap-4 auto-rows-[280px]">
+          {cartes.map((carte) => (
             <CarteComponent
-                key={carte.nom}
-                nom={carte.nom}
-                image={carte.image}
-                description={carte.description}
+              key={carte.nom}
+              nom={carte.nom}
+              image={carte.image}
+              description={carte.description}
             />
-        ))}
+          ))}
+        </div>
+      </div>
     </div>
-    </main>
   )
 }
 

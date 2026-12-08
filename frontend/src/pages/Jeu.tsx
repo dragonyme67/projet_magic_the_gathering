@@ -135,10 +135,10 @@ function Jeu() {
   }, [partie, pause])
 
   if (erreur && !partie) {
-    return <main className="flex flex-1 items-center justify-center bg-[#41705b] text-[#f3c5b8]">Erreur : {erreur}</main>
+    return <div className="flex flex-1 items-center justify-center bg-[#41705b] text-[#f3c5b8]">Erreur : {erreur}</div>
   }
   if (!partie) {
-    return <main className="flex flex-1 items-center justify-center bg-[#41705b] font-titre text-lg text-[#f2efe4]">Création de la partie...</main>
+    return <div className="flex flex-1 items-center justify-center bg-[#41705b] font-titre text-lg text-[#f2efe4]">Création de la partie...</div>
   }
 
   const attendu = partie.joueurAttendu
@@ -209,7 +209,7 @@ function Jeu() {
   const planeswalkersAdverses = partie.joueurs[autre].champ_de_bataille.filter((c) => c.ligneType.includes('Planeswalker'))
 
   return (
-    <main className="flex min-h-0 flex-1 bg-[radial-gradient(ellipse_at_center,#6b9b7c,#41705b)] text-[#f2efe4]">
+    <div className="flex h-full flex-1 bg-[radial-gradient(ellipse_at_center,#6b9b7c,#41705b)] text-[#f2efe4]">
       <div className="flex w-56 shrink-0 flex-col border-r border-[#cfe0d0]/25 bg-[#2a4d3f]/55">
         <InfoPartieComponent
           partie={partie}
@@ -298,7 +298,7 @@ function Jeu() {
         />
       )}
       {refus && <RefusComponent refus={refus} onFermer={() => setRefus(null)} />}
-    </main>
+    </div>
   )
 }
 
