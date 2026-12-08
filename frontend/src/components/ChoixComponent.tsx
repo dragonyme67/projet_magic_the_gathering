@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { ChoixEnAttente, Partie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
 import ModalComponent from "./ModalComponent"
+import formaterDescription from "../utils/formaterDescription"
 
 interface ChoixProps {
   partie: Partie
@@ -38,7 +39,7 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
       {source && (
         <div className="mb-3 text-sm">
           <div className="font-bold">{source.nom}</div>
-          {(choix.genre === 'oui_non' || choix.genre === 'mode') && <div className="whitespace-pre-line opacity-80">{source.description}</div>}
+          {(choix.genre === 'oui_non' || choix.genre === 'mode') && <div className="whitespace-pre-line opacity-80">{formaterDescription(source.description)}</div>}
         </div>
       )}
       {choix.genre === 'oui_non' && (

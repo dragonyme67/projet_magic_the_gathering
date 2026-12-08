@@ -1,5 +1,6 @@
 import { useState } from "react"
 import type { CarteEnJeu } from "../interfaces/Partie"
+import formaterDescription from "../utils/formaterDescription"
 
 interface CarteJeuProps {
   carte: CarteEnJeu
@@ -49,8 +50,8 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
           <img src={carte.image} alt={carte.nom} className="w-64 rounded-xl shadow-2xl ring-1 ring-white/20" />
           <div className="w-72 rotate-1 rounded-[3px_8px_4px_9px] border-2 border-[#6b4b32] bg-[#eee2c3] p-4 text-sm leading-relaxed text-[#35281a] shadow-[5px_5px_0_rgba(0,0,0,0.45)]">
             <p className="mb-1 border-b-2 border-dashed border-[#6b4b32]/50 pb-1 font-titre text-lg font-bold text-[#4a2f18]">{carte.nom}</p>
-            <p className="mb-2 text-xs italic">{carte.typeAffiche} {carte.mana}</p>
-            <p className="whitespace-pre-line">{carte.description}</p>
+            <p className="mb-2 text-xs italic">{formaterDescription(carte.typeAffiche)} {formaterDescription(carte.mana)}</p>
+            <p className="whitespace-pre-line">{formaterDescription(carte.description)}</p>
           </div>
         </div>
       )}
