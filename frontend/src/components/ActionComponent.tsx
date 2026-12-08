@@ -42,7 +42,7 @@ function ActionComponent(props: ActionProps) {
   const libre = !partie.partieTerminee && partie.choixEnAttente === null
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col items-center gap-2">
       <p className="w-full text-sm">{conseil(partie, props.journal)}</p>
       {libre && partie.declaration === 'attaquants' && (
         <>
