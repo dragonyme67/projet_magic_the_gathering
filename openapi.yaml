@@ -999,9 +999,9 @@ paths:
   /api/jeu/degager:
     post:
       tags: [jeu]
-      summary: "(bac à sable) Dégager une carte"
+      summary: "Dégager une carte (ou un terrain engagé pour annuler son mana)"
       description: >-
-        Le champ joueur est le joueur attendu (partie.joueurAttendu). Refusé hors bac à sable.
+        Le champ joueur est le joueur attendu (partie.joueurAttendu). En partie normale, autorisé uniquement sur un terrain engagé dont le mana produit est encore en réserve ; libre en mode bac à sable.
       requestBody:
         required: true
         content:

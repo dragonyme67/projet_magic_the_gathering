@@ -38,6 +38,8 @@ struct Objet {
     JoueurId controleur = 0;
     Zone zone = Zone::Bibliotheque;
     bool engage = false;
+    Mana manaProduit = Mana::Nombre;  // mana produit lors du dernier engagement par capacité de mana
+    int energiePayeePourMana = 0;     // énergie payée lors de cette capacité de mana
     int entreEnJeuAuTour = 0;  // tour où il est arrivé sur le champ de bataille
     bool jeton = false;        // disparaît s'il quitte le champ de bataille
     ObjetId attacheA = kAucunObjet;  // aura ou équipement

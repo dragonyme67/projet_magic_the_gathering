@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { CarteEnJeu } from "../interfaces/Partie"
 import ModalComponent from "./ModalComponent"
 import formaterDescription from "../utils/formaterDescription"
+import { couleursDuTexte } from "../utils/couleursMana"
 
 export interface ActionsDeCarte {
   onJouerTerrain: () => void
@@ -16,17 +17,6 @@ interface MenuProps extends ActionsDeCarte {
   carte: CarteEnJeu
   zone: 'main' | 'champ' | 'cimetiere' | 'exil'
   aLaMain: boolean
-}
-
-const TOUTES_COULEURS = ['W', 'U', 'B', 'R', 'G']
-
-function couleursDuTexte(texte: string): string[] {
-  if (texte.includes('any color')) return TOUTES_COULEURS
-  const trouvees: string[] = []
-  for (const symbole of texte.matchAll(/\{([WUBRGC])\}/g)) {
-    if (!trouvees.includes(symbole[1])) trouvees.push(symbole[1])
-  }
-  return trouvees
 }
 
 const boutonStyle = 'rounded-lg border border-[#d8c27c]/60 bg-[#41705b] px-3 py-1 text-left hover:bg-[#53876f] disabled:opacity-40'

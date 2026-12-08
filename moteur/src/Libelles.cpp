@@ -13,7 +13,9 @@ const Libelle kLibelles[] = {
     {"deplacer", "{joueur:joueur} déplace {objet:objet} : {origine:zone} → {arrivee:zone}.", ""},
     {"jouer_terrain", "{joueur:joueur} joue {objet:objet}.", "305.1"},
     {"engager", "{joueur:joueur} engage {objet:objet}.", ""},
+    {"degager", "{joueur:joueur} dégage {objet:objet}.", ""},
     {"produire_mana", "{joueur:joueur} ajoute {mana:mana} à sa réserve.", ""},
+    {"annuler_mana", "{joueur:joueur} retire {mana:mana} de sa réserve.", ""},
     {"changer_vie", "{cible:joueur} change de {variation} points de vie ({vie} PV).", ""},
     {"vider_reserve", "La réserve de {joueur:joueur} se vide ({mana} mana perdu).", ""},
     {"degagement", "{joueur:joueur} dégage {cartes} carte(s).", ""},
@@ -164,6 +166,8 @@ const Libelle kLibelles[] = {
     {"pioche_manuelle", "La pioche se fait au début du tour.", ""},
     {"terrain_pas_en_jeu", "Ce terrain n'est pas sur votre champ de bataille.", ""},
     {"terrain_deja_engage", "Ce terrain est déjà engagé.", ""},
+    {"terrain_pas_engage", "Ce terrain n'est pas engagé.", ""},
+    {"mana_deja_depense", "Impossible de dégager ce terrain : son mana a déjà été dépensé ou n'est plus en réserve.", ""},
 
     // hors arbitre
     {"aucune_partie", "Aucune partie en cours.", ""},

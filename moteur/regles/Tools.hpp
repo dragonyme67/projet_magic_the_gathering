@@ -13,6 +13,7 @@ struct Verdict {
 
 const int kActionPiocher = static_cast<int>(magic::TypeAction::Piocher);
 const int kActionEngager = static_cast<int>(magic::TypeAction::Engager);
+const int kActionDegager = static_cast<int>(magic::TypeAction::Degager);
 const int kManaAucun = static_cast<int>(magic::Mana::Nombre);
 const int kActionJouerTerrain = static_cast<int>(magic::TypeAction::JouerTerrain);
 
@@ -56,3 +57,5 @@ bool y_a_t_il_un_combat(const magic::Etat& etat);
 bool une_creature_a_l_initiative(const magic::Etat& etat);
 int nb_compteurs(const magic::Etat& etat, int objet, const std::string& nom);
 int energie_de(const magic::Etat& etat, int joueur);
+bool mode_bac(const magic::Etat& etat);
+bool peut_annuler_mana(const magic::Etat& etat, int joueur, int objet);

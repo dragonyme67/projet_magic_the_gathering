@@ -13,6 +13,7 @@ import type { Refus } from '../components/RefusComponent'
 import PileComponent from '../components/PileComponent'
 import JournalComponent from '../components/JournalComponent'
 import ModalComponent from '../components/ModalComponent'
+import { couleursDuTexte } from '../utils/couleursMana'
 
 interface MenuOuvert {
   carte: CarteEnJeu
@@ -167,13 +168,31 @@ function Jeu() {
     setDemande({ titre: `Cibles de ${carte.nom}`, exigences, suite: (cibles) => { setDemande(null); void envoi(cibles) } })
   }
 
+  function gererClicTerrainEnJeu(carte: CarteEnJeu, proprietaire: number): boolean {
+    if (proprietaire !== attendu) return true
+    if (carte.engage) {
+      void agir('degager', { objet: carte.id })
+      return true
+    }
+    const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
+    const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
+    if (capacitesMana.length === 1 && capacitesAutres.length === 0) {
+      const couleurs = couleursDuTexte(capacitesMana[0].texte)
+      if (couleurs.length <= 1) {
+        void agir('mana', { objet: carte.id, mana: couleurs[0] ?? null, capacite: 0 })
+        return true
+      }
+    }
+    return false
+  }
+
   function surClicCarte(carte: CarteEnJeu, zone: ZoneClic, proprietaire: number) {
-    if (declaration === 'attaquants' && zone === 'champ' && proprietaire === attendu) {
+    if (declaration === 'attaquants' && zone === 'champ' && proprietaire === attendu && (!carte.estTerrain || carte.estCreature)) {
       setAttaquants(attaquants.includes(carte.id) ? attaquants.filter((id) => id !== carte.id) : [...attaquants, carte.id])
       return
     }
     if (declaration === 'bloqueurs') {
-      if (zone === 'champ' && proprietaire === attendu) {
+      if (zone === 'champ' && proprietaire === attendu && (!carte.estTerrain || carte.estCreature)) {
         setBloqueur(carte.id)
         return
       }
@@ -182,6 +201,9 @@ function Jeu() {
         setBloqueur(null)
         return
       }
+    }
+    if (zone === 'champ' && carte.estTerrain && gererClicTerrainEnJeu(carte, proprietaire)) {
+      return
     }
     setMenu({ carte, zone, proprietaire })
   }

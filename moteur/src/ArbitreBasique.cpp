@@ -64,6 +64,9 @@ static const char* const kRegles[] = {
     "terrain_pas_en_main",
     "terrain_pas_un_terrain",
     "terrain_deja_joue",
+    "terrain_pas_en_jeu",
+    "terrain_pas_engage",
+    "mana_deja_depense",
     "sort_pas_en_main",
     "sort_est_un_terrain",
     "sort_timing",
@@ -119,7 +122,7 @@ static Verdict refuser(const std::string& regle) {
 
 static bool estActionDebug(TypeAction type) {
     return type == TypeAction::Piocher || type == TypeAction::Deplacer || type == TypeAction::Engager ||
-           type == TypeAction::Degager || type == TypeAction::ChangerVie || type == TypeAction::FinDuTour ||
+           type == TypeAction::ChangerVie || type == TypeAction::FinDuTour ||
            type == TypeAction::Empiler || type == TypeAction::Surveiller;
 }
 
@@ -392,7 +395,7 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
 
     if (etat.partieTerminee) return refuser("partie_terminee");
 
-    if (estActionDebug(type)) {
+    if (estActionDebug(type) || (type == TypeAction::Degager && etat.modeBac)) {
         if (!etat.modeBac) return refuser("action_debug");
         return Verdict();
     }
@@ -417,6 +420,14 @@ Verdict ArbitreBasique::valider(const Etat& etat, JoueurId joueur, const Action&
     if (joueur != etat.joueurAttendu) return refuser("pas_la_priorite");
 
     if (type == TypeAction::RepartirDegats) return verifierRepartition(etat, joueur, action);
+
+    if (type == TypeAction::Degager) {
+        if (!est_un_terrain(etat, action.objet)) return refuser("action_debug");
+        if (!est_un_permanent_controle(etat, joueur, action.objet)) return refuser("terrain_pas_en_jeu");
+        if (!deja_engage(etat, action.objet)) return refuser("terrain_pas_engage");
+        if (!peut_annuler_mana(etat, joueur, action.objet)) return refuser("mana_deja_depense");
+        return Verdict();
+    }
 
     if (type == TypeAction::JouerTerrain) {
         if (!phase_principale(etat)) return refuser("terrain_hors_phase");

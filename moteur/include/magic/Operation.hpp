@@ -36,6 +36,7 @@ public:
     int jouerTerrain(JoueurId joueur, ObjetId objet);
     int engager(JoueurId joueur, ObjetId objet, bool engage);
     int produireMana(JoueurId joueur, ObjetId source, Mana mana);
+    int annulerMana(JoueurId joueur, ObjetId source, Mana mana, int energie = 0);
     // `regle` : pourquoi la vie change (« lien_de_vie »…) ; `source` s'il y en a une
     int changerVie(JoueurId cible, int delta, const std::string& regle = "changer_vie", ObjetId source = kAucunObjet);
     // dégâts à un joueur, une créature ou un planeswalker ; renvoie l'événement

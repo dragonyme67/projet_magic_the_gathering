@@ -135,6 +135,8 @@ void Etat::deplacer(ObjetId id, Zone destination) {
     proprietaire.zone(destination).push_back(id);
     objet.zone = destination;
     objet.engage = false;  // changer de zone dégage
+    objet.manaProduit = Mana::Nombre;
+    objet.energiePayeePourMana = 0;
     if (quitteLeChamp) {
         objet.degats = 0;
         objet.sourcesDeDegats.clear();
@@ -166,7 +168,12 @@ void Etat::mettreAuFond(ObjetId id) {
 }
 
 void Etat::engager(ObjetId id, bool engage) {
-    objets.at(id).engage = engage;
+    Objet& objet = objets.at(id);
+    objet.engage = engage;
+    if (!engage) {
+        objet.manaProduit = Mana::Nombre;
+        objet.energiePayeePourMana = 0;
+    }
 }
 
 void Etat::changerVie(JoueurId joueur, int delta) {
@@ -189,6 +196,8 @@ int Etat::degagerTout(JoueurId joueur) {
     for (ObjetId id : joueurs.at(joueur).zone(Zone::ChampDeBataille)) {
         if (objets[id].engage) {
             objets[id].engage = false;
+            objets[id].manaProduit = Mana::Nombre;
+            objets[id].energiePayeePourMana = 0;
             ++degagees;
         }
     }
@@ -208,6 +217,12 @@ int Etat::viderReserve(JoueurId joueur) {
     for (int& quantite : joueurs.at(joueur).reserve) {
         perdu += quantite;
         quantite = 0;
+    }
+    for (Objet& objet : objets) {
+        if (objet.controleur == joueur) {
+            objet.manaProduit = Mana::Nombre;
+            objet.energiePayeePourMana = 0;
+        }
     }
     return perdu;
 }

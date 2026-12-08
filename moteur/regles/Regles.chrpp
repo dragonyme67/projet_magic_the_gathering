@@ -14,4 +14,8 @@
     terrain_deja_engage @ demande(_, T, O, _) <=> T == kActionEngager && est_un_terrain(etat, O) && deja_engage(etat, O) | refuser(verdict, "terrain_deja_engage");;
     mana_a_choisir @ demande(_, T, O, M) <=> T == kActionEngager && est_un_terrain(etat, O) && nb_couleurs_mana(etat, O) > 1 && M == kManaAucun | refuser(verdict, "mana_a_choisir");;
     mana_impossible @ demande(_, T, O, M) <=> T == kActionEngager && est_un_terrain(etat, O) && M != kManaAucun && !produit_mana(etat, O, M) | refuser(verdict, "mana_impossible");;
+    degager_hors_bac @ demande(_, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && !est_un_terrain(etat, O) | refuser(verdict, "action_debug");;
+    degager_pas_en_jeu @ demande(J, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && est_un_terrain(etat, O) && !est_un_permanent_controle(etat, J, O) | refuser(verdict, "terrain_pas_en_jeu");;
+    degager_pas_engage @ demande(_, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && est_un_terrain(etat, O) && !deja_engage(etat, O) | refuser(verdict, "terrain_pas_engage");;
+    degager_mana_depense @ demande(J, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && est_un_terrain(etat, O) && !peut_annuler_mana(etat, J, O) | refuser(verdict, "mana_deja_depense");;
 </CHR>

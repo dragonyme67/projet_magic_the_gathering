@@ -275,3 +275,14 @@ int nb_compteurs(const magic::Etat& etat, int objet, const std::string& nom) {
 int energie_de(const magic::Etat& etat, int joueur) {
     return etat.joueurValide(joueur) ? etat.joueurs[joueur].energie : 0;
 }
+
+bool mode_bac(const magic::Etat& etat) {
+    return etat.modeBac;
+}
+
+bool peut_annuler_mana(const magic::Etat& etat, int joueur, int objet) {
+    if (!etat.joueurValide(joueur) || !etat.objetValide(objet)) return false;
+    const magic::Mana mana = etat.objets[objet].manaProduit;
+    if (mana == magic::Mana::Nombre) return false;
+    return etat.joueurs[joueur].reserve[static_cast<int>(mana)] > 0;
+}
