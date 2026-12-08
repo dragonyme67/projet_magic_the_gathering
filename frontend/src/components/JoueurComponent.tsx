@@ -2,6 +2,7 @@ import { useState } from "react"
 import type { CarteEnJeu, JoueurPartie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
 import ModalComponent from "./ModalComponent"
+import formaterDescription from "../utils/formaterDescription"
 
 export type ZoneClic = 'main' | 'champ' | 'cimetiere' | 'exil'
 
@@ -33,7 +34,6 @@ function PileComponent({ nom, cartes, onOuvrir }: { nom: string; cartes: CarteEn
   )
 }
 
-// la pioche : le dos d'une carte et le nombre de cartes restantes
 function PiocheComponent({ nombre }: { nombre: number }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col items-center gap-1 overflow-hidden">
@@ -53,11 +53,27 @@ function JoueurComponent({ joueur, indice, enHaut, actif, attendu, mainVisible, 
     <div className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-1 ${attendu ? 'border-[#d8c27c] bg-[#41705b]/70' : 'border-[#cfe0d0]/25 bg-[#2a4d3f]/50'}`}>
       <span className="font-titre text-lg font-bold">{joueur.nom}{actif ? ' ▶' : ''}{joueur.perdu ? ' (a perdu)' : ''}</span>
       <span className="font-bold tabular-nums">{joueur.vie} PV</span>
-      {joueur.energie > 0 && <span className="text-sm">énergie {joueur.energie}</span>}
-      <span className="flex items-center gap-1 text-sm">
+
+      {/* Énergie : Quantité + 1 seule icône {E} */}
+      {joueur.energie > 0 && (
+        <span className="flex items-center gap-1 text-sm bg-[#10241c]/50 px-2 py-0.5 rounded-full border border-[#d8c27c]/30">
+          <span className="font-bold">{joueur.energie}</span>
+          <span>{formaterDescription('{E}')}</span>
+        </span>
+      )}
+
+      {/* Réserve de Mana : Quantité + 1 seule icône de couleur {W}, {U}, {B}, {R}, {G}, {C} */}
+      <span className="flex items-center gap-1.5 text-sm">
         mana
         {SYMBOLES.map((s) => (joueur.reserve[s] ?? 0) > 0 && (
-          <span key={s} className="rounded-full px-2 font-bold text-[#10241c]" style={{ backgroundColor: COULEURS[s] }}>{joueur.reserve[s]}{s}</span>
+          <span
+            key={s}
+            className="flex items-center gap-1 rounded-full px-2 py-0.5 font-bold text-[#10241c]"
+            style={{ backgroundColor: COULEURS[s] }}
+          >
+            <span>{joueur.reserve[s]}</span>
+            <span>{formaterDescription(`{${s}}`)}</span>
+          </span>
         ))}
         {SYMBOLES.every((s) => (joueur.reserve[s] ?? 0) === 0) && <span className="opacity-60">aucun</span>}
       </span>
