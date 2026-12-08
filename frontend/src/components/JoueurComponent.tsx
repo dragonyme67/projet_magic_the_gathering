@@ -25,6 +25,18 @@ const COULEURS: Record<string, string> = { W: '#f3ecc8', U: '#7db3e6', B: '#8a7f
 function JoueurComponent({ joueur, indice, enHaut, actif, attendu, mainVisible, selection, etiquettes, onCarte }: JoueurProps) {
   const [ouverte, setOuverte] = useState<ZoneClic | null>(null)
 
+  // Séparation des terrains et des non-terrains sur le champ de bataille
+  const terrains = joueur.champ_de_bataille.filter((carte) => carte.estTerrain)
+  const autresPermanents = joueur.champ_de_bataille.filter((carte) => !carte.estTerrain)
+
+  // Regroupement des terrains par nom
+  const groupesTerrains = terrains.reduce<Record<string, CarteEnJeu[]>>((acc, carte) => {
+    const cle = carte.nom ?? 'Terrain'
+    if (!acc[cle]) acc[cle] = []
+    acc[cle].push(carte)
+    return acc
+  }, {})
+
   const entete = (
     <div className={`flex flex-wrap items-center gap-3 rounded-lg border px-3 py-1 bg-gray-500 ${attendu ? 'border-[#d8c27c]' : 'border-[#cfe0d0]/25'}`}>
       <span className="font-titre text-lg font-bold">{joueur.nom}{actif ? ' ▶' : ''}{joueur.perdu ? ' (a perdu)' : ''}</span>
@@ -54,45 +66,116 @@ function JoueurComponent({ joueur, indice, enHaut, actif, attendu, mainVisible, 
   )
 
   const champ = (
-    <div className="min-h-0 flex-[3] overflow-hidden rounded-lg border-y border-gray-400 bg-yellow-800 p-2">
-      <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1">
-        {joueur.champ_de_bataille.map((carte) => (
-          <CarteJeuComponent
-            key={carte.id}
-            carte={carte}
-            selectionnee={selection.includes(carte.id)}
-            etiquette={etiquettes[carte.id]}
-            onClick={() => onCarte(carte, 'champ', indice)}
-          />
-        ))}
-      </div>
-    </div>
-  )
-
-  const zone_main = (
-    <div className="flex min-h-0 flex-[2] gap-2">
-      <div className="w-20 shrink-0 rounded-lg bg-yellow-800 p-1"><PaquetVisibleComponent nom="Exil" cartes={joueur.exil} onOuvrir={() => setOuverte('exil')} /></div>
-      <div className="min-w-0 flex-1 overflow-hidden rounded-lg border-y border-gray-400 bg-yellow-800 p-2">
-        <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1">
-          {joueur.main.map((carte) => (
+    <div className="flex min-h-0 flex-[3] gap-2 overflow-hidden rounded-lg border-y border-gray-400 bg-yellow-800 p-2">
+      {/* Zone Autres Permanents (Champ de bataille) */}
+      <div className="relative min-w-0 flex-[2] overflow-hidden rounded border border-yellow-900/40 p-1">
+        <span className="absolute left-2 top-1 select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none z-0">
+          Champ de bataille
+        </span>
+        <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1 pt-4">
+          {autresPermanents.map((carte) => (
             <CarteJeuComponent
               key={carte.id}
               carte={carte}
-              dos={!mainVisible}
               selectionnee={selection.includes(carte.id)}
-              onClick={mainVisible ? () => onCarte(carte, 'main', indice) : undefined}
+              etiquette={etiquettes[carte.id]}
+              onClick={() => onCarte(carte, 'champ', indice)}
             />
           ))}
         </div>
       </div>
-      <div className="w-20 shrink-0 rounded-lg bg-yellow-800 p-1"><PiocheComponent nombre={joueur.bibliotheque} /></div>
-      <div className="w-20 shrink-0 rounded-lg bg-yellow-800 p-1"><PaquetVisibleComponent nom="Cimetière" cartes={joueur.cimetiere} onOuvrir={() => setOuverte('cimetiere')} /></div>
+      {/* Zone Terrains */}
+      <div className="relative flex flex-1 flex-col min-w-0 rounded border border-yellow-900/60 bg-yellow-950/20 p-1">
+        <span className="select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none z-10 shrink-0">
+          Terrains
+        </span>
+        <div className="flex flex-1 min-h-0 gap-2 items-start pt-1">
+          {Object.entries(groupesTerrains).map(([nomGroupe, cartes]) => (
+            <div key={nomGroupe} className="flex h-1/2 min-w-0 items-start">
+              {cartes.map((carte, index) => (
+                <div
+                  key={carte.id}
+                  className={`h-full shrink-0 aspect-[5/7] transition-all bg-yellow-900 rounded-xl ${index > 0 ? '-ml-[33%]' : ''}`}
+                  style={{ zIndex: index + 1 }}
+                >
+                  <CarteJeuComponent
+                    carte={carte}
+                    selectionnee={selection.includes(carte.id)}
+                    etiquette={etiquettes[carte.id]}
+                    onClick={() => onCarte(carte, 'champ', indice)}
+                  />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+      
+      
+  )
+
+  {/* Zone joueur hors champ de bataille */}
+  const zone_joueur = (
+    <div className="flex min-h-0 flex-[2] gap-8 w-full">
+      {/* Exil */}
+      <div className="relative flex-1 min-w-0 flex flex-col rounded-lg bg-yellow-800 p-1">
+        <span className="select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none mb-1 z-0">
+          Exil
+        </span>
+        <div className="flex-1 min-h-0">
+          <PaquetVisibleComponent cartes={joueur.exil} onOuvrir={() => setOuverte('exil')} />
+        </div>
+      </div>
+
+      {/* Zone de la main */}
+      <div className="relative flex-3 min-w-0 overflow-hidden rounded-lg border-y border-gray-400 bg-yellow-800 p-2 flex justify-center items-center">
+        <span className="absolute left-2 top-1 select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none z-0">
+          Main
+        </span>
+        <div className="flex h-full items-center justify-center min-w-0 pt-2">
+          {joueur.main.map((carte, index) => (
+            <div
+              key={carte.id}
+              className={`h-full shrink-0 aspect-[5/7] transition-all ${index > 0 ? '-ml-6 sm:-ml-8' : ''}`}
+              style={{ zIndex: index + 1 }}
+            >
+              <CarteJeuComponent
+                carte={carte}
+                dos={!mainVisible}
+                selectionnee={selection.includes(carte.id)}
+                onClick={mainVisible ? () => onCarte(carte, 'main', indice) : undefined}
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Pioche */}
+      <div className="relative flex-1 min-w-0 flex flex-col rounded-lg bg-yellow-800 p-1">
+        <span className="select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none mb-1 z-0">
+          Pioche
+        </span>
+        <div className="flex-1 min-h-0">
+          <PiocheComponent nombre={joueur.bibliotheque} />
+        </div>
+      </div>
+
+      {/* Cimetière */}
+      <div className="relative flex-1 min-w-0 flex flex-col rounded-lg bg-yellow-800 p-1">
+        <span className="select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none mb-1 z-0">
+          Cimetière
+        </span>
+        <div className="flex-1 min-h-0">
+          <PaquetVisibleComponent cartes={joueur.cimetiere} onOuvrir={() => setOuverte('cimetiere')} />
+        </div>
+      </div>
     </div>
   )
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-1">
-      {enHaut ? <>{entete}{zone_main}{champ}</> : <>{champ}{zone_main}{entete}</>}
+      {enHaut ? <>{entete}{zone_joueur}{champ}</> : <>{champ}{zone_joueur}{entete}</>}
       {ouverte && (
         <ModalComponent titre={`${ouverte === 'exil' ? 'Exil' : 'Cimetière'} de ${joueur.nom}`} onFermer={() => setOuverte(null)}>
           <div className="grid grid-cols-6 gap-2">
