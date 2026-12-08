@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { createPortal } from "react-dom"
 import type { CarteEnJeu } from "../interfaces/Partie"
 import formaterDescription from "../utils/formaterDescription"
 
@@ -19,19 +20,24 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
 
   return (
     <>
-      <div className="relative flex h-full min-h-0 min-w-0 items-center justify-center">
+      <div 
+        className={`relative flex h-full min-h-0 min-w-0 items-center justify-center transition-all duration-200 ${
+          survolee ? 'z-30 scale-110' : 'z-0'
+        }`}
+      >
         <img
           src={dos ? DOS : carte.image}
           alt={dos ? 'Carte cachée' : carte.nom}
           onClick={onClick}
           onMouseEnter={() => setSurvolee(true)}
           onMouseLeave={() => setSurvolee(false)}
-          className={`block max-h-full max-w-full rounded-xl transition duration-150 hover:brightness-110 ${onClick ? 'cursor-pointer' : ''}
+          className={`block max-h-full max-w-full rounded-xl transition-all duration-150 ${onClick ? 'cursor-pointer' : ''}
             ${carte.engage ? 'rotate-6 opacity-70 grayscale-[40%]' : ''}
-            ${selectionnee ? 'ring-4 ring-[#e4d194]' : ''}`}
+            ${selectionnee ? 'ring-4 ring-[#e4d194]' : ''}
+            ${survolee ? 'brightness-110 shadow-[0_0_15px_rgba(255,255,255,0.6)] ring-2 ring-white/80' : ''}`}
         />
         {!dos && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-center gap-1 text-xs font-bold">
+          <div className="pointer-events-none absolute inset-x-0 bottom-1 flex flex-wrap items-center justify-center gap-1 text-xs font-bold z-10">
             {estCreature && carte.force !== '' && (
               <span className="rounded bg-[#10241c]/85 px-1 text-[#f2efe4]">{carte.force}/{carte.endurance}</span>
             )}
@@ -45,15 +51,17 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
           </div>
         )}
       </div>
-      {survolee && !dos && (
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center gap-4 bg-[#10241c]/55">
+
+      {survolee && !dos && createPortal(
+        <div className="pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center gap-4 bg-[#10241c]/75 backdrop-blur-[1px]">
           <img src={carte.image} alt={carte.nom} className="w-64 rounded-xl shadow-2xl ring-1 ring-white/20" />
           <div className="w-72 rotate-1 rounded-[3px_8px_4px_9px] border-2 border-[#6b4b32] bg-[#eee2c3] p-4 text-sm leading-relaxed text-[#35281a] shadow-[5px_5px_0_rgba(0,0,0,0.45)]">
             <p className="mb-1 border-b-2 border-dashed border-[#6b4b32]/50 pb-1 font-titre text-lg font-bold text-[#4a2f18]">{carte.nom}</p>
             <p className="mb-2 text-xs italic">{formaterDescription(carte.typeAffiche)} {formaterDescription(carte.mana)}</p>
             <p className="whitespace-pre-line">{formaterDescription(carte.description)}</p>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   )
