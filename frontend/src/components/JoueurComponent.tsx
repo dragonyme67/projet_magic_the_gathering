@@ -85,17 +85,17 @@ function JoueurComponent({ joueur, indice, enHaut, actif, attendu, mainVisible, 
         </div>
       </div>
       {/* Zone Terrains */}
-      <div className="relative flex flex-1 flex-col min-w-0 rounded border border-yellow-900/60 bg-yellow-950/20 p-1">
+      <div className="relative flex flex-1 flex-col min-w-0 overflow rounded border border-yellow-900/60 bg-yellow-950/20 p-1">
         <span className="select-none text-xs font-bold uppercase tracking-wider text-white/20 pointer-events-none z-10 shrink-0">
           Terrains
         </span>
         <div className="flex flex-1 min-h-0 gap-2 items-start pt-1">
           {Object.entries(groupesTerrains).map(([nomGroupe, cartes]) => (
-            <div key={nomGroupe} className="flex h-1/2 min-w-0 items-start">
+            <div key={nomGroupe} className="flex h-1/2 shrink-0 items-start">
               {cartes.map((carte, index) => (
                 <div
                   key={carte.id}
-                  className={`h-full shrink-0 aspect-[5/7] transition-all bg-yellow-900 rounded-xl ${index > 0 ? '-ml-[33%]' : ''}`}
+                  className={`h-full shrink-0 aspect-[5/7] transition-all bg-yellow-900 rounded-xl ${index > 0 ? '-ml-10' : ''}`}
                   style={{ zIndex: index + 1 }}
                 >
                   <CarteJeuComponent
