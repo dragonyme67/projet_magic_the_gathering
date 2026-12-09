@@ -1198,6 +1198,7 @@ components:
         genre: {type: string, enum: [activee, mana, loyaute, declenchee]}
         texte: {type: string}
         supportee: {type: boolean}
+        raison: {type: string, description: "Pourquoi la capacité n'est pas gérée (coût, déclencheur, restriction…) ; vide si supportee"}
 
     Carte:
       type: object

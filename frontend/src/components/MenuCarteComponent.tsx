@@ -146,10 +146,11 @@ function MenuCarteComponent({
                   key={capacite.indice}
                   className={boutonStyle}
                   disabled={!capacite.supportee}
+                  title={capacite.raison || undefined}
                   onClick={() => onActiver(capacite.indice)}
                 >
                   Activer : {formaterDescription(capacite.texte)}
-                  {!capacite.supportee && ' (non géré)'}
+                  {!capacite.supportee && ` (non géré : ${capacite.raison})`}
                 </button>
               ))}
 

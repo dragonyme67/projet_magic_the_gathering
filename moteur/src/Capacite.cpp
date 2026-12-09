@@ -58,33 +58,72 @@ static std::string sansRappel(const std::string& ligne) {
     return resultat.substr(debut, fin - debut);
 }
 
+// première position de sep hors des guillemets : « Enchanted land has "{T}: Add …" » n'est pas une capacité de l'Aura
 static int position(const std::string& texte, const std::string& sep) {
     const int taille = texte.size();
     const int tailleSep = sep.size();
+    bool dansGuillemets = false;
     for (int i = 0; i + tailleSep <= taille; ++i) {
-        if (texte.substr(i, tailleSep) == sep) return i;
+        if (texte[i] == '"') dansGuillemets = !dansGuillemets;
+        if (!dansGuillemets && texte.substr(i, tailleSep) == sep) return i;
     }
     return -1;
 }
 
-static std::string classerDeclencheur(const std::string& condition) {
-    if (commencePar(condition, "this ")) {
-        if (contient(condition, " enters")) return "entre";
-        if (contient(condition, " dies")) return "meurt";
-        if (contient(condition, " attacks")) return "attaque";
-        return "";
+// « Landfall — Whenever … » : le mot de capacité n'a pas de sens pour les règles
+static std::string sansMotDeCapacite(const std::string& texte) {
+    const std::string tiret = " — ";
+    const int fin = position(texte, tiret);
+    if (fin <= 0 || commencePar(minuscules(texte), "choose ")) return texte;
+    for (int i = 0; i < fin; ++i) {
+        const char c = texte[i];
+        const bool lettre = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == ' ' || c == '\'' || c == '-';
+        if (!lettre) return texte;
     }
-    if (contient(condition, "beginning of your upkeep")) return "entretien_du_controleur";
-    if (contient(condition, "beginning of each upkeep")) return "entretien_de_chacun";
-    if (contient(condition, "beginning of your end step")) return "fin_du_controleur";
-    if (contient(condition, "beginning of each end step")) return "fin_de_chacun";
-    if (contient(condition, "you cast")) return "lance_sort";
+    return texte.substr(fin + tiret.size());
+}
+
+// les noms par lesquels le texte d'une carte parle d'elle-même, en minuscules
+static std::vector<std::string> nomsDeLaCarte(const Carte& carte) {
+    std::vector<std::string> noms;
+    const std::string nom = minuscules(carte.nom);
+    if (nom.empty()) return noms;
+    noms.push_back(nom);
+    const int virgule = position(nom, ", ");
+    if (virgule > 0) noms.push_back(nom.substr(0, virgule));  // « Ajani, Valiant Protector » → « Ajani »
+    const int espace = position(nom, " ");
+    if (carte.ligneType.find("Legendary") != std::string::npos && espace > 0) noms.push_back(nom.substr(0, espace));  // npos = introuvable
+    return noms;
+}
+
+// « this creature dies » ou « <nom> dies » → « dies » ; vide si la condition ne parle pas de la carte elle-même
+static std::string actionDeSoi(const std::string& condition, const std::vector<std::string>& noms) {
+    if (commencePar(condition, "this ")) {
+        const int espace = position(condition.substr(5), " ");
+        return espace < 0 ? "" : condition.substr(5 + espace + 1);
+    }
+    for (const std::string& nom : noms) {
+        if (commencePar(condition, nom + " ")) return condition.substr(nom.size() + 1);
+    }
     return "";
 }
 
+static std::string classerDeclencheur(const std::string& condition, const std::vector<std::string>& noms) {
+    if (contient(condition, " or ") || contient(condition, " and ")) return "";
+    const std::string action = actionDeSoi(condition, noms);
+    if (action == "enters" || action == "enters the battlefield") return "entre";
+    if (action == "dies") return "meurt";
+    if (action == "attacks") return "attaque";
+    if (condition == "at the beginning of your upkeep") return "entretien_du_controleur";
+    if (condition == "at the beginning of each upkeep") return "entretien_de_chacun";
+    if (condition == "at the beginning of your end step") return "fin_du_controleur";
+    if (condition == "at the beginning of each end step") return "fin_de_chacun";
+    if (condition == "you cast a spell") return "lance_sort";
+    return "";
+}
 
-
-static bool coutSupporte(const std::string& cout) {
+// les mots hors des symboles {…} : « Sacrifice this artifact », « Discard a card », « Pay 2 life »…
+static bool coutSansMots(const std::string& cout) {
     std::string reste;
     int dansAccolades = 0;
     for (char c : cout) {
@@ -93,21 +132,74 @@ static bool coutSupporte(const std::string& cout) {
         else if (dansAccolades == 0) reste += c;
     }
     const std::string bas = minuscules(reste);
-    int lettres = 0;
+    int mots = 0;
     std::string mot;
     for (char c : bas + " ") {
         if (c >= 'a' && c <= 'z') {
             mot += c;
         } else {
-            if (!mot.empty() && mot != "pay") ++lettres;
+            if (!mot.empty() && mot != "pay") ++mots;
             mot.clear();
         }
     }
-    return lettres == 0;
+    return mots == 0;
 }
 
+// vide si le coût est géré, sinon la raison
+static std::string raisonDuCout(const std::string& texte, const Cout& cout) {
+    if (!cout.reconnu) {
+        std::string symboles;
+        for (const std::string& symbole : cout.symbolesInconnus) symboles += symbole;
+        return "symbole de coût non géré " + symboles;
+    }
+    if (!coutSansMots(texte)) return "coût non géré « " + texte + " »";
+    return "";
+}
 
-static bool lireLoyaute(const std::string& cout, int& valeur) {
+// seule « Activate only as a sorcery » est appliquée (rituel)
+static bool restrictionNonGeree(const std::string& effet) {
+    std::string bas = minuscules(effet);
+    const std::string rituel = "activate only as a sorcery";
+    for (int i = position(bas, rituel); i >= 0; i = position(bas, rituel)) bas = bas.substr(0, i) + bas.substr(i + rituel.size());
+    return contient(bas, "activate only") || contient(bas, "activate no more than") || contient(bas, "activate this ability only");
+}
+
+// « Add {G}. », « Add {R} or {G}. », « Add {W}, {U}, or {B}. », « Add one mana of any color. »
+// La capacité produit UN mana au choix : « Add {C}{C} » ou « Add two mana… » ne sont pas gérés
+static bool effetDeManaGere(const std::string& effet) {
+    const std::string bas = minuscules(effet);
+    if (bas == "add one mana of any color.") return true;
+    if (!commencePar(bas, "add {")) return false;
+    int i = 4;
+    const int taille = bas.size();
+    while (true) {
+        if (i + 2 >= taille || bas[i] != '{' || bas[i + 2] != '}') return false;
+        Mana mana = Mana::Nombre;
+        std::string symbole = effet.substr(i + 1, 1);
+        if (!manaDepuisSymbole(symbole, mana)) return false;
+        i += 3;
+        if (bas.substr(i) == ".") return true;
+        if (commencePar(bas.substr(i), ", or ")) i += 5;
+        else if (commencePar(bas.substr(i), " or ")) i += 4;
+        else if (commencePar(bas.substr(i), ", ")) i += 2;
+        else return false;
+    }
+}
+
+// « Equip {2} », « Fabricate 1 » → 2, 1 ; -1 sinon (« Equip legendary creature {3} », « Equip—Pay {E}{E} »)
+static int valeurDuMotCle(const std::string& bas, const std::string& motCle) {
+    const std::string debut = motCle + " ";
+    if (!commencePar(bas, debut)) return -1;
+    std::string reste = bas.substr(debut.size());
+    if (commencePar(reste, "{") && reste.size() >= 3 && reste[reste.size() - 1] == '}') reste = reste.substr(1, reste.size() - 2);
+    if (reste.empty()) return -1;
+    for (char c : reste) {
+        if (c < '0' || c > '9') return -1;
+    }
+    return std::stoi(reste);
+}
+
+static bool lireLoyaute(const std::string& cout, int& valeur, bool& variable) {
     const std::string moins = "−";
     int debut = 0;
     int signe = 1;
@@ -120,12 +212,24 @@ static bool lireLoyaute(const std::string& cout, int& valeur) {
         signe = -1;
         debut = moins.size();
     }
+    variable = false;
     if (debut >= static_cast<int>(cout.size())) return false;
+    if (debut > 0 && cout.substr(debut) == "X") {
+        variable = true;
+        valeur = 0;
+        return true;
+    }
     for (int i = debut; i < static_cast<int>(cout.size()); ++i) {
         if (cout[i] < '0' || cout[i] > '9') return false;
     }
     valeur = signe * std::stoi(cout.substr(debut));
     return true;
+}
+
+static void nonSupportee(Capacite& capacite, const std::string& raison) {
+    if (!capacite.supportee) return;  // garder la première raison
+    capacite.supportee = false;
+    capacite.raison = raison;
 }
 
 std::vector<Mana> Capacite::mana() const {
@@ -144,38 +248,36 @@ std::vector<Mana> Capacite::mana() const {
 
 std::vector<Capacite> lireCapacites(const Carte& carte) {
     std::vector<Capacite> capacites;
+    const std::vector<std::string> noms = nomsDeLaCarte(carte);
     for (const std::string& brute : lignes(carte.texteOracle)) {
-        std::string texte = sansRappel(brute);
+        std::string ligne = sansRappel(brute);
         // « ({T}: Add {W}.) » : tout le texte d'un terrain de base est un rappel
-        if (texte.empty() && brute.size() > 2 && brute[0] == '(' && contient(brute, ": Add ")) texte = brute.substr(1, brute.size() - 2);
-        if (texte.empty()) continue;
+        if (ligne.empty() && brute.size() > 2 && brute[0] == '(' && contient(brute, ": Add ")) ligne = brute.substr(1, brute.size() - 2);
+        if (ligne.empty()) continue;
+        const std::string texte = sansMotDeCapacite(ligne);
         const std::string bas = minuscules(texte);
 
-        if (commencePar(bas, "equip ") && carte.valeurMotCle("Equip") >= 0) {
-            Capacite equiper;
-            equiper.genre = GenreCapacite::Activee;
-            equiper.indice = capacites.size();
-            equiper.texte = texte;
-            equiper.effet = "Attach to target creature you control.";
-            equiper.cout = analyserCout("{" + std::to_string(carte.valeurMotCle("Equip")) + "}");
-            equiper.rituel = true;
-            capacites.push_back(equiper);
-            continue;
-        }
-        if (commencePar(bas, "fabricate ") && carte.valeurMotCle("Fabricate") > 0) {
-            Capacite fabrication;
-            fabrication.genre = GenreCapacite::Declenchee;
-            fabrication.indice = capacites.size();
-            fabrication.texte = texte;
-            fabrication.effet = "Fabricate " + std::to_string(carte.valeurMotCle("Fabricate")) + ".";
-            fabrication.declencheur = "entre";
-            capacites.push_back(fabrication);
-            continue;
-        }
-
         Capacite capacite;
-        capacite.texte = texte;
+        capacite.texte = ligne;
         capacite.indice = capacites.size();
+
+        if (commencePar(bas, "equip ") || commencePar(bas, "equip—")) {
+            const int valeur = valeurDuMotCle(bas, "equip");
+            capacite.genre = GenreCapacite::Activee;
+            capacite.effet = "Attach to target creature you control.";
+            capacite.rituel = true;
+            if (valeur >= 0) capacite.cout = analyserCout("{" + std::to_string(valeur) + "}");
+            else nonSupportee(capacite, "Equip avec condition ou coût non géré");
+            capacites.push_back(capacite);
+            continue;
+        }
+        if (commencePar(bas, "fabricate ") && valeurDuMotCle(bas, "fabricate") > 0) {
+            capacite.genre = GenreCapacite::Declenchee;
+            capacite.effet = "Fabricate " + std::to_string(valeurDuMotCle(bas, "fabricate")) + ".";
+            capacite.declencheur = "entre";
+            capacites.push_back(capacite);
+            continue;
+        }
 
         if (commencePar(bas, "when ") || commencePar(bas, "whenever ") || commencePar(bas, "at the beginning of ")) {
             capacite.genre = GenreCapacite::Declenchee;
@@ -185,9 +287,10 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
             std::string condition = bas.substr(0, virgule);
             if (commencePar(condition, "whenever ")) condition = condition.substr(9);
             else if (commencePar(condition, "when ")) condition = condition.substr(5);
-            capacite.declencheur = classerDeclencheur(condition);
-            capacite.supportee = !capacite.declencheur.empty();
+            capacite.declencheur = classerDeclencheur(condition, noms);
             capacite.facultative = contient(minuscules(capacite.effet), "you may");
+            if (capacite.declencheur.empty()) nonSupportee(capacite, "déclencheur non géré « " + condition + " »");
+            if (commencePar(minuscules(capacite.effet), "if ")) nonSupportee(capacite, "condition « if » non gérée");
             capacites.push_back(capacite);
             continue;
         }
@@ -195,22 +298,26 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
         const int deuxPoints = position(texte, ": ");
         if (deuxPoints < 0) continue;
         const std::string cout = texte.substr(0, deuxPoints);
+        if (contient(cout, ". ")) continue;  // le « : » est au milieu d'une phrase, pas après un coût
         capacite.effet = texte.substr(deuxPoints + 2);
+        const std::string effetBas = minuscules(capacite.effet);
 
         int loyaute = 0;
-        if (lireLoyaute(cout, loyaute)) {
+        bool loyauteX = false;
+        if (lireLoyaute(cout, loyaute, loyauteX)) {
             capacite.genre = GenreCapacite::Loyaute;
             capacite.loyaute = loyaute;
             capacite.rituel = true;
-        } else if (commencePar(minuscules(capacite.effet), "add ")) {
-            capacite.genre = GenreCapacite::Mana;
-            capacite.cout = analyserCout(cout);
+            if (loyauteX) nonSupportee(capacite, "loyauté X non gérée");
         } else {
-            capacite.genre = GenreCapacite::Activee;
+            capacite.genre = commencePar(effetBas, "add ") ? GenreCapacite::Mana : GenreCapacite::Activee;
             capacite.cout = analyserCout(cout);
-            capacite.supportee = coutSupporte(cout);
-            capacite.rituel = contient(minuscules(capacite.effet), "activate only as a sorcery");
+            capacite.rituel = contient(effetBas, "activate only as a sorcery");
+            const std::string raison = raisonDuCout(cout, capacite.cout);
+            if (!raison.empty()) nonSupportee(capacite, raison);
+            if (capacite.genre == GenreCapacite::Mana && !effetDeManaGere(capacite.effet)) nonSupportee(capacite, "effet de mana non géré");
         }
+        if (restrictionNonGeree(capacite.effet)) nonSupportee(capacite, "restriction d'activation non gérée");
         capacites.push_back(capacite);
     }
     return capacites;

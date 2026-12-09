@@ -20,6 +20,7 @@ struct Capacite {
     std::string effet;
     Cout cout;
     bool supportee = true;
+    std::string raison;  // pourquoi elle n'est pas supportée (rapport de couverture)
     int loyaute = 0;  // planeswalker uniquement
     // déclenchée : entre, meurt, attaque, entretien_du_controleur, entretien_de_chacun, fin_du_controleur, fin_de_chacun, lance_sort ; vide si la condition n'est pas gérée
     std::string declencheur;

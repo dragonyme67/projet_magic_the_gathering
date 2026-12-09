@@ -8,8 +8,21 @@ int Cout::total(int valeurX) const {
     return somme;
 }
 
+static bool estUnNombre(const std::string& texte) {
+    if (texte.empty()) return false;
+    for (char c : texte) {
+        if (c < '0' || c > '9') return false;
+    }
+    return true;
+}
+
 Cout analyserCout(const std::string& texte) {
     Cout cout;
+    // carte à deux faces ou scindée : « {1}{R} // {2}{U} » n'est pas un seul coût
+    if (texte.find("//") != std::string::npos) {  // npos = introuvable
+        cout.reconnu = false;
+        cout.symbolesInconnus.push_back("//");
+    }
     const int taille = texte.size();
     int i = 0;
     while (i < taille) {
@@ -31,17 +44,16 @@ Cout analyserCout(const std::string& texte) {
             ++cout.x;
         } else if (manaDepuisSymbole(symbole, mana)) {
             ++cout.couleurs[static_cast<int>(mana)];
-        } else if (symbole.size() == 3 && symbole[1] == '/') {
-            Mana a = Mana::Nombre;
-            Mana b = Mana::Nombre;
-            if (manaDepuisSymbole(symbole.substr(0, 1), a) && manaDepuisSymbole(symbole.substr(2, 1), b)) {
-                Hybride hybride;
-                hybride.a = a;
-                hybride.b = b;
-                cout.hybrides.push_back(hybride);
-            }
-        } else if (!symbole.empty() && symbole[0] >= '0' && symbole[0] <= '9') {
+        } else if (symbole.size() == 3 && symbole[1] == '/' && manaDepuisSymbole(symbole.substr(0, 1), mana) && manaDepuisSymbole(symbole.substr(2, 1), mana)) {
+            Hybride hybride;
+            manaDepuisSymbole(symbole.substr(0, 1), hybride.a);
+            manaDepuisSymbole(symbole.substr(2, 1), hybride.b);
+            cout.hybrides.push_back(hybride);
+        } else if (estUnNombre(symbole)) {
             cout.generique += std::stoi(symbole);
+        } else {
+            cout.reconnu = false;
+            cout.symbolesInconnus.push_back("{" + symbole + "}");
         }
     }
     return cout;
