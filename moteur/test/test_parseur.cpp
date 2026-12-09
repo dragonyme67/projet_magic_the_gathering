@@ -93,6 +93,24 @@ static void testerCapacitesActivees() {
     verifier(planeswalker.size() == 3 && planeswalker[2].genre == GenreCapacite::Loyaute && !planeswalker[2].supportee, "loyauté −X non supportée");
 }
 
+static void testerEnergieEtTexteAffiche() {
+    const std::vector<Capacite> tour = capacites("Artifact", "{T}, Pay five {E}: This artifact deals 3 damage to any target.");
+    verifier(tour.size() == 1 && tour[0].supportee && tour[0].cout.energie == 5 && tour[0].cout.engager, "« Pay five {E} » coûte 5 énergies");
+
+    const std::vector<Capacite> ere = capacites("Enchantment", "Pay six {E}, Sacrifice this enchantment: Draw three cards.");
+    verifier(ere.size() == 1 && ere[0].cout.energie == 6 && !ere[0].supportee && ere[0].raison == "coût non géré : sacrifier",
+             "« Pay six {E}, Sacrifice » : 6 énergies, le sacrifice n'est pas géré");
+
+    Carte francaise = carte("Test", "Land", "When this land enters, you get {E}.\n{T}, Pay {E}: Add one mana of any color.");
+    francaise.texteImprime = "Quand le Centre arrive, vous gagnez {E}.\n{T}, payez {E} : Ajoutez un mana de la couleur de votre choix.";
+    const std::vector<Capacite> hub = lireCapacites(francaise);
+    verifier(hub.size() == 2 && texteAffiche(francaise, hub[1]) == "{T}, payez {E} : Ajoutez un mana de la couleur de votre choix.", "texte affiché en français");
+
+    Carte decalee = francaise;
+    decalee.texteImprime = "Une seule ligne.";
+    verifier(texteAffiche(decalee, hub[1]) == hub[1].texte, "lignes différentes : le texte Oracle");
+}
+
 static void testerDeclencheurs() {
     const std::vector<Capacite> soi = capacites("Creature",
         "When this creature enters, draw a card.\nWhen this creature dies, draw a card.\nWhenever this creature attacks, scry 1.");
@@ -162,6 +180,7 @@ int main() {
     testerCouts();
     testerCapacitesDeMana();
     testerCapacitesActivees();
+    testerEnergieEtTexteAffiche();
     testerDeclencheurs();
     testerCibles();
     if (echecs > 0) {

@@ -186,7 +186,8 @@ function Jeu() {
     }
     const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
     const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
-    if (capacitesMana.length === 1 && capacitesAutres.length === 0) {
+    // sans l'énergie nécessaire, le menu s'ouvre et montre le bouton grisé
+    if (capacitesMana.length === 1 && capacitesAutres.length === 0 && capacitesMana[0].energieManquante === 0) {
       const couleurs = couleursDuTexte(capacitesMana[0].texte)
       if (couleurs.length <= 1) {
         void agir('mana', { objet: carte.id, mana: couleurs[0] ?? null, capacite: 0 })

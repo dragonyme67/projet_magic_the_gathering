@@ -83,6 +83,7 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
     for (const auto& compteur : objet.compteurs) compteurs[compteur.first] = compteur.second;
     json["compteurs"] = compteurs;
     json["manaManquant"] = magic::manaManquant(etat, objet.controleur, id);  // pour lancer la carte, avec X = 0
+    json["energieManquante"] = magic::energieManquante(etat, objet.controleur, id);
     json["xMaximum"] = magic::xMaximum(etat, objet.controleur, id);
     json["capacites"] = Json::arrayValue;
     for (const magic::Capacite& capacite : magic::lireCapacites(*objet.carte)) {
@@ -90,9 +91,11 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
         c["indice"] = capacite.indice;
         c["genre"] = capacite.genre == magic::GenreCapacite::Activee ? "activee" : (capacite.genre == magic::GenreCapacite::Mana ? "mana" : (capacite.genre == magic::GenreCapacite::Loyaute ? "loyaute" : "declenchee"));
         c["texte"] = capacite.texte;
+        c["texteAffiche"] = magic::texteAffiche(*objet.carte, capacite);
         c["supportee"] = capacite.supportee;
         c["raison"] = capacite.raison;
         c["manaManquant"] = magic::manaManquant(etat, objet.controleur, id, capacite.indice);
+        c["energieManquante"] = magic::energieManquante(etat, objet.controleur, id, capacite.indice);
         json["capacites"].append(c);
     }
     json["force"] = objet.carte->force;
@@ -179,7 +182,8 @@ static Json::Value partieJson(const magic::Game& jeu) {
         Json::Value d;
         d["source"] = carteJson(etat, declencheur.source);
         d["controleur"] = declencheur.controleur;
-        d["texte"] = magic::lireCapacites(*etat.objets[declencheur.source].carte)[declencheur.capacite].texte;
+        const magic::Carte& carteSource = *etat.objets[declencheur.source].carte;
+        d["texte"] = magic::texteAffiche(carteSource, magic::lireCapacites(carteSource)[declencheur.capacite]);
         json["declencheursEnAttente"].append(d);
     }
     json["pile"] = Json::arrayValue;

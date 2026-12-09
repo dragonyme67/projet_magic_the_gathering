@@ -1,5 +1,6 @@
 import type { Partie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
+import formaterDescription from "../utils/formaterDescription"
 
 function PileComponent({ partie }: { partie: Partie }) {
   const elements = [...partie.pile].reverse()
@@ -14,7 +15,7 @@ function PileComponent({ partie }: { partie: Partie }) {
             <div>
               <div className="font-bold">{element.genre === 'sort' ? 'Sort' : element.genre === 'capacite_activee' ? 'Capacité activée' : 'Capacité déclenchée'}</div>
               <div>de {partie.joueurs[element.controleur].nom}</div>
-              {element.capacite >= 0 && element.source.capacites[element.capacite] && <div className="italic">{element.source.capacites[element.capacite].texte}</div>}
+              {element.capacite >= 0 && element.source.capacites[element.capacite] && <div className="italic">{formaterDescription(element.source.capacites[element.capacite].texteAffiche)}</div>}
               {element.x > 0 && <div>X = {element.x}</div>}
               {element.cibles.map((cible, j) => (
                 <div key={j}>cible : {cible.joueur ? partie.joueurs[cible.id].nom : `carte ${cible.id}`}</div>
@@ -24,7 +25,7 @@ function PileComponent({ partie }: { partie: Partie }) {
         ))}
         {partie.declencheursEnAttente.map((d, i) => (
           <div key={i} className="mb-1 rounded border border-dashed border-[#d8c27c]/60 p-1 text-xs">
-            En attente : {d.source.nom} ({partie.joueurs[d.controleur].nom}) — {d.texte}
+            En attente : {d.source.nom} ({partie.joueurs[d.controleur].nom}) — {formaterDescription(d.texte)}
           </div>
         ))}
       </div>
