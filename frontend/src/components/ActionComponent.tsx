@@ -15,7 +15,7 @@ interface ActionProps {
   onValiderBlocages: () => void
 }
 
-const bouton = 'rounded-full border border-[#d8c27c] bg-[#d8c27c] px-4 py-1 font-bold text-[#10241c] hover:bg-[#e4d194]'
+const bouton = 'cursor-pointer rounded-full border border-[#d8c27c] bg-[#d8c27c] px-4 py-1 font-bold text-[#10241c] hover:bg-[#e4d194]'
 
 function conseil(partie: Partie, journal: Evenement[]): string {
   const attendu = partie.joueurs[partie.joueurAttendu]
