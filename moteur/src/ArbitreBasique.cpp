@@ -165,7 +165,11 @@ static Verdict verifierCibles(const Etat& etat, JoueurId joueur, ObjetId source,
     }
     const int nombre = exigences.size();
     for (int i = 0; i < nombre; ++i) {
-        if (!cible_legale(etat, joueur, source, exigences[i], cibles[i])) {
+        bool dejaChoisie = false;
+        for (int j = 0; j < i && exigences[i].differente; ++j) {
+            if (cibles[j].joueur == cibles[i].joueur && cibles[j].id == cibles[i].id) dejaChoisie = true;
+        }
+        if (dejaChoisie || !cible_legale(etat, joueur, source, exigences[i], cibles[i])) {
             Verdict verdict = refuser("cible_illegale");
             verdict.parametres["index"] = i + 1;
             return verdict;
@@ -214,6 +218,7 @@ static Verdict verifierCapaciteDeMana(const Etat& etat, JoueurId joueur, const A
     if (action.capacite < 0 || action.capacite >= static_cast<int>(capacitesDeMana.size())) return refuser("mana_aucune_capacite");
 
     const Capacite& capacite = capacitesDeMana[action.capacite];
+    if (!capacite.supportee) return refuser("capacite_non_supportee");
     if (capacite.cout.engager) {
         if (deja_engage(etat, action.objet)) return refuser("mana_deja_engage");
         if (a_le_mal_d_invocation(etat, action.objet)) return refuser("mana_mal_d_invocation");

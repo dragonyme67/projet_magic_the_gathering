@@ -146,7 +146,7 @@ const Libelle kLibelles[] = {
     {"equipage_double", "Cette créature est déjà dans l'équipage.", "702.122"},
     {"equipage_insuffisant", "L'équipage manque de {manque} point(s) de force.", "702.122"},
     {"capacite_inconnue", "Cette capacité n'existe pas ou ne s'active pas.", "602.1"},
-    {"capacite_non_supportee", "Le coût de cette capacité n'est pas encore géré.", ""},
+    {"capacite_non_supportee", "Cette capacité n'est pas encore gérée (coût, déclencheur ou restriction).", ""},
     {"capacite_pas_en_jeu", "Cette carte n'est pas sous votre contrôle sur le champ de bataille.", "602.2"},
     {"capacite_engagee", "Cette carte est déjà engagée.", "602.5a"},
     {"capacite_mal_d_invocation", "Cette créature n'est pas sous votre contrôle depuis le début de votre tour.", "302.6"},

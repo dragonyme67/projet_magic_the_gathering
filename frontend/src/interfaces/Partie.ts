@@ -5,6 +5,7 @@ export interface Capacite {
   genre: 'activee' | 'mana' | 'loyaute' | 'declenchee'
   texte: string
   supportee: boolean
+  raison: string  // pourquoi elle n'est pas gérée ; vide si elle l'est
 }
 
 export interface CarteEnJeu extends Carte {

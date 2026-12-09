@@ -20,6 +20,9 @@ struct Cout {
     std::vector<Hybride> hybrides;
     int energie = 0;
     bool engager = false;
+    // faux si un symbole n'est pas géré ({W/P}, {2/W}, {Q}, {S}…) : il serait sinon payé gratuitement
+    bool reconnu = true;
+    std::vector<std::string> symbolesInconnus;
 
     int total(int valeurX) const;
 };

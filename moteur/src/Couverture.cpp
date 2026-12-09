@@ -1,6 +1,8 @@
 #include "magic/Couverture.hpp"
 
 #include "magic/Capacite.hpp"
+#include "magic/Ciblage.hpp"
+#include "magic/Cout.hpp"
 #include "magic/Script.hpp"
 
 namespace magic {
@@ -82,6 +84,13 @@ static bool texteDAttachement(const std::string& texte) {
     return bas.find("gets +") != std::string::npos || bas.find("gets -") != std::string::npos;
 }
 
+// « Cycling {2} », « Kicker {1}{R} », « Ward—Pay 3 life. » : un mot-clé, pas une phrase
+static bool ligneDeMotCleAvecCout(const std::string& texte) {
+    const std::string bas = minuscules(texte);
+    if (commencePar(bas, "ward")) return true;
+    return texte.find(". ") == std::string::npos && texte.find(": ") == std::string::npos && (texte.empty() || texte[texte.size() - 1] != '.');  // npos = introuvable
+}
+
 static bool effetGere(const Capacite& capacite) {
     return capacite.effet.substr(0, 9) == "Fabricate" || capacite.effet.substr(0, 16) == "Attach to target" || effetCompris(capacite.effet);
 }
@@ -90,14 +99,20 @@ RapportCarte evaluerCarte(const Carte& carte) {
     RapportCarte rapport;
     if (Registre::trouver(carte)) return rapport;
 
+    const Cout coutDeMana = analyserCout(carte.coutMana);
+    if (!coutDeMana.reconnu) rapport.manques.push_back("Coût de mana " + carte.coutMana + " (symbole non géré)");
+
     const std::vector<Capacite> capacites = lireCapacites(carte);
     std::vector<std::string> textesDeCapacites;
     for (const Capacite& capacite : capacites) {
         textesDeCapacites.push_back(capacite.texte);
-        if (capacite.genre == GenreCapacite::Mana) continue;
-        if (!capacite.supportee) rapport.manques.push_back(capacite.texte + " (coût ou condition non géré)");
-        else if (!effetGere(capacite)) rapport.manques.push_back(capacite.texte + " (effet non géré)");
+        if (!capacite.supportee) rapport.manques.push_back(capacite.texte + " (" + capacite.raison + ")");
+        else if (capacite.genre != GenreCapacite::Mana && !effetGere(capacite)) rapport.manques.push_back(capacite.texte + " (effet non géré)");
+        for (const std::string& raison : ciblesNonComprises(lireExigencesDeLEffet(capacite.effet))) {
+            rapport.manques.push_back(capacite.texte + " (" + raison + ")");
+        }
     }
+    for (const std::string& raison : ciblesNonComprises(carte)) rapport.manques.push_back("Cibles du sort ou de l'aura (" + raison + ")");
 
     const bool sort = carte.ligneType.find("Instant") != std::string::npos || carte.ligneType.find("Sorcery") != std::string::npos;  // npos = introuvable
     for (const std::string& brute : lignes(carte.texteOracle)) {
@@ -109,7 +124,10 @@ RapportCarte evaluerCarte(const Carte& carte) {
         }
         if (estUneCapacite) continue;
         if (sort && effetCompris(texte)) continue;
-        rapport.manques.push_back(texte + (sort ? " (effet non géré)" : " (capacité statique ou autre ligne non gérée)"));
+        if (minuscules(texte) == "choose one —") continue;  // les modes à puces sont lus par Ciblage (nombreDeModes)
+        if (commencePar(minuscules(texte), "choose ") && texte.size() >= 3 && texte.substr(texte.size() - 3) == "—") rapport.manques.push_back(texte + " (choix de plusieurs modes non géré)");
+        else if (ligneDeMotCleAvecCout(texte)) rapport.manques.push_back(texte + " (mot-clé non géré)");
+        else rapport.manques.push_back(texte + (sort ? " (effet non géré)" : " (capacité statique ou autre ligne non gérée)"));
     }
 
     if (!rapport.manques.empty()) rapport.couverture = sort ? Couverture::NonImplementee : Couverture::Partielle;

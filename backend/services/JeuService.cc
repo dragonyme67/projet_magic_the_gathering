@@ -89,6 +89,7 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
         c["genre"] = capacite.genre == magic::GenreCapacite::Activee ? "activee" : (capacite.genre == magic::GenreCapacite::Mana ? "mana" : (capacite.genre == magic::GenreCapacite::Loyaute ? "loyaute" : "declenchee"));
         c["texte"] = capacite.texte;
         c["supportee"] = capacite.supportee;
+        c["raison"] = capacite.raison;
         json["capacites"].append(c);
     }
     json["force"] = objet.carte->force;

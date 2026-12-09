@@ -46,3 +46,8 @@ target_link_libraries(console_moteur PRIVATE magic_io)
 
 add_executable(rapport_cartes console/rapport.cpp)
 target_link_libraries(rapport_cartes PRIVATE magic_io)
+
+enable_testing()
+add_executable(test_parseur test/test_parseur.cpp)
+target_link_libraries(test_parseur PRIVATE magic_core)
+add_test(NAME parseur COMMAND test_parseur)

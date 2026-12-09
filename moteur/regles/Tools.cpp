@@ -165,6 +165,27 @@ static bool genre_attendu(const magic::Exigence& exigence, magic::GenreCible gen
     return false;
 }
 
+static const char* typeDuGenre(magic::GenreCible genre) {
+    switch (genre) {
+        case magic::GenreCible::Creature: return "Creature";
+        case magic::GenreCible::Planeswalker: return "Planeswalker";
+        case magic::GenreCible::Artefact: return "Artifact";
+        case magic::GenreCible::Enchantement: return "Enchantment";
+        case magic::GenreCible::Terrain: return "Land";
+        case magic::GenreCible::Ephemere: return "Instant";
+        case magic::GenreCible::Rituel: return "Sorcery";
+        default: return "";
+    }
+}
+
+static bool aUnDesTypes(const magic::Etat& etat, int objet, const std::vector<magic::GenreCible>& genres) {
+    for (magic::GenreCible genre : genres) {
+        const std::string type = typeDuGenre(genre);
+        if (!type.empty() && a_le_type(etat, objet, type)) return true;
+    }
+    return false;
+}
+
 bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence, const magic::Cible& cible) {
     if (cible.joueur) {
         if (!genre_attendu(exigence, magic::GenreCible::Joueur) || !etat.joueurValide(cible.id)) return false;
@@ -175,7 +196,11 @@ bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic:
 
     if (!etat.objetValide(cible.id) || cible.id == source) return false;
     const magic::Objet& objet = etat.objets[cible.id];
-    if (objet.zone == magic::Zone::Pile) return genre_attendu(exigence, magic::GenreCible::Sort);
+    if (aUnDesTypes(etat, cible.id, exigence.exclus)) return false;  // « nonland permanent », « noncreature spell »
+    if (objet.zone == magic::Zone::Pile) {
+        if (!genre_attendu(exigence, magic::GenreCible::Sort)) return false;
+        return exigence.typesDuSort.empty() || aUnDesTypes(etat, cible.id, exigence.typesDuSort);  // « creature spell »
+    }
     if (objet.zone != magic::Zone::ChampDeBataille) return false;
 
     if (exigence.controleur == 1 && objet.controleur != lanceur) return false;
@@ -183,10 +208,7 @@ bool cible_legale(const magic::Etat& etat, int lanceur, int source, const magic:
     if (objet.controleur != lanceur && a_un_mot_cle(etat, cible.id, "Hexproof")) return false;
 
     if (genre_attendu(exigence, magic::GenreCible::Permanent)) return true;
-    if (genre_attendu(exigence, magic::GenreCible::Creature) && a_le_type(etat, cible.id, "Creature")) return true;
-    if (genre_attendu(exigence, magic::GenreCible::Planeswalker) && a_le_type(etat, cible.id, "Planeswalker")) return true;
-    if (genre_attendu(exigence, magic::GenreCible::Artefact) && a_le_type(etat, cible.id, "Artifact")) return true;
-    return genre_attendu(exigence, magic::GenreCible::Terrain) && a_le_type(etat, cible.id, "Land");
+    return aUnDesTypes(etat, cible.id, exigence.genres);
 }
 
 std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur, int source, const magic::Exigence& exigence) {
