@@ -56,7 +56,10 @@ function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPil
           <span className={estActif ? 'text-[#e4d194]' : ''}>
             {joueur.nom}{estActif ? ' ▶' : ''}
           </span>
-          <span>{joueur.vie} PV</span>
+          <span>
+            {joueur.vie} PV
+            {joueur.energie > 0 && <span> · {joueur.energie}{formaterDescription('{E}')}</span>}
+          </span>
         </div>
 
         {/* Réserve de mana */}

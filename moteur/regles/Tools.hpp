@@ -6,6 +6,8 @@
 #include "magic/Action.hpp"
 #include "magic/Ciblage.hpp"
 #include "magic/Cout.hpp"
+#include "magic/Evenement.hpp"
+#include "magic/Operation.hpp"
 
 struct Verdict {
     std::string regle;
@@ -16,6 +18,21 @@ const int kActionEngager = static_cast<int>(magic::TypeAction::Engager);
 const int kActionDegager = static_cast<int>(magic::TypeAction::Degager);
 const int kManaAucun = static_cast<int>(magic::Mana::Nombre);
 const int kActionJouerTerrain = static_cast<int>(magic::TypeAction::JouerTerrain);
+const int kEvtAucun = 0;
+const int kEvtEnergie = 1;
+const int kEvtEntre = 2;
+const int kEvtCompteur = 3;
+const int kEvtAttaque = 4;
+const int kEvtMeurt = 5;
+const int kEvtSort = 6;
+const int kEvtEntretien = 7;
+const int kEvtFinDeTour = 8;
+const int kEvtPioche = 9;
+
+int joueur_evt(const magic::Etat& etat, const magic::Evenement& evenement);
+int objet_evt(const magic::Evenement& evenement);
+bool est_artefact_ou_artisan(const magic::Etat& etat, int objet);
+int genre_evt(const magic::Evenement& evenement);
 
 bool bibliotheque_vide(const magic::Etat& etat, int joueur);
 bool phase_principale(const magic::Etat& etat);
@@ -59,3 +76,7 @@ int nb_compteurs(const magic::Etat& etat, int objet, const std::string& nom);
 int energie_de(const magic::Etat& etat, int joueur);
 bool mode_bac(const magic::Etat& etat);
 bool peut_annuler_mana(const magic::Etat& etat, int joueur, int objet);
+void compteur_sur_une_creature(magic::Operation& op, int joueur, int source);
+void ne_pas_traiter(bool& traite);
+bool peut_payer(const magic::Etat& etat, int joueur, int montant);
+void payer_mana(magic::Operation& op, int joueur, int source, int montant);

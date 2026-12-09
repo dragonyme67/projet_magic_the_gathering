@@ -7,15 +7,9 @@
 namespace magic {
 
 
-// Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, Empiler et Surveiller sont des actions de bac à sable (Etat::modeBac)
+
 enum class TypeAction { Piocher, Deplacer, Engager, Degager, ChangerVie, FinDuTour, JouerTerrain, PasserPriorite, ActiverCapaciteMana, Empiler, LancerSort, Choisir, Surveiller, DeclarerAttaquants, DeclarerBloqueurs, RepartirDegats, Abandonner, ActiverCapacite, Piloter, Mulligan, GarderMain };
 
-// Champs utilisés : Deplacer (objet, zone) · Engager, Degager (objet) · ChangerVie (cible, delta) · JouerTerrain (objet)
-// ActiverCapaciteMana (objet, mana, capacite) · Empiler (objet) · LancerSort (objet, x, paiement, cibles, mode)
-// Choisir (choix) · Surveiller (delta = nombre de cartes)
-// ActiverCapacite (objet, capacite, x, paiement, cibles) · Piloter (objet = le véhicule, choix = l'équipage)
-// DeclarerAttaquants, DeclarerBloqueurs (liens) · RepartirDegats (objet = l'attaquant, choix = dégâts par bloqueur puis surplus)
-// attaquant → joueur ou planeswalker attaqué, ou bloqueur → attaquant (`vers.id`)
 struct Lien {
     ObjetId de = kAucunObjet;
     Cible vers;
@@ -27,13 +21,13 @@ struct Action {
     Zone zone = Zone::Main;
     JoueurId cible = 0;
     int delta = 0;
-    Mana mana = Mana::Nombre;  // couleur choisie (Nombre = pas de choix)
+    Mana mana = Mana::Nombre;
     int x = 0;                 // valeur de {X}
-    std::vector<int> paiement;  // mana dépensé par couleur ; vide = appariement automatique
-    std::vector<Cible> cibles;  // dans l'ordre des « target » du texte
-    int mode = 0;               // « Choose one » : numéro du mode
-    int capacite = 0;           // ActiverCapacite : rang dans lireCapacites
-    std::vector<int> choix;     // réponse à un choix en attente
+    std::vector<int> paiement;  // mana dépensé par couleur
+    std::vector<Cible> cibles;
+    int mode = 0;
+    int capacite = 0;
+    std::vector<int> choix;
     std::vector<Lien> liens;
 
     static Action piocher() {
@@ -54,7 +48,7 @@ struct Action {
         a.objet = objet;
         return a;
     }
-    // `capacite` : rang parmi les capacités de mana de la carte
+    
     static Action activerCapaciteMana(ObjetId objet, Mana mana = Mana::Nombre, int capacite = 0) {
         Action a;
         a.type = TypeAction::ActiverCapaciteMana;

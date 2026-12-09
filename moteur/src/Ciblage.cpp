@@ -14,7 +14,7 @@ static bool commencePar(const std::string& texte, int debut, const std::string& 
     return texte.substr(debut, motif.size()) == motif;
 }
 
-// un seul « • » compte pour 3 octets en UTF-8
+
 static const std::string kPuce = "•";
 
 int nombreDeModes(const Carte& carte) {
@@ -50,7 +50,9 @@ struct Formule {
     int controleur;
 };
 
-// la plus longue formule d'abord
+
+
+
 static const Formule kFormules[] = {
     {"creature or planeswalker", {GenreCible::Creature, GenreCible::Planeswalker}, 2, 0},
     {"player or planeswalker", {GenreCible::Joueur, GenreCible::Planeswalker}, 2, 0},

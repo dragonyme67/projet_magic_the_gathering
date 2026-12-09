@@ -19,3 +19,27 @@
     degager_pas_engage @ demande(_, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && est_un_terrain(etat, O) && !deja_engage(etat, O) | refuser(verdict, "terrain_pas_engage");;
     degager_mana_depense @ demande(J, T, O, _) <=> T == kActionDegager && !mode_bac(etat) && est_un_terrain(etat, O) && !peut_annuler_mana(etat, J, O) | refuser(verdict, "mana_deja_depense");;
 </CHR>
+
+<CHR name="REACTIONS" parameters="magic::Operation& op">
+    <chr_constraint> carte(+int, +int, +std::string)
+    <chr_constraint> evt(+int, +int, +int)
+    era @ evt(G, J, O), carte(C, J, "Era of Innovation") ==> G == kEvtEntre && est_artefact_ou_artisan(op.etat, O) | op.declencher(C, 0, J);;
+    fabrication @ evt(G, J, _), carte(C, J, "Fabrication Module") ==> G == kEvtEnergie | op.declencher(C, 0, J);;
+    animation @ evt(G, J, _), carte(C, J, "Animation Module") ==> G == kEvtCompteur | op.declencher(C, 0, J);;
+    fin_evt @ evt(_, _, _) <=> true;;
+</CHR>
+
+<CHR name="EFFETS" parameters="magic::Operation& op, bool& traite">
+    <chr_constraint> resolution(+int, +int, +int, +std::string)
+    fabrication_effet @ resolution(S, J, C, "Fabrication Module") <=> C == 0 | compteur_sur_une_creature(op, J, S);;
+    non_traite @ resolution(_, _, _, _) <=> ne_pas_traiter(traite);;
+</CHR>
+
+<CHR name="SUITES" parameters="magic::Operation& op, bool& traite">
+    <chr_constraint> reponse(+int, +int, +int, +int, +std::string)
+    era_oui @ reponse(S, J, C, O, "Era of Innovation") <=> C == 0 && O == 1 && peut_payer(op.etat, J, 1) | payer_mana(op, J, S, 1), op.gagnerEnergie(J, 2, S);;
+    era_non @ reponse(S, J, C, O, "Era of Innovation") <=> C == 0 | true;;
+    animation_oui @ reponse(S, J, C, O, "Animation Module") <=> C == 0 && O == 1 && peut_payer(op.etat, J, 1) | payer_mana(op, J, S, 1), op.creerJeton(J, "Servo", S);;
+    animation_non @ reponse(S, J, C, O, "Animation Module") <=> C == 0 | true;;
+    non_traite @ reponse(_, _, _, _, _) <=> ne_pas_traiter(traite);;
+</CHR>

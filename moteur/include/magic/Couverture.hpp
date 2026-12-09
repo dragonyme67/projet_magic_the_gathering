@@ -7,7 +7,7 @@
 
 namespace magic {
 
-// Ce que le moteur sait faire d'une carte
+
 enum class Couverture {
     Implementee,     // jouable, et tout ce qu'elle dit est géré
     Partielle,       // un permanent jouable dont au moins une ligne n'est pas gérée

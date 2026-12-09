@@ -24,12 +24,12 @@ struct Carte {
     std::string coutMana;
     std::string texteOracle;
     std::string texteImprime;
-    std::string force;  // texte ("*" possible)
+    std::string force; 
     std::string endurance;
     std::string loyaute;  // planeswalker
-    std::string codeSet;  // « kld »
-    std::string image;  // image_png
-    std::vector<std::string> motsCles;  // colonne mots_cles (Flying…)
+    std::string codeSet;  // kld --> Kaladesh
+    std::string image;
+    std::vector<std::string> motsCles;
 
     bool estTerrain() const { return ligneType.find("Land") != std::string::npos; }
     std::vector<Mana> manaProductible() const;

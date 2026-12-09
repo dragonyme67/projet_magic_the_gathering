@@ -1,4 +1,39 @@
 #include "Tools.hpp"
+#include "magic/Capacite.hpp"
+
+
+int genre_evt(const magic::Evenement& evenement) {
+    if (evenement.type == "gagner_energie") return kEvtEnergie;
+    if (evenement.type == "creer_jeton") return kEvtEntre;
+    if (evenement.type == "deplacer" && evenement.parametres.at("arrivee") == static_cast<int>(magic::Zone::ChampDeBataille)) return kEvtEntre;
+    if (evenement.type == "poser_compteur" && evenement.parametres.at("plus_un") == 1 && evenement.parametres.at("quantite") > 0) return kEvtCompteur;
+    if (evenement.type == "declarer_attaquant") return kEvtAttaque;
+    if (evenement.type == "deplacer" && evenement.parametres.at("origine") == static_cast<int>(magic::Zone::ChampDeBataille) && evenement.parametres.at("arrivee") == static_cast<int>(magic::Zone::Cimetiere)) return kEvtMeurt;
+    if (evenement.type == "lancer_sort") return kEvtSort;
+    if (evenement.type == "debut_etape" && evenement.parametres.at("etape") == static_cast<int>(magic::Etape::Entretien)) return kEvtEntretien;
+    if (evenement.type == "debut_etape" && evenement.parametres.at("etape") == static_cast<int>(magic::Etape::Fin)) return kEvtFinDeTour;
+    if (evenement.type == "piocher") return kEvtPioche;
+    return kEvtAucun;
+}
+
+int joueur_evt(const magic::Etat& etat, const magic::Evenement& evenement) {
+    if (evenement.type == "deplacer") return etat.objets[evenement.parametres.at("objet")].controleur;
+    if (evenement.type == "poser_compteur") return etat.objets[evenement.parametres.at("cible")].controleur;
+    if (evenement.parametres.count("joueur") == 0) return -1;
+    return evenement.parametres.at("joueur");
+}
+
+int objet_evt(const magic::Evenement& evenement) {
+    const std::string cle = evenement.type == "poser_compteur" ? "cible" : "objet";
+    if (evenement.parametres.count(cle) == 0) return -1;
+    return evenement.parametres.at(cle);
+}
+
+bool est_artefact_ou_artisan(const magic::Etat& etat, int objet) {
+    if (!etat.objetValide(objet)) return false;
+    return a_le_type(etat, objet, "Artifact") || a_le_type(etat, objet, "Artificer");
+}
+
 
 bool bibliotheque_vide(const magic::Etat& etat, int joueur) {
     return etat.joueurs[joueur].zone(magic::Zone::Bibliotheque).empty();
@@ -285,4 +320,35 @@ bool peut_annuler_mana(const magic::Etat& etat, int joueur, int objet) {
     const magic::Mana mana = etat.objets[objet].manaProduit;
     if (mana == magic::Mana::Nombre) return false;
     return etat.joueurs[joueur].reserve[static_cast<int>(mana)] > 0;
+}
+
+void compteur_sur_une_creature(magic::Operation& op, int joueur, int source) {
+    for (const magic::Objet& objet : op.etat.objets) {
+        if (objet.zone == magic::Zone::ChampDeBataille && objet.controleur == joueur && objet.carte->estCreature()) {
+            op.poserCompteur(objet.id, "+1/+1", 1, source);
+            return;
+        }
+    }
+}
+
+void ne_pas_traiter(bool& traite) {
+    traite = false;
+}
+
+bool peut_payer(const magic::Etat& etat, int joueur, int montant) {
+    int total = 0;
+    for (int i = 0; i < magic::kNbMana; ++i) total += etat.joueurs[joueur].reserve[i];
+    return total >= montant;
+}
+
+void payer_mana(magic::Operation& op, int joueur, int source, int montant) {
+    std::vector<int> depense(magic::kNbMana, 0);
+    int reste = montant;
+    for (int i = 0; i < magic::kNbMana && reste > 0; ++i) {
+        const int disponible = op.etat.joueurs[joueur].reserve[i];
+        const int pris = disponible < reste ? disponible : reste;
+        depense[i] = pris;
+        reste -= pris;
+    }
+    op.payerMana(joueur, source, depense);
 }

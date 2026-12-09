@@ -1,23 +1,20 @@
 #pragma once
 
-#include <memory>
-#include <string>
-
 #include "magic/Arbitre.hpp"
+#include "magic/ArbitreBasique.hpp"
 
-namespace magic
-{
+namespace magic {
 
-    class ArbitreChr : public Arbitre
-    {
-    public:
-        ArbitreChr();
-        ~ArbitreChr() override;
-        Verdict valider(const Etat &etat, JoueurId joueur, const Action &action) const override;
+class ArbitreChr : public Arbitre {
+public:
+    Verdict valider(const Etat& etat, JoueurId joueur, const Action& action) const override;
+    Zone remplacerZone(const Etat& etat, ObjetId objet, Zone origine, Zone destination) const override;
+    bool verifierEtat(const Etat& etat, Operation& operation) override;
+    void reagir(const Etat& etat, const Evenement& evenement, Operation& operation) override;
+    void resoudre(const Etat& etat, const ElementPile& element, Operation& operation) override;
 
-    private:
-        struct Impl;
-        std::unique_ptr<Impl> impl_;
-    };
+private:
+    ArbitreBasique base_;
+};
 
 }

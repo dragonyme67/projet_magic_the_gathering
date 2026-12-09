@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 
 set(DOSSIER_CHR ${CMAKE_CURRENT_BINARY_DIR}/chr)
 add_custom_command(
-    OUTPUT ${DOSSIER_CHR}/ReglesARBITRE.cpp ${DOSSIER_CHR}/ReglesARBITRE.hh ${DOSSIER_CHR}/Regles_chr.cpp
+        OUTPUT ${DOSSIER_CHR}/ReglesARBITRE.cpp ${DOSSIER_CHR}/ReglesARBITRE.hh ${DOSSIER_CHR}/ReglesREACTIONS.cpp ${DOSSIER_CHR}/ReglesREACTIONS.hh ${DOSSIER_CHR}/Regles_chr.cpp ${DOSSIER_CHR}/ReglesEFFETS.cpp ${DOSSIER_CHR}/ReglesEFFETS.hh ${DOSSIER_CHR}/ReglesSUITES.cpp ${DOSSIER_CHR}/ReglesSUITES.hh
     COMMAND ${CMAKE_COMMAND} -E make_directory ${DOSSIER_CHR}
     COMMAND chrppc --output_dir ${DOSSIER_CHR} ${CMAKE_CURRENT_SOURCE_DIR}/regles/Regles.chrpp
     DEPENDS regles/Regles.chrpp regles/Tools.hpp
@@ -30,7 +30,10 @@ add_library(magic_core STATIC
     src/ValidateurDeck.cpp
     regles/Tools.cpp
     ${DOSSIER_CHR}/ReglesARBITRE.cpp
+    ${DOSSIER_CHR}/ReglesREACTIONS.cpp
     ${DOSSIER_CHR}/Regles_chr.cpp
+    ${DOSSIER_CHR}/ReglesEFFETS.cpp
+    ${DOSSIER_CHR}/ReglesSUITES.cpp
 )
 target_include_directories(magic_core PUBLIC include PRIVATE regles ${DOSSIER_CHR} /usr/local/include/chrpp)
 

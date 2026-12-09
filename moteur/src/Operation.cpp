@@ -325,7 +325,7 @@ int Operation::poserCompteur(ObjetId objet, const std::string& nom, int quantite
     int& total = etat.objets[objet].compteurs[nom];
     total += quantite;
     if (nom == "loyaute") return noter("changer_loyaute", {{"objet", objet}, {"variation", quantite}, {"total", total}});
-    return noter("poser_compteur", {{"objet", source}, {"cible", objet}, {"quantite", quantite}, {"total", total}});
+    return noter("poser_compteur", {{"objet", source}, {"cible", objet}, {"quantite", quantite}, {"total", total}, {"plus_un", nom == "+1/+1" ? 1 : 0}});
 }
 
 static Carte carteDeJeton(const std::string& nom) {
