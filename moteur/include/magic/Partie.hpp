@@ -65,6 +65,9 @@ private:
 // numéro capacite (rang dans lireCapacites), avec X = valeurX ; 0 si la réserve suffit
 int manaManquant(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite = -1, int valeurX = 0);
 
+// Énergie qu'il manque au joueur pour lancer l'objet (capacite = -1) ou activer sa capacité ; 0 s'il en a assez
+int energieManquante(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite = -1);
+
 // Plus grand X que la réserve permet de payer pour lancer l'objet ; -1 si même X = 0 n'est pas payable
 int xMaximum(const Etat& etat, JoueurId joueur, ObjetId objet);
 

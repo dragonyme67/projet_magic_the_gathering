@@ -16,6 +16,7 @@ enum class GenreCapacite { Activee, Mana, Loyaute, Declenchee };
 struct Capacite {
     GenreCapacite genre = GenreCapacite::Activee;
     int indice = 0;
+    int ligne = 0;  // rang de la ligne dans le texte Oracle (et dans le texte imprimé, qui a les mêmes lignes)
     std::string texte;
     std::string effet;
     Cout cout;
@@ -32,5 +33,8 @@ struct Capacite {
 };
 
 std::vector<Capacite> lireCapacites(const Carte& carte);
+
+// la ligne du texte imprimé (en français) qui correspond à la capacité ; le texte Oracle si elle n'existe pas
+std::string texteAffiche(const Carte& carte, const Capacite& capacite);
 
 }

@@ -145,6 +145,36 @@ static bool coutSansMots(const std::string& cout) {
     return mots == 0;
 }
 
+static const char* const kNombres[] = {
+    "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+    "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
+};
+
+// « Pay six {E} » → « Pay {E}{E}{E}{E}{E}{E} » : l'énergie en toutes lettres devient des symboles
+static std::string energieEnSymboles(const std::string& cout) {
+    const std::string bas = minuscules(cout);
+    for (int n = 0; n < 21; ++n) {
+        const std::string motif = std::string("pay ") + kNombres[n] + " {e}";
+        const int debut = position(bas, motif);
+        if (debut < 0) continue;
+        std::string symboles;
+        for (int i = 0; i < n; ++i) symboles += "{E}";
+        return energieEnSymboles(cout.substr(0, debut) + "Pay " + symboles + cout.substr(debut + motif.size()));
+    }
+    return cout;
+}
+
+struct CoutNonGere {
+    const char* mot;
+    const char* libelle;
+};
+
+static const CoutNonGere kCoutsNonGeres[] = {
+    {"sacrifice", "sacrifier"}, {"discard", "se défausser"}, {"life", "payer des points de vie"}, {"exile", "exiler"},
+    {"return", "renvoyer une carte"}, {"remove", "retirer des marqueurs"}, {"put", "mettre des marqueurs"}, {"tap", "engager d'autres permanents"},
+    {"reveal", "révéler une carte"},
+};
+
 // vide si le coût est géré, sinon la raison
 static std::string raisonDuCout(const std::string& texte, const Cout& cout) {
     if (!cout.reconnu) {
@@ -152,8 +182,14 @@ static std::string raisonDuCout(const std::string& texte, const Cout& cout) {
         for (const std::string& symbole : cout.symbolesInconnus) symboles += symbole;
         return "symbole de coût non géré " + symboles;
     }
-    if (!coutSansMots(texte)) return "coût non géré « " + texte + " »";
-    return "";
+    if (coutSansMots(texte)) return "";
+    const std::string bas = minuscules(texte);
+    std::string libelles;
+    for (const CoutNonGere& nonGere : kCoutsNonGeres) {
+        if (!contient(bas, nonGere.mot)) continue;
+        libelles += (libelles.empty() ? "" : ", ") + std::string(nonGere.libelle);
+    }
+    return libelles.empty() ? "coût non géré" : "coût non géré : " + libelles;
 }
 
 // seule « Activate only as a sorcery » est appliquée (rituel)
@@ -249,7 +285,9 @@ std::vector<Mana> Capacite::mana() const {
 std::vector<Capacite> lireCapacites(const Carte& carte) {
     std::vector<Capacite> capacites;
     const std::vector<std::string> noms = nomsDeLaCarte(carte);
+    int rangDeLigne = -1;
     for (const std::string& brute : lignes(carte.texteOracle)) {
+        ++rangDeLigne;
         std::string ligne = sansRappel(brute);
         // « ({T}: Add {W}.) » : tout le texte d'un terrain de base est un rappel
         if (ligne.empty() && brute.size() > 2 && brute[0] == '(' && contient(brute, ": Add ")) ligne = brute.substr(1, brute.size() - 2);
@@ -260,6 +298,7 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
         Capacite capacite;
         capacite.texte = ligne;
         capacite.indice = capacites.size();
+        capacite.ligne = rangDeLigne;
 
         if (commencePar(bas, "equip ") || commencePar(bas, "equip—")) {
             const int valeur = valeurDuMotCle(bas, "equip");
@@ -289,7 +328,7 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
             else if (commencePar(condition, "when ")) condition = condition.substr(5);
             capacite.declencheur = classerDeclencheur(condition, noms);
             capacite.facultative = contient(minuscules(capacite.effet), "you may");
-            if (capacite.declencheur.empty()) nonSupportee(capacite, "déclencheur non géré « " + condition + " »");
+            if (capacite.declencheur.empty()) nonSupportee(capacite, "déclencheur non géré");
             if (commencePar(minuscules(capacite.effet), "if ")) nonSupportee(capacite, "condition « if » non gérée");
             capacites.push_back(capacite);
             continue;
@@ -297,7 +336,7 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
 
         const int deuxPoints = position(texte, ": ");
         if (deuxPoints < 0) continue;
-        const std::string cout = texte.substr(0, deuxPoints);
+        const std::string cout = energieEnSymboles(texte.substr(0, deuxPoints));
         if (contient(cout, ". ")) continue;  // le « : » est au milieu d'une phrase, pas après un coût
         capacite.effet = texte.substr(deuxPoints + 2);
         const std::string effetBas = minuscules(capacite.effet);
@@ -321,6 +360,16 @@ std::vector<Capacite> lireCapacites(const Carte& carte) {
         capacites.push_back(capacite);
     }
     return capacites;
+}
+
+std::string texteAffiche(const Carte& carte, const Capacite& capacite) {
+    if (carte.texteImprime.empty()) return capacite.texte;
+    const std::vector<std::string> imprimees = lignes(carte.texteImprime);
+    if (imprimees.size() != lignes(carte.texteOracle).size() || capacite.ligne >= static_cast<int>(imprimees.size())) return capacite.texte;
+    std::string texte = imprimees[capacite.ligne];
+    // « ({T} : Ajoutez {W}.) » : le texte d'un terrain de base est entièrement un rappel
+    if (texte.size() > 2 && texte[0] == '(' && texte[texte.size() - 1] == ')') texte = texte.substr(1, texte.size() - 2);
+    return texte;
 }
 
 }

@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { CarteEnJeu } from "../interfaces/Partie"
 import ModalComponent from "./ModalComponent"
-import formaterDescription from "../utils/formaterDescription"
+import formaterDescription, { formaterManque } from "../utils/formaterDescription"
 import { couleursDuTexte } from "../utils/couleursMana"
 
 export interface ActionsDeCarte {
@@ -110,9 +110,9 @@ function MenuCarteComponent({
                     </label>
                   )}
 
-                  <button className={boutonStyle} disabled={manqueAuLancement > 0} onClick={() => onLancer(x, mode)}>
+                  <button className={boutonStyle} disabled={manqueAuLancement > 0 || carte.energieManquante > 0} onClick={() => onLancer(x, mode)}>
                     Lancer ce sort ({carte.mana ? formaterDescription(carte.mana) : 'sans coût'})
-                    {manqueAuLancement > 0 && ` (il manque ${manqueAuLancement} mana)`}
+                    {formaterManque(manqueAuLancement, carte.energieManquante)}
                   </button>
                 </>
               )}
@@ -127,17 +127,17 @@ function MenuCarteComponent({
                 const couleurs = couleursDuTexte(capacite.texte)
                 return (
                   <div key={capacite.indice} className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm">Mana : {formaterDescription(capacite.texte)}</span>
+                    <span className="text-sm">Mana : {formaterDescription(capacite.texteAffiche)}{formaterManque(0, capacite.energieManquante)}</span>
                     
                     {couleurs.length > 0 ? (
                       couleurs.map((couleur) => (
-                        <button key={couleur} className={boutonStyle} onClick={() => onMana(rang, couleur)}>
+                        <button key={couleur} className={boutonStyle} disabled={capacite.energieManquante > 0} onClick={() => onMana(rang, couleur)}>
                           {formaterDescription(`{${couleur}}`)}
                         </button>
                       ))
                     ) : (
                       /* Si aucune couleur spécifique n'est tirée, affiche l'icône Engager {T} */
-                      <button className={boutonStyle} onClick={() => onMana(rang, null)}>
+                      <button className={boutonStyle} disabled={capacite.energieManquante > 0} onClick={() => onMana(rang, null)}>
                         {formaterDescription('{T}')}
                       </button>
                     )}
@@ -150,13 +150,13 @@ function MenuCarteComponent({
                 <button
                   key={capacite.indice}
                   className={boutonStyle}
-                  disabled={!capacite.supportee || capacite.manaManquant > 0}
-                  title={capacite.raison || undefined}
+                  disabled={!capacite.supportee || capacite.manaManquant > 0 || capacite.energieManquante > 0}
+                  title={capacite.raison ? `Non géré : ${capacite.raison}` : undefined}
                   onClick={() => onActiver(capacite.indice)}
                 >
-                  Activer : {formaterDescription(capacite.texte)}
-                  {!capacite.supportee && ` (non géré : ${capacite.raison})`}
-                  {capacite.supportee && capacite.manaManquant > 0 && ` (il manque ${capacite.manaManquant} mana)`}
+                  Activer : {formaterDescription(capacite.texteAffiche)}
+                  {!capacite.supportee && <> (non géré : {formaterDescription(capacite.raison)})</>}
+                  {capacite.supportee && formaterManque(capacite.manaManquant, capacite.energieManquante)}
                 </button>
               ))}
 

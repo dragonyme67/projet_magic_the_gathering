@@ -140,6 +140,13 @@ int manaManquant(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite,
     return manque;
 }
 
+int energieManquante(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite) {
+    Cout cout;
+    if (!coutAPayer(etat, joueur, objet, capacite, cout)) return 0;
+    const int manque = cout.energie - etat.joueurs[joueur].energie;
+    return manque > 0 ? manque : 0;
+}
+
 int xMaximum(const Etat& etat, JoueurId joueur, ObjetId objet) {
     Cout cout;
     if (!coutAPayer(etat, joueur, objet, -1, cout) || manaManquant(etat, joueur, objet) > 0) return -1;

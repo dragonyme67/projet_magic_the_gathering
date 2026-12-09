@@ -1196,10 +1196,12 @@ components:
       properties:
         indice: {type: integer}
         genre: {type: string, enum: [activee, mana, loyaute, declenchee]}
-        texte: {type: string}
+        texte: {type: string, description: "Texte Oracle (anglais) de la capacité"}
+        texteAffiche: {type: string, description: "La même ligne dans le texte imprimé (français) ; le texte Oracle à défaut"}
         supportee: {type: boolean}
         raison: {type: string, description: "Pourquoi la capacité n'est pas gérée (coût, déclencheur, restriction…) ; vide si supportee"}
         manaManquant: {type: integer, description: "Mana qu'il manque dans la réserve du contrôleur pour activer la capacité ; 0 si payable"}
+        energieManquante: {type: integer, description: "Énergie qu'il manque au contrôleur pour activer la capacité ; 0 s'il en a assez"}
 
     Carte:
       type: object
@@ -1218,6 +1220,7 @@ components:
         controleur: {type: integer}
         compteurs: {type: object, additionalProperties: {type: integer}}
         manaManquant: {type: integer, description: "Mana qu'il manque dans la réserve du contrôleur pour lancer la carte (X = 0) ; 0 si payable"}
+        energieManquante: {type: integer, description: "Énergie qu'il manque au contrôleur pour lancer la carte ; 0 s'il en a assez"}
         xMaximum: {type: integer, description: "Plus grand X payable avec la réserve ; -1 si la carte n'est pas payable"}
         capacites: {type: array, items: {$ref: '#/components/schemas/Capacite'}}
         ligneType: {type: string}

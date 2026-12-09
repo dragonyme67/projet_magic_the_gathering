@@ -1,4 +1,4 @@
-// manaManquant / xMaximum : ce que le frontend utilise pour désactiver « Lancer » et « Activer »
+// manaManquant / xMaximum / energieManquante : ce que le frontend utilise pour désactiver « Lancer » et « Activer »
 // quand la réserve de mana ne suffit pas.
 
 #include <iostream>
@@ -32,6 +32,8 @@ int main() {
     const ObjetId sort = etat.creerObjet(carte("Instant", "{1}{R}", "Draw a card."), 0, Zone::Main);
     const ObjetId sortX = etat.creerObjet(carte("Sorcery", "{X}{G}", "Draw X cards."), 0, Zone::Main);
     const ObjetId module = etat.creerObjet(carte("Artifact", "{1}", "{2}, {T}: Draw a card."), 0, Zone::ChampDeBataille);
+    const ObjetId hub = etat.creerObjet(carte("Land", "", "When this land enters, you get {E}.\n{T}: Add {C}.\n{T}, Pay {E}: Add one mana of any color."), 0, Zone::ChampDeBataille);
+    const ObjetId moteur = etat.creerObjet(carte("Artifact", "{3}", "{1}, Pay {E}{E}: Draw a card."), 0, Zone::ChampDeBataille);
 
     verifier(manaManquant(etat, 0, sort) == 2, "réserve vide : il manque 2 mana pour {1}{R}");
     verifier(manaManquant(etat, 0, module, 0) == 2, "réserve vide : il manque 2 mana pour activer {2}");
@@ -49,6 +51,17 @@ int main() {
     verifier(manaManquant(etat, 0, module, 0) == 0, "{G}{G}{G}{R} : {2} payable");
     verifier(xMaximum(etat, 0, sortX) == 3, "{G}{G}{G}{R} : X jusqu'à 3");
     verifier(manaManquant(etat, 0, sortX, -1, 5) == 2, "X = 5 : il manque 2 mana");
+
+    // énergie
+    verifier(energieManquante(etat, 0, hub, 1) == 0, "{T}: Add {C} ne coûte pas d'énergie");
+    verifier(energieManquante(etat, 0, hub, 2) == 1, "sans énergie : il manque 1 {E} pour le mana de toute couleur");
+    verifier(energieManquante(etat, 0, moteur, 0) == 2, "sans énergie : il manque 2 {E}");
+    verifier(energieManquante(etat, 0, sort) == 0, "un sort sans {E} ne demande pas d'énergie");
+    etat.joueurs[0].energie = 1;
+    verifier(energieManquante(etat, 0, hub, 2) == 0, "1 énergie : le mana de toute couleur est possible");
+    verifier(energieManquante(etat, 0, moteur, 0) == 1, "1 énergie : il manque encore 1 {E}");
+    etat.joueurs[0].energie = 2;
+    verifier(energieManquante(etat, 0, moteur, 0) == 0, "2 énergies : la capacité est possible");
 
     if (echecs > 0) {
         std::cerr << echecs << " échec(s)\n";
