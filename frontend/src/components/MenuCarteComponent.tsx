@@ -41,6 +41,10 @@ function MenuCarteComponent({
 
   const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
   const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
+  // la réserve de mana suffit-elle ? (recalculé à chaque ouverture : produire du mana puis revenir active le bouton)
+  const aUnX = carte.mana.includes('{X}')
+  const manqueAuLancement = carte.manaManquant > 0 ? carte.manaManquant : (aUnX && x > carte.xMaximum ? x - carte.xMaximum : 0)
+
   const aAucuneActionSurLeChamp = capacitesMana.length === 0 && capacitesAutres.length === 0 && !forceEquipage
 
   return (
@@ -78,7 +82,7 @@ function MenuCarteComponent({
                 </button>
               ) : (
                 <>
-                  {carte.mana.includes('{X}') && (
+                  {aUnX && (
                     <label className="flex items-center gap-2 text-sm">
                       X =
                       <input
@@ -106,8 +110,9 @@ function MenuCarteComponent({
                     </label>
                   )}
 
-                  <button className={boutonStyle} onClick={() => onLancer(x, mode)}>
+                  <button className={boutonStyle} disabled={manqueAuLancement > 0} onClick={() => onLancer(x, mode)}>
                     Lancer ce sort ({carte.mana ? formaterDescription(carte.mana) : 'sans coût'})
+                    {manqueAuLancement > 0 && ` (il manque ${manqueAuLancement} mana)`}
                   </button>
                 </>
               )}
@@ -145,12 +150,13 @@ function MenuCarteComponent({
                 <button
                   key={capacite.indice}
                   className={boutonStyle}
-                  disabled={!capacite.supportee}
+                  disabled={!capacite.supportee || capacite.manaManquant > 0}
                   title={capacite.raison || undefined}
                   onClick={() => onActiver(capacite.indice)}
                 >
                   Activer : {formaterDescription(capacite.texte)}
                   {!capacite.supportee && ` (non géré : ${capacite.raison})`}
+                  {capacite.supportee && capacite.manaManquant > 0 && ` (il manque ${capacite.manaManquant} mana)`}
                 </button>
               ))}
 

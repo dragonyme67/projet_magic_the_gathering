@@ -61,4 +61,11 @@ private:
     std::vector<ActionJouee> historique_;
 };
 
+// Mana qu'il manque dans la réserve du joueur pour lancer l'objet (capacite = -1) ou activer sa capacité
+// numéro capacite (rang dans lireCapacites), avec X = valeurX ; 0 si la réserve suffit
+int manaManquant(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite = -1, int valeurX = 0);
+
+// Plus grand X que la réserve permet de payer pour lancer l'objet ; -1 si même X = 0 n'est pas payable
+int xMaximum(const Etat& etat, JoueurId joueur, ObjetId objet);
+
 }

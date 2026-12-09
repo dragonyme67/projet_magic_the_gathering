@@ -6,6 +6,7 @@ export interface Capacite {
   texte: string
   supportee: boolean
   raison: string  // pourquoi elle n'est pas gérée ; vide si elle l'est
+  manaManquant: number  // mana qu'il manque dans la réserve pour l'activer ; 0 si payable
 }
 
 export interface CarteEnJeu extends Carte {
@@ -19,6 +20,8 @@ export interface CarteEnJeu extends Carte {
   attacheA: number
   controleur: number
   compteurs: Record<string, number>
+  manaManquant: number  // mana qu'il manque dans la réserve pour lancer la carte (X = 0) ; 0 si payable
+  xMaximum: number  // plus grand X payable ; -1 si la carte n'est pas payable
   capacites: Capacite[]
   ligneType: string
   typeAffiche: string
