@@ -62,6 +62,16 @@ function automatique(partie: Partie, pause: boolean): Suite | null {
   }
 }
 
+function carteActuelle(partie: Partie, carte: CarteEnJeu): CarteEnJeu {
+  for (const joueur of partie.joueurs) {
+    for (const zone of [joueur.main, joueur.champ_de_bataille, joueur.cimetiere, joueur.exil]) {
+      const trouvee = zone.find((c) => c.id === carte.id)
+      if (trouvee) return trouvee
+    }
+  }
+  return carte
+}
+
 function Jeu() {
   const [partie, setPartie] = useState<Partie | null>(null)
   const [journal, setJournal] = useState<Evenement[]>([])
@@ -227,6 +237,9 @@ function Jeu() {
   }
   for (const b of blocages) etiquettes[b.bloqueur] = 'bloquera'
 
+  // le menu affiche la carte telle qu'elle est maintenant (réserve de mana, engagée…), pas telle qu'elle était à l'ouverture
+  const carteDuMenu = menu ? carteActuelle(partie, menu.carte) : null
+
   const selection = [...attaquants, ...(bloqueur !== null ? [bloqueur] : []), ...blocages.map((b) => b.bloqueur)]
   const planeswalkersAdverses = partie.joueurs[autre].champ_de_bataille.filter((c) => c.ligneType.includes('Planeswalker'))
 
@@ -281,9 +294,9 @@ function Jeu() {
         />
       </div>
 
-      {menu && (
+      {menu && carteDuMenu && (
         <MenuCarteComponent
-          carte={menu.carte}
+          carte={carteDuMenu}
           zone={menu.zone}
           aLaMain={menu.proprietaire === attendu}
           onFermer={() => setMenu(null)}

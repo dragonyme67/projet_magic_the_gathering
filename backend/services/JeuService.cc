@@ -82,6 +82,8 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
     Json::Value compteurs(Json::objectValue);
     for (const auto& compteur : objet.compteurs) compteurs[compteur.first] = compteur.second;
     json["compteurs"] = compteurs;
+    json["manaManquant"] = magic::manaManquant(etat, objet.controleur, id);  // pour lancer la carte, avec X = 0
+    json["xMaximum"] = magic::xMaximum(etat, objet.controleur, id);
     json["capacites"] = Json::arrayValue;
     for (const magic::Capacite& capacite : magic::lireCapacites(*objet.carte)) {
         Json::Value c;
@@ -90,6 +92,7 @@ static Json::Value carteJson(const magic::Etat& etat, magic::ObjetId id) {
         c["texte"] = capacite.texte;
         c["supportee"] = capacite.supportee;
         c["raison"] = capacite.raison;
+        c["manaManquant"] = magic::manaManquant(etat, objet.controleur, id, capacite.indice);
         json["capacites"].append(c);
     }
     json["force"] = objet.carte->force;

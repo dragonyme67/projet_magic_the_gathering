@@ -51,3 +51,7 @@ enable_testing()
 add_executable(test_parseur test/test_parseur.cpp)
 target_link_libraries(test_parseur PRIVATE magic_core)
 add_test(NAME parseur COMMAND test_parseur)
+
+add_executable(test_mana_manquant test/test_mana_manquant.cpp)
+target_link_libraries(test_mana_manquant PRIVATE magic_core)
+add_test(NAME mana_manquant COMMAND test_mana_manquant)

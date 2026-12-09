@@ -119,6 +119,38 @@ void Partie::stabiliser(Operation& operation, int curseur) {
     throw std::runtime_error("L'arbitre ne se stabilise pas.");
 }
 
+static bool coutAPayer(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite, Cout& cout) {
+    if (!etat.joueurValide(joueur) || !etat.objetValide(objet)) return false;
+    if (capacite < 0) {
+        cout = cout_effectif(etat, joueur, objet);  // avec les réductions (Affinity)
+        return true;
+    }
+    const std::vector<Capacite> capacites = lireCapacites(*etat.objets[objet].carte);
+    if (capacite >= static_cast<int>(capacites.size())) return false;
+    cout = capacites[capacite].cout;
+    return true;
+}
+
+int manaManquant(const Etat& etat, JoueurId joueur, ObjetId objet, int capacite, int valeurX) {
+    Cout cout;
+    if (!coutAPayer(etat, joueur, objet, capacite, cout)) return 0;
+    std::vector<int> depense;
+    int manque = 0;
+    payerCout(etat.joueurs[joueur].reserve, cout, valeurX, depense, manque);
+    return manque;
+}
+
+int xMaximum(const Etat& etat, JoueurId joueur, ObjetId objet) {
+    Cout cout;
+    if (!coutAPayer(etat, joueur, objet, -1, cout) || manaManquant(etat, joueur, objet) > 0) return -1;
+    if (cout.x == 0) return 0;
+    int totalReserve = 0;
+    for (int quantite : etat.joueurs[joueur].reserve) totalReserve += quantite;
+    int x = 0;
+    while (x < totalReserve && manaManquant(etat, joueur, objet, -1, x + 1) == 0) ++x;
+    return x;
+}
+
 std::vector<std::vector<Cible>> Partie::ciblesPossibles(JoueurId joueur, ObjetId objet, int mode, int capacite) const {
     std::vector<std::vector<Cible>> resultat;
     if (!etat_.joueurValide(joueur) || !etat_.objetValide(objet)) return resultat;
