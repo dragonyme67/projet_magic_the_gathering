@@ -149,17 +149,19 @@ std::vector<Carte> lireCartes(const std::string& baseSqlite, const std::vector<L
     return cartes;
 }
 
-}
+// jetons et emblèmes des sets « tkld »… (layout Scryfall)
+const char* const kEstUnJeton = "layout IN ('token', 'double_faced_token', 'emblem')";
 
-std::vector<Carte> DeckRepository::toutesLesCartes() {
+// uneParOracle : une seule impression par oracle_id
+std::vector<Carte> lireToutes(const std::string& baseSqlite, const std::string& filtre, const std::string& ordre, bool uneParOracle) {
     sqlite3* brut = nullptr;
-    const int code = sqlite3_open_v2(base_.c_str(), &brut, SQLITE_OPEN_READONLY, nullptr);
+    const int code = sqlite3_open_v2(baseSqlite.c_str(), &brut, SQLITE_OPEN_READONLY, nullptr);
     Base base(brut, &sqlite3_close);
     if (code != SQLITE_OK) {
-        throw std::runtime_error("Impossible d'ouvrir la base " + base_ + " : " + sqlite3_errmsg(base.get()));
+        throw std::runtime_error("Impossible d'ouvrir la base " + baseSqlite + " : " + sqlite3_errmsg(base.get()));
     }
 
-    const std::string sql = std::string("SELECT ") + kColonnesDesCartes + " FROM Cartes ORDER BY nom";
+    const std::string sql = std::string("SELECT ") + kColonnesDesCartes + " FROM Cartes WHERE " + filtre + " ORDER BY " + ordre;
     sqlite3_stmt* brutRequete = nullptr;
     if (sqlite3_prepare_v2(base.get(), sql.c_str(), -1, &brutRequete, nullptr) != SQLITE_OK) {
         throw std::runtime_error(std::string("Lecture de la table Cartes impossible : ") + sqlite3_errmsg(base.get()));
@@ -170,11 +172,22 @@ std::vector<Carte> DeckRepository::toutesLesCartes() {
     std::unordered_map<std::string, bool> vues;
     while (sqlite3_step(requete.get()) == SQLITE_ROW) {
         const Carte carte = carteDeLaLigne(requete.get());
-        if (vues.count(carte.oracleId) > 0) continue;
+        if (uneParOracle && vues.count(carte.oracleId) > 0) continue;
         vues[carte.oracleId] = true;
         cartes.push_back(carte);
     }
     return cartes;
+}
+
+}
+
+std::vector<Carte> DeckRepository::toutesLesCartes() {
+    return lireToutes(base_, std::string("NOT (") + kEstUnJeton + ")", "nom", true);
+}
+
+std::vector<Carte> DeckRepository::jetons() {
+    // toutes les illustrations : le moteur en tire une au hasard
+    return lireToutes(base_, kEstUnJeton, "nom, CAST(numero_collection AS INTEGER)", false);
 }
 
 DeckRepository::DeckRepository(std::string dossierDecks, std::string baseSqlite)

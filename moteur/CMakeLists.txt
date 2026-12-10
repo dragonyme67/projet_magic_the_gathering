@@ -24,6 +24,7 @@ add_library(magic_core STATIC
     src/Executeur.cpp
     src/Explicateur.cpp
     src/Game.cpp
+    src/Jetons.cpp
     src/Libelles.cpp
     src/Partie.cpp
     src/Script.cpp
@@ -55,3 +56,7 @@ add_test(NAME parseur COMMAND test_parseur)
 add_executable(test_mana_manquant test/test_mana_manquant.cpp)
 target_link_libraries(test_mana_manquant PRIVATE magic_core)
 add_test(NAME mana_manquant COMMAND test_mana_manquant)
+
+add_executable(test_jetons test/test_jetons.cpp)
+target_link_libraries(test_jetons PRIVATE magic_core)
+add_test(NAME jetons COMMAND test_jetons)

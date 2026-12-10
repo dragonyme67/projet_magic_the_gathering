@@ -9,11 +9,13 @@
 
 #include "Console.hpp"
 #include "magic/Game.hpp"
+#include "magic/Jetons.hpp"
 #include "magic/io/DeckRepository.hpp"
 
 int main(int argc, char** argv) {
     try {
         magic::DeckRepository decks("resources", "data/database.sqlite");
+        magic::Jetons::enregistrer(decks.jetons());
         magic::Game jeu(std::vector<magic::Deck>{decks.charger("deck_1", "Alice"), decks.charger("deck_2", "Bob"),});
 
         bool complet = false;

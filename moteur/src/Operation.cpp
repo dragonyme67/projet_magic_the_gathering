@@ -2,6 +2,7 @@
 
 #include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
+#include "magic/Jetons.hpp"
 
 namespace magic {
 
@@ -342,7 +343,13 @@ static Carte carteDeJeton(const std::string& nom) {
 }
 
 ObjetId Operation::creerJeton(JoueurId joueur, const std::string& nom, ObjetId source) {
-    const ObjetId id = etat.creerObjet(std::make_shared<const Carte>(carteDeJeton(nom)), joueur, Zone::ChampDeBataille);
+    // une illustration au hasard ; tirée avec la graine de la partie, elle revient à l'identique quand on rejoue
+    const std::vector<std::shared_ptr<const Carte>>& illustrations = Jetons::illustrations(nom);
+    std::shared_ptr<const Carte> carte;
+    if (illustrations.size() == 1) carte = illustrations[0];
+    else if (illustrations.size() > 1) carte = illustrations[etat.tirer(static_cast<int>(illustrations.size()))];
+    else carte = std::make_shared<const Carte>(carteDeJeton(nom));
+    const ObjetId id = etat.creerObjet(carte, joueur, Zone::ChampDeBataille);
     etat.objets[id].jeton = true;
     etat.objets[id].entreEnJeuAuTour = etat.tour;
     noter("creer_jeton", {{"joueur", joueur}, {"objet", id}, {"cible", source}});
