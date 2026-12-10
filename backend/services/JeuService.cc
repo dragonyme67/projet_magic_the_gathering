@@ -1,9 +1,11 @@
 #include "JeuService.h"
 #include <cstdlib>
 #include <ctime>
+#include <iostream>
 
 #include "magic/Capacite.hpp"
 #include "magic/Explicateur.hpp"
+#include "magic/Jetons.hpp"
 #include "magic/io/SauvegardeJson.hpp"
 #include <vector>
 
@@ -232,7 +234,14 @@ bool zoneDepuisCle(const std::string& cle, magic::Zone& zone) {
 }
 
 JeuService::JeuService()
-    : decks_(env("DECKS_DIR", "../resources"), env("CARTES_DB", "../data/database.sqlite")) {}
+    : decks_(env("DECKS_DIR", "../resources"), env("CARTES_DB", "../data/database.sqlite")) {
+    try {
+        magic::Jetons::enregistrer(decks_.jetons());
+    } catch (const std::exception& e) {
+        // les jetons seront créés sans image
+        std::cerr << "Jetons non chargés : " << e.what() << '\n';
+    }
+}
 
 std::vector<magic::Deck> JeuService::chargerLesDecks() {
     std::vector<magic::Deck> decks;

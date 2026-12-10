@@ -16,8 +16,11 @@ public:
     // invalid_argument : id invalide ou deck inconnu ; runtime_error : lecture impossible
     Deck charger(const std::string& id, const std::string& joueur);
 
-    // une carte par oracle_id (une seule impression), triées par nom
+    // une carte par oracle_id (une seule impression), triées par nom, sans les jetons
     std::vector<Carte> toutesLesCartes();
+
+    // jetons des sets « tkld »… : toutes leurs illustrations
+    std::vector<Carte> jetons();
 
 private:
     std::string dossier_;
