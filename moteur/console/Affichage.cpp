@@ -21,6 +21,23 @@ std::string etiquette(const Objet& objet, bool avecCout) {
     return texte;
 }
 
+// une option du choix en attente : une carte, sauf pour oui/non, mode (valeurs 0, 1…) et ordre (rang d'un déclencheur en attente)
+std::string libelleOption(const Etat& etat, int option) {
+    const ChoixEnAttente& choix = etat.choix;
+    const std::string numero = "[" + std::to_string(option) + "] ";
+    if (choix.genre == GenreChoix::OuiNon) return numero + (option == 1 ? "oui" : "non");
+    if (choix.genre == GenreChoix::Mode) {
+        const bool fabrication = etat.objetValide(choix.source) && etat.objets[choix.source].carte->texteOracle.find("Fabricate") != std::string::npos;
+        if (fabrication) return numero + (option == 0 ? "mettre des compteurs +1/+1" : "créer des jetons Servo");
+        return numero + "mode " + std::to_string(option + 1);
+    }
+    if (choix.genre == GenreChoix::Ordre) {
+        const Declencheur& declencheur = etat.declencheursEnAttente[option];
+        return numero + "capacité déclenchée de " + etat.objets[declencheur.source].carte->nomAffiche();
+    }
+    return etiquette(etat.objets[option], true);
+}
+
 void afficherJoueur(std::ostream& sortie, const Etat& etat, JoueurId id) {
     const Joueur& joueur = etat.joueurs[id];
     const bool actif = id == etat.joueurActif;
@@ -83,7 +100,7 @@ void afficherEtat(std::ostream& sortie, const Etat& etat) {
     if (etat.choix.actif) {
         sortie << "  CHOIX EN ATTENTE : " << etat.joueurs[etat.choix.joueur].nom << " choisit entre " << etat.choix.min << " et "
                << etat.choix.max << " parmi :\n";
-        for (int option : etat.choix.options) sortie << "       " << etiquette(etat.objets[option], true) << '\n';
+        for (int option : etat.choix.options) sortie << "       " << libelleOption(etat, option) << '\n';
     }
 }
 
