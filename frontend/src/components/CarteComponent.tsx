@@ -1,33 +1,43 @@
 import type { Carte } from "../interfaces/Carte"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import formaterDescription from '../utils/formaterDescription'
 
 function CarteComponent({ nom, image, description }: Carte) {
   const [survolee, setSurvolee] = useState(false)
+  const [epinglee, setEpinglee] = useState(false)
+
+  useEffect(() => {
+    if (!epinglee) return
+    const fermer = (e: KeyboardEvent) => { if (e.key === 'Escape') setEpinglee(false) }
+    window.addEventListener('keydown', fermer)
+    return () => window.removeEventListener('keydown', fermer)
+  }, [epinglee])
 
   return (
     <>
-      <div 
-        className={`relative flex h-full min-h-0 min-w-0 items-center justify-center overflow-visible transition-all duration-200 ${
-          survolee ? 'z-30 scale-110' : 'z-0'
-        }`}
+      <div
+        className={`relative flex h-full min-h-0 min-w-0 items-center justify-center overflow-visible transition-all duration-200 ${survolee ? 'z-30 scale-110' : 'z-0'
+          }`}
       >
         <img
           src={image}
           alt={nom}
+          onClick={() => setEpinglee(true)}
           onMouseEnter={() => setSurvolee(true)}
           onMouseLeave={() => setSurvolee(false)}
           onFocus={() => setSurvolee(true)}
           onBlur={() => setSurvolee(false)}
-          className={`block h-full cursor-pointer rounded-2xl object-contain transition-all duration-150 ${
-            survolee ? 'brightness-110 saturate-125 shadow-[0_0_15px_rgba(255,255,255,0.6)] ring-2 ring-white/80' : ''
-          }`}
+          className={`block h-full cursor-pointer rounded-2xl object-contain transition-all duration-150 ${survolee ? 'brightness-110 saturate-125 shadow-[0_0_15px_rgba(255,255,255,0.6)] ring-2 ring-white/80' : ''
+            }`}
         />
       </div>
 
-      {survolee && createPortal(
-        <div className="pointer-events-none fixed inset-0 z-[99999] flex items-center justify-center gap-4 bg-[#10241c]/75 backdrop-blur-[1px]">
+      {(survolee || epinglee) && createPortal(
+        <div
+          onClick={() => setEpinglee(false)}
+          className={`${epinglee ? '' : 'pointer-events-none'} fixed inset-0 z-[99999] flex items-center justify-center gap-4 bg-[#10241c]/75 backdrop-blur-[1px]`}
+        >
           <img
             src={image}
             alt={nom}

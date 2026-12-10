@@ -28,6 +28,7 @@
     fabrication @ evt(G, J, _), carte(C, J, "Fabrication Module") ==> G == kEvtEnergie | op.declencher(C, 0, J);;
     animation @ evt(G, J, _), carte(C, J, "Animation Module") ==> G == kEvtCompteur | op.declencher(C, 0, J);;
     forgeur @ evt(G, J, O), carte(C, J, "Weldfast Wingsmith") ==> G == kEvtEntre && a_le_type(op.etat, O, "Artifact") | op.declencher(C, 0, J);;
+    roc_entre @ evt(G, J, O), carte(C, J, "Aetherstorm Roc") ==> G == kEvtEntre && a_le_type(op.etat, O, "Creature") | op.declencher(C, 0, J);;
     fin_evt @ evt(_, _, _) <=> true;;
 </CHR>
 
@@ -40,6 +41,7 @@
     fragmentize @ cible(T), resolution(S, J, _, "Fragmentize") <=> en_jeu(op.etat, T) && valeur_de_mana(op.etat, T) <= 4 | op.deplacer(J, T, kCimetiere);;
     forgeur_effet @ resolution(S, J, C, "Weldfast Wingsmith") <=> C == 0 | donner_mot_cle(op, S, "Flying");;
     acrobatic @ cible(T), resolution(S, J, _, "Acrobatic Maneuver") <=> en_jeu(op.etat, T) | op.deplacer(J, T, kExil), op.deplacer(J, T, kChamp), op.piocher(J);;
+    roc_gain @ resolution(S, J, C, "Aetherstorm Roc") <=> C == 0 | op.gagnerEnergie(J, 1, S);;
     non_traite @ resolution(_, _, _, _) <=> ne_pas_traiter(traite);;
 </CHR>
 

@@ -33,7 +33,6 @@ struct Carte {
 
     bool estTerrain() const { return ligneType.find("Land") != std::string::npos; }
     std::vector<Mana> manaProductible() const;
-    // ni éphémère ni rituel
     bool estPermanent() const { return ligneType.find("Instant") == std::string::npos && ligneType.find("Sorcery") == std::string::npos; }
     bool estCreature() const { return ligneType.find("Creature") != std::string::npos; }
     bool aMotCle(const std::string& mot) const;

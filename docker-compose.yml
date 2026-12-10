@@ -11,7 +11,7 @@ name: projet-magic
 # racine du projet (le chemin vient de $PWD).
 x-host-toolchain: &host-toolchain
   image: debian:trixie-slim
-  # UID du premier utilisateur Linux : les fichiers créés (data/app.db, build/...)
+  # UID du premier utilisateur Linux : les fichiers créés (backend/build/...)
   # vous appartiennent.
   user: "1000:1000"
 
@@ -31,7 +31,7 @@ services:
       - /usr:/usr:ro
       - /etc/alternatives:/etc/alternatives:ro
       - ./backend:${PWD}/backend
-      - ./moteur:${PWD}/moteur:ro
+      - ./archive/moteur_v1:${PWD}/archive/moteur_v1:ro
       - ./docker:${PWD}/docker:ro
       - ./data:${PWD}/data
       - ./resources:${PWD}/resources:ro

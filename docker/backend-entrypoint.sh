@@ -13,5 +13,5 @@ BUILD_DIR="$SRC_DIR/build"
 cmake --build "$BUILD_DIR" -j"$(nproc)"
 
 # Le répertoire courant reste backend/ : les chemins relatifs de config.json
-# ("../data/app.db", "uploads", document_root "./") en dépendent.
+# ("../data/database.sqlite", "uploads", document_root "./") en dépendent.
 exec "$BUILD_DIR/backend"

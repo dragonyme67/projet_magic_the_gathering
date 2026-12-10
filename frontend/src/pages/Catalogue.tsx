@@ -10,6 +10,7 @@ const TRIS: { valeur: Tri, libelle: string }[] = [
   { valeur: 'cout', libelle: 'Coût' },
   { valeur: 'couleur', libelle: 'Couleur' },
   { valeur: 'set', libelle: 'Set' },
+  { valeur: 'id', libelle: 'Id ↑' },
 ]
 
 const LANGUES: { valeur: Langue, libelle: string }[] = [

@@ -11,7 +11,7 @@ namespace magic
 
     Verdict ArbitreChr::valider(const Etat &etat, JoueurId joueur, const Action &action) const
     {
-        ::Verdict resultat;
+        ::Verdict resultat;  // le Verdict de Tools.hpp (paramètre du store ARBITRE), pas magic::Verdict
         chr::Shared_obj<ARBITRE> magasin = ARBITRE::create(etat, resultat);
         magasin->demande(static_cast<int>(joueur), static_cast<int>(action.type), action.objet, static_cast<int>(action.mana));
         if (!resultat.regle.empty())

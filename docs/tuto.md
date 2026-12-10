@@ -151,17 +151,18 @@ Troisième tour d'Alice : le Faucon peut attaquer (captures 11 à 13).
 
 Magic Arena (le jeu officiel) fait un peu la même chose : il **passe automatiquement** les étapes où vous n'avez rien à jouer et propose un bouton pour passer, avec des « arrêts » réglables ; il **paie les coûts tout seul** (« auto-tap ») ; et des options pour automatiser l'ordre des capacités et la répartition des dégâts ([guide du jeu](https://mtgazone.com/playing-a-match/), [priorité](https://draftsim.com/mtg-priority/)). Ici, les étapes sans décision passent seules, mais **le mana se produit encore à la main** : c'est la piste d'amélioration la plus utile (payer automatiquement quand on lance un sort).
 
-Ce que le jeu ne gère pas encore : une grande partie des **effets de cartes**. Sur les 264 cartes de Kaladesh, une quarantaine sont complètement gérées ; beaucoup de permanents sont jouables sans que toutes leurs capacités fonctionnent, et 69 sorts se résolvent sans effet (ils l'indiquent dans le journal : « L'effet de … n'est pas encore implémenté »). La commande `./moteur/build/rapport_cartes --liste` détaille carte par carte.
+Ce que le jeu ne gère pas encore : une grande partie des **effets de cartes**. Sur les 264 cartes de Kaladesh, une quarantaine sont complètement gérées ; beaucoup de permanents sont jouables sans que toutes leurs capacités fonctionnent, et 69 sorts se résolvent sans effet (ils l'indiquent dans le journal : « L'effet de … n'est pas encore implémenté »). La commande `./archive/moteur_v1/build/rapport_cartes --liste` détaille carte par carte (pour le moteur v1, celui qui fait tourner le jeu aujourd'hui).
 
 ## 12. Comment le programme est organisé
 
 Trois parties, qui se parlent par des appels simples :
 
-- **Le moteur** (dossier `moteur/`, en C++) : il connaît les cartes, l'état de la partie et les règles. On lui demande une action (« jouer ce terrain ») ; il répond « accepté » avec ce qui s'est passé, ou « refusé » avec la règle. Les règles sont regroupées dans un seul fichier, `src/ArbitreBasique.cpp`, chacune avec un nom ; leurs textes sont dans `src/Gabarits.cpp`.
+- **Le moteur** (dossier `moteur/`, en C++ et CHR++) : il connaît les cartes, l'état de la partie et les règles. On lui demande une action (« jouer ce terrain ») ; il répond « accepté » avec ce qui s'est passé, ou « refusé » avec la règle. L'état de la partie est gardé en C++. À chaque action, il est recopié en faits dans un store CHR++ où toutes les règles du jeu s'appliquent et s'enchaînent, puis il est relu. Les règles sont dans `moteur/regles/`, un fichier par thème (terrains, combat…) ; tous les textes affichés sont dans `moteur/textes/`. Le fonctionnement est décrit dans `docs/modele_chr.md`, l'organisation des fichiers dans `docs/architecture_moteur.md`.
+  Ce moteur est en construction. En attendant, le jeu tourne sur l'ancien moteur, archivé dans `archive/moteur_v1/` (règles en C++ dans `src/ArbitreBasique.cpp`, textes dans `src/Libelles.cpp`).
 - **Le serveur** (dossier `backend/`) : il transforme les actions de la page en appels au moteur, et l'état de la partie en JSON. La liste des routes est dans `openapi.yaml`.
 - **La page web** (dossier `frontend/`, en React) : l'affichage. Elle ne connaît aucune règle ; elle montre l'état, envoie les actions et affiche les refus. La liste des composants est dans `docs/composants_front.md`.
 
-Pour l'ajout d'une règle, d'une carte ou d'un test, voir `moteur/README.md`.
+Pour l'ajout d'une règle, d'une carte ou d'un test, voir `docs/architecture_moteur.md`.
 
 ## Sources
 

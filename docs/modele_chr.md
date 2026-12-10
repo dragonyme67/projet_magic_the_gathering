@@ -1,13 +1,13 @@
 # Nouveau modèle du moteur : les règles en CHR++
 
-Ce document décrit le fonctionnement **à venir** du moteur. Il s'adresse à quelqu'un qui connaît le moteur actuel (`recap_classes_moteur.md`) et doit comprendre ce qui change, et pourquoi.
+Ce document décrit **ce que fait** le nouveau moteur, et pourquoi. Il s'adresse aussi à quelqu'un qui connaît le moteur v1, archivé dans `archive/moteur_v1/` (résumé dans `archive/moteur_v1/docs/recap_classes_moteur.md`). **Comment** il est écrit (dossiers, fichiers, types C++, codes entiers) : voir `architecture_moteur.md`.
 
-> Statut : proposition, rien n'est encore implémenté. Les exemples suivent la syntaxe de `moteur/regles/Regles.chrpp` mais n'ont pas été compilés avec `chrppc`.
+> Statut : modèle retenu. Le nouveau moteur est construit à part, dans `moteur/`, selon `architecture_moteur.md` (en attente de validation). Les exemples des §7 et §8 ont été compilés avec `chrppc` 1.90 et exécutés : ils donnent les résultats décrits.
 
 ## Sommaire
 
 1. [En une phrase](#1-en-une-phrase)
-2. [Le moteur actuel et ses limites](#2-le-moteur-actuel-et-ses-limites)
+2. [Le moteur v1 et ses limites](#2-le-moteur-v1-et-ses-limites)
 3. [Le nouveau modèle : une transaction par action](#3-le-nouveau-modèle--une-transaction-par-action)
 4. [Qui fait quoi : C++ et CHR++](#4-qui-fait-quoi--c-et-chr)
 5. [Les faits du store](#5-les-faits-du-store)
@@ -17,7 +17,7 @@ Ce document décrit le fonctionnement **à venir** du moteur. Il s'adresse à qu
 9. [Exemple : un bonus pour les créatures volantes](#9-exemple--un-bonus-pour-les-créatures-volantes)
 10. [Modèles écartés](#10-modèles-écartés)
 11. [Points ouverts](#11-points-ouverts)
-12. [Plan de migration](#12-plan-de-migration)
+12. [Construire le nouveau moteur](#12-construire-le-nouveau-moteur)
 13. [Correspondance ancien → nouveau](#13-correspondance-ancien--nouveau)
 
 ---
@@ -28,9 +28,9 @@ Ce document décrit le fonctionnement **à venir** du moteur. Il s'adresse à qu
 
 ---
 
-## 2. Le moteur actuel et ses limites
+## 2. Le moteur v1 et ses limites
 
-### Comment ça marche aujourd'hui
+### Comment marche le moteur v1 (`archive/moteur_v1/`)
 
 ```
 le joueur agit
@@ -59,8 +59,9 @@ le joueur agit
 ### Ses limites
 
 1. **CHR++ ne voit presque rien.** Le store ne reçoit que `carte(id, contrôleur, nom)`. Une règle comme « les créatures avec le vol gagnent +1/+1 » est impossible à écrire en CHR : le vol n'est pas dans le store.
-2. **Les règles sont dispersées.** L'effet du vol est dans `Tools.cpp:283` (`peut_bloquer`), appelé depuis `ArbitreBasique.cpp:337`. La vigilance est dans `ArbitreBasique.cpp:675`, le lien de vie à la ligne 702… Il n'y a pas d'endroit unique où lire les règles.
+2. **Les règles sont dispersées.** L'effet du vol est dans `regles/Tools.cpp:283` (`peut_bloquer`), appelé depuis `src/ArbitreBasique.cpp:337`. La vigilance est dans `src/ArbitreBasique.cpp:675`, le lien de vie à la ligne 702… Il n'y a pas d'endroit unique où lire les règles.
 3. **CHR++ n'enchaîne rien.** C'est la boucle C++ `stabiliser` qui enchaîne les événements ; chaque store ne fait que filtrer un événement. L'intérêt de CHR, des effets qui s'enchaînent dans un store qui se remplit, est perdu.
+4. **On raisonne sur des chaînes.** Les mots-clés (`"Flying"`), les types (`"Creature"`), les compteurs (`"+1/+1"`) et les noms de cartes sont comparés comme du texte, partout dans le code.
 
 ---
 
@@ -72,7 +73,7 @@ le joueur agit (lancer un sort, déclarer des attaquants, répondre à un choix�
    ▼
 PROJETER    Etat ──► store neuf
    │        tous les faits de base : objets, zones, mots-clés imprimés, compteurs, effets, joueurs, tour…
-   │        + la demande du joueur : demande_attaque(alice, 12, bob)
+   │        + EN DERNIER, la demande du joueur : demande_attaque(0, 12, 1)   (joueur 0 attaque le joueur 1 avec l'objet 12)
    ▼
 ENCHAÎNER   CHR++ fait tout, dans ce seul store :
    │          validation → effets → événements → déclencheurs → actions d'état → …
@@ -104,8 +105,8 @@ le jeu attend la décision suivante d'un joueur
 
 Deux choses peuvent rester des appels C++ depuis les règles, parce qu'aucune règle n'a besoin de les relire :
 
-- **le journal** : `op.noter(...)` ajoute une ligne, avec sa cause. Les explications restent donc intactes ;
-- **le hasard** : un mélange ou un tirage (`etat.tirer`), pour garder des parties rejouables avec la même graine.
+- **le journal** : `journal.ajouter(...)` ajoute une ligne, avec sa cause. Les explications restent donc intactes ;
+- **le hasard** : un mélange ou un tirage (`hasard.tirer(…)`), pour garder des parties rejouables avec la même graine.
 
 ---
 
@@ -118,9 +119,9 @@ Deux choses peuvent rester des appels C++ depuis les règles, parce qu'aucune r�
 | `Partie` : attendre la décision suivante, la priorité | Effet des mots-clés : vol, vigilance, lien de vie, piétinement… |
 | Parser le texte des cartes (`Capacite`, `Cout`, `Ciblage`) | Caractéristiques courantes : force, endurance, mots-clés obtenus |
 | Charger les cartes (SQLite), l'API (Drogon), la console | Déclencheurs, résolution des effets, actions d'état |
-| Journal, explications (`Explicateur`), hasard | Règles propres à une carte (Module d'animation…) |
+| Journal, explications (`textes/`), hasard | Règles propres à une carte (Module d'animation…) |
 
-Le **parser** garde son rôle : il transforme le texte en informations structurées (mots-clés, capacités, coûts, déclencheurs). Simplement, au lieu que le C++ s'en serve pour décider, la projection les écrit en faits. **Le parser décrit les cartes, CHR++ décide.**
+Le **parser** garde son rôle : il transforme le texte en informations structurées (mots-clés, capacités, coûts, déclencheurs), sous forme de **codes entiers**, une fois, au chargement de la carte. Au lieu que le C++ s'en serve pour décider, la projection les écrit en faits. **Le parser décrit les cartes, CHR++ décide.**
 
 ---
 
@@ -128,40 +129,44 @@ Le **parser** garde son rôle : il transforme le texte en informations structur�
 
 ### Conventions
 
-- **Un objet est identifié par son id** (`ObjetId`), jamais par son nom. Deux Secoureurs aériens ou trois Servo en jeu sont des objets différents. Le nom est un fait à part, utile pour les règles propres à une carte.
-- **Les noms de cartes et les mots-clés sont en anglais** (`"Aerial Responder"`, `"Flying"`), comme dans les données Scryfall (`mots_cles`) et dans le moteur actuel.
+- **Tout est entier.** Les joueurs sont 0 et 1, les objets ont un numéro (id), et les zones, étapes, types, mots-clés et couleurs sont des **codes** aux noms lisibles (`zone_champ_de_bataille`, `etape_attaquants`, `type_creature`, `mot_cle_vol`, `couleur_blanc`), rangés par famille dans `moteur/codes/` (voir `architecture_moteur.md` §5). Les textes (« Flying », « +1/+1 », « Aerial Responder ») ne servent qu'à l'interface : ils sont traduits en codes au chargement des cartes, et les codes sont retraduits en texte pour l'affichage.
+- **Un objet est identifié par son id**, jamais par son nom. Deux Secoureurs aériens ou trois Servo en jeu sont des objets différents. La carte d'un objet est donnée par son **numéro de collection** (`carte(12, 2)` : l'objet 12 est la carte n° 2 de Kaladesh, Aerial Responder). C'est ce numéro que testent les règles propres à une carte.
 - **Une demande et un événement sont deux choses différentes** : `demande_attaque(...)` est ce que le joueur veut faire (et peut être refusé) ; `attaque(...)` ou `evt_...(...)` est ce qui s'est passé.
 
 ### Faits de base : projetés depuis l'`Etat`, relus à la fin
 
-Ce sont les seuls faits qui font l'aller-retour avec l'`Etat`.
+Ce sont les seuls faits qui font l'aller-retour avec l'`Etat` (liste complète : `architecture_moteur.md` §8).
 
 ```
-% partie
-tour(5)                      joueur_actif(alice)        etape(attaquants)
-priorite(alice)              terrains_joues(alice, 0)   pile_vide
-vie(alice, 20)               energie(alice, 3)          mana(alice, "W", 2)
-taille_bibliotheque(alice, 33)
+% partie (joueur 0 = Alice, joueur 1 = Bob)
+tour(5)                 joueur_actif(0)          etape(etape_attaquants)
+attente(0, decision_priorite)   terrains_joues(0, 0)   % qui doit décider, et quoi
+vie(0, 20)              energie(0, 3)            mana(0, couleur_blanc, 2)
 
 % un objet
-objet(12, alice, champ)                 % id, contrôleur, zone
-nom(12, "Aerial Responder")
-type(12, "Creature")
-stats_imprimees(12, 2, 3)               % force, endurance imprimées
-mot_cle_imprime(12, "Flying")
+objet(12, 0, zone_champ_de_bataille)                    % id, contrôleur, zone
+position(12, 0)                         % rang dans la zone
 arrive_au_tour(12, 4)
 engage(12)                              % seulement s'il est engagé
-compteur(12, "+1/+1", 1)
-effet_mot_cle(12, "Vigilance")          % donné par un autre effet
-bonus(12, 2, 2, fin_du_tour)            % un sort jusqu'à la fin du tour
+compteur(12, 1, 1, 1)                   % un compteur « +1 en force, +1 en endurance »
+effet_mot_cle(12, mot_cle_vigilance)           % donné par un autre effet
+bonus(12, 2, 2, duree_fin_du_tour)             % un sort : +2/+2 jusqu'à la fin du tour
+
+% sa carte : projetée, jamais relue (une carte ne change pas)
+carte(12, 2)                            % numéro de collection : Aerial Responder
+type(12, type_creature)
+stats_imprimees(12, 2, 3)               % force, endurance imprimées
+mot_cle_imprime(12, mot_cle_vol)
 ```
 
-L'**ordre** (bibliothèque, pile, horodatage des effets) est codé avec des numéros de position, par exemple `pile(3, objet(40))`, et relu dans le même ordre.
+Un **compteur** est décrit par ce qu'il change : `compteur(O, force, endurance, nombre)`. Le calcul de la force n'a pas besoin de savoir ce qu'est un « +1/+1 » ; seule l'interface l'écrit ainsi.
+
+L'**ordre** (bibliothèque, pile, horodatage des effets) est codé avec des numéros de position, par exemple `position(40, 3)`, et relu dans le même ordre.
 
 ### Faits déduits : calculés par les règles, jamais relus
 
 ```
-a_mot_cle(12, "Flying")      % mot-clé imprimé OU obtenu
+a_mot_cle(12, mot_cle_vol)          % mot-clé imprimé OU obtenu
 stats(12, 5, 6)              % force et endurance courantes
 mal_d_invocation(12)
 ```
@@ -174,7 +179,7 @@ On pourrait se dire « un compteur +1/+1, on ajoute 1 à la force, et c'est tout
 
 - un +2/+2 **jusqu'à la fin du tour** : à la fin du tour, il faudrait savoir quoi retirer ;
 - « les autres créatures que vous contrôlez gagnent +1/+1 » : si la carte source meurt, il faut retirer le bonus à toutes les créatures ; une créature qui arrive après doit le recevoir ;
-- un compteur +1/+1 et un compteur -1/-1 s'annulent (règle 704.5q) ; certaines cartes ajoutent un compteur de chaque type déjà présent : il faut connaître les compteurs, pas seulement le total.
+- un compteur +1/+1 et un compteur -1/-1 s'annulent (règle 704.5q : `compteur(O, 1, 1, N)` et `compteur(O, -1, -1, M)`) ; certaines cartes ajoutent un compteur de chaque genre déjà présent : il faut connaître les compteurs, pas seulement le total.
 
 En gardant les **causes** (faits de base) et en recalculant le **résultat** (faits déduits), il n'y a jamais rien à défaire : un effet terminé n'est plus projeté, et la force recalculée redescend toute seule.
 
@@ -190,7 +195,7 @@ nom @ têtes <=> garde | corps;;                              % simplification :
 nom @ têtes ==> garde | corps;;                              % propagation : ne retire rien
 ```
 
-- La **garde** est une expression C++ (`G == kEvtEntre`, `F > 2`…). Elle **ne peut pas** tester la présence d'une contrainte dans le store : une condition comme « l'objet a le vol » doit être dans les **têtes**, pas dans la garde.
+- La **garde** est une expression C++ (`N > 0`, `F > 2`…). Elle **ne peut pas** tester la présence d'une contrainte dans le store : une condition comme « l'objet a le vol » doit être dans les **têtes**, pas dans la garde.
 - Les règles sont essayées **dans l'ordre du fichier**. C'est ce qui permet d'exprimer les exceptions.
 
 ### Le schéma « exceptions, puis refus par défaut »
@@ -201,7 +206,9 @@ CHR n'a pas de négation simple : on ne peut pas écrire « si B n'a **pas** le 
 2. les cas **autorisés** ;
 3. en dernier, un **refus par défaut** pour tout ce qui reste.
 
-Une demande consommée par une règle n'est plus vue par les suivantes. Le **nom de la règle** qui a refusé sert directement d'explication au joueur (`bloqueur_vol`, `mal_d_invocation`…).
+Une demande consommée par une règle n'est plus vue par les suivantes. Chaque refus porte un **code** (`blq_vol_refus` produit `refus(refus_bloqueur_vol, 0)`), que l'interface traduit en phrase pour expliquer le refus au joueur.
+
+La demande doit arriver **après** tous les faits : une règle ne se déclenche que lorsque sa contrainte active arrive. C'est vérifié : une demande ajoutée avant les mots-clés est acceptée à tort.
 
 ### Une contrainte « à retirer si… »
 
@@ -209,7 +216,7 @@ Autre façon d'exprimer une exception : poser une contrainte, et la faire retire
 
 ```
 mal_invoc    @ arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
-celerite     @ a_mot_cle(O, "Haste") \ mal_d_invocation(O) <=> true;;     % la célérité annule le mal d'invocation
+celerite     @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;    % la célérité annule le mal d'invocation
 ```
 
 ---
@@ -222,20 +229,20 @@ Le joueur demande `demande_blocage(B, A)` : « B bloque A ».
 
 ```
 % le bloqueur a le vol ou la portée : il peut bloquer une créature volante
-blq_vol_ok    @ a_mot_cle(A, "Flying"), a_mot_cle(B, "Flying") \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_portee_ok @ a_mot_cle(A, "Flying"), a_mot_cle(B, "Reach")  \ demande_blocage(B, A) <=> bloque(B, A);;
+blq_vol_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
+blq_portee_ok @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
 % A vole et aucune des deux règles au-dessus n'a accepté B : refus
-blq_vol_refus @ a_mot_cle(A, "Flying") \ demande_blocage(B, A) <=> refuser("bloqueur_vol");;
+blq_vol_refus @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
 % A ne vole pas : cas général
 blq_ok        @ demande_blocage(B, A) <=> bloque(B, A);;
 ```
 
 Dans la version complète, les vérifications communes passent **avant** ces règles : le bloqueur est-il engagé, est-ce une créature en jeu du défenseur… (voir l'exemple suivant).
 
-Comparaison avec le moteur actuel, qui fait la même chose en C++ :
+Comparaison avec le moteur v1, qui fait la même chose en C++, en comparant des chaînes :
 
 ```cpp
-// moteur/regles/Tools.cpp:283, appelé depuis ArbitreBasique.cpp:337
+// archive/moteur_v1/regles/Tools.cpp:283, appelé depuis src/ArbitreBasique.cpp:337
 bool peut_bloquer(const magic::Etat& etat, int bloqueur, int attaquant) {
     ...
     if (a_un_mot_cle(etat, attaquant, "Flying")) {
@@ -260,16 +267,18 @@ Tour 5 d'Alice, étape de déclaration des attaquants.
 ### Les faits projetés
 
 ```
-tour(5)   joueur_actif(alice)   etape(attaquants)   vie(alice, 20)   vie(bob, 20)
+tour(5)   joueur_actif(0)   etape(etape_attaquants)   vie(0, 20)   vie(1, 20)
 
-objet(12, alice, champ)   nom(12, "Aerial Responder")   type(12, "Creature")
+objet(12, 0, zone_champ_de_bataille)   carte(12, 2)   type(12, type_creature)
 stats_imprimees(12, 2, 3)   arrive_au_tour(12, 4)
-mot_cle_imprime(12, "Flying")   mot_cle_imprime(12, "Vigilance")   mot_cle_imprime(12, "Lifelink")
+mot_cle_imprime(12, mot_cle_vol)   mot_cle_imprime(12, mot_cle_vigilance)   mot_cle_imprime(12, mot_cle_lien_de_vie)
 
-objet(30, bob, champ)   type(30, "Creature")   stats_imprimees(30, 2, 2)   arrive_au_tour(30, 2)
+objet(30, 1, zone_champ_de_bataille)   type(30, type_creature)   stats_imprimees(30, 2, 2)   arrive_au_tour(30, 2)
 
-objet(31, bob, champ)   type(31, "Creature")   stats_imprimees(31, 1, 4)   arrive_au_tour(31, 3)
-mot_cle_imprime(31, "Reach")
+objet(31, 1, zone_champ_de_bataille)   type(31, type_creature)   stats_imprimees(31, 1, 4)   arrive_au_tour(31, 3)
+mot_cle_imprime(31, mot_cle_portee)
+
+deduire(12)   deduire(30)   deduire(31)      % fin de la projection : calculer les faits déduits
 ```
 
 Le Secoureur n'a **aucune règle propre**. Tout ce qui suit vient de ses mots-clés, qui viennent eux-mêmes des données Scryfall.
@@ -277,36 +286,36 @@ Le Secoureur n'a **aucune règle propre**. Tout ce qui suit vient de ses mots-cl
 ### Les règles
 
 ```
-% ───── Caractéristiques courantes (faits déduits) ─────
-mc_imprime   @ mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
-mc_effet     @ effet_mot_cle(O, M)   ==> a_mot_cle(O, M);;
-mc_unique    @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;          % pas de doublon
-
-stats_base   @ stats_imprimees(O, F, E) ==> stats(O, F, E);;
-compteurs    @ compteur(O, "+1/+1", N) ==> bonus(O, N, N, permanent);;
-appliquer    @ bonus(O, DF, DE, _), stats(O, F, E) ==> ... ;;          % voir point ouvert 11.5
-
-mal_invoc    @ arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
-celerite     @ a_mot_cle(O, "Haste") \ mal_d_invocation(O) <=> true;;
+% ───── Caractéristiques courantes (faits déduits, voir architecture_moteur.md §9) ─────
+d_stats      @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+d_cpt        @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
+d_bonus      @ deduire(O), bonus(O, F, E, _) ==> ajout_stats(O, F, E);;
+d_mc         @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
+d_mc_effet   @ deduire(O), effet_mot_cle(O, M) ==> a_mot_cle(O, M);;
+d_mal        @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
+d_fin        @ deduire(O) <=> true;;
+mc_unique    @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;                          % pas de doublon
+ajouter      @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+celerite     @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
 
 % ───── Déclarer un attaquant ─────
-att_mal      @ mal_d_invocation(O) \ demande_attaque(_, O, _) <=> refuser("mal_d_invocation");;
-att_engage   @ engage(O) \ demande_attaque(_, O, _) <=> refuser("attaquant_engage");;
-att_def      @ a_mot_cle(O, "Defender") \ demande_attaque(_, O, _) <=> refuser("attaquant_defenseur");;
-att_ok       @ objet(O, J, champ), type(O, "Creature"), joueur_actif(J) \ demande_attaque(J, O, C)
+att_mal      @ mal_d_invocation(O) \ demande_attaque(_, O, _) <=> refus(refus_mal_d_invocation, 0);;
+att_engage   @ engage(O) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_engage, 0);;
+att_def      @ a_mot_cle(O, mot_cle_defenseur) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
+att_ok       @ objet(O, J, zone_champ_de_bataille), type(O, type_creature), joueur_actif(J) \ demande_attaque(J, O, C)
                  <=> attaque(O, C), a_engager(O);;
-att_defaut   @ demande_attaque(_, _, _) <=> refuser("attaquant_invalide");;
+att_defaut   @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
 
 % vigilance : l'attaquant ne s'engage pas
-vigilance    @ a_mot_cle(O, "Vigilance") \ a_engager(O) <=> true;;
-engager      @ a_engager(O) <=> engage(O), op.noter("engager", O);;
+vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
+engager      @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
 
 % ───── Déclarer un bloqueur ─────
-blq_engage    @ engage(B) \ demande_blocage(B, _) <=> refuser("bloqueur_engage");;
+blq_engage    @ engage(B) \ demande_blocage(B, _) <=> refus(refus_bloqueur_engage, 0);;
 blq_pas_crea  @ ...                                                   % bloqueur = créature en jeu du défenseur
-blq_vol_ok    @ a_mot_cle(A, "Flying"), a_mot_cle(B, "Flying") \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_portee_ok @ a_mot_cle(A, "Flying"), a_mot_cle(B, "Reach")  \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_vol_refus @ a_mot_cle(A, "Flying") \ demande_blocage(B, A) <=> refuser("bloqueur_vol");;
+blq_vol_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
+blq_portee_ok @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
+blq_vol_refus @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
 blq_ok        @ demande_blocage(B, A) <=> bloque(B, A);;
 
 % fin des blocages : un attaquant sans bloqueur est « non bloqué »
@@ -314,41 +323,41 @@ non_bloque_1 @ fin_bloqueurs, attaque(A, _) ==> non_bloque(A);;
 non_bloque_2 @ bloque(_, A) \ non_bloque(A) <=> true;;
 
 % ───── Dégâts de combat ─────
-degats_nb    @ etape(degats), non_bloque(A), attaque(A, P), stats(A, F, _) ==> degats(A, P, F);;
-degats_j     @ degats(S, P, N), vie(P, V) <=> vie(P, V - N), evt_degats(S, P, N),
-                 op.noter("degats_joueur", S, P, N);;
+degats_nb    @ etape(etape_degats), non_bloque(A), attaque(A, P), stats(A, F, _) ==> degats(A, P, F);;
+degats_j     @ degats(S, P, N), vie(P, V) <=> vie(P, V - N),
+                 evt_degats(journal.ajouter(evenement_degats_joueur, -1, S, P, N), S, P, N);;
 
-% lien de vie : le contrôleur de la source gagne autant de points de vie
-lien_de_vie  @ a_mot_cle(S, "Lifelink"), objet(S, J, _) \ evt_degats(S, _, N) <=> gain_vie(J, N, S);;
-gain         @ gain_vie(J, N, S), vie(J, V) <=> vie(J, V + N), op.noter("lien_de_vie", S, J, N);;
+% lien de vie : le contrôleur de la source gagne autant de points de vie ; I (numéro de l'événement) devient la cause
+lien_de_vie  @ a_mot_cle(S, mot_cle_lien_de_vie), objet(S, J, _) \ evt_degats(I, S, _, N) <=> gain_vie(I, J, N, S);;
+gain         @ gain_vie(I, J, N, S), vie(J, V) <=> vie(J, V + N), journal.ajouter(evenement_lien_de_vie, I, S, J, N);;
 ```
 
 ### Ce qui se passe, étape par étape
 
-**Alice attaque Bob avec le Secoureur** → le C++ ajoute `demande_attaque(alice, 12, bob)`.
+**Alice attaque Bob avec le Secoureur** → le C++ ajoute `demande_attaque(0, 12, 1)`.
 
 | Règle | Pourquoi | Résultat |
 |---|---|---|
 | `att_mal` | pas de `mal_d_invocation(12)` : il est arrivé au tour 4 | ne s'applique pas |
 | `att_engage` | pas de `engage(12)` | ne s'applique pas |
-| `att_ok` | objet en jeu, créature, joueur actif | `attaque(12, bob)` et `a_engager(12)` |
-| `vigilance` | `a_mot_cle(12, "Vigilance")` | `a_engager(12)` est retiré : **le Secoureur reste dégagé** |
+| `att_ok` | objet en jeu, créature, joueur actif | `attaque(12, 1)` et `a_engager(12)` |
+| `vigilance` | `a_mot_cle(12, mot_cle_vigilance)` | `a_engager(12)` est retiré : **le Secoureur reste dégagé** |
 
 **Bob bloque avec l'Ours** → `demande_blocage(30, 12)`.
 
 | Règle | Pourquoi | Résultat |
 |---|---|---|
 | `blq_vol_ok`, `blq_portee_ok` | l'Ours n'a ni le vol ni la portée | ne s'appliquent pas |
-| `blq_vol_refus` | le Secoureur a le vol | **refus « bloqueur_vol »** : le store est jeté, l'`Etat` ne change pas |
+| `blq_vol_refus` | le Secoureur a le vol | **`refus(refus_bloqueur_vol, 0)`** : le store est jeté, l'`Etat` ne change pas |
 
 **Bob bloque plutôt avec l'Araignée** → `demande_blocage(31, 12)` → `blq_portee_ok` → `bloque(31, 12)`.
 
 **S'il n'y a pas de blocage, à l'étape des dégâts :**
 
 1. `non_bloque_1` → `non_bloque(12)` (aucun `bloque(_, 12)` ne le retire).
-2. `degats_nb` → `degats(12, bob, 2)`.
-3. `degats_j` → `vie(bob, 18)` et `evt_degats(12, bob, 2)`.
-4. `lien_de_vie` → `gain_vie(alice, 2, 12)`, puis `gain` → `vie(alice, 22)`.
+2. `degats_nb` → `degats(12, 1, 2)`.
+3. `degats_j` → `vie(1, 18)`, l'événement n° 0 du journal, et `evt_degats(0, 12, 1, 2)`.
+4. `lien_de_vie` → `gain_vie(0, 0, 2, 12)`, puis `gain` → `vie(0, 22)` et l'événement n° 1, dont la cause est l'événement n° 0.
 
 À la fin, l'extraction relit les faits de base (`vie`, `engage`, `attaque`, `bloque`…) dans l'`Etat`.
 
@@ -359,14 +368,14 @@ gain         @ gain_vie(J, N, S), vie(J, V) <=> vie(J, V + N), op.noter("lien_de
 « Les créatures volantes que vous contrôlez gagnent +1/+1 » devient **une seule règle** :
 
 ```
-seigneur_vol @ nom(S, "<carte>"), objet(S, J, champ), objet(O, J, champ), a_mot_cle(O, "Flying")
-                 ==> bonus(O, 1, 1, source(S));;
+seigneur_vol @ deduire(O), carte(S, carte_du_seigneur), objet(S, J, zone_champ_de_bataille), objet(O, J, zone_champ_de_bataille), a_mot_cle(O, mot_cle_vol)
+                 ==> ajout_stats(O, 1, 1);;
 ```
 
-- Si une créature **gagne** le vol (Ailier soudé), elle a `a_mot_cle(O, "Flying")`, donc elle reçoit le bonus.
-- Si elle **perd** le vol, ou si la carte source **quitte le jeu**, le bonus n'est plus produit à la projection suivante : il disparaît tout seul.
+- Si une créature **gagne** le vol (Ailier soudé), elle a `a_mot_cle(O, mot_cle_vol)`, donc elle reçoit le bonus.
+- Si elle **perd** le vol, ou si la carte source **quitte le jeu**, ses faits déduits sont recalculés (`recalculer(O)`) et le bonus n'est plus produit : il disparaît tout seul.
 
-Aujourd'hui, cette règle demanderait du code C++ dans `Tools.cpp`, parce que le store CHR ne connaît pas le vol.
+Dans le moteur v1, cette règle demandait du code C++ dans `Tools.cpp`, parce que le store CHR ne connaissait pas le vol.
 
 ---
 
@@ -374,8 +383,8 @@ Aujourd'hui, cette règle demanderait du code C++ dans `Tools.cpp`, parce que le
 
 | Modèle | Principe | Pourquoi il est écarté |
 |---|---|---|
-| **Un store par événement** (actuel) | Store neuf pour chaque événement, la boucle C++ `stabiliser` enchaîne | CHR++ n'enchaîne rien, il ne fait que filtrer |
-| **Double écriture** | Les règles appellent `op.*` (C++) **et** mettent à jour le store | Chaque changement est écrit deux fois, donc risque d'oubli |
+| **Un store par événement** (moteur v1) | Store neuf pour chaque événement, la boucle C++ `stabiliser` enchaîne | CHR++ n'enchaîne rien, il ne fait que filtrer |
+| **Double écriture** | Les règles appellent des fonctions C++ qui modifient l'`Etat` **et** mettent à jour le store | Chaque changement est écrit deux fois, donc risque d'oubli |
 | **Tout l'état en CHR++** | Un store unique pour toute la partie ; l'`Etat` C++ disparaît | Les faits déduits ne se retirent pas tout seuls (CHR est en chaînage avant) ; le store n'a pas d'ordre ; tout le reste du code (backend, console, tests) lit l'`Etat` : c'est une réécriture complète |
 
 Le modèle retenu garde les avantages du dernier pendant l'enchaînement, et se resynchronise avec l'`Etat` à chaque décision d'un joueur.
@@ -384,66 +393,52 @@ Le modèle retenu garde les avantages du dernier pendant l'enchaînement, et se 
 
 ## 11. Points ouverts
 
-1. **Relire le store depuis le C++ : vérifié, c'est possible.** Pour chaque contrainte, `chrppc` génère dans la classe du store un accès public : `get_carte_store()`, `get_evt_store()`… (voir `moteur/build/chr/ReglesREACTIONS.hh`), et `chr_store_begin()` pour parcourir tous les stores. L'extraction est donc une simple fonction C++ :
+1. **Relire le store depuis le C++ : résolu.** À la fin de l'enchaînement, le C++ ajoute une contrainte `relire()`. Les règles du dernier fichier (`99_relire.chrpp`) recopient chaque fait de base vers un objet C++ en appelant des fonctions simples :
 
-   ```cpp
-   for (auto it = store->get_objet_store().begin(); !it.at_end(); ++it) {
-       if (!it.alive()) continue;         // contrainte déjà retirée par une règle
-       const auto& c = *it;               // tuple : (numéro interne, arg1, arg2, …)
-       int id = *std::get<1>(c);          // `*` donne la valeur de la variable CHR
-       ...
-   }
+   ```
+   relire_vie    @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+   relire_objet  @ relire(), objet(O, J, Z) ==> relecture.objet(O, J, Z);;
+   relire_fin    @ relire() <=> true;;
    ```
 
-   Testé sur le store `REACTIONS` du moteur actuel. À savoir :
-   - **l'ordre n'est pas garanti** (les contraintes sortent dans l'ordre inverse de leur ajout) : l'ordre doit être porté par des numéros de position (point 3) ;
-   - **il faut tester `it.alive()`**, pour ignorer les contraintes déjà retirées ;
-   - seules les contraintes que `chrppc` garde en mémoire sont lisibles : vérifier la mention `persistent` dans l'en-tête généré pour chaque contrainte exportée ;
-   - il faut compiler en C++20, et passer les chaînes en `std::string("…")` quand on ajoute une contrainte depuis le C++.
-
-   Solution de repli si une contrainte n'était pas lisible : à la fin, ajouter une contrainte `exporter`, et des règles comme `exporter, objet(O, J, Z) ==> sortie.objet(O, J, Z)` qui recopient chaque fait de base dans un nouvel `Etat`.
+   C'est testé, en C++17. Cette solution évite de parcourir le store depuis le C++, ce qui demanderait des itérateurs et `std::get` sur les contraintes (notions que le projet n'utilise pas) et le C++20. À savoir : l'**ordre** dans lequel les faits sont recopiés n'est pas garanti, et l'ordre doit donc être porté par des numéros de position (point 3).
 2. **Ne rien perdre à l'aller-retour.** Tout ce qui n'est pas projeté puis relu disparaît, sans erreur visible. Il faut un **test d'aller-retour** : projeter un état, l'extraire sans appliquer de règle, et vérifier qu'on retrouve exactement le même état.
 3. **L'ordre.** Bibliothèque, pile, horodatage des effets et ordre des déclencheurs doivent être codés par des numéros de position, et relus dans le même ordre.
-4. **Les faits déduits pendant un enchaînement.** Si une créature perd le vol au milieu d'un enchaînement, `a_mot_cle(O, "Flying")` doit disparaître. Il faut que les règles qui changent un fait de base retirent et recalculent les faits déduits de l'objet touché.
-5. **Le calcul des stats.** La règle `appliquer` ne peut pas simplement ajouter le bonus à `stats` en le consommant, sinon un même bonus serait compté ou perdu selon l'ordre d'arrivée des faits. Il faut fixer une méthode : par exemple, calculer `stats` une seule fois, après avoir posé tous les bonus, ou utiliser une fonction C++ qui fait la somme. Pour aller plus loin, la règle 613 (l'ordre des couches d'effets) est la partie la plus difficile à exprimer : à garder pour la fin.
+4. **Les faits déduits pendant un enchaînement : résolu.** Si une créature perd le vol au milieu d'un enchaînement, `a_mot_cle(O, mot_cle_vol)` doit disparaître. Solution testée : les faits déduits ne se calculent qu'à partir de `deduire(O)`, et une règle qui change un fait de base ajoute `recalculer(O)`, qui efface les faits déduits de l'objet puis les recalcule (`architecture_moteur.md` §9).
+5. **Le calcul des stats : résolu.** Chaque cause (compteur, bonus) produit un `ajout_stats(O, DF, DE)` que la règle `ajouter` consomme une seule fois : `ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE)`. Un ajout qui arrive avant `stats` attend dans le store. Avec `recalculer(O)`, rien n'est compté deux fois quand un compteur est ajouté en cours d'enchaînement (testé). La règle 613 (l'ordre des couches d'effets) reste hors du périmètre (`README.md`).
 6. **Les conventions de négation.** Le schéma « exceptions, puis refus par défaut » et les contraintes « à retirer si… » couvrent la plupart des cas. Il faut les appliquer partout de la même façon.
-7. **Où s'arrête l'enchaînement.** Il faut un fait clair qui dit « une décision est attendue » (priorité, choix, déclaration), pour savoir quand extraire l'état.
+7. **Où s'arrête l'enchaînement : résolu.** CHR s'arrête de lui-même quand plus aucune règle ne s'applique. Les règles laissent alors un fait `attente(J, D)` qui dit qui doit décider, et quoi (priorité, attaquants, bloqueurs, choix). Il est relu dans l'`Etat` avec les autres faits de base.
 8. **Le coût de la projection.** Chaque demande, même refusée tout de suite, commence par une projection complète : environ 80 objets, soit autour de 1 000 contraintes au plus. Les règles étant compilées en C++, c'est probablement moins d'une milliseconde, à comparer aux quelques millisecondes d'une requête HTTP. **À mesurer dans le premier prototype.** Si besoin :
-   - **projeter par étapes** : d'abord les faits globaux (`joueur_actif`, `etape`, `priorite`) et la demande, puis les objets seulement si rien n'a été refusé. Un « ce n'est pas ton tour » coûterait alors quelques contraintes ;
-   - **ne projeter que l'utile** : le contenu de la bibliothèque est caché et presque jamais consulté, sa taille suffit.
+   - **projeter par étapes** : d'abord les faits globaux (`joueur_actif`, `etape`, `attente`) et la demande, puis les objets seulement si rien n'a été refusé. Un « ce n'est pas ton tour » coûterait alors quelques contraintes ;
+   - **ne projeter que l'utile** : une carte de la bibliothèque est cachée ; ses faits de carte (types, mots-clés) ne sont utiles qu'une fois piochée. L'objet, sa position et son propriétaire suffisent.
 
-   **Le vrai point sensible est l'affichage du front.** À chaque rafraîchissement, le backend calcule pour chaque carte si elle est jouable (`manaManquant`, `energieManquante`, `xMaximum` dans `carteJson`), pour griser les boutons. Une projection par carte ferait des dizaines de projections par affichage. Il faut soit poser toutes ces questions dans un seul store (une demande `actions_possibles` à laquelle les règles répondent pour toutes les cartes), soit garder ces calculs d'affichage en C++ : ils ne décident rien, c'est l'arbitre qui tranche quand le joueur agit vraiment.
+   **Le vrai point sensible est l'affichage du front.** À chaque rafraîchissement, le backend calcule pour chaque carte si elle est jouable (`manaManquant`, `energieManquante`, `xMaximum` dans `carteJson`), pour griser les boutons. Une projection par carte ferait des dizaines de projections par affichage. Il faut soit poser toutes ces questions dans un seul store (une demande `actions_possibles` à laquelle les règles répondent pour toutes les cartes), soit garder ces calculs d'affichage en C++ : ils ne décident rien, ce sont les règles qui tranchent quand le joueur agit vraiment.
+9. **Les noms qui commencent par `not`.** `chrppc` lit `not` comme la négation, même au début d'un nom : `journal.noter(…)` ne compile pas. Le journal s'appelle donc avec `journal.ajouter(…)`.
 
 ---
 
-## 12. Plan de migration
+## 12. Construire le nouveau moteur
 
-`ArbitreChr` délègue déjà à `ArbitreBasique` quand aucune règle CHR ne décide. On peut donc migrer **une règle à la fois**, en gardant le jeu jouable à chaque étape.
+Le nouveau moteur n'est **pas** une transformation de l'ancien : il est écrit à part, dans `moteur/`, en reprenant ce qui ne décide rien (l'`Etat`, la lecture des cartes, le journal, les textes). L'ancien moteur est archivé dans `archive/moteur_v1/`, et le backend continue de l'utiliser : le jeu reste jouable pendant la construction.
 
-1. **Projection et extraction** des objets (id, zone, contrôleur, compteurs), avec le test d'aller-retour, en lisant le store directement depuis le C++ (point ouvert n° 1). Mesurer le coût d'une projection (point ouvert n° 8).
-2. **Les blocages** : vol, portée, menace, défenseur. Petit, entièrement déclaratif, facile à tester.
-3. **Les attaques** : mal d'invocation, célérité, vigilance, défenseur.
-4. **Les dégâts de combat** : piétinement, contact mortel, lien de vie, initiative.
-5. **Poser un terrain, lancer un sort** : phase, pile vide, coût.
-6. **Les caractéristiques courantes** : compteurs, bonus, mots-clés obtenus, puis les capacités statiques.
-7. **Les déclencheurs et les effets** : remplacer la boucle `stabiliser` par l'enchaînement dans le store.
-8. **Les actions d'état** : morts, défaite, légendes, jetons hors du champ de bataille.
+Quand le nouveau moteur sait jouer une partie simple (tour, terrains, sorts de créature, combat, actions d'état), le backend **bascule** dessus. Ensuite viennent les capacités, les mécaniques de Kaladesh et les cartes.
 
-À chaque étape, la règle correspondante est retirée d'`ArbitreBasique.cpp`.
+Les étapes, les fichiers et ce qui est repris de l'ancien moteur sont détaillés dans `architecture_moteur.md` (§10 et §12). Pour traduire une règle, on la retrouve dans l'ancien moteur grâce au tableau « Où trouver une règle » de `archive/moteur_v1/README.md`.
 
 ---
 
 ## 13. Correspondance ancien → nouveau
 
-| Aujourd'hui | Demain |
+| Moteur v1 (`archive/moteur_v1/`) | Nouveau moteur (`moteur/`) |
 |---|---|
 | `ArbitreBasique::valider` (C++) | Règles CHR sur `demande_...(...)` |
 | `Executeur` + `Operation` modifient l'`Etat` | Les règles modifient le store ; l'`Etat` est relu à la fin |
-| `Partie::stabiliser` enchaîne les événements | CHR++ enchaîne dans le store ; `stabiliser` projette puis extrait |
-| `a_un_mot_cle(etat, O, "Flying")` (`Tools.cpp`) | Fait déduit `a_mot_cle(O, "Flying")` |
+| `Partie::stabiliser` enchaîne les événements | CHR++ enchaîne dans le store ; `Partie::appliquer` projette puis relit |
+| `a_un_mot_cle(etat, O, "Flying")` (`Tools.cpp`) | Fait déduit `a_mot_cle(O, mot_cle_vol)` |
 | `force_courante(...)` (`Tools.cpp`) | Fait déduit `stats(O, F, E)` |
-| `carte(id, contrôleur, nom)` seulement | Projection complète : `objet`, `nom`, `type`, `mot_cle_imprime`, `compteur`, `vie`… |
-| `evt(genre, joueur, objet)` avec un genre entier (`kEvtCompteur`…) | Une contrainte par événement : `evt_compteur(O, N)`, `evt_degats(S, P, N)`… |
+| `carte(id, contrôleur, nom)` seulement | Projection complète : `objet`, `carte`, `type`, `mot_cle_imprime`, `compteur`, `vie`… |
+| `evt(genre, joueur, objet)` avec un genre entier (`kEvtCompteur`…) | Une contrainte par événement, avec son numéro dans le journal : `evt_degats(I, S, P, N)`… |
 | Store détruit après chaque événement | Store détruit après chaque **action** du joueur |
-| Règles propres à une carte, reconnues par le nom | Inchangé : `nom(C, "Animation Module")` dans la tête de la règle |
-| Journal, explications, hasard (C++) | Inchangés : appelés depuis les règles |
+| Règles propres à une carte, reconnues par le nom anglais | Reconnues par le numéro de collection : `carte(C, carte_animation_module)` dans la tête de la règle |
+| Journal, explications, hasard (C++) | Inchangés : appelés depuis les règles (`journal.ajouter`) |
+| Mots-clés, types, compteurs en chaînes (`"Flying"`, `"+1/+1"`) | Codes entiers (`mot_cle_vol`, `compteur(O, 1, 1, N)`) ; le texte n'existe que pour l'interface |

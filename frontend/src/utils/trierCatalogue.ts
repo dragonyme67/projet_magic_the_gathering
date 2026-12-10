@@ -1,7 +1,7 @@
 import type { CarteCatalogue } from '../interfaces/Carte'
 
 export type Langue = 'fr' | 'en'
-export type Tri = 'az' | 'za' | 'type' | 'cout' | 'couleur' | 'set'
+export type Tri = 'az' | 'za' | 'type' | 'cout' | 'couleur' | 'set' | 'id'
 
 export interface Groupe {
   titre: string  // vide : pas d'en-tête (tri alphabétique)
@@ -75,6 +75,8 @@ export function trierCatalogue(cartes: CarteCatalogue[], tri: Tri, langue: Langu
       return grouper(parRang(cartes, langue, (c) => c.cmc), (c) => `Coût ${c.cmc}`)
     case 'couleur':
       return grouper(parRang(cartes, langue, rangDeCouleur), titreDeCouleur)
+    case 'id':
+      return [{ titre: '', cartes: [...cartes].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)) }]
     case 'set': {
       // dans l'ordre du set (numéro de collection)
       const triees = [...cartes].sort((a, b) => a.nomSet.localeCompare(b.nomSet) || numero(a) - numero(b))

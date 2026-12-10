@@ -5,7 +5,8 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(Drogon CONFIG REQUIRED)
 
-add_subdirectory(../moteur moteur EXCLUDE_FROM_ALL)
+# moteur v1 (archivé) : le jeu en dépend jusqu'à la bascule vers le nouveau moteur (docs/architecture_moteur.md)
+add_subdirectory(../archive/moteur_v1 moteur EXCLUDE_FROM_ALL)
 
 aux_source_directory(controllers CTL_SRC)
 aux_source_directory(services SVC_SRC)

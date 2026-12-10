@@ -78,7 +78,8 @@ std::vector<Mana> Carte::manaProductible() const {
 
 namespace magic {
 
-// ligne sans son texte de rappel
+
+    
 static std::string sansRappel(const std::string& ligne) {
     const int taille = ligne.size();
     int fin = taille;

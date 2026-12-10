@@ -10,3 +10,6 @@ CLAUDE.md
 
 # Liste de tâches personnelle
 docs/toDoList
+
+# Binaire compilé depuis utils/card_json_to_db.cpp
+utils/card_json_to_db
