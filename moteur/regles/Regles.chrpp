@@ -24,22 +24,35 @@
     <chr_constraint> carte(+int, +int, +std::string)
     <chr_constraint> evt(+int, +int, +int)
     era @ evt(G, J, O), carte(C, J, "Era of Innovation") ==> G == kEvtEntre && est_artefact_ou_artisan(op.etat, O) | op.declencher(C, 0, J);;
+    decoction @ evt(G, J, O), carte(C, J, "Decoction Module") ==> G == kEvtEntre && a_le_type(op.etat, O, "Creature") | op.declencher(C, 0, J);;
     fabrication @ evt(G, J, _), carte(C, J, "Fabrication Module") ==> G == kEvtEnergie | op.declencher(C, 0, J);;
     animation @ evt(G, J, _), carte(C, J, "Animation Module") ==> G == kEvtCompteur | op.declencher(C, 0, J);;
+    forgeur @ evt(G, J, O), carte(C, J, "Weldfast Wingsmith") ==> G == kEvtEntre && a_le_type(op.etat, O, "Artifact") | op.declencher(C, 0, J);;
     fin_evt @ evt(_, _, _) <=> true;;
 </CHR>
 
 <CHR name="EFFETS" parameters="magic::Operation& op, bool& traite">
     <chr_constraint> resolution(+int, +int, +int, +std::string)
-    fabrication_effet @ resolution(S, J, C, "Fabrication Module") <=> C == 0 | compteur_sur_une_creature(op, J, S);;
+    <chr_constraint> cible(+int)
+    fabrication_effet @ resolution(S, J, C, "Fabrication Module") <=> C == 0 | choisir_une_creature(op, J, S, C);;
+    servo_exhibition @ resolution(S, J, _, "Servo Exhibition") <=> op.creerJeton(J, "Servo", S), op.creerJeton(J, "Servo", S);;
+    decoction_effet @ resolution(S, J, C, "Decoction Module") <=> C == 0 | op.gagnerEnergie(J, 1, S);;
+    fragmentize @ cible(T), resolution(S, J, _, "Fragmentize") <=> en_jeu(op.etat, T) && valeur_de_mana(op.etat, T) <= 4 | op.deplacer(J, T, kCimetiere);;
+    forgeur_effet @ resolution(S, J, C, "Weldfast Wingsmith") <=> C == 0 | donner_mot_cle(op, S, "Flying");;
+    acrobatic @ cible(T), resolution(S, J, _, "Acrobatic Maneuver") <=> en_jeu(op.etat, T) | op.deplacer(J, T, kExil), op.deplacer(J, T, kChamp), op.piocher(J);;
     non_traite @ resolution(_, _, _, _) <=> ne_pas_traiter(traite);;
 </CHR>
 
 <CHR name="SUITES" parameters="magic::Operation& op, bool& traite">
     <chr_constraint> reponse(+int, +int, +int, +int, +std::string)
+    <chr_constraint> cible_choisie(+int, +int, +int, +int, +std::string)
     era_oui @ reponse(S, J, C, O, "Era of Innovation") <=> C == 0 && O == 1 && peut_payer(op.etat, J, 1) | payer_mana(op, J, S, 1), op.gagnerEnergie(J, 2, S);;
     era_non @ reponse(S, J, C, O, "Era of Innovation") <=> C == 0 | true;;
     animation_oui @ reponse(S, J, C, O, "Animation Module") <=> C == 0 && O == 1 && peut_payer(op.etat, J, 1) | payer_mana(op, J, S, 1), op.creerJeton(J, "Servo", S);;
     animation_non @ reponse(S, J, C, O, "Animation Module") <=> C == 0 | true;;
+    fabrication_cible @ cible_choisie(S, J, C, T, "Fabrication Module") <=> C == 0 | op.poserCompteur(T, "+1/+1", 1, S);;
+    tortue_oui @ reponse(S, J, C, O, "Thriving Turtle") <=> C == 1 && O == 1 && energie_de(op.etat, J) >= 2 | op.payerEnergie(J, S, 2), op.poserCompteur(S, "+1/+1", 1, S);;
+    tortue_non @ reponse(S, J, C, O, "Thriving Turtle") <=> C == 1 | true;;
+    non_traite_cible @ cible_choisie(_, _, _, _, _) <=> ne_pas_traiter(traite);;
     non_traite @ reponse(_, _, _, _, _) <=> ne_pas_traiter(traite);;
 </CHR>

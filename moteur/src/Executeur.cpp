@@ -191,6 +191,7 @@ static void executerChoisir(Operation& operation, JoueurId joueur, const Action&
             for (int objet : action.choix) operation.mettreAuFond(joueur, objet);
             joueurSuivantDeLaMiseEnPlace(operation);
             break;
+        case GenreChoix::Cible:
         case GenreChoix::OuiNon:
         case GenreChoix::Mode:
         case GenreChoix::Legende:

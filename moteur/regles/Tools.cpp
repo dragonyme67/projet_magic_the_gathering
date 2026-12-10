@@ -224,6 +224,8 @@ std::vector<magic::Cible> cibles_possibles(const magic::Etat& etat, int lanceur,
     return possibles;
 }
 
+
+
 static int valeur_imprimee(const std::string& texte) {
     if (texte.empty() || texte[0] < '0' || texte[0] > '9') return 0;
     return std::stoi(texte);
@@ -344,15 +346,6 @@ bool peut_annuler_mana(const magic::Etat& etat, int joueur, int objet) {
     return etat.joueurs[joueur].reserve[static_cast<int>(mana)] > 0;
 }
 
-void compteur_sur_une_creature(magic::Operation& op, int joueur, int source) {
-    for (const magic::Objet& objet : op.etat.objets) {
-        if (objet.zone == magic::Zone::ChampDeBataille && objet.controleur == joueur && objet.carte->estCreature()) {
-            op.poserCompteur(objet.id, "+1/+1", 1, source);
-            return;
-        }
-    }
-}
-
 void ne_pas_traiter(bool& traite) {
     traite = false;
 }
@@ -373,4 +366,38 @@ void payer_mana(magic::Operation& op, int joueur, int source, int montant) {
         reste -= pris;
     }
     op.payerMana(joueur, source, depense);
+}
+
+void choisir_une_creature(magic::Operation& op, int joueur, int source, int capacite) {
+    std::vector<int> options;
+    for (const magic::Objet& objet : op.etat.objets) {
+        if (objet.zone == magic::Zone::ChampDeBataille && objet.controleur == joueur && objet.carte->estCreature()) options.push_back(objet.id);
+    }
+    if (options.empty()) return;
+    op.demanderChoix(magic::GenreChoix::Cible, joueur, options, 1, 1, source);
+    magic::ElementPile element;
+    element.source = source;
+    element.controleur = joueur;
+    element.capacite = capacite;
+    op.etat.choix.element = element;
+}
+
+bool en_jeu(const magic::Etat& etat, int objet) {
+    return etat.objetValide(objet) && etat.objets[objet].zone == magic::Zone::ChampDeBataille;
+}
+
+int valeur_de_mana(const magic::Etat& etat, int objet) {
+    return magic::analyserCout(etat.objets[objet].carte->coutMana).total(0);
+}
+
+
+
+void donner_mot_cle(magic::Operation& op, int objet, const std::string& mot) {
+    magic::EffetContinu effet;
+    effet.source = objet;
+    effet.cible = objet;
+    effet.genre = magic::GenreEffet::MotCle;
+    effet.valeur = mot;
+    effet.duree = magic::DureeEffet::FinDuTour;
+    op.ajouterEffet(effet);
 }

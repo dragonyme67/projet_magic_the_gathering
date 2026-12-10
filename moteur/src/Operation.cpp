@@ -10,7 +10,7 @@ Operation::Operation(Etat& e, Journal& j, Arbitre* a) : etat(e), journal(j), arb
 
 static const char* const kRegles[] = {
     "mise_en_place", "premier_joueur", "mulligan", "garder_main", "choix_fond", "piocher", "deplacer", "jouer_terrain", "engager", "degager", "produire_mana", "annuler_mana",
-    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour",
+    "changer_vie", "vider_reserve", "degagement", "passer_priorite", "empiler", "cibler_objet", "cibler_joueur", "choix_defausse", "choix_surveillance", "choix_oui_non", "choix_mode", "choix_ordre", "choix_fait", "surveillance_fond", "au_cimetiere", "declarer_attaquants", "attaquant_vers_joueur", "attaquant_vers_objet", "aucune_attaque", "declarer_bloqueurs", "bloquer", "aucun_blocage", "repartir_degats", "degats_joueur", "degats_objet", "retirer_degats", "pioche_vide", "abandon", "choix_legende", "gagner_energie", "declencher", "empiler_declencheur", "activer_capacite", "empiler_capacite", "effet_continu", "fin_des_effets", "effet_non_implemente", "remplacement", "poser_compteur", "changer_loyaute", "creer_jeton", "attacher", "detacher", "piloter", "effet_type", "effet_mot_cle", "lancer_sort", "payer_mana", "payer_energie", "resolution", "fin_d_etape", "debut_etape", "pioche_sautee", "defausser", "fin_du_tour", "choix_cible",
 };
 
 std::vector<std::string> Operation::regles() {
@@ -203,6 +203,7 @@ int Operation::demanderChoix(GenreChoix genre, JoueurId joueur, const std::vecto
     if (genre == GenreChoix::Ordre) regle = "choix_ordre";
     if (genre == GenreChoix::Legende) regle = "choix_legende";
     if (genre == GenreChoix::Fond) regle = "choix_fond";
+    if (genre == GenreChoix::Cible) regle = "choix_cible";
 
     const int id = noter(regle, {{"joueur", joueur}, {"min", min}, {"max", max}, {"objet", source}});
     etat.choix.actif = true;

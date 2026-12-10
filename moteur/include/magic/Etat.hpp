@@ -114,7 +114,7 @@ struct Attaque {
     std::vector<int> repartition; 
 };
 
-enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende, Fond };
+enum class GenreChoix { Defausse, Surveillance, OuiNon, Mode, Ordre, Legende, Fond, Cible };
 
 
 

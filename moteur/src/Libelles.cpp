@@ -171,6 +171,7 @@ const Libelle kLibelles[] = {
 
     // hors arbitre
     {"aucune_partie", "Aucune partie en cours.", ""},
+    {"choix_cible", "{joueur:joueur} choisit la cible de {objet:objet}.", "603.3d"},
 };
 
 const int kNbLibelles = sizeof(kLibelles) / sizeof(kLibelles[0]);
