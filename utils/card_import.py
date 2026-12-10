@@ -3,7 +3,7 @@ import json
 import sys
 import os
 
-# Télécharge un set en français, puis son set de jetons (« t » + code, ex. tkld).
+# Télécharge un set en français et en anglais, puis son set de jetons (« t » + code, ex. tkld).
 # Les jetons n'existent souvent qu'en anglais : on prend alors la version anglaise.
 
 if len(sys.argv) != 2:
@@ -51,9 +51,11 @@ def enregistrer(cards, code):
 
 os.makedirs("resources", exist_ok=True)
 
-cards = rechercher(f"e:{set_code} lang:fr")
-filename = enregistrer(cards, set_code)
-print(f"{len(cards)} cartes téléchargées en français dans {filename}")
+# français pour le jeu, anglais pour l'affichage du catalogue en anglais
+cards_fr = rechercher(f"e:{set_code} lang:fr")
+cards_en = rechercher(f"e:{set_code} lang:en")
+filename = enregistrer(cards_fr + cards_en, set_code)
+print(f"{len(cards_fr)} cartes en français et {len(cards_en)} en anglais téléchargées dans {filename}")
 
 tokens_code = f"t{set_code}"
 tokens = rechercher(f"e:{tokens_code} lang:fr")
