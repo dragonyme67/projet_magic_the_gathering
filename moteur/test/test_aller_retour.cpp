@@ -1,3 +1,5 @@
+#include "codes/Decisions.hpp"
+#include "codes/Etapes.hpp"
 #include "codes/MotsCles.hpp"
 #include "codes/Zones.hpp"
 #include "test/Test.hpp"
@@ -39,10 +41,16 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
 
 static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
     verifier(relu.tour == attendu.tour, "tour");
+    verifier(relu.joueurActif == attendu.joueurActif, "joueur actif");
+    verifier(relu.etape == attendu.etape, "étape");
+    verifier(relu.joueurAttendu == attendu.joueurAttendu && relu.decisionAttendue == attendu.decisionAttendue, "attente");
+    verifier(relu.passesDePriorite == attendu.passesDePriorite, "passes");
     verifier(relu.joueurs.size() == attendu.joueurs.size(), "nombre de joueurs");
     for (int joueur = 0; joueur < attendu.joueurs.size(); joueur++) {
         verifier(relu.joueurs[joueur].nom == attendu.joueurs[joueur].nom, "nom du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].vie == attendu.joueurs[joueur].vie, "vie du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
+                 "pioche dans le vide du joueur " + std::to_string(joueur));
     }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
@@ -54,6 +62,12 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
 static Etat etatComplet() {
     Etat etat = etatDeDepart();
     etat.tour = 6;
+    etat.joueurActif = 1;
+    etat.etape = etape_bloqueurs;
+    etat.joueurAttendu = 1;
+    etat.decisionAttendue = decision_attaquants;
+    etat.passesDePriorite = 1;
+    etat.joueurs[1].aPiocheDansUneBibliothequeVide = true;
     etat.joueurs[0].vie = 17;
     etat.joueurs[1].vie = 12;
 

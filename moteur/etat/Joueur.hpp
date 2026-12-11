@@ -5,4 +5,5 @@
 struct Joueur {
     std::string nom;                        
     int vie = 20;
+    bool aPiocheDansUneBibliothequeVide = false;
 };

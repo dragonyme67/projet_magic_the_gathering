@@ -7,8 +7,8 @@
 
 struct Cout {
     int generique = 0;
-    std::vector<int> couleurs = std::vector<int>(nombre_de_couleurs, 0);   // indice : code couleur
-    int x = 0;                              // nombre de {X}
+    std::vector<int> couleurs = std::vector<int>(nombre_de_couleurs, 0);   // indice, code couleur
+    int x = 0;  // nombre de {X}
 };
 
 Cout lireCout(const std::string& texte);

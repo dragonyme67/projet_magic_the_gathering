@@ -1,3 +1,9 @@
 #pragma once
 
 const int evenement_refus = 0;
+const int evenement_engage = 1;
+const int evenement_debut_de_partie = 2;
+const int evenement_etape = 3;
+const int evenement_passe = 4;
+const int evenement_pioche = 5;
+const int evenement_pioche_dans_le_vide = 6;

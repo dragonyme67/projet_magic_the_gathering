@@ -22,6 +22,27 @@ void Relecture::tour(int numero) {
     etat_.tour = numero;
 }
 
+void Relecture::joueurActif(int joueur) {
+    etat_.joueurActif = joueur;
+}
+
+void Relecture::etape(int code) {
+    etat_.etape = code;
+}
+
+void Relecture::attente(int joueur, int decision) {
+    etat_.joueurAttendu = joueur;
+    etat_.decisionAttendue = decision;
+}
+
+void Relecture::passes(int nombre) {
+    etat_.passesDePriorite = nombre;
+}
+
+void Relecture::aPiocheDansLeVide(int joueur) {
+    etat_.joueurs.at(joueur).aPiocheDansUneBibliothequeVide = true;
+}
+
 void Relecture::vie(int joueur, int points) {
     etat_.joueurs.at(joueur).vie = points;
 }

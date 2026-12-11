@@ -1,0 +1,12 @@
+<chr_constraint> demande_debut_de_partie(), commencer(+int), main_de_depart(+int, +int, +int)
+
+debut_partie    @ demande_debut_de_partie(), joueur_actif(_), etape(_), attente(_, _), passes(_)
+                  <=> commencer(journal.ajouter(evenement_debut_de_partie, -1));;
+
+
+commencer_tour  @ tour(T) \ commencer(I)
+                  <=> joueur_actif(0), main_de_depart(0, 7, I), main_de_depart(1, 7, I), etape(etape_degagement),
+                      debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T));;
+
+depart_pioche   @ main_de_depart(J, N, I) <=> N > 0 | piocher(J, I), main_de_depart(J, N - 1, I);;
+depart_fin      @ main_de_depart(_, 0, _) <=> true;;

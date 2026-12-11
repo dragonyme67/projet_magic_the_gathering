@@ -4,10 +4,17 @@
 
 void projeterPartie(const Etat& etat, REGLES& store) {
     store.tour(etat.tour);
+    store.joueur_actif(etat.joueurActif);
+    store.etape(etat.etape);
+    store.attente(etat.joueurAttendu, etat.decisionAttendue);
+    store.passes(etat.passesDePriorite);
 }
 
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
     store.vie(joueur, etat.joueurs[joueur].vie);
+    if (etat.joueurs[joueur].aPiocheDansUneBibliothequeVide) {
+        store.a_pioche_dans_le_vide(joueur);
+    }
 }
 
 void projeterObjet(const Objet& objet, REGLES& store) {

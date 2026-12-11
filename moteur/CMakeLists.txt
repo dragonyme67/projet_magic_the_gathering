@@ -23,12 +23,16 @@ add_custom_command(
 )
 
 add_library(magic_core STATIC
+    actions/DebutDePartie.cpp
+    actions/PasserPriorite.cpp
     cartes/Chargement.cpp
     cartes/Cout.cpp
     cartes/Traduction.cpp
     etat/Etat.cpp
     journal/Journal.cpp
     partie/Hasard.cpp
+    partie/MiseEnPlace.cpp
+    partie/Partie.cpp
     store/Projection.cpp
     store/Relecture.cpp
     ${DOSSIER_REGLES}/ReglesREGLES.cpp
@@ -39,9 +43,14 @@ target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 # tests lancés depuis racine du projet : data/ et resources/
 enable_testing()
-foreach(theme aller_retour caracteristiques chargement hasard journal store)
+foreach(theme aller_retour caracteristiques chargement hasard journal partie priorite store tour)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)
     add_test(NAME ${theme} COMMAND test_${theme} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
 endforeach()
+
+# sans chemin d'inclusion CHR++
+add_executable(test_entetes test/test_entetes.cpp)
+target_link_libraries(test_entetes PRIVATE magic_core)
+add_test(NAME entetes COMMAND test_entetes)

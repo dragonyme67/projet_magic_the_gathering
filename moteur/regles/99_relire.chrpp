@@ -2,7 +2,12 @@
 <chr_constraint> relire()
 
 relire_tour         @ relire(), tour(T) ==> relecture.tour(T);;
+relire_actif        @ relire(), joueur_actif(J) ==> relecture.joueurActif(J);;
+relire_etape        @ relire(), etape(E) ==> relecture.etape(E);;
+relire_attente      @ relire(), attente(J, D) ==> relecture.attente(J, D);;
+relire_passes       @ relire(), passes(N) ==> relecture.passes(N);;
 relire_vie          @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+relire_vide         @ relire(), a_pioche_dans_le_vide(J) ==> relecture.aPiocheDansLeVide(J);;
 relire_objet        @ relire(), objet(O, J, Z) ==> relecture.objet(O, J, Z);;
 relire_proprietaire @ relire(), proprietaire(O, J) ==> relecture.proprietaire(O, J);;
 relire_position     @ relire(), position(O, P) ==> relecture.position(O, P);;

@@ -6,13 +6,18 @@
 #include "etat/Caracteristiques.hpp"
 #include "etat/Etat.hpp"
 
-// reconstruit Etat depuis faits de base
+
 class Relecture {
 public:
-    explicit Relecture(const Etat& avant);  // garde cartes et noms
+    explicit Relecture(const Etat& avant); 
 
     void tour(int numero);
+    void joueurActif(int joueur);
+    void etape(int code);
+    void attente(int joueur, int decision);
+    void passes(int nombre);
     void vie(int joueur, int points);
+    void aPiocheDansLeVide(int joueur);
     void objet(int id, int controleur, int zone);
     void proprietaire(int id, int joueur);
     void position(int id, int rang);

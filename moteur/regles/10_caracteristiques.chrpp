@@ -1,4 +1,3 @@
-// 10_caracteristiques.chrpp
 <chr_constraint> deduire(+int), recalculer(+int)
 <chr_constraint> stats(+int, +int, +int), ajout_stats(+int, +int, +int), a_mot_cle(+int, +int), mal_d_invocation(+int)
 

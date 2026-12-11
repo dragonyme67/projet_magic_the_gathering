@@ -1,0 +1,4 @@
+#pragma once
+
+const int decision_priorite = 0;
+const int decision_attaquants = 1;

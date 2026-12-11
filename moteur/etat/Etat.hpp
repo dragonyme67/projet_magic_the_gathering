@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include "codes/Decisions.hpp"
+#include "codes/Etapes.hpp"
 #include "etat/Joueur.hpp"
 #include "etat/Objet.hpp"
 
@@ -9,6 +11,11 @@ struct Etat {
     std::vector<Joueur> joueurs;
     std::vector<Objet> objets;              
     int tour = 1;
+    int joueurActif = 0;
+    int etape = etape_principale_1;
+    int joueurAttendu = 0;
+    int decisionAttendue = decision_priorite;
+    int passesDePriorite = 0;
 
     std::vector<int> dans(int joueur, int zone) const;
 };

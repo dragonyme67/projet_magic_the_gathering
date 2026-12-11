@@ -1,14 +1,19 @@
-// 00_store.chrpp
 #include <chrpp.hh>
 
+#include "codes/Decisions.hpp"
+#include "codes/Etapes.hpp"
+#include "codes/Evenements.hpp"
 #include "codes/MotsCles.hpp"
+#include "codes/Refus.hpp"
+#include "codes/Zones.hpp"
 #include "journal/Journal.hpp"
 #include "partie/Hasard.hpp"
 #include "store/Relecture.hpp"
 
 <CHR name="REGLES" parameters="Journal& journal, Hasard& hasard, Relecture& relecture">
 // faits de base
-<chr_constraint> tour(+int), vie(+int, +int)
+<chr_constraint> tour(+int), joueur_actif(+int), etape(+int), attente(+int, +int), passes(+int)
+<chr_constraint> vie(+int, +int), a_pioche_dans_le_vide(+int)
 <chr_constraint> objet(+int, +int, +int), proprietaire(+int, +int), position(+int, +int)
 <chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
 <chr_constraint> refus(+int, +int)
@@ -16,5 +21,5 @@
 // faits de carte
 <chr_constraint> stats_imprimees(+int, +int, +int), mot_cle_imprime(+int, +int)
 
-// premier refus gardé, suivants ignorés
+
 refus_unique @ refus(_, _) \ refus(_, _) <=> true;;
