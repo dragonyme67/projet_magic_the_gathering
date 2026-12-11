@@ -41,7 +41,7 @@ Avant la bascule (tests seulement) :
 - [x] 1 Tour et priorité
 - [x] 2.1 Terrains
 - [x] 2.2 Mana
-- [ ] 3.1 Lancer un sort
+- [x] 3.1 Lancer un sort
 - [ ] 3.2 Résolution et déplacements
 - [ ] 4.1 Attaque
 - [ ] 4.2 Blocage

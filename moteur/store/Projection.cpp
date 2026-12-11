@@ -42,11 +42,25 @@ void projeterCarte(const Objet& objet, REGLES& store) {
         store.type(objet.id, type);
     }
     store.stats_imprimees(objet.id, carte.force, carte.endurance);
+    for (int couleur = 0; couleur < nombre_de_couleurs; couleur++) {
+        if (carte.cout.couleurs[couleur] > 0) {
+            store.cout(objet.id, couleur, carte.cout.couleurs[couleur]);
+        }
+    }
+    store.cout_generique(objet.id, carte.cout.generique);
+    store.cout_x(objet.id, carte.cout.x);
     for (int motCle : carte.motsCles) {
         store.mot_cle_imprime(objet.id, motCle);
     }
     for (int numero = 0; numero < carte.capacites.size(); numero++) {
         carte.capacites[numero]->projeter(objet.id, numero, store);
+    }
+}
+
+void projeterPile(const Etat& etat, REGLES& store) {
+    for (int position = 0; position < etat.pile.size(); position++) {
+        const ElementPile& element = etat.pile[position];
+        store.element_pile(element.id, position, element.genre, element.source, element.controleur, element.capacite, element.x, element.mode);
     }
 }
 
@@ -59,6 +73,7 @@ void projeter(const Etat& etat, REGLES& store) {
         projeterObjet(objet, store);
         projeterCarte(objet, store);
     }
+    projeterPile(etat, store);
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);
     }

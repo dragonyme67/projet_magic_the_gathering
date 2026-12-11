@@ -26,6 +26,7 @@ public:
     void engage(int id);
     void arriveAuTour(int id, int tour);
     void compteur(int id, int force, int endurance, int nombre);
+    void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
     void refus(int code, int valeur);
 
     // faits déduits

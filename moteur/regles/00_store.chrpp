@@ -1,6 +1,8 @@
 #include <chrpp.hh>
 
+#include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
+#include "codes/ElementsDePile.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
 #include "codes/MotsCles.hpp"
@@ -17,10 +19,12 @@
 <chr_constraint> vie(+int, +int), terrains_joues(+int, +int), mana(+int, +int, +int), a_pioche_dans_le_vide(+int)
 <chr_constraint> objet(+int, +int, +int), proprietaire(+int, +int), position(+int, +int)
 <chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
+<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte
 <chr_constraint> type(+int, +int), stats_imprimees(+int, +int, +int), mot_cle_imprime(+int, +int)
+<chr_constraint> cout(+int, +int, +int), cout_generique(+int, +int), cout_x(+int, +int)
 <chr_constraint> capacite_mana(+int, +int, +int)
 
 

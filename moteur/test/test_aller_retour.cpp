@@ -54,6 +54,14 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
     }
+    verifier(relu.pile.size() == attendu.pile.size(), "taille de pile");
+    for (int position = 0; position < attendu.pile.size(); position++) {
+        const ElementPile& a = attendu.pile[position];
+        const ElementPile& r = relu.pile[position];
+        verifier(r.id == a.id && r.genre == a.genre && r.source == a.source && r.controleur == a.controleur && r.capacite == a.capacite
+                     && r.x == a.x && r.mode == a.mode,
+                 "élément de pile " + std::to_string(position));
+    }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
         verifierObjet(attendu.objets[id], relu.objets[id]);
@@ -91,6 +99,8 @@ static Etat etatComplet() {
     second.engage = true;
     second.arriveAuTour = 2;
     second.compteurs = {Compteur{0, 2, 3}};
+
+    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
     return etat;
 }
 

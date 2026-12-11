@@ -80,6 +80,14 @@ void Relecture::compteur(int id, int force, int endurance, int nombre) {
     etat_.objets.at(id).compteurs.push_back(Compteur{force, endurance, nombre});
 }
 
+// relu dans n'importe quel ordre : rangé à sa position
+void Relecture::elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode) {
+    if (etat_.pile.size() <= position) {
+        etat_.pile.resize(position + 1);
+    }
+    etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {

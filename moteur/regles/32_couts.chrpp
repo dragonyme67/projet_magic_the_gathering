@@ -1,0 +1,22 @@
+// 32_couts.chrpp
+<chr_constraint> payer_cout(+int, +int, +int), payer(+int, +int, +int), payer_couleur(+int, +int, +int)
+<chr_constraint> payer_generique(+int, +int), manque(+int, +int), fin_paiement(+int)
+
+// 601.2h : couleurs d'abord, générique avec ce qui reste ; refus donne manque total
+cout_debut         @ payer_cout(J, O, X) <=> manque(J, 0), payer(J, O, X), fin_paiement(J);;
+cout_couleurs      @ payer(J, O, _), cout(O, K, N) ==> payer_couleur(J, K, N);;
+cout_generique     @ payer(J, O, X), cout_generique(O, G), cout_x(O, NX) <=> payer_generique(J, G + NX * X);;
+
+couleur_assez      @ payer_couleur(J, K, N), mana(J, K, M) <=> M >= N | mana(J, K, M - N);;
+couleur_manque     @ payer_couleur(J, K, N), mana(J, K, M), manque(J, Q) <=> mana(J, K, 0), manque(J, Q + N - M);;
+
+// incolore d'abord : couleurs gardées pour sorts suivants
+incolore_assez     @ payer_generique(J, N), mana(J, couleur_incolore, M) <=> N > 0 && M >= N | mana(J, couleur_incolore, M - N);;
+incolore_partiel   @ payer_generique(J, N), mana(J, couleur_incolore, M) <=> N > 0 && M > 0
+                     | mana(J, couleur_incolore, 0), payer_generique(J, N - M);;
+generique_assez    @ payer_generique(J, N), mana(J, K, M) <=> N > 0 && M >= N | mana(J, K, M - N);;
+generique_partiel  @ payer_generique(J, N), mana(J, K, M) <=> N > 0 && M > 0 | mana(J, K, 0), payer_generique(J, N - M);;
+generique_manque   @ payer_generique(J, N), manque(J, Q) <=> manque(J, Q + N);;
+
+paye               @ fin_paiement(J), manque(J, 0) <=> true;;
+pas_paye           @ fin_paiement(J), manque(J, Q) <=> refus(refus_mana_insuffisant, Q);;

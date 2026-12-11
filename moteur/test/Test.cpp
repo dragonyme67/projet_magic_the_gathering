@@ -25,6 +25,13 @@ std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const s
     return std::make_shared<const Carte>(carte);
 }
 
+std::shared_ptr<const Carte> fabriquerCarte(const std::vector<int>& types, const std::string& cout) {
+    Carte carte;
+    carte.types = types;
+    carte.cout = lireCout(cout);
+    return std::make_shared<const Carte>(carte);
+}
+
 std::shared_ptr<const Carte> fabriquerTerrain() {
     Carte carte;
     carte.types = {type_de_base, type_terrain, type_plaine};
