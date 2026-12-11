@@ -36,6 +36,8 @@ public:
     bool journal(Json::Value& resultat);
     // chaîne de causes de l'événement, de la cause initiale à l'événement
     bool explication(int id, Json::Value& resultat);
+    // pour chaque rang de cible du sort, les cibles légales
+    bool cibles(int joueur, int objet, Json::Value& resultat);
 
 private:
     std::vector<Deck> chargerLesDecks();

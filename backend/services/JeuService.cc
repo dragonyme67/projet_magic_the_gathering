@@ -132,3 +132,21 @@ bool JeuService::explication(int id, Json::Value& resultat) {
     for (int cause : chaineDesCauses(partie_->journal(), id)) resultat.append(evenementJson(*partie_, cause));
     return true;
 }
+
+bool JeuService::cibles(int joueur, int objet, Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!partie_) return false;
+    resultat = Json::Value(Json::arrayValue);
+    for (const std::vector<Cible>& possibles : partie_->ciblesPossibles(joueur, objet)) {
+        Json::Value liste(Json::arrayValue);
+        for (const Cible& cible : possibles) {
+            Json::Value json;
+            json["joueur"] = cible.joueur;
+            json["id"] = cible.id;
+            json["nom"] = cible.joueur ? partie_->etat().joueurs[cible.id].nom : partie_->etat().objets[cible.id].carte->nomAffiche;
+            liste.append(json);
+        }
+        resultat.append(liste);
+    }
+    return true;
+}

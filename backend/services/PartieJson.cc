@@ -54,10 +54,20 @@ static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
 }
 
 // mana qui manque pour lancer avec ce X, réserve et terrains libres comptés ; 0 si refusé pour une autre raison
-static int manaManquant(const Partie& partie, const Objet& objet, int x) {
+// sort à cibles : essayé avec la première cible légale de chaque rang
+static int manaManquant(const Partie& partie, const Objet& objet, int x, const std::vector<Cible>& cibles) {
     int manque = 0;
-    terrainsAEngager(partie, objet.controleur, objet.id, x, manque);
+    terrainsAEngager(partie, objet.controleur, objet.id, x, cibles, manque);
     return manque;
+}
+
+static std::vector<Cible> premieresCibles(const Partie& partie, const Objet& objet) {
+    std::vector<Cible> cibles;
+    if (objet.carte->cibles.empty() || objet.controleur != partie.etat().joueurAttendu) return cibles;
+    for (const std::vector<Cible>& possibles : partie.ciblesPossibles(objet.controleur, objet.id)) {
+        if (!possibles.empty()) cibles.push_back(possibles[0]);
+    }
+    return cibles;
 }
 
 // plafond de X : réserve et terrains libres
@@ -106,10 +116,11 @@ static Json::Value carteJson(const Partie& partie, int id) {
     int manque = 0;
     int xMaximum = 0;
     if (objet.zone == zone_main && !aLeType(carte, type_terrain)) {
-        manque = manaManquant(partie, objet, 0);
+        std::vector<Cible> cibles = premieresCibles(partie, objet);
+        manque = manaManquant(partie, objet, 0, cibles);
         xMaximum = manque > 0 ? -1 : 0;
         int plafond = manaDisponible(etat, objet.controleur);
-        while (carte.cout.x > 0 && manque == 0 && xMaximum < plafond && manaManquant(partie, objet, xMaximum + 1) == 0) {
+        while (carte.cout.x > 0 && manque == 0 && xMaximum < plafond && manaManquant(partie, objet, xMaximum + 1, cibles) == 0) {
             xMaximum++;
         }
     }

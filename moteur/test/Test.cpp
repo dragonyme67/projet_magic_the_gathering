@@ -32,6 +32,17 @@ std::shared_ptr<const Carte> fabriquerCarte(const std::vector<int>& types, const
     return std::make_shared<const Carte>(carte);
 }
 
+std::shared_ptr<const Carte> fabriquerSort(int type, const std::string& cout, const std::string& texte, const std::string& nom) {
+    Carte carte;
+    carte.nom = nom;
+    carte.nomAffiche = nom;
+    carte.types = {type};
+    carte.cout = lireCout(cout);
+    lireTexte(carte, texte);
+    verifier(carte.lignesNonLues.empty(), "texte du sort lu : " + texte);
+    return std::make_shared<const Carte>(carte);
+}
+
 std::shared_ptr<const Carte> fabriquerTerrain() {
     Carte carte;
     carte.types = {type_de_base, type_terrain, type_plaine};

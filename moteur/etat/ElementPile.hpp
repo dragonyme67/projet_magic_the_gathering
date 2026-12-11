@@ -1,6 +1,9 @@
 #pragma once
 
+#include <vector>
+
 #include "codes/ElementsDePile.hpp"
+#include "etat/Cible.hpp"
 
 // position : rang dans Etat::pile, sommet = dernier
 struct ElementPile {
@@ -11,4 +14,5 @@ struct ElementPile {
     int capacite = -1;                      // rang sur carte ; -1 = sort
     int x = 0;
     int mode = 0;
+    std::vector<Cible> cibles;              // indice : rang de l'exigence
 };

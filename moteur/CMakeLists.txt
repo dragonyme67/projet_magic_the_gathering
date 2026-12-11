@@ -32,6 +32,7 @@ add_library(magic_core STATIC
     actions/LancerSort.cpp
     actions/PasserPriorite.cpp
     actions/RepartirDegats.cpp
+    actions/TesterCible.cpp
     cartes/CapaciteMana.cpp
     cartes/Chargement.cpp
     cartes/Cout.cpp
@@ -58,7 +59,7 @@ target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 # tests lancés depuis racine du projet : data/ et resources/
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque blocage caracteristiques chargement couts couverture degats degats_de_combat deplacements hasard journal lecture mana partie partie_complete priorite resolution secoureur_aerien sorts store terrains textes tour)
+foreach(theme actions_d_etat aller_retour attaque blocage caracteristiques chargement cibles couts couverture degats degats_de_combat deplacements hasard journal lecture mana partie partie_complete priorite resolution secoureur_aerien sorts store terrains textes tour)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)

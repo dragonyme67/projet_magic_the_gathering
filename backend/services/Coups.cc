@@ -98,11 +98,19 @@ static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value&
         erreur = "\"x\" et \"mode\" sont des entiers.";
         return Resultat();
     }
+    std::vector<Cible> cibles;
+    for (const Json::Value& cible : corps["cibles"]) {
+        if (!cible.isObject() || !cible["id"].isInt()) {
+            erreur = "Chaque cible : {\"joueur\": <booléen>, \"id\": <entier>}";
+            return Resultat();
+        }
+        cibles.push_back(Cible{cible["joueur"].asBool(), cible["id"].asInt()});
+    }
     std::vector<int> paiement;
     if (!corps["paiement"].isObject()) {
         // paiement automatique : engage d'abord les terrains qu'il faut, seulement si le sort devient payable
         int manque = 0;
-        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, manque);
+        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, cibles, manque);
         // même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
         if (manque > 0) {
             Resultat refus = refuser(refus_mana_insuffisant);
@@ -117,7 +125,7 @@ static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value&
             if (quantite.isInt()) paiement[couleur] = quantite.asInt();
         }
     }
-    return partie.appliquer(joueur, LancerSort(objet, x, mode, paiement));
+    return partie.appliquer(joueur, LancerSort(objet, x, mode, paiement, cibles));
 }
 
 static Resultat repartir(Partie& partie, int joueur, int attaquant, const Json::Value& corps, std::string& erreur) {

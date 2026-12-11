@@ -73,6 +73,10 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(r.id == a.id && r.genre == a.genre && r.source == a.source && r.controleur == a.controleur && r.capacite == a.capacite
                      && r.x == a.x && r.mode == a.mode,
                  "élément de pile " + std::to_string(position));
+        verifier(r.cibles.size() == a.cibles.size(), "nombre de cibles de l'élément " + std::to_string(position));
+        for (int rang = 0; rang < a.cibles.size(); rang++) {
+            verifier(r.cibles[rang].joueur == a.cibles[rang].joueur && r.cibles[rang].id == a.cibles[rang].id, "cible " + std::to_string(rang));
+        }
     }
     verifier(relu.combat.size() == attendu.combat.size(), "nombre d'attaquants");
     for (const Attaque& attaque : attendu.combat) {
@@ -128,7 +132,7 @@ static Etat etatComplet() {
     second.compteurs = {Compteur{0, 2, 3}};
 
     etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
-    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
+    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};
     return etat;
 }
 

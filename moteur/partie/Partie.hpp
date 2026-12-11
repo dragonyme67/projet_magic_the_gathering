@@ -16,6 +16,8 @@ public:
 
     Resultat appliquer(int joueur, const Action& action);
     Resultat essayer(int joueur, const Action& action) const;
+    // par rang d'exigence du sort, les cibles que les règles acceptent
+    std::vector<std::vector<Cible>> ciblesPossibles(int joueur, int objet) const;
 
     const Etat& etat() const;
     const Journal& journal() const;

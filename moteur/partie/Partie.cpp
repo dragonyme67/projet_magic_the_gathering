@@ -2,6 +2,8 @@
 
 #include "ReglesREGLES.hh"
 #include "actions/DebutDePartie.hpp"
+#include "actions/TesterCible.hpp"
+#include "codes/Zones.hpp"
 #include "codes/Evenements.hpp"
 #include "partie/MiseEnPlace.hpp"
 #include "store/Projection.hpp"
@@ -50,6 +52,32 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
     Journal journal = journal_;
     Hasard hasard = hasard_;
     return jouer(joueur, action, etat, journal, hasard);
+}
+
+std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet) const {
+    std::vector<std::vector<Cible>> possibles;
+    if (objet < 0 || objet >= etat_.objets.size()) {
+        return possibles;
+    }
+    std::vector<Cible> candidats;
+    for (int j = 0; j < etat_.joueurs.size(); j++) {
+        candidats.push_back(Cible{true, j});
+    }
+    for (const Objet& candidat : etat_.objets) {
+        if (candidat.zone == zone_champ_de_bataille) {
+            candidats.push_back(Cible{false, candidat.id});
+        }
+    }
+    for (int rang = 0; rang < etat_.objets[objet].carte->cibles.size(); rang++) {
+        std::vector<Cible> legales;
+        for (const Cible& candidat : candidats) {
+            if (essayer(joueur, TesterCible(objet, rang, candidat)).accepte) {
+                legales.push_back(candidat);
+            }
+        }
+        possibles.push_back(legales);
+    }
+    return possibles;
 }
 
 const Etat& Partie::etat() const {

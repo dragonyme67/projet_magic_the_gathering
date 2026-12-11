@@ -59,7 +59,7 @@ Bascule :
 Après la bascule (tests et navigateur) :
 
 - [x] 6.1 Lecture des effets et des cibles
-- [ ] 6.2 Cibles
+- [x] 6.2 Cibles
 - [ ] 6.3 Effets
 - [ ] 6.4 Choix
 - [ ] 6.5 Jetons

@@ -106,6 +106,30 @@ void Relecture::elementPile(int id, int position, int genre, int source, int con
         etat_.pile.resize(position + 1);
     }
     etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
+    positionDeLElement_[id] = position;
+    if (ciblesEnAttente_.count(id) > 0) {
+        for (const std::pair<const int, Cible>& cible : ciblesEnAttente_[id]) {
+            placerCible(etat_.pile[position], cible.first, cible.second);
+        }
+        ciblesEnAttente_.erase(id);
+    }
+}
+
+void Relecture::placerCible(ElementPile& element, int rang, const Cible& cible) {
+    if (element.cibles.size() <= rang) {
+        element.cibles.resize(rang + 1);
+    }
+    element.cibles[rang] = cible;
+}
+
+// cible relue avant ou après son élément
+void Relecture::cibleElement(int element, int rang, int estUnJoueur, int id) {
+    Cible cible{estUnJoueur != 0, id};
+    if (positionDeLElement_.count(element) > 0) {
+        placerCible(etat_.pile[positionDeLElement_[element]], rang, cible);
+    } else {
+        ciblesEnAttente_[element][rang] = cible;
+    }
 }
 
 // attaque et bloque relus dans n'importe quel ordre

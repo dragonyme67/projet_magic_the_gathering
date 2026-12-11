@@ -51,6 +51,33 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     }
 }
 
+int valeurDeMana(const Cout& cout) {
+    int total = cout.generique;
+    for (int n : cout.couleurs) {
+        total += n;
+    }
+    return total;
+}
+
+// une condition, un fait : règles de 41_cibles n'en vérifient que la présence
+void projeterExigences(int objet, int capacite, const std::vector<ExigenceDeCible>& exigences, REGLES& store) {
+    for (int rang = 0; rang < exigences.size(); rang++) {
+        const ExigenceDeCible& exigence = exigences[rang];
+        store.exigence(objet, capacite, rang);
+        if (exigence.objet) store.exigence_objet(objet, capacite, rang);
+        if (exigence.joueur) store.exigence_joueur(objet, capacite, rang);
+        for (int type : exigence.types) store.exigence_type(objet, capacite, rang, type);
+        if (exigence.controleur != controle_tous) store.exigence_controleur(objet, capacite, rang, exigence.controleur);
+        if (exigence.attaquant) store.exigence_attaquant(objet, capacite, rang);
+        if (exigence.attaquantOuBloqueur) store.exigence_attaquant_ou_bloqueur(objet, capacite, rang);
+        if (exigence.engage) store.exigence_engage(objet, capacite, rang);
+        if (exigence.motCle >= 0) store.exigence_mot_cle(objet, capacite, rang, exigence.motCle);
+        if (exigence.forceMinimum >= 0) store.exigence_force_min(objet, capacite, rang, exigence.forceMinimum);
+        if (exigence.valeurDeManaMaximum >= 0) store.exigence_valeur_max(objet, capacite, rang, exigence.valeurDeManaMaximum);
+        if (exigence.autreQueLaSource) store.exigence_autre(objet, capacite, rang);
+    }
+}
+
 void projeterCarte(const Objet& objet, REGLES& store) {
     const Carte& carte = *objet.carte;
     for (int type : carte.types) {
@@ -64,6 +91,8 @@ void projeterCarte(const Objet& objet, REGLES& store) {
     }
     store.cout_generique(objet.id, carte.cout.generique);
     store.cout_x(objet.id, carte.cout.x);
+    store.valeur_de_mana(objet.id, valeurDeMana(carte.cout));
+    projeterExigences(objet.id, -1, carte.cibles, store);
     for (int motCle : carte.motsCles) {
         store.mot_cle_imprime(objet.id, motCle);
     }
@@ -76,6 +105,9 @@ void projeterPile(const Etat& etat, REGLES& store) {
     for (int position = 0; position < etat.pile.size(); position++) {
         const ElementPile& element = etat.pile[position];
         store.element_pile(element.id, position, element.genre, element.source, element.controleur, element.capacite, element.x, element.mode);
+        for (int rang = 0; rang < element.cibles.size(); rang++) {
+            store.cible_element(element.id, rang, element.cibles[rang].joueur ? 1 : 0, element.cibles[rang].id);
+        }
     }
 }
 

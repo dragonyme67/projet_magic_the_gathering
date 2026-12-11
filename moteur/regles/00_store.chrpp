@@ -20,14 +20,20 @@
 <chr_constraint> objet(+int, +int, +int), proprietaire(+int, +int), position(+int, +int)
 <chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
 <chr_constraint> degats_marques(+int, +int), blesse_par_contact_mortel(+int)
-<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int), cible_element(+int, +int, +int, +int)
 <chr_constraint> attaque(+int, +int), bloque(+int, +int), repartition(+int, +int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte
 <chr_constraint> type(+int, +int), stats_imprimees(+int, +int, +int), mot_cle_imprime(+int, +int)
 <chr_constraint> cout(+int, +int, +int), cout_generique(+int, +int), cout_x(+int, +int)
-<chr_constraint> capacite_mana(+int, +int, +int)
+<chr_constraint> capacite_mana(+int, +int, +int), valeur_de_mana(+int, +int)
+// exigences de cible : objet, capacité (-1 : sort), rang
+<chr_constraint> exigence(+int, +int, +int), exigence_objet(+int, +int, +int), exigence_joueur(+int, +int, +int)
+<chr_constraint> exigence_type(+int, +int, +int, +int), exigence_controleur(+int, +int, +int, +int)
+<chr_constraint> exigence_attaquant(+int, +int, +int), exigence_attaquant_ou_bloqueur(+int, +int, +int), exigence_engage(+int, +int, +int)
+<chr_constraint> exigence_mot_cle(+int, +int, +int, +int), exigence_force_min(+int, +int, +int, +int), exigence_valeur_max(+int, +int, +int, +int)
+<chr_constraint> exigence_autre(+int, +int, +int)
 
 
 refus_unique @ refus(_, _) \ refus(_, _) <=> true;;

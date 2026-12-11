@@ -50,6 +50,17 @@ static const TexteDeRefus textes[nombre_de_refus] = {
     {"demande_impossible", "Cette action n'est pas possible maintenant.", ""},
     {"paiement_invalide", "Ce paiement ne correspond pas au coût du sort.", "601.2h"},
     {"pas_encore_gere", "Cette action n'est pas encore gérée par le nouveau moteur.", ""},
+    {"nombre_de_cibles", "Ce sort ne demande pas ce nombre de cibles.", "601.2c"},
+    {"cible_pas_un_joueur", "Cette cible ne peut pas être un joueur.", "601.2c"},
+    {"cible_illegale", "Cette cible n'est pas un permanent en jeu qui convient.", "601.2c"},
+    {"cible_type", "Cette cible n'est pas du type demandé.", "601.2c"},
+    {"cible_controleur", "Cette cible n'est pas contrôlée par le bon joueur.", "601.2c"},
+    {"cible_pas_attaquante", "Cette créature n'attaque pas (ou ne bloque pas).", "601.2c"},
+    {"cible_pas_engagee", "Cette cible doit être engagée.", "601.2c"},
+    {"cible_sans_mot_cle", "Cette cible n'a pas la capacité demandée.", "601.2c"},
+    {"cible_force", "La force de cette créature est trop faible.", "601.2c"},
+    {"cible_valeur", "La valeur de mana de cette cible est trop élevée.", "601.2c"},
+    {"cible_defense_talismanique", "Ce permanent a la défense talismanique : un adversaire ne peut pas le cibler.", "702.11b"},
 };
 
 std::string cleDuRefus(int refus) {

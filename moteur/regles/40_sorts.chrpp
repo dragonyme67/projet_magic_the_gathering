@@ -1,6 +1,7 @@
 // 40_sorts.chrpp
 <chr_constraint> demande_lancer_sort(+int, +int, +int, +int), verifier_sort(+int, +int, +int, +int), lancer(+int, +int, +int, +int)
 <chr_constraint> empiler(+int, +int, +int, +int, +int, +int), chercher_hauteur(), hauteur_pile(+int), poser(+int, +int, +int, +int, +int, +int)
+<chr_constraint> attacher_cibles(+int, +int)
 
 sort_priorite   @ attente(A, D) \ demande_lancer_sort(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 sort_en_main    @ objet(O, J, zone_main) \ demande_lancer_sort(J, O, X, M) <=> verifier_sort(J, O, X, M);;
@@ -9,14 +10,14 @@ sort_pas_main   @ demande_lancer_sort(_, _, _, _) <=> refus(refus_sort_pas_en_ma
 sort_terrain    @ type(O, type_terrain) \ verifier_sort(_, O, _, _) <=> refus(refus_sort_est_un_terrain, 0);;
 sort_x          @ cout_x(O, NX) \ verifier_sort(_, O, X, _) <=> X < 0 || (X > 0 && NX == 0) | refus(refus_x_invalide, 0);;
 // 307.1 : éphémère et flash dès qu'on a priorité
-sort_ephemere   @ type(O, type_ephemere) \ verifier_sort(J, O, X, M) <=> lancer(J, O, X, M);;
-sort_flash      @ a_mot_cle(O, mot_cle_flash) \ verifier_sort(J, O, X, M) <=> lancer(J, O, X, M);;
+sort_ephemere   @ type(O, type_ephemere) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
+sort_flash      @ a_mot_cle(O, mot_cle_flash) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 // rituel et permanent : phase principale de son tour, pile vide
 sort_tour       @ joueur_actif(A) \ verifier_sort(J, _, _, _) <=> A != J | refus(refus_sort_pas_ton_tour, 0);;
 sort_phase      @ etape(E) \ verifier_sort(_, _, _, _) <=> E != etape_principale_1 && E != etape_principale_2
                   | refus(refus_sort_hors_phase, 0);;
 sort_pile       @ element_pile(_, _, _, _, _, _, _, _) \ verifier_sort(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
-sort_permis     @ verifier_sort(J, O, X, M) <=> lancer(J, O, X, M);;
+sort_permis     @ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 
 // 601.2 : sur pile, coût payé ; 117.3c : lanceur garde priorité
 lancer_payer    @ lancer(J, O, X, _) ==> payer_cout(J, O, X);;
@@ -29,5 +30,5 @@ empiler_debut   @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, 
 hauteur_candidat @ chercher_hauteur(), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
 hauteur_cherchee @ chercher_hauteur() <=> true;;
 hauteur_max     @ hauteur_pile(P1) \ hauteur_pile(P2) <=> P1 >= P2 | true;;
-poser_dessus    @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M);;
-poser_vide      @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M);;
+poser_dessus    @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M), attacher_cibles(P, C);;
+poser_vide      @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M), attacher_cibles(0, C);;

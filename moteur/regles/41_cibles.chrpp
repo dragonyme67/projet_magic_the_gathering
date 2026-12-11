@@ -1,0 +1,75 @@
+// 41_cibles.chrpp
+<chr_constraint> demande_cible(+int, +int, +int, +int), verifier_cibles(+int, +int, +int, +int), cible_attendue(+int, +int)
+<chr_constraint> demande_tester_cible(+int, +int, +int, +int, +int)
+<chr_constraint> verification_lancement(), verification_de(+int), echec_cible(+int, +int), cible_illegale(+int, +int)
+<chr_constraint> controler_cible(+int, +int, +int, +int, +int, +int), controler_genre(+int, +int, +int, +int, +int, +int)
+<chr_constraint> controler_joueur(+int, +int, +int, +int, +int), controler_objet(+int, +int, +int, +int, +int, +int)
+<chr_constraint> verifier_type(+int, +int, +int, +int), verifier_cible_attaquante(+int, +int), verifier_combattant(+int, +int)
+<chr_constraint> verifier_engage(+int, +int), verifier_mot_cle(+int, +int, +int)
+
+// 601.2c : une cible par rang, une par exigence ; refus par motif au lancement
+cible_double     @ demande_cible(J, R, _, _) \ demande_cible(J, R, _, _) <=> refus(refus_nombre_de_cibles, 0);;
+vc_debut         @ verifier_cibles(J, O, X, M)
+                   <=> verification_lancement(), compter_cibles(J, O), controler_demandes(J, O), fin_lancement(), lancer(J, O, X, M);;
+<chr_constraint> compter_cibles(+int, +int), controler_demandes(+int, +int), fin_lancement(), fin_resolution(+int)
+compter          @ compter_cibles(J, O), exigence(O, C, R) ==> C == -1 | cible_attendue(J, R);;
+compter_fin      @ compter_cibles(_, _) <=> true;;
+attendue_donnee  @ demande_cible(J, R, _, _) \ cible_attendue(J, R) <=> true;;
+attendue_manque  @ cible_attendue(_, _) <=> refus(refus_nombre_de_cibles, 0);;
+controler_dem    @ controler_demandes(J, O), demande_cible(J, R, EJ, I) ==> controler_cible(J, O, -1, R, EJ, I);;
+controler_dem_fin @ controler_demandes(_, _) <=> true;;
+
+// boutons : une cible seule, sans rien lancer (Partie::ciblesPossibles)
+tester           @ demande_tester_cible(J, O, R, EJ, I) <=> verification_lancement(), controler_cible(J, O, -1, R, EJ, I), fin_lancement();;
+
+// cibles demandées par le lanceur : seulement le nouvel élément
+attacher         @ attacher_cibles(E, J) \ demande_cible(J, R, EJ, I) <=> cible_element(E, R, EJ, I);;
+attacher_fin     @ attacher_cibles(_, _) <=> true;;
+
+// échec : refus au lancement, cible illégale à la résolution (608.2b)
+echec_lancement  @ verification_lancement() \ echec_cible(_, C) <=> refus(C, 0);;
+echec_resolution @ verification_de(E) \ echec_cible(R, _) <=> cible_illegale(E, R);;
+fin_lancement    @ fin_lancement(), verification_lancement() <=> true;;
+fin_resolution   @ fin_resolution(E), verification_de(E) <=> true;;
+illegale_unique  @ cible_illegale(E, R) \ cible_illegale(E, R) <=> true;;
+
+// controler_cible(J, O, Capacite, Rang, EstUnJoueur, Id) : J contrôle sort ou capacité de O
+cc_exigence      @ exigence(O, C, R) \ controler_cible(J, O, C, R, EJ, I) <=> controler_genre(J, O, C, R, EJ, I);;
+cc_inconnue      @ controler_cible(_, _, _, R, _, _) <=> echec_cible(R, refus_nombre_de_cibles);;
+
+cg_joueur        @ exigence_joueur(O, C, R) \ controler_genre(J, O, C, R, 1, I) <=> I == 0 || I == 1 | controler_joueur(J, O, C, R, I);;
+cg_pas_joueur    @ controler_genre(_, _, _, R, 1, _) <=> echec_cible(R, refus_cible_pas_un_joueur);;
+cg_objet         @ exigence_objet(O, C, R), objet(I, K, zone_champ_de_bataille) \ controler_genre(J, O, C, R, 0, I)
+                   <=> controler_objet(J, O, C, R, I, K);;
+cg_pas_objet     @ controler_genre(_, _, _, R, _, _) <=> echec_cible(R, refus_cible_invalide);;
+
+cj_toi           @ exigence_controleur(O, C, R, controle_toi) \ controler_joueur(J, O, C, R, P) <=> P != J | echec_cible(R, refus_cible_controleur);;
+cj_adversaire    @ exigence_controleur(O, C, R, controle_adversaire) \ controler_joueur(J, O, C, R, P) <=> P == J | echec_cible(R, refus_cible_controleur);;
+cj_ok            @ controler_joueur(_, _, _, _, _) <=> true;;
+
+// chaque condition présente vérifiée à part ; un échec suffit
+co_type          @ controler_objet(_, O, C, R, I, _), exigence_type(O, C, R, _) ==> verifier_type(O, C, R, I);;
+co_toi           @ controler_objet(J, O, C, R, _, K), exigence_controleur(O, C, R, controle_toi) ==> K != J | echec_cible(R, refus_cible_controleur);;
+co_adversaire    @ controler_objet(J, O, C, R, _, K), exigence_controleur(O, C, R, controle_adversaire) ==> K == J | echec_cible(R, refus_cible_controleur);;
+co_attaquant     @ controler_objet(_, O, C, R, I, _), exigence_attaquant(O, C, R) ==> verifier_cible_attaquante(R, I);;
+co_combattant    @ controler_objet(_, O, C, R, I, _), exigence_attaquant_ou_bloqueur(O, C, R) ==> verifier_combattant(R, I);;
+co_engage        @ controler_objet(_, O, C, R, I, _), exigence_engage(O, C, R) ==> verifier_engage(R, I);;
+co_mot_cle       @ controler_objet(_, O, C, R, I, _), exigence_mot_cle(O, C, R, M) ==> verifier_mot_cle(R, I, M);;
+co_force         @ controler_objet(_, O, C, R, I, _), exigence_force_min(O, C, R, N), stats(I, F, _) ==> F < N | echec_cible(R, refus_cible_force);;
+co_valeur        @ controler_objet(_, O, C, R, I, _), exigence_valeur_max(O, C, R, N), valeur_de_mana(I, V) ==> V > N | echec_cible(R, refus_cible_valeur);;
+co_autre         @ controler_objet(_, O, C, R, I, _), exigence_autre(O, C, R) ==> I == O | echec_cible(R, refus_cible_invalide);;
+// 702.11b
+co_talisman      @ controler_objet(J, _, _, R, I, K), a_mot_cle(I, mot_cle_defense_talismanique) ==> K != J | echec_cible(R, refus_cible_defense_talismanique);;
+co_fin           @ controler_objet(_, _, _, _, _, _) <=> true;;
+
+vt_ok            @ exigence_type(O, C, R, T), type(I, T) \ verifier_type(O, C, R, I) <=> true;;
+vt_echec         @ verifier_type(_, _, R, _) <=> echec_cible(R, refus_cible_type);;
+va_ok            @ attaque(I, _) \ verifier_cible_attaquante(_, I) <=> true;;
+va_echec         @ verifier_cible_attaquante(R, _) <=> echec_cible(R, refus_cible_pas_attaquante);;
+vb_attaque       @ attaque(I, _) \ verifier_combattant(_, I) <=> true;;
+vb_bloque        @ bloque(I, _) \ verifier_combattant(_, I) <=> true;;
+vb_echec         @ verifier_combattant(R, _) <=> echec_cible(R, refus_cible_pas_attaquante);;
+ve_ok            @ engage(I) \ verifier_engage(_, I) <=> true;;
+ve_echec         @ verifier_engage(R, _) <=> echec_cible(R, refus_cible_pas_engagee);;
+vm_ok            @ a_mot_cle(I, M) \ verifier_mot_cle(_, I, M) <=> true;;
+vm_echec         @ verifier_mot_cle(R, _, _) <=> echec_cible(R, refus_cible_sans_mot_cle);;

@@ -34,6 +34,7 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"defaite", "{joueur:joueur} perd la partie.", "704.5", {"joueur"}},
     {"victoire", "{gagnant:joueur} gagne la partie.", "104.2a", {"gagnant"}},
     {"partie_nulle", "Partie nulle : les deux joueurs ont perdu en même temps.", "104.4a", {}},
+    {"echec_cible", "{objet:objet} n'a plus de cible légale : il est sans effet.", "608.2b", {"objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

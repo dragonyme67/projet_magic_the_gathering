@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <vector>
 
 #include "codes/Refus.hpp"
@@ -32,6 +33,7 @@ public:
     void blesseParContactMortel(int id);
     void compteur(int id, int force, int endurance, int nombre);
     void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
+    void cibleElement(int element, int rang, int estUnJoueur, int id);
     void attaque(int attaquant, int joueur);
     void bloque(int bloqueur, int attaquant);
     void repartition(int attaquant, int bloqueur, int degats);
@@ -50,6 +52,10 @@ public:
 
 private:
     Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
+    void placerCible(ElementPile& element, int rang, const Cible& cible);
+
+    std::map<int, std::map<int, Cible>> ciblesEnAttente_;   // élément pas encore relu → rang → cible
+    std::map<int, int> positionDeLElement_;                 // élément déjà relu → position
 
     Etat etat_;
     std::vector<Caracteristiques> caracteristiques_;

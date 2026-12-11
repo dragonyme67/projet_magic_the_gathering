@@ -75,7 +75,6 @@ void JeuController::explication(const drogon::HttpRequestPtr& req, std::function
     }
 }
 
-// cibles pas encore gérées par le moteur : aucun sort n'en demande
 void JeuController::cibles(const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
     int joueur = 0;
     int objet = 0;
@@ -83,7 +82,19 @@ void JeuController::cibles(const drogon::HttpRequestPtr& req, std::function<void
         callback(erreur(drogon::k400BadRequest, "Paramètres attendus : ?joueur=<entier>&objet=<entier>[&mode=<entier>]"));
         return;
     }
-    callback(drogon::HttpResponse::newHttpJsonResponse(Json::Value(Json::arrayValue)));
+    // cibles d'une capacité : avec les capacités activées (étape 7.1)
+    int capacite = -1;
+    lireEntierRequete(req, "capacite", capacite);
+    if (capacite >= 0) {
+        callback(drogon::HttpResponse::newHttpJsonResponse(Json::Value(Json::arrayValue)));
+        return;
+    }
+    try {
+        Json::Value json;
+        callback(service_.cibles(joueur, objet, json) ? drogon::HttpResponse::newHttpJsonResponse(json) : aucunePartie());
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
 }
 
 void JeuController::sauvegarde(const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {

@@ -14,6 +14,9 @@ std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const s
 // types et coût imprimé, ex. "{1}{W}{W}" ; 0/0
 std::shared_ptr<const Carte> fabriquerCarte(const std::vector<int>& types, const std::string& cout);
 
+// texte oracle lu comme au chargement ; nom pour « Nom deals … »
+std::shared_ptr<const Carte> fabriquerSort(int type, const std::string& cout, const std::string& texte, const std::string& nom = "Sort");
+
 // Plaine : {T}: Add {W}
 std::shared_ptr<const Carte> fabriquerTerrain();
 
