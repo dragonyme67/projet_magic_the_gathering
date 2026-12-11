@@ -60,7 +60,7 @@ static bool lireSujet(const std::string& texte, Lecture& lecture, Effet& effet) 
 }
 
 // « +2/+2 », « -1/-0 »
-static bool lireBonus(const std::string& texte, Effet& effet) {
+bool lireBonus(const std::string& texte, Effet& effet) {
     std::vector<std::string> parts = decouper(texte, "/");
     if (parts.size() != 2 || parts[0].size() < 2 || parts[1].size() < 2) {
         return false;

@@ -1,6 +1,6 @@
 // 61_declencheurs.chrpp
 <chr_constraint> evt_arrivee(+int), evt_meurt(+int, +int), evt_attaque(+int), evt_entretien(), evt_lancer(+int, +int), evt_degats_combat(+int)
-<chr_constraint> empiler_declencheurs(), empiler_de(+int), mettre_sur_pile(+int, +int, +int)
+<chr_constraint> empiler_declencheurs(), empiler_de(+int), mettre_sur_pile(+int, +int, +int), si_non_creature(+int, +int, +int, +int)
 <chr_constraint> proposer_cibles(+int, +int, +int), tester_option(+int, +int, +int, +int, +int), verification_option(), option_echouee(), juger_option(+int, +int)
 
 // 603.2 : événement → capacité en attente, chez le contrôleur de sa source
@@ -22,8 +22,13 @@ attaque_fin      @ evt_attaque(_) <=> true;;
 entretien        @ evt_entretien(), joueur_actif(J), declencheur(S, N, declencheur_entretien, _), objet(S, J, zone_champ_de_bataille)
                    ==> declencheur_en_attente(S, N, J);;
 entretien_fin    @ evt_entretien() <=> true;;
-lancer_sort      @ evt_lancer(J, O), type(O, T), declencheur(S, N, declencheur_lancer, _), objet(S, J, zone_champ_de_bataille)
+lancer_sort      @ evt_lancer(J, O), type(O, T), declencheur(S, N, declencheur_lancer, quoi_soi), objet(S, J, zone_champ_de_bataille)
                    ==> T == type_ephemere || T == type_rituel | declencheur_en_attente(S, N, J);;
+// 702.108a : prouesse, sort non-créature
+lancer_non_crea  @ evt_lancer(J, O), declencheur(S, N, declencheur_lancer, quoi_non_creature), objet(S, J, zone_champ_de_bataille)
+                   ==> si_non_creature(O, S, N, J);;
+non_crea_non     @ type(O, type_creature) \ si_non_creature(O, _, _, _) <=> true;;
+non_crea_oui     @ si_non_creature(_, S, N, J) <=> declencheur_en_attente(S, N, J);;
 lancer_fin       @ evt_lancer(_, _) <=> true;;
 degats_joueur    @ evt_degats_combat(A), declencheur(A, N, declencheur_degats_joueur, _), objet(A, C, _) ==> declencheur_en_attente(A, N, C);;
 degats_fin       @ evt_degats_combat(_) <=> true;;

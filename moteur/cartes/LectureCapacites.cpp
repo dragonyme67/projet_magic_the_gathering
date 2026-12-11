@@ -4,6 +4,9 @@
 
 #include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteDeclenchee.hpp"
+#include "cartes/CapaciteStatique.hpp"
+#include "codes/Declencheurs.hpp"
+#include "codes/MotsCles.hpp"
 #include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
 #include "codes/Couleurs.hpp"
@@ -105,6 +108,7 @@ bool estUneLigneDeMotsCles(const std::string& ligne) {
     return !texte.empty();
 }
 
+
 static bool contient(const std::vector<int>& codes, int code) {
     for (int present : codes) {
         if (present == code) {
@@ -114,8 +118,22 @@ static bool contient(const std::vector<int>& codes, int code) {
     return false;
 }
 
+// 702.108a : prouesse, capacité déclenchée implicite
+static std::shared_ptr<const CapaciteDeclenchee> prouesse() {
+    Effet bonus;
+    bonus.genre = effet_bonus;
+    bonus.sujet = sujet_source;
+    bonus.force = 1;
+    bonus.endurance = 1;
+    return std::make_shared<const CapaciteDeclenchee>(declencheur_lancer, quoi_non_creature, std::vector<Effet>{bonus}, std::vector<ExigenceDeCible>{},
+                                                      "Prowess", -1);
+}
+
 void lireTexte(Carte& carte, const std::string& texteOracle) {
     carte.capacites = lireCapacites(texteOracle, carte.types);
+    if (contient(carte.motsCles, mot_cle_prouesse)) {
+        carte.capacites.push_back(prouesse());
+    }
     const bool sort = contient(carte.types, type_ephemere) || contient(carte.types, type_rituel);
     bool modal = false;
     std::vector<std::string> lues = lignes(texteOracle);
@@ -127,6 +145,11 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         std::shared_ptr<const CapaciteDeclenchee> declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
         if (declenchee != nullptr) {
             carte.capacites.push_back(declenchee);
+            continue;
+        }
+        std::shared_ptr<const CapaciteStatique> statique = sort ? nullptr : lireCapaciteStatique(normaliser(ligne, carte.nom));
+        if (statique != nullptr) {
+            carte.capacites.push_back(statique);
             continue;
         }
         std::shared_ptr<const CapaciteActivee> activee = lireCapaciteActivee(sansRappel(ligne), carte.nom, rang);

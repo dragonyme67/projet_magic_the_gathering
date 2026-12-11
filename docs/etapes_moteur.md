@@ -65,7 +65,7 @@ Après la bascule (tests et navigateur) :
 - [x] 6.5 Jetons
 - [x] 7.1 Capacités activées
 - [x] 7.2 Capacités déclenchées
-- [ ] 7.3 Capacités statiques et effets continus
+- [x] 7.3 Capacités statiques et effets continus
 - [ ] 7.4 Remplacements
 - [ ] 8.1 Énergie et fabrication
 - [ ] 8.2 Véhicules

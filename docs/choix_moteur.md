@@ -43,6 +43,8 @@ Les choix faits en codant, quand les règles officielles ou `architecture_moteur
 | 7.2 | Déclencheurs mis sur la pile à la fin des actions d'état (`ae_fin`), donc chaque fois qu'un joueur va recevoir la priorité, y compris juste après avoir lancé un sort ou activé une capacité. | 117.5 et 603.3 : actions d'état, puis déclencheurs. | `regles/61_declencheurs.chrpp`, `90_actions_d_etat.chrpp` |
 | 7.2 | APNAP respecté, mais un joueur qui a plusieurs déclencheurs ne choisit pas leur ordre (pas de `choix_ordre`) : ordre du store. | Simplification ; le front sait afficher `ordre` si on l'ajoute. | `regles/61_declencheurs.chrpp` |
 | 7.2 | Une capacité déclenchée a au plus une cible, choisie par une question `choix_cible` en la mettant sur la pile ; un joueur y est codé -1 - J. Sans cible légale, elle est retirée. `declencheur_en_attente(S, N, C)` n'a pas de cause. | 603.3d ; les options d'un choix sont des entiers. | `regles/61_declencheurs.chrpp`, `62_choix.chrpp` |
+| 7.3 | Les capacités statiques ne sont pas stockées dans `Etat::effets` : `deduire(O)` les recalcule depuis les faits de carte `statique…` ; tout objet en jeu est recalculé quand un objet entre ou quitte une zone. | Pas d'état à garder à jour ; une source qui part emporte son effet. Couches 613 non ordonnées (pas de « devient 0/1 » dans le set). | `regles/11_effets_continus.chrpp`, `45_deplacements.chrpp` |
+| 7.3 | Conditions lues : « as long as you control an artifact » seulement. Prouesse = capacité déclenchée ajoutée à la lecture du mot-clé. | Formes du set ; 702.108a. | `cartes/CapaciteStatique.cpp`, `LectureCapacites.cpp` |
 
 ## Interface et backend
 
