@@ -1,0 +1,28 @@
+// 51_blocage.chrpp
+<chr_constraint> demande_blocage(+int, +int, +int), demande_bloqueur(+int, +int, +int), verifier_blocage(+int, +int), bloquer(+int, +int)
+<chr_constraint> fin_bloqueurs(+int), verifier_menace(+int)
+
+blq_decision     @ attente(A, D) \ demande_blocage(J, _, _) <=> A != J || D != decision_bloqueurs | refus(refus_pas_ta_decision, 0);;
+// 509.1a : un bloqueur ne bloque qu'un attaquant
+blq_double       @ bloque(B, _) \ demande_blocage(_, B, _) <=> refus(refus_bloqueur_deja_declare, 0);;
+blq_attaquant    @ attaque(A, J) \ demande_blocage(J, B, A) <=> demande_bloqueur(J, B, A);;
+blq_pas_attaque  @ demande_blocage(_, _, _) <=> refus(refus_bloque_pas_un_attaquant, 0);;
+blq_creature     @ objet(B, J, zone_champ_de_bataille), type(B, type_creature) \ demande_bloqueur(J, B, A) <=> verifier_blocage(B, A);;
+blq_invalide     @ demande_bloqueur(_, _, _) <=> refus(refus_bloqueur_invalide, 0);;
+
+blq_engage       @ engage(B) \ verifier_blocage(B, _) <=> refus(refus_bloqueur_engage, 0);;
+// 702.9b : volant bloqué seulement par vol ou portée
+blq_vol_ok       @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol) \ verifier_blocage(B, A) <=> bloquer(B, A);;
+blq_portee_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ verifier_blocage(B, A) <=> bloquer(B, A);;
+blq_vol_refus    @ a_mot_cle(A, mot_cle_vol) \ verifier_blocage(_, A) <=> refus(refus_bloqueur_vol, 0);;
+blq_ok           @ verifier_blocage(B, A) <=> bloquer(B, A);;
+blq_bloque       @ bloquer(B, A) <=> bloque(B, A), journal.ajouter(evenement_blocage, -1, B, A);;
+
+// 702.110b : menace bloquée par deux créatures au moins
+blq_menace       @ fin_bloqueurs(J), attaque(A, J), a_mot_cle(A, mot_cle_menace), bloque(_, A) ==> verifier_menace(A);;
+blq_menace_ok    @ bloque(B1, A), bloque(B2, A) \ verifier_menace(A) <=> B1 != B2 | true;;
+blq_menace_refus @ verifier_menace(_) <=> refus(refus_bloqueur_menace, 0);;
+
+// 509.2 : joueur actif reçoit priorité
+blq_fin          @ joueur_actif(A) \ fin_bloqueurs(J), attente(J, decision_bloqueurs) <=> attente(A, decision_priorite);;
+blq_fin_refus    @ fin_bloqueurs(_) <=> refus(refus_pas_ta_decision, 0);;

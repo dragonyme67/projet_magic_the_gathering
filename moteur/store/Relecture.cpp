@@ -88,8 +88,23 @@ void Relecture::elementPile(int id, int position, int genre, int source, int con
     etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
 }
 
+// attaque et bloque relus dans n'importe quel ordre
+Attaque& Relecture::attaqueDe(int attaquant) {
+    for (Attaque& attaque : etat_.combat) {
+        if (attaque.attaquant == attaquant) {
+            return attaque;
+        }
+    }
+    etat_.combat.push_back(Attaque{attaquant});
+    return etat_.combat.back();
+}
+
 void Relecture::attaque(int attaquant, int joueur) {
-    etat_.combat.push_back(Attaque{attaquant, joueur});
+    attaqueDe(attaquant).joueur = joueur;
+}
+
+void Relecture::bloque(int bloqueur, int attaquant) {
+    attaqueDe(attaquant).bloqueurs.push_back(bloqueur);
 }
 
 // 00_store ne garde qu'un refus

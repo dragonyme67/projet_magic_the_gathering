@@ -18,6 +18,7 @@ relire_arrive       @ relire(), arrive_au_tour(O, T) ==> relecture.arriveAuTour(
 relire_compteur     @ relire(), compteur(O, F, E, N) ==> relecture.compteur(O, F, E, N);;
 relire_pile         @ relire(), element_pile(E, P, G, S, C, N, X, M) ==> relecture.elementPile(E, P, G, S, C, N, X, M);;
 relire_attaque      @ relire(), attaque(A, J) ==> relecture.attaque(A, J);;
+relire_bloque       @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat

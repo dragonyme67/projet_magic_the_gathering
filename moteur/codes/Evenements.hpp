@@ -12,3 +12,4 @@ const int evenement_mana_ajoute = 8;
 const int evenement_sort_lance = 9;
 const int evenement_resolution = 10;
 const int evenement_attaque = 11;
+const int evenement_blocage = 12;

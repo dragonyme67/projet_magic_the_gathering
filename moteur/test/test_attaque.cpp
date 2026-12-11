@@ -94,6 +94,8 @@ static void combatEffaceALaFinDuCombat() {
     verifier(partie.etat().etape == etape_bloqueurs && partie.etat().combat.size() == 1, "étape des bloqueurs, combat en cours");
     Etat etat = partie.etat();
     etat.etape = etape_fin_combat;
+    etat.joueurAttendu = 0;
+    etat.decisionAttendue = decision_priorite;
     Partie fin(etat);
     passerDeuxFois(fin);
     verifier(fin.etat().etape == etape_principale_2 && fin.etat().combat.empty(), "phase principale 2 : combat effacé");

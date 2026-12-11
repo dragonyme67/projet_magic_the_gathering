@@ -67,6 +67,9 @@ void projeterPile(const Etat& etat, REGLES& store) {
 void projeterCombat(const Etat& etat, REGLES& store) {
     for (const Attaque& attaque : etat.combat) {
         store.attaque(attaque.attaquant, attaque.joueur);
+        for (int bloqueur : attaque.bloqueurs) {
+            store.bloque(bloqueur, attaque.attaquant);
+        }
     }
 }
 

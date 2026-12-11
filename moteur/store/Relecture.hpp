@@ -28,6 +28,7 @@ public:
     void compteur(int id, int force, int endurance, int nombre);
     void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
     void attaque(int attaquant, int joueur);
+    void bloque(int bloqueur, int attaquant);
     void refus(int code, int valeur);
 
     // faits déduits
@@ -42,6 +43,8 @@ public:
     int valeurDuRefus() const;
 
 private:
+    Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
+
     Etat etat_;
     std::vector<Caracteristiques> caracteristiques_;
     bool aRefuse_ = false;

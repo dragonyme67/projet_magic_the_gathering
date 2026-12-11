@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "codes/Decisions.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/MotsCles.hpp"
@@ -25,6 +27,12 @@ static bool memesCompteurs(const std::vector<Compteur>& attendus, const std::vec
         }
     }
     return true;
+}
+
+static bool memesEntiers(std::vector<int> a, std::vector<int> b) {
+    std::sort(a.begin(), a.end());
+    std::sort(b.begin(), b.end());
+    return a == b;
 }
 
 static void verifierObjet(const Objet& attendu, const Objet& relu) {
@@ -66,7 +74,8 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
     for (const Attaque& attaque : attendu.combat) {
         bool trouve = false;
         for (const Attaque& lue : relu.combat) {
-            trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur);
+            trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur
+                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs));
         }
         verifier(trouve, "attaque de l'objet " + std::to_string(attaque.attaquant));
     }
@@ -108,7 +117,7 @@ static Etat etatComplet() {
     second.arriveAuTour = 2;
     second.compteurs = {Compteur{0, 2, 3}};
 
-    etat.combat = {Attaque{volant, 1}, Attaque{ours, 0}};
+    etat.combat = {Attaque{volant, 1, {ours, 7}}, Attaque{ours, 0}};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
     return etat;
 }

@@ -44,7 +44,7 @@ Avant la bascule (tests seulement) :
 - [x] 3.1 Lancer un sort
 - [x] 3.2 Résolution et déplacements
 - [x] 4.1 Attaque
-- [ ] 4.2 Blocage
+- [x] 4.2 Blocage
 - [ ] 4.3 Dégâts
 - [ ] 4.4 Initiative, piétinement, plusieurs bloqueurs
 - [ ] 5 Actions d'état et fin de partie

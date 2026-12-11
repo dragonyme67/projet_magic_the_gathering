@@ -6,6 +6,7 @@ tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                       debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
 // 511.3 : combat effacé à la fin du combat
 fin_combat      @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
+fin_blocages    @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
 etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
                   | etape(E + 1), debut_etape(E + 1, journal.ajouter(evenement_etape, I, E + 1, T));;
 
@@ -22,7 +23,9 @@ pioche_etape    @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T >
 
 // 508.1 : joueur actif déclare ses attaquants avant toute priorité
 attaquants      @ joueur_actif(J) \ debut_etape(etape_attaquants, _) <=> attente(J, decision_attaquants), passes(0);;
-bloqueurs       @ debut_etape(etape_bloqueurs, I) <=> etape_de_combat(I);;
+// 509.1 : joueur attaqué déclare ses bloqueurs avant toute priorité
+bloqueurs       @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, _) <=> attente(1 - J, decision_bloqueurs), passes(0);;
+bloqueurs_saut  @ debut_etape(etape_bloqueurs, I) <=> fin_etape(I);;
 // seulement si initiative en combat
 saut_initiative @ debut_etape(etape_degats_initiative, I) <=> fin_etape(I);;
 degats_etape    @ debut_etape(etape_degats, I) <=> etape_de_combat(I);;
