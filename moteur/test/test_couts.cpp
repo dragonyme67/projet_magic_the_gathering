@@ -14,10 +14,11 @@ static Etat avecSort(const std::string& cout, const std::vector<int>& reserve, i
     return etat;
 }
 
-static std::vector<int> reserveApres(const std::string& cout, const std::vector<int>& reserve, int x) {
+static std::vector<int> reserveApres(const std::string& cout, const std::vector<int>& reserve, int x,
+                                     const std::vector<int>& paiement = {}) {
     int sort = 0;
     Partie partie(avecSort(cout, reserve, sort));
-    Resultat resultat = partie.appliquer(0, LancerSort(sort, x, 0));
+    Resultat resultat = partie.appliquer(0, LancerSort(sort, x, 0, paiement));
     verifier(resultat.accepte, "coût " + cout + " payé");
     return partie.etat().joueurs[0].mana;
 }
@@ -46,6 +47,44 @@ static void generiquePayeAvecLeReste() {
 static void incolorePrisDAbord() {
     verifier(reserveApres("{2}", {0, 0, 0, 1, 0, 1}, 0) == std::vector<int>{0, 0, 0, 0, 0, 0}, "incolore puis rouge");
     verifier(reserveApres("{1}", {0, 0, 0, 1, 0, 1}, 0) == std::vector<int>{0, 0, 0, 1, 0, 0}, "incolore pris avant rouge");
+}
+
+static void plusAbondanteDAbord() {
+    verifier(reserveApres("{1}", {1, 0, 0, 3, 1, 0}, 0) == std::vector<int>{1, 0, 0, 2, 1, 0}, "rouge, le plus abondant");
+    verifier(reserveApres("{2}", {2, 0, 0, 0, 1, 0}, 0) == std::vector<int>{0, 0, 0, 0, 1, 0}, "un à un : blanc, puis égalité gagnée par blanc");
+    verifier(reserveApres("{2}", {0, 0, 0, 2, 2, 0}, 0) == std::vector<int>{0, 0, 0, 1, 1, 0}, "un à un : rouge puis vert");
+    verifier(reserveApres("{1}{G}", {2, 0, 0, 0, 2, 0}, 0) == std::vector<int>{1, 0, 0, 0, 1, 0}, "vert pour {G}, blanc garde un vert");
+}
+
+static void egaliteDansLOrdreDesCouleurs() {
+    verifier(reserveApres("{1}", {0, 1, 0, 1, 1, 0}, 0) == std::vector<int>{0, 0, 0, 1, 1, 0}, "égalité : bleu avant rouge et vert");
+    verifier(reserveApres("{1}", {1, 0, 1, 0, 0, 0}, 0) == std::vector<int>{0, 0, 1, 0, 0, 0}, "égalité : blanc avant noir");
+}
+
+static void paiementChoisi() {
+    verifier(reserveApres("{1}{G}", {2, 0, 0, 0, 2, 0}, 0, {0, 0, 0, 0, 2, 0}) == std::vector<int>{2, 0, 0, 0, 0, 0},
+             "générique payé en vert, comme choisi");
+    verifier(reserveApres("{2}", {0, 0, 0, 1, 0, 3}, 0, {0, 0, 0, 1, 0, 1}) == std::vector<int>{0, 0, 0, 0, 0, 2},
+             "rouge choisi malgré l'incolore");
+    verifier(reserveApres("{X}{G}", {0, 0, 0, 2, 1, 0}, 2, {0, 0, 0, 2, 1, 0}) == std::vector<int>{0, 0, 0, 0, 0, 0}, "X payé comme choisi");
+    verifier(reserveApres("", {1, 0, 0, 0, 0, 0}, 0, {0}) == std::vector<int>{1, 0, 0, 0, 0, 0}, "sort gratuit : rien dépensé");
+}
+
+static void verifierPaiementRefuse(const std::string& cout, const std::vector<int>& reserve, const std::vector<int>& paiement, int refus,
+                                   const std::string& message) {
+    int sort = 0;
+    Partie partie(avecSort(cout, reserve, sort));
+    Resultat resultat = partie.appliquer(0, LancerSort(sort, 0, 0, paiement));
+    verifier(!resultat.accepte && resultat.refus == refus, message);
+    verifier(partie.etat().joueurs[0].mana == reserve && partie.etat().objets[sort].zone == zone_main, message + " : rien ne bouge");
+}
+
+static void refusPaiementInvalide() {
+    verifierPaiementRefuse("{1}{G}", {2, 0, 0, 0, 2, 0}, {2, 0, 0, 0, 0, 0}, refus_paiement_invalide, "refus : {G} payé en blanc");
+    verifierPaiementRefuse("{1}{G}", {2, 0, 0, 0, 2, 0}, {0, 0, 0, 0, 1, 0}, refus_paiement_invalide, "refus : pas assez dépensé");
+    verifierPaiementRefuse("{1}{G}", {2, 0, 0, 0, 2, 0}, {1, 0, 0, 0, 2, 0}, refus_paiement_invalide, "refus : trop dépensé");
+    verifierPaiementRefuse("{1}", {2, 0, 0, 0, 0, 0}, {2, 0, 0, 0, 0, -1}, refus_paiement_invalide, "refus : dépense négative");
+    verifierPaiementRefuse("{G}", {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 1}, refus_mana_insuffisant, "refus : mana choisi absent de la réserve");
 }
 
 static void coutX() {
@@ -77,6 +116,10 @@ int main() {
     couleursPayees();
     generiquePayeAvecLeReste();
     incolorePrisDAbord();
+    plusAbondanteDAbord();
+    egaliteDansLOrdreDesCouleurs();
+    paiementChoisi();
+    refusPaiementInvalide();
     coutX();
     coutNul();
     refusManaInsuffisant();

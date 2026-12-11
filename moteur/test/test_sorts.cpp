@@ -86,6 +86,18 @@ static void ephemereEnReponse() {
     verifier(partie.etat().joueurAttendu == 1, "Bob garde priorité");
 }
 
+static void empileAuDessusDuPlusHaut() {
+    Etat etat = avecPileNonVide();
+    int second = ajouterObjet(etat, fabriquerCarte({type_ephemere}, ""), 1, zone_main);
+    etat.objets[second].zone = zone_pile;
+    etat.pile.push_back(ElementPile{1, element_sort, second, 1, -1, 0, 0});
+    int troisieme = ajouterObjet(etat, fabriquerCarte({type_ephemere}, ""), 0, zone_main);
+    Partie partie(etat);
+    verifier(partie.appliquer(0, LancerSort(troisieme, 0, 0)).accepte, "troisième sort lancé");
+    verifier(partie.etat().pile.size() == 3 && partie.etat().pile[2].source == troisieme && partie.etat().pile[2].id == 2,
+             "posé au-dessus des deux autres");
+}
+
 static void flashHorsPhase() {
     Etat etat = avecSorts();
     etat.etape = etape_attaquants;
@@ -138,6 +150,7 @@ int main() {
     creatureLanceeVaSurLaPile();
     xEtModeGardes();
     ephemereEnReponse();
+    empileAuDessusDuPlusHaut();
     flashHorsPhase();
     refusPasTaPriorite();
     refusPasEnMain();

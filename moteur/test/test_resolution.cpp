@@ -61,6 +61,23 @@ static void ephemereEtRituelAuCimetiere() {
     verifier(partie.etat().objets[rituel].zone == zone_cimetiere && partie.etat().pile.empty(), "rituel au cimetière, pile vide");
 }
 
+static void troisElementsDansLOrdre() {
+    Etat etat = etatDeDepart();
+    int premier = ajouterObjet(etat, fabriquerCarte({type_rituel}, ""), 0, zone_main);
+    int deuxieme = ajouterObjet(etat, fabriquerCarte({type_ephemere}, ""), 1, zone_main);
+    int troisieme = ajouterObjet(etat, fabriquerCarte({type_ephemere}, ""), 0, zone_main);
+    empiler(etat, premier, 0);
+    empiler(etat, deuxieme, 1);
+    empiler(etat, troisieme, 0);
+    Partie partie(etat);
+    std::vector<int> attendus = {troisieme, deuxieme, premier};
+    for (int rang = 0; rang < 3; rang++) {
+        passerDeuxFois(partie);
+        verifier(partie.etat().objets[attendus[rang]].zone == zone_cimetiere, "sommet résolu en " + std::to_string(rang + 1));
+        verifier(partie.etat().pile.size() == 2 - rang, "pile diminue d'un");
+    }
+}
+
 static void unePasseNeResoutPas() {
     Etat etat = etatDeDepart();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_main);
@@ -79,6 +96,7 @@ static void pileVideChangeDEtape() {
 int main() {
     creatureLanceeArriveEnJeu();
     ephemereEtRituelAuCimetiere();
+    troisElementsDansLOrdre();
     unePasseNeResoutPas();
     pileVideChangeDEtape();
     return 0;

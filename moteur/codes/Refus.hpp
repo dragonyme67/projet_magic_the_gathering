@@ -38,3 +38,4 @@ const int refus_repartition_total = 34;
 const int refus_repartition_letale = 35;
 const int refus_partie_terminee = 36;
 const int refus_demande_impossible = 37;
+const int refus_paiement_invalide = 38;     // paiement choisi ne paie pas exactement le coût

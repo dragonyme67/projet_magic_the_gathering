@@ -1,6 +1,6 @@
 // 40_sorts.chrpp
 <chr_constraint> demande_lancer_sort(+int, +int, +int, +int), verifier_sort(+int, +int, +int, +int), lancer(+int, +int, +int, +int)
-<chr_constraint> empiler(+int, +int, +int, +int, +int, +int), hauteur_pile(+int)
+<chr_constraint> empiler(+int, +int, +int, +int, +int, +int), chercher_hauteur(), hauteur_pile(+int), poser(+int, +int, +int, +int, +int, +int)
 
 sort_priorite   @ attente(A, D) \ demande_lancer_sort(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 sort_en_main    @ objet(O, J, zone_main) \ demande_lancer_sort(J, O, X, M) <=> verifier_sort(J, O, X, M);;
@@ -24,8 +24,10 @@ lancer_empiler  @ lancer(J, O, X, M), passes(_)
                   <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
                       empiler(element_sort, O, J, -1, X, M);;
 
-// nouvel élément au-dessus du plus haut, prise après tous candidats comparés
-empiler_hauteur @ empiler(_, _, _, _, _, _), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
+// nouvel élément au-dessus du plus haut, posé seulement après tous candidats comparés
+empiler_debut   @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M);;
+hauteur_candidat @ chercher_hauteur(), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
+hauteur_cherchee @ chercher_hauteur() <=> true;;
 hauteur_max     @ hauteur_pile(P1) \ hauteur_pile(P2) <=> P1 >= P2 | true;;
-empiler_dessus  @ empiler(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M);;
-empiler_vide    @ empiler(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M);;
+poser_dessus    @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M);;
+poser_vide      @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M);;
