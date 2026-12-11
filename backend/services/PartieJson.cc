@@ -1,6 +1,7 @@
 #include "PartieJson.h"
 
-#include "actions/LancerSort.hpp"
+#include "Paiement.h"
+
 #include "cartes/CapaciteMana.hpp"
 #include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
@@ -52,15 +53,20 @@ static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
     return json;
 }
 
-// mana qui manque pour lancer avec ce X ; 0 si refusé pour une autre raison
+// mana qui manque pour lancer avec ce X, réserve et terrains libres comptés ; 0 si refusé pour une autre raison
 static int manaManquant(const Partie& partie, const Objet& objet, int x) {
-    Resultat essai = partie.essayer(objet.controleur, LancerSort(objet.id, x, 0));
-    return !essai.accepte && essai.refus == refus_mana_insuffisant ? essai.valeurDuRefus : 0;
+    int manque = 0;
+    terrainsAEngager(partie, objet.controleur, objet.id, x, manque);
+    return manque;
 }
 
-static int reserveTotale(const Joueur& joueur) {
+// plafond de X : réserve et terrains libres
+static int manaDisponible(const Etat& etat, int joueur) {
     int total = 0;
-    for (int n : joueur.mana) total += n;
+    for (int n : etat.joueurs[joueur].mana) total += n;
+    for (int id : etat.dans(joueur, zone_champ_de_bataille)) {
+        if (!etat.objets[id].engage && aLeType(*etat.objets[id].carte, type_terrain)) total++;
+    }
     return total;
 }
 
@@ -102,7 +108,7 @@ static Json::Value carteJson(const Partie& partie, int id) {
     if (objet.zone == zone_main && !aLeType(carte, type_terrain)) {
         manque = manaManquant(partie, objet, 0);
         xMaximum = manque > 0 ? -1 : 0;
-        int plafond = reserveTotale(etat.joueurs[objet.controleur]);
+        int plafond = manaDisponible(etat, objet.controleur);
         while (carte.cout.x > 0 && manque == 0 && xMaximum < plafond && manaManquant(partie, objet, xMaximum + 1) == 0) {
             xMaximum++;
         }

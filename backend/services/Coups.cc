@@ -1,5 +1,7 @@
 #include "Coups.h"
 
+#include "Paiement.h"
+
 #include "actions/Abandonner.hpp"
 #include "actions/ActiverMana.hpp"
 #include "actions/DeclarerAttaquants.hpp"
@@ -97,7 +99,18 @@ static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value&
         return Resultat();
     }
     std::vector<int> paiement;
-    if (corps["paiement"].isObject()) {
+    if (!corps["paiement"].isObject()) {
+        // paiement automatique : engage d'abord les terrains qu'il faut, seulement si le sort devient payable
+        int manque = 0;
+        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, manque);
+        // même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
+        if (manque > 0) {
+            Resultat refus = refuser(refus_mana_insuffisant);
+            refus.valeurDuRefus = manque;
+            return refus;
+        }
+        for (const Engagement& engagement : engagements) partie.appliquer(joueur, ActiverMana(engagement.objet, engagement.couleur));
+    } else {
         paiement = std::vector<int>(nombre_de_couleurs, 0);
         for (int couleur = 0; couleur < nombre_de_couleurs; ++couleur) {
             const Json::Value& quantite = corps["paiement"][symboleDeCouleur(couleur)];

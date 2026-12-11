@@ -81,6 +81,8 @@ function Jeu() {
   const [demande, setDemande] = useState<DemandeDeCibles | null>(null)
   const [equipage, setEquipage] = useState<{ vehicule: CarteEnJeu; force: number; choisis: number[] } | null>(null)
   const [voirAdverse, setVoirAdverse] = useState(false)
+  // action en attente de confirmation : du mana non dépensé serait perdu
+  const [avertissement, setAvertissement] = useState<{ mana: number; suite: () => void } | null>(null)
   const [pause, setPause] = useState(false)
   const [attaquants, setAttaquants] = useState<number[]>([])
   const [cibleAttaque, setCibleAttaque] = useState('joueur')
@@ -241,6 +243,13 @@ function Jeu() {
   // le menu affiche la carte telle qu'elle est maintenant (réserve de mana, engagée…), pas telle qu'elle était à l'ouverture
   const carteDuMenu = menu ? carteActuelle(partie, menu.carte) : null
 
+  // la réserve se vide à chaque changement d'étape (règle 500.4) : prévenir avant
+  function sansPerdreDeMana(suite: () => void) {
+    const mana = Object.values(partie!.joueurs[attendu].reserve).reduce((total, n) => total + n, 0)
+    if (mana > 0) setAvertissement({ mana, suite })
+    else suite()
+  }
+
   const selection = [...attaquants, ...(bloqueur !== null ? [bloqueur] : []), ...blocages.map((b) => b.bloqueur)]
   const planeswalkersAdverses = partie.joueurs[autre].champ_de_bataille.filter((c) => c.ligneType.includes('Planeswalker'))
 
@@ -253,7 +262,7 @@ function Jeu() {
           onVoirAdverse={setVoirAdverse}
           pauseSurLaPile={pause}
           onPauseSurLaPile={setPause}
-          onPasser={() => void agir('passer-priorite', {})}
+          onPasser={() => sansPerdreDeMana(() => void agir('passer-priorite', {}))}
           onAbandonner={() => void agir('abandonner', {})}
           onNouvelle={(parametres) => void nouvelle(parametres)}
         />
@@ -288,7 +297,7 @@ function Jeu() {
           cibleAttaque={cibleAttaque}
           onCibleAttaque={setCibleAttaque}
           adversaires={planeswalkersAdverses.map((p) => ({ joueur: false, id: p.id, nom: p.nom }))}
-          onPhaseSuivante={() => void agir('avancer', { jusqua: partie.etape === 'principale1' ? 'principale2' : 'fin' })}
+          onPhaseSuivante={() => sansPerdreDeMana(() => void agir('avancer', { jusqua: partie.etape === 'principale1' ? 'principale2' : 'fin' }))}
           onResoudre={() => void agir('resoudre', {})}
           onValiderAttaquants={() => void validerAttaquants()}
           onValiderBlocages={() => void validerBlocages()}
@@ -307,6 +316,17 @@ function Jeu() {
           onActiver={(indice) => void activer(menu.carte, indice)}
           onPiloter={(force) => { setEquipage({ vehicule: menu.carte, force, choisis: [] }); setMenu(null) }}
         />
+      )}
+      {avertissement && (
+        <ModalComponent titre="Mana non dépensé" onFermer={() => setAvertissement(null)}>
+          <p className="mb-3">
+            Il reste {avertissement.mana} mana dans votre réserve. Elle se vide au changement d'étape : ce mana sera perdu.
+          </p>
+          <div className="flex gap-2">
+            <button className={bouton} onClick={() => { const suite = avertissement.suite; setAvertissement(null); suite() }}>Continuer quand même</button>
+            <button className={bouton} onClick={() => setAvertissement(null)}>Rester dans cette étape</button>
+          </div>
+        </ModalComponent>
       )}
       {demande && <CiblesComponent titre={demande.titre} exigences={demande.exigences} onConfirmer={demande.suite} onFermer={() => setDemande(null)} />}
       {equipage && (

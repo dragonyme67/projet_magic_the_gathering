@@ -29,6 +29,7 @@ Claude lit cette section au début de chaque session.
 9. **Ancien moteur.** Pour retrouver une règle, chercher dans `archive/moteur_v1/src/ArbitreBasique.cpp` (`valider` pour les refus, `reagir`, `verifierEtat`, `resoudre`) et dans `archive/moteur_v1/regles/Tools.cpp`. On traduit la règle en CHR++ ; on ne recopie pas le code C++.
 10. **Fin de session.** Ne pas commiter. Donner la liste des fichiers créés ou modifiés, le résultat des tests et ce qui reste ouvert. Après la bascule, donner aussi un court scénario à jouer dans le navigateur pour vérifier l'étape.
 11. **Backend après la bascule.** Si une route doit être branchée ou changée pour tester l'étape dans le navigateur, présenter le changement (fichiers, JSON) et attendre mon accord. Le frontend ne change pas sans mon accord.
+12. **Choix notés.** Chaque choix d'implémentation que les règles officielles ou l'architecture laissaient ouvert (ordre, cas limite, comportement par défaut) est ajouté à `docs/choix_moteur.md` dans la même session : le choix, pourquoi, où.
 
 ## Liste des étapes
 
