@@ -5,6 +5,11 @@
 #include <vector>
 
 #include "cartes/CapaciteMana.hpp"
+#include "cartes/Carte.hpp"
+
+// capacités, effets d'éphémère ou de rituel, lignes non lues ; carte.nom et carte.types déjà remplis
+void lireTexte(Carte& carte, const std::string& texteOracle);
+bool estUneLigneDeMotsCles(const std::string& ligne);
 
 // pour l'instant capacités de mana seules ; autres lignes ignorées
 std::vector<std::shared_ptr<const Capacite>> lireCapacites(const std::string& texteOracle, const std::vector<int>& types);

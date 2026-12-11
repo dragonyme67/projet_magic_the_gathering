@@ -23,6 +23,9 @@ Les choix faits en codant, quand les règles officielles ou `architecture_moteur
 | 4.4 | L'étape des dégâts d'initiative n'a lieu que si une créature du combat a l'initiative ou la double initiative. | Règle 510.4. | `regles/52_degats_de_combat.chrpp` |
 | 5 | Les actions d'état sont vérifiées chaque fois qu'un joueur reçoit la priorité. | Règle 117.5. | `regles/90_actions_d_etat.chrpp` |
 | 5 | Une fois la partie finie, toute demande est refusée (`partie_terminee`) par `demandeur(J)`, ajouté avant chaque action. | Un seul endroit pour ce refus, au lieu d'un par action. | `regles/95_refus_par_defaut.chrpp`, `partie/Partie.cpp` |
+| 6.1 | Un effet = genre, quantité, sujet (contrôleur, source, cible n, adversaires, chaque créature, tes créatures, créatures adverses), plus bonus ou valeur. Codes des sujets dans `codes/Sujets.hpp` (fichier ajouté). | Un même format pour sorts, capacités activées et déclenchées. | `cartes/Effet.hpp` |
+| 6.1 | « it », « that creature » désignent la dernière cible lue, sinon la source. Le nom de la carte devient « this ». | Couvre « Put a +1/+1 counter on it » comme « … to target creature and it gains … ». | `cartes/LectureEffets.cpp` |
+| 6.1 | Une ligne est lue en entier ou pas du tout : pas d'effet partiel. Une ligne non lue va dans `Carte::lignesNonLues` (champ ajouté), qui sert à la couverture. | Un sort à moitié appliqué serait faux sans qu'on le voie. | `cartes/LectureCapacites.cpp` |
 
 ## Interface et backend
 

@@ -108,7 +108,7 @@ Carte carteDeLaLigne(sqlite3_stmt* requete) {
     carte.endurance = entier(colonne(requete, 9));
     carte.loyaute = entier(colonne(requete, 10));
     carte.motsCles = codesDesMotsCles(lireListe(colonne(requete, 11)));
-    carte.capacites = lireCapacites(colonne(requete, 5), carte.types);
+    lireTexte(carte, colonne(requete, 5));
     carte.image = colonne(requete, 12);
     return carte;
 }

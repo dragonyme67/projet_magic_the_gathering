@@ -51,6 +51,8 @@ static const std::map<std::string, int> motsClesScryfall = {
     {"Fight", mot_cle_combattre},
     {"Mill", mot_cle_meuler},
     {"Scry", mot_cle_regard},
+    {"Indestructible", mot_cle_indestructible},
+    {"Hexproof", mot_cle_defense_talismanique},
 };
 
 static const std::map<std::string, int> couleursScryfall = {
@@ -61,6 +63,15 @@ static const std::map<std::string, int> couleursScryfall = {
     {"G", couleur_vert},
     {"C", couleur_incolore},
 };
+
+static bool estUnNombreEcrit(const std::string& mot) {
+    for (char c : mot) {
+        if (c < '0' || c > '9') {
+            return false;
+        }
+    }
+    return mot.size() <= 3;
+}
 
 std::vector<std::string> mots(const std::string& texte) {
     std::vector<std::string> resultat;
@@ -105,4 +116,79 @@ bool codeDeLaCouleur(const std::string& symbole, int& code) {
     }
     code = couleursScryfall.at(symbole);
     return true;
+}
+
+bool codeDuMotCle(const std::string& nom, int& code) {
+    for (const std::pair<const std::string, int>& motCle : motsClesScryfall) {
+        if (minuscules(motCle.first) == nom) {
+            code = motCle.second;
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string minuscules(const std::string& texte) {
+    std::string resultat = texte;
+    for (char& c : resultat) {
+        if (c >= 'A' && c <= 'Z') {
+            c = c - 'A' + 'a';
+        }
+    }
+    return resultat;
+}
+
+std::string sansRappel(const std::string& texte) {
+    std::string resultat;
+    int profondeur = 0;
+    for (char c : texte) {
+        if (c == '(') {
+            profondeur++;
+        } else if (c == ')') {
+            profondeur--;
+        } else if (profondeur == 0) {
+            resultat += c;
+        }
+    }
+    while (!resultat.empty() && resultat.back() == ' ') {
+        resultat.pop_back();
+    }
+    return resultat;
+}
+
+bool commencePar(const std::string& texte, const std::string& debut) {
+    return texte.compare(0, debut.size(), debut) == 0;
+}
+
+bool finitPar(const std::string& texte, const std::string& fin) {
+    return texte.size() >= fin.size() && texte.compare(texte.size() - fin.size(), fin.size(), fin) == 0;
+}
+
+int lireNombre(const std::string& mot) {
+    static const std::vector<std::string> noms = {"zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"};
+    for (int i = 0; i < noms.size(); i++) {
+        if (mot == noms[i]) {
+            return i;
+        }
+    }
+    if (mot == "a" || mot == "an") {
+        return 1;
+    }
+    if (mot.empty() || !estUnNombreEcrit(mot)) {
+        return -1;
+    }
+    return std::stoi(mot);
+}
+
+std::vector<std::string> decouper(const std::string& texte, const std::string& separateur) {
+    std::vector<std::string> morceaux;
+    int debut = 0;
+    int position = texte.find(separateur);
+    while (position >= 0) {
+        morceaux.push_back(texte.substr(debut, position - debut));
+        debut = position + separateur.size();
+        position = texte.find(separateur, debut);
+    }
+    morceaux.push_back(texte.substr(debut));
+    return morceaux;
 }

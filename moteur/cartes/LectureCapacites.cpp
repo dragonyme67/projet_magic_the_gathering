@@ -2,6 +2,7 @@
 
 #include <map>
 
+#include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
 #include "codes/Couleurs.hpp"
 #include "codes/Types.hpp"
@@ -88,4 +89,38 @@ std::vector<std::shared_ptr<const Capacite>> lireCapacites(const std::string& te
         }
     }
     return capacites;
+}
+
+// « Flying », « Flying, vigilance » ; mots-clés déjà lus par Scryfall (mots_cles)
+bool estUneLigneDeMotsCles(const std::string& ligne) {
+    std::string texte = minuscules(sansRappel(ligne));
+    for (const std::string& nom : decouper(texte, ", ")) {
+        int code = 0;
+        if (!codeDuMotCle(nom, code)) {
+            return false;
+        }
+    }
+    return !texte.empty();
+}
+
+static bool contient(const std::vector<int>& codes, int code) {
+    for (int present : codes) {
+        if (present == code) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void lireTexte(Carte& carte, const std::string& texteOracle) {
+    carte.capacites = lireCapacites(texteOracle, carte.types);
+    const bool sort = contient(carte.types, type_ephemere) || contient(carte.types, type_rituel);
+    for (const std::string& ligne : lignes(texteOracle)) {
+        if (sansRappel(ligne).empty() || lireCapaciteMana(ligne) != nullptr || estUneLigneDeMotsCles(ligne)) {
+            continue;
+        }
+        if (!sort || !lireEffets(normaliser(ligne, carte.nom), carte.effets, carte.cibles)) {
+            carte.lignesNonLues.push_back(ligne);
+        }
+    }
 }

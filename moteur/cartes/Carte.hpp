@@ -6,6 +6,8 @@
 
 #include "cartes/Capacite.hpp"
 #include "cartes/Cout.hpp"
+#include "cartes/Effet.hpp"
+#include "cartes/ExigenceDeCible.hpp"
 
 struct Carte {
     int numero = 0;                   
@@ -15,7 +17,10 @@ struct Carte {
     int endurance = 0;
     int loyaute = 0;
     Cout cout;
+    std::vector<Effet> effets;              // éphémère ou rituel
+    std::vector<ExigenceDeCible> cibles;    // cibles exigées par effets, dans l'ordre
     std::vector<std::shared_ptr<const Capacite>> capacites;
+    std::vector<std::string> lignesNonLues; // texte oracle que le moteur ne sait pas lire
 
     // affichage seulement
     std::string nom;                       
