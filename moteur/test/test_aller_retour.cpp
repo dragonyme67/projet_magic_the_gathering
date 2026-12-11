@@ -88,6 +88,14 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
                      && r.duree == a.duree && r.source == a.source,
                  "effet continu " + std::to_string(rang));
     }
+    verifier(relu.declencheurs.size() == attendu.declencheurs.size(), "nombre de déclencheurs en attente");
+    for (const DeclencheurEnAttente& d : attendu.declencheurs) {
+        bool trouve = false;
+        for (const DeclencheurEnAttente& r : relu.declencheurs) {
+            trouve = trouve || (r.source == d.source && r.capacite == d.capacite && r.controleur == d.controleur);
+        }
+        verifier(trouve, "déclencheur en attente de " + std::to_string(d.source));
+    }
     const ChoixEnAttente& c = attendu.choix;
     const ChoixEnAttente& rc = relu.choix;
     verifier(rc.joueur == c.joueur && rc.genre == c.genre && rc.source == c.source && rc.capacite == c.capacite && rc.min == c.min && rc.max == c.max
@@ -153,6 +161,7 @@ static Etat etatComplet() {
     etat.jetons = {fabriquerCreature(1, 1, {mot_cle_vol})};
     int thopter = ajouterObjet(etat, etat.jetons[0], 0, zone_champ_de_bataille);
     etat.objets[thopter].jeton = 0;
+    etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1}, DeclencheurEnAttente{ours, 0, 0}};
     etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};
     return etat;

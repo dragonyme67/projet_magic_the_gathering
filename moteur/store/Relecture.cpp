@@ -34,6 +34,10 @@ Caracteristiques& Relecture::caracteristiquesRelues(int id) {
     return caracteristiques_[id];
 }
 
+void Relecture::declencheurEnAttente(int source, int capacite, int controleur) {
+    etat_.declencheurs.push_back(DeclencheurEnAttente{source, capacite, controleur});
+}
+
 void Relecture::jeton(int id, int carte) {
     objetRelu(id).jeton = carte;
     objetRelu(id).carte = etat_.jetons.at(carte);

@@ -26,4 +26,4 @@ act_payer        @ activer(J, O, N, _) ==> payer_capacite(J, O, N);;
 act_engager      @ capacite_activee(O, N, 1, _, _), activer(_, O, N, _) ==> engage(O), journal.ajouter(evenement_engage, -1, O);;
 act_sacrifier    @ capacite_activee(O, N, _, 1, _), activer(_, O, N, _) ==> journal.ajouter(evenement_sacrifie, -1, O), deplacer(O, zone_cimetiere);;
 act_empiler      @ activer(J, O, N, X), passes(_)
-                   <=> passes(0), journal.ajouter(evenement_capacite_activee, -1, J, O), empiler(element_capacite_activee, O, J, N, X, 0);;
+                   <=> passes(0), journal.ajouter(evenement_capacite_activee, -1, J, O), empiler(element_capacite_activee, O, J, N, X, 0), actions_d_etat();;

@@ -19,6 +19,8 @@ degager_mal     @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> reca
 degager_terrain @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
 degager_fin     @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 
+// 503.1a : capacités « au début de ton entretien »
+entretien_evt   @ debut_etape(etape_entretien, _) ==> evt_entretien();;
 // premier joueur ne pioche pas au tour 1
 pioche_etape    @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
 

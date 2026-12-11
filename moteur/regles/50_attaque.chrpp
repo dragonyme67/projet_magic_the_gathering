@@ -11,7 +11,7 @@ att_invalide     @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 
 att_mal          @ mal_d_invocation(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_mal_d_invocation, 0);;
 att_engage       @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_engage, 0);;
 att_defenseur    @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
-att_ok           @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O);;
+att_ok           @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_attaque(O);;
 
 // 508.1f : attaquant engagé, sauf vigilance
 att_vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;

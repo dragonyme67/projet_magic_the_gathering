@@ -3,6 +3,7 @@
 #include <map>
 
 #include "cartes/CapaciteActivee.hpp"
+#include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
 #include "codes/Couleurs.hpp"
@@ -121,6 +122,11 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
     for (int rang = 0; rang < lues.size(); rang++) {
         const std::string& ligne = lues[rang];
         if (sansRappel(ligne).empty() || lireCapaciteMana(ligne) != nullptr || estUneLigneDeMotsCles(ligne)) {
+            continue;
+        }
+        std::shared_ptr<const CapaciteDeclenchee> declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
+        if (declenchee != nullptr) {
+            carte.capacites.push_back(declenchee);
             continue;
         }
         std::shared_ptr<const CapaciteActivee> activee = lireCapaciteActivee(sansRappel(ligne), carte.nom, rang);

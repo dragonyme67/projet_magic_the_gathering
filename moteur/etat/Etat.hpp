@@ -6,6 +6,7 @@
 #include "codes/Etapes.hpp"
 #include "etat/Combat.hpp"
 #include "etat/ChoixEnAttente.hpp"
+#include "etat/DeclencheurEnAttente.hpp"
 #include "etat/EffetContinu.hpp"
 #include "etat/ElementPile.hpp"
 #include "etat/Joueur.hpp"
@@ -23,6 +24,7 @@ struct Etat {
     std::vector<ElementPile> pile;          // sommet = dernier
     std::vector<Attaque> combat;
     std::vector<EffetContinu> effets;
+    std::vector<DeclencheurEnAttente> declencheurs;
     ChoixEnAttente choix;
     std::vector<std::shared_ptr<const Carte>> jetons;   // cartes de jetons créables, chargées au démarrage
     bool partieTerminee = false;

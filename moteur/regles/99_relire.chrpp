@@ -33,6 +33,7 @@ relire_choix        @ relire(), choix_en_attente(J, G, S, C, Min, Max) ==> relec
 relire_option       @ relire(), option(R, V) ==> relecture.option(R, V);;
 relire_reprise      @ relire(), choix_reprise(E, R) ==> relecture.choixReprise(E, R);;
 relire_jeton        @ relire(), jeton(O, K) ==> relecture.jeton(O, K);;
+relire_declencheur  @ relire(), declencheur_en_attente(S, N, C) ==> relecture.declencheurEnAttente(S, N, C);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat

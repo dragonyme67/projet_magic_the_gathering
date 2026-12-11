@@ -104,7 +104,7 @@ static void lectureDUneCarte() {
     roc.nom = "Aetherstorm Roc";
     roc.types = {type_creature};
     lireTexte(roc, "Flying\nWhenever this creature or another creature you control enters, you get {E} (an energy counter).");
-    verifier(roc.lignesNonLues.size() == 1 && roc.effets.empty(), "ligne de mots-clés lue, déclencheur pas encore");
+    verifier(roc.lignesNonLues.empty() && roc.effets.empty() && roc.capacites.size() == 1, "mots-clés et déclencheur lus");
 }
 
 // « choose one — » : un mode par « • », cibles propres à chaque mode ; « you may » : facultatif

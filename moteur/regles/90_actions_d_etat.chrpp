@@ -17,14 +17,14 @@ ae_legende       @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A
                    objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
 // 704.5d : jeton hors du champ de bataille : n'existe plus
 ae_jeton         @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
-ae_fin           @ actions_d_etat() <=> fin_de_partie();;
+ae_fin           @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();;
 
 // 702.12b : indestructible n'est pas détruit, mais meurt d'endurance 0
 indestructible   @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
 detruit_meurt    @ detruit_par_etat(O) <=> mourir(O);;
 // une question à la fois ; les autres conflits reviennent à la priorité suivante
 legende_attend   @ choix_en_attente(_, _, _, _, _, _) \ conflit_legende(_, _) <=> true;;
-legende_poser    @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, 1, 1);;
+legende_poser    @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, -1, 1, 1);;
 legende_options  @ proposer_legendes(J, N), objet(X, J, zone_champ_de_bataille), type(X, type_legendaire), carte(X, N) ==> proposer(X);;
 legende_proposee @ proposer_legendes(_, _) <=> true;;
 mourir_en_jeu    @ objet(O, _, zone_champ_de_bataille) \ mourir(O) <=> journal.ajouter(evenement_meurt, -1, O), deplacer(O, zone_cimetiere);;

@@ -44,6 +44,7 @@ public:
     void option(int rang, int valeur);
     void choixReprise(int element, int rangDEffet);
     void jeton(int id, int carte);
+    void declencheurEnAttente(int source, int capacite, int controleur);
     void refus(int code, int valeur);
 
     // faits déduits

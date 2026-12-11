@@ -5,6 +5,7 @@
 #include "actions/ActiverCapacite.hpp"
 #include "actions/LancerSort.hpp"
 #include "cartes/CapaciteActivee.hpp"
+#include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/CapaciteMana.hpp"
 #include "cartes/LectureCapacites.hpp"
 #include "codes/Couleurs.hpp"
@@ -165,6 +166,20 @@ static Json::Value carteJson(const Partie& partie, int id) {
         if (mana) json["capacites"].append(capaciteManaJson(i, *mana));
         const CapaciteActivee* activee = dynamic_cast<const CapaciteActivee*>(carte.capacites[i].get());
         if (activee) json["capacites"].append(capaciteActiveeJson(partie, objet, i, *activee));
+        const CapaciteDeclenchee* declenchee = dynamic_cast<const CapaciteDeclenchee*>(carte.capacites[i].get());
+        if (declenchee) {
+            Json::Value d;
+            std::vector<std::string> imprimees = lignes(carte.texteAffiche);
+            d["indice"] = i;
+            d["genre"] = "declenchee";
+            d["texte"] = declenchee->texte();
+            d["texteAffiche"] = declenchee->ligne() < imprimees.size() ? imprimees[declenchee->ligne()] : declenchee->texte();
+            d["supportee"] = true;
+            d["raison"] = "";
+            d["manaManquant"] = 0;
+            d["energieManquante"] = 0;
+            json["capacites"].append(d);
+        }
     }
     return json;
 }
@@ -244,15 +259,24 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         choix["cartes"] = Json::Value(Json::arrayValue);
         for (int option : etat.choix.options) {
             choix["options"].append(option);
-            if (etat.choix.genre != choix_oui_non) choix["cartes"].append(carteJson(partie, option));
+            // cible : joueur codé -1 - J, sans carte
+            if (etat.choix.genre != choix_oui_non && option >= 0) choix["cartes"].append(carteJson(partie, option));
         }
         json["choixEnAttente"] = choix;
     }
     json["declencheursEnAttente"] = Json::Value(Json::arrayValue);
+    for (const DeclencheurEnAttente& declencheur : etat.declencheurs) {
+        Json::Value d;
+        d["source"] = carteJson(partie, declencheur.source);
+        d["controleur"] = declencheur.controleur;
+        const CapaciteDeclenchee* capacite = dynamic_cast<const CapaciteDeclenchee*>(etat.objets[declencheur.source].carte->capacites[declencheur.capacite].get());
+        d["texte"] = capacite ? capacite->texte() : "";
+        json["declencheursEnAttente"].append(d);
+    }
     json["pile"] = Json::Value(Json::arrayValue);
     for (const ElementPile& element : etat.pile) {
         Json::Value e;
-        e["genre"] = element.genre == element_sort ? "sort" : "capacite_activee";
+        e["genre"] = element.genre == element_sort ? "sort" : element.genre == element_capacite_activee ? "capacite_activee" : "capacite_declenchee";
         e["controleur"] = element.controleur;
         e["source"] = carteJson(partie, element.source);
         e["x"] = element.x;

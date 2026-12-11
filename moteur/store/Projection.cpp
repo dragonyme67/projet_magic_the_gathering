@@ -190,6 +190,9 @@ void projeter(const Etat& etat, REGLES& store) {
     projeterEffetsContinus(etat, store);
     projeterChoix(etat.choix, store);
     projeterJetons(etat, store);
+    for (const DeclencheurEnAttente& declencheur : etat.declencheurs) {
+        store.declencheur_en_attente(declencheur.source, declencheur.capacite, declencheur.controleur);
+    }
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);
     }

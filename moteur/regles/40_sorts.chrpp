@@ -19,15 +19,15 @@ sort_phase      @ etape(E) \ verifier_sort(_, _, _, _) <=> E != etape_principale
 sort_pile       @ element_pile(_, _, _, _, _, _, _, _) \ verifier_sort(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
 sort_permis     @ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 
-// 601.2 : sur pile, coût payé ; 117.3c : lanceur garde priorité
+// 601.2 : sur pile, coût payé ; 117.3c : lanceur garde priorité, après actions d'état et déclencheurs (90)
 lancer_payer    @ lancer(J, O, X, _) ==> payer_cout(J, O, X);;
 // sort modal : élément de pile avec capacité -2 - M, celle du mode choisi
 lancer_modal    @ modes(O, _) \ lancer(J, O, X, M), passes(_)
                   <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
-                      empiler(element_sort, O, J, -2 - M, X, M);;
+                      empiler(element_sort, O, J, -2 - M, X, M), evt_lancer(J, O), actions_d_etat();;
 lancer_empiler  @ lancer(J, O, X, M), passes(_)
                   <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
-                      empiler(element_sort, O, J, -1, X, M);;
+                      empiler(element_sort, O, J, -1, X, M), evt_lancer(J, O), actions_d_etat();;
 
 // nouvel élément au-dessus du plus haut, posé seulement après tous candidats comparés
 empiler_debut   @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M);;

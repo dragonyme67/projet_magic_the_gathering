@@ -2,6 +2,7 @@
 
 #include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
+#include "codes/Declencheurs.hpp"
 #include "codes/Durees.hpp"
 #include "codes/ElementsDePile.hpp"
 #include "codes/Etapes.hpp"
@@ -29,6 +30,7 @@
 <chr_constraint> bonus(+int, +int, +int, +int, +int), effet_mot_cle(+int, +int, +int, +int)
 // question en attente ; choix_reprise(E, Rang) : résolution de E à reprendre à l'effet Rang
 <chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int), option(+int, +int), choix_reprise(+int, +int)
+<chr_constraint> declencheur_en_attente(+int, +int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte
@@ -40,6 +42,8 @@
 // sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
 <chr_constraint> modes(+int, +int), carte(+int, +int)
 // capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
+// declencheur(O, N, Genre, Quoi) : codes/Declencheurs.hpp
+<chr_constraint> declencheur(+int, +int, +int, +int)
 <chr_constraint> capacite_activee(+int, +int, +int, +int, +int), cout_capacite(+int, +int, +int, +int), cout_generique_capacite(+int, +int, +int)
 // jeton(O, K) : objet créé d'après Etat::jetons[K] ; modèles : cartes de jetons ; prochain_objet : id du prochain objet créé
 <chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)

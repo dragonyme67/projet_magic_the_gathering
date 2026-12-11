@@ -3,7 +3,7 @@
 <chr_constraint> vise_joueur(+int), vise_objet(+int), appliquer(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> sur_joueur(+int, +int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> piocher_plusieurs(+int, +int, +int), detruire(+int, +int), appliquer_effet(+int, +int, +int, +int, +int, +int)
-<chr_constraint> en_attente_de_choix(), question(+int, +int, +int, +int, +int), proposer(+int), rang_d_option(+int)
+<chr_constraint> en_attente_de_choix(), question(+int, +int, +int, +int, +int, +int), question_posee(+int, +int, +int, +int, +int, +int), proposer(+int), rang_d_option(+int)
 <chr_constraint> creer_jetons(+int, +int, +int, +int), creer_jeton(+int, +int, +int), copier_modele(+int, +int)
 <chr_constraint> numeroter_main(+int), defausser(+int, +int, +int, +int), tout_defausser(+int, +int)
 <chr_constraint> regarder(+int, +int, +int), chercher_regard(+int), candidat_regard(+int, +int), prendre_regard(+int, +int, +int), fin_regard(+int, +int)
@@ -13,7 +13,7 @@
 suspendre        @ en_attente_de_choix(), effets_de(E, _, _, _, R, _) <=> choix_reprise(E, R);;
 // « you may » : oui ou non d'abord ; oui reprend par appliquer_effet
 facultatif       @ effet_facultatif(O, N, R) \ effets_de(E, O, N, C, R, _)
-                   <=> choix_reprise(E, R), option(0, 0), option(1, 1), question(C, choix_oui_non, O, 1, 1);;
+                   <=> choix_reprise(E, R), option(0, 0), option(1, 1), question(C, choix_oui_non, O, -1, 1, 1);;
 effet_suivant    @ effet(O, N, R, _, _, _, _, _, _, _) \ effets_de(E, O, N, C, R, I) <=> appliquer_effet(E, O, N, C, R, I);;
 effets_fin       @ effets_de(E, O, _, _, _, I) <=> terminer_sort(E, O, I);;
 appliquer_rang   @ effet(O, N, R, G, Q, S, K, F, En, V) \ appliquer_effet(E, O, N, C, R, I)
@@ -59,10 +59,14 @@ copier_stats     @ copier_modele(O, K), modele_stats(K, F, E) ==> stats_imprimee
 copier_mot_cle   @ copier_modele(O, K), modele_mot_cle(K, M) ==> mot_cle_imprime(O, M);;
 copier_fin       @ copier_modele(_, _) <=> true;;
 
-// question(Joueur, Genre, Source, Min, Max) : options déjà proposées ; plus de priorité tant qu'elle attend
-q_attente        @ question(_, _, _, _, _) \ attente(_, _) <=> true;;
-q_rang           @ question(_, _, _, _, _) \ rang_d_option(_) <=> true;;
-q_poser          @ question(P, G, S, Min, Max) <=> choix_en_attente(P, G, S, -1, Min, Max), attente(P, decision_choix);;
+// question(Joueur, Genre, Source, Capacite, Min, Max) : options déjà proposées ; plus de priorité tant qu'elle attend
+// cible de capacité déclenchée sans option : rien à demander
+q_avec_option    @ rang_d_option(_) \ question(P, choix_cible, S, N, Min, Max) <=> question_posee(P, choix_cible, S, N, Min, Max);;
+q_sans_option    @ question(_, choix_cible, _, _, _, _) <=> true;;
+q_autre          @ question(P, G, S, N, Min, Max) <=> question_posee(P, G, S, N, Min, Max);;
+q_attente        @ question_posee(_, _, _, _, _, _) \ attente(_, _) <=> true;;
+q_rang           @ question_posee(_, _, _, _, _, _) \ rang_d_option(_) <=> true;;
+q_poser          @ question_posee(P, G, S, N, Min, Max) <=> choix_en_attente(P, G, S, N, Min, Max), attente(P, decision_choix);;
 proposer_suite   @ proposer(X), rang_d_option(K) <=> option(K, X), rang_d_option(K + 1);;
 proposer_premier @ proposer(X) <=> option(0, X), rang_d_option(1);;
 
@@ -70,7 +74,7 @@ proposer_premier @ proposer(X) <=> option(0, X), rang_d_option(1);;
 numeroter        @ numeroter_main(P), objet(X, P, zone_main) ==> proposer(X);;
 numeroter_fin    @ numeroter_main(_) <=> true;;
 defausse_toute   @ rang_d_option(K), defausser(P, Q, _, I) <=> K <= Q | tout_defausser(P, I);;
-defausse_choix   @ rang_d_option(_), defausser(P, Q, O, _) <=> question(P, choix_defausse, O, Q, Q), en_attente_de_choix();;
+defausse_choix   @ rang_d_option(_), defausser(P, Q, O, _) <=> question(P, choix_defausse, O, -1, Q, Q), en_attente_de_choix();;
 defausse_vide    @ defausser(_, _, _, _) <=> true;;
 tout_defausser   @ tout_defausser(P, I) \ option(_, X) <=> journal.ajouter(evenement_defausse, I, P, X), deplacer(X, zone_cimetiere);;
 tout_fin         @ tout_defausser(_, _) <=> true;;
@@ -84,7 +88,7 @@ regard_cherche   @ chercher_regard(_) <=> true;;
 regard_min       @ candidat_regard(_, P1) \ candidat_regard(_, P2) <=> P1 <= P2 | true;;
 regard_prendre   @ prendre_regard(P, Q, O), candidat_regard(X, _) <=> proposer(X), regarder(P, Q - 1, O);;
 regard_vide      @ prendre_regard(P, _, O) <=> fin_regard(P, O);;
-regard_question  @ rang_d_option(K), fin_regard(P, O) <=> question(P, choix_surveillance, O, 0, K), en_attente_de_choix();;
+regard_question  @ rang_d_option(K), fin_regard(P, O) <=> question(P, choix_surveillance, O, -1, 0, K), en_attente_de_choix();;
 regard_rien      @ fin_regard(_, _) <=> true;;
 pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher_plusieurs(P, N - 1, I);;
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
