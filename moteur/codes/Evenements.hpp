@@ -21,3 +21,4 @@ const int evenement_meurt = 17;
 const int evenement_defaite = 18;
 const int evenement_victoire = 19;
 const int evenement_partie_nulle = 20;
+const int nombre_d_evenements = 21;

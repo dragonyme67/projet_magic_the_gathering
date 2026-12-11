@@ -1,0 +1,113 @@
+#include "textes/TextesDesEvenements.hpp"
+
+#include "codes/Evenements.hpp"
+#include "textes/NomsDesCodes.hpp"
+#include "textes/TextesDesRefus.hpp"
+
+struct GabaritDEvenement {
+    const char* cle;
+    const char* phrase;                     // {nom:genre} : valeur nommée, lue selon genre ; sans genre, nombre
+    const char* regle;
+    std::vector<std::string> noms;          // noms de a, b, c, d
+};
+
+// indice : code ; clés de l'ancien moteur gardées
+static const GabaritDEvenement gabarits[nombre_d_evenements] = {
+    {"refus", "Refusé : {refus:refus}", "", {"refus", "valeur"}},
+    {"engager", "{objet:objet} est engagé.", "", {"objet"}},
+    {"debut_de_partie", "La partie commence.", "103", {}},
+    {"debut_etape", "Tour {tour} : {etape:etape}.", "500", {"etape", "tour"}},
+    {"passer_priorite", "{joueur:joueur} passe la priorité.", "117.3d", {"joueur"}},
+    {"piocher", "{joueur:joueur} pioche {objet:objet}.", "121.1", {"joueur", "objet"}},
+    {"pioche_vide", "{joueur:joueur} pioche dans une bibliothèque vide.", "121.4", {"joueur"}},
+    {"jouer_terrain", "{joueur:joueur} joue {objet:objet}.", "305.1", {"joueur", "objet"}},
+    {"produire_mana", "{joueur:joueur} ajoute {quantite} mana {couleur:couleur} à sa réserve.", "106.4", {"joueur", "couleur", "quantite"}},
+    {"lancer_sort", "{joueur:joueur} lance {objet:objet}.", "601.2", {"joueur", "objet"}},
+    {"resolution", "{objet:objet} se résout.", "608.1", {"objet"}},
+    {"attaquant_vers_joueur", "{objet:objet} attaque {cible:joueur}.", "508.1", {"objet", "cible"}},
+    {"bloquer", "{objet:objet} bloque {cible:objet}.", "509.1", {"objet", "cible"}},
+    {"degats_joueur", "{objet:objet} inflige {montant} dégât(s) à {cible:joueur}.", "120.3", {"objet", "cible", "montant"}},
+    {"degats_objet", "{objet:objet} inflige {montant} dégât(s) à {cible:objet}.", "120.3", {"objet", "cible", "montant"}},
+    {"lien_de_vie", "{objet:objet} a le lien de vie : {cible:joueur} gagne {variation} PV.", "702.15", {"objet", "cible", "variation"}},
+    {"repartir_degats", "Les dégâts de {objet:objet} sont répartis entre ses bloqueurs.", "510.1", {"objet"}},
+    {"meurt", "{objet:objet} meurt.", "704.5", {"objet"}},
+    {"defaite", "{joueur:joueur} perd la partie.", "704.5", {"joueur"}},
+    {"victoire", "{gagnant:joueur} gagne la partie.", "104.2a", {"gagnant"}},
+    {"partie_nulle", "Partie nulle : les deux joueurs ont perdu en même temps.", "104.4a", {}},
+};
+
+std::string cleDeLEvenement(int code) {
+    if (code < 0 || code >= nombre_d_evenements) {
+        return "?";
+    }
+    return gabarits[code].cle;
+}
+
+std::string regleDeLEvenement(int code) {
+    if (code < 0 || code >= nombre_d_evenements) {
+        return "";
+    }
+    return gabarits[code].regle;
+}
+
+std::vector<std::string> nomsDesValeurs(int code) {
+    if (code < 0 || code >= nombre_d_evenements) {
+        return {};
+    }
+    return gabarits[code].noms;
+}
+
+static int valeur(const Evenement& evenement, int rang) {
+    int valeurs[] = {evenement.a, evenement.b, evenement.c, evenement.d};
+    return valeurs[rang];
+}
+
+static std::string rendre(const Etat& etat, const Evenement& evenement, const std::string& genre, int v) {
+    if (genre == "joueur") {
+        return v >= 0 && v < etat.joueurs.size() ? etat.joueurs[v].nom : "?";
+    }
+    if (genre == "objet") {
+        return v >= 0 && v < etat.objets.size() ? etat.objets[v].carte->nomAffiche : "?";
+    }
+    if (genre == "etape") {
+        return nomDEtape(v);
+    }
+    if (genre == "couleur") {
+        return nomDeCouleur(v);
+    }
+    if (genre == "refus") {
+        return phraseDuRefus(v, evenement.b);
+    }
+    return std::to_string(v);
+}
+
+std::string phraseDeLEvenement(const Etat& etat, const Evenement& evenement) {
+    if (evenement.code < 0 || evenement.code >= nombre_d_evenements) {
+        return "Événement inconnu.";
+    }
+    const GabaritDEvenement& gabarit = gabarits[evenement.code];
+    std::string modele = gabarit.phrase;
+    std::string phrase;
+    int i = 0;
+    while (i < modele.size()) {
+        int fin = modele.find('}', i);
+        if (modele[i] != '{' || fin < 0) {
+            phrase += modele[i];
+            i++;
+            continue;
+        }
+        std::string marque = modele.substr(i + 1, fin - i - 1);
+        int deuxPoints = marque.find(':');
+        std::string nom = deuxPoints < 0 ? marque : marque.substr(0, deuxPoints);
+        std::string genre = deuxPoints < 0 ? "" : marque.substr(deuxPoints + 1);
+        std::string rendu = "?";
+        for (int rang = 0; rang < gabarit.noms.size(); rang++) {
+            if (gabarit.noms[rang] == nom) {
+                rendu = rendre(etat, evenement, genre, valeur(evenement, rang));
+            }
+        }
+        phrase += rendu;
+        i = fin + 1;
+    }
+    return phrase;
+}

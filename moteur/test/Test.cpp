@@ -36,6 +36,7 @@ std::shared_ptr<const Carte> fabriquerTerrain() {
     Carte carte;
     carte.types = {type_de_base, type_terrain, type_plaine};
     carte.capacites = lireCapacites("", carte.types);
+    carte.nomAffiche = "Plaine";
     return std::make_shared<const Carte>(carte);
 }
 

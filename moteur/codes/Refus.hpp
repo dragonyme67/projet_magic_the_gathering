@@ -39,3 +39,5 @@ const int refus_repartition_letale = 35;
 const int refus_partie_terminee = 36;
 const int refus_demande_impossible = 37;
 const int refus_paiement_invalide = 38;     // paiement choisi ne paie pas exactement le coût
+const int refus_pas_encore_gere = 39;       // action pas encore dans moteur ; donné par backend
+const int nombre_de_refus = 40;

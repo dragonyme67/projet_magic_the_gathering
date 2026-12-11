@@ -75,6 +75,7 @@ moteur/
 │   ├── GenresDEffets.hpp             effet_piocher, effet_gagner_vie, effet_infliger_degats…
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
 │   ├── Refus.hpp                     refus_aucun, refus_bloqueur_vol…
+│   ├── ElementsDePile.hpp            element_sort : genre d'un élément de pile
 │   ├── Evenements.hpp                evenement_engage, evenement_degats_joueur…
 │   └── Cartes.hpp                    carte_animation_module = 194… : les cartes qui ont des règles propres
 │
@@ -228,8 +229,9 @@ Ce sont des `const int` : un argument de contrainte CHR++ est un entier, et la c
 | `GenresDeChoix.hpp` | `choix_defausse`, `choix_surveillance`, `choix_oui_non`, `choix_mode`, `choix_ordre`, `choix_legende`, `choix_fabrication`, `choix_cible` | |
 | `GenresDEffets.hpp` | `effet_piocher`, `effet_gagner_vie`, `effet_infliger_degats`, `effet_detruire`, `effet_exiler`, `effet_creer_jeton`, `effet_gagner_energie`… | ce que `LectureEffets` reconnaît |
 | `Declencheurs.hpp` | `declencheur_arrive_en_jeu`, `declencheur_meurt`, `declencheur_attaque`, `declencheur_debut_entretien`, `declencheur_sort_lance`… | |
-| `Refus.hpp` | `refus_aucun` (= 0), `refus_pas_ta_priorite`, `refus_bloqueur_vol`… | 0 veut dire « accepté » |
-| `Evenements.hpp` | `evenement_engage`, `evenement_degats_joueur`, `evenement_lien_de_vie`, `evenement_refus`… | le code d'une ligne du journal |
+| `Refus.hpp` | `refus_aucun` (= 0), `refus_pas_ta_priorite`, `refus_bloqueur_vol`…, `nombre_de_refus` | 0 veut dire « accepté » |
+| `Evenements.hpp` | `evenement_engage`, `evenement_degats_joueur`, `evenement_lien_de_vie`, `evenement_refus`…, `nombre_d_evenements` | le code d'une ligne du journal |
+| `ElementsDePile.hpp` | `element_sort` ; les genres de capacités viendront avec leur étape | genre d'un `element_pile` |
 | `Cartes.hpp` | `carte_animation_module = 194` | numéro de collection Kaladesh, seulement pour les cartes qui ont une règle propre |
 
 Règle de nommage : une constante ne porte jamais le nom d'une contrainte CHR++. Et aucun nom ne commence par `not` : `chrppc` le lit comme une négation.
@@ -569,9 +571,9 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
 | déclencheurs | `declencheur_en_attente(Source, Capacite, Controleur, Cause)` | 7 |
 | choix | `choix_en_attente(J, Genre, Source, Capacite, Min, Max)`, `option(Rang, Valeur)` | 6, 7 |
 
-**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)` et les faits écrits par chaque `Capacite::projeter` (`capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…).
+**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…).
 
-**Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
+**Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`, précédées de `demandeur(J)`, qui refuse tout une fois la partie finie ; `paiement_choisi(J, Couleur, N)` accompagne `demande_lancer_sort` quand le joueur choisit son paiement), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
 
 Le **test d'aller-retour** projette un état complet, ajoute une demande qu'aucune règle ne traite, relit, et vérifie qu'on retrouve exactement l'état de départ. Un fait oublié dans `Projection.cpp`, dans `99_relire.chrpp` ou dans `Relecture.cpp` le fait échouer.
 

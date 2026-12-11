@@ -1,0 +1,80 @@
+#include "textes/TextesDesRefus.hpp"
+
+#include "codes/Refus.hpp"
+
+struct TexteDeRefus {
+    const char* cle;
+    const char* phrase;                     // {valeur} : valeur du refus
+    const char* regle;
+};
+
+// indice : code ; clés de l'ancien moteur gardées
+static const TexteDeRefus textes[nombre_de_refus] = {
+    {"aucun", "Action acceptée.", ""},
+    {"pas_la_priorite", "Vous n'avez pas la priorité.", "117.1"},
+    {"pas_son_tour", "On ne joue un terrain que pendant son tour.", "305.1"},
+    {"terrain_hors_phase", "On ne joue un terrain qu'en phase principale.", "305.1"},
+    {"terrain_pas_en_main", "Ce terrain n'est pas dans votre main.", ""},
+    {"terrain_pas_un_terrain", "Cette carte n'est pas un terrain.", ""},
+    {"terrain_deja_joue", "Vous avez déjà joué un terrain ce tour-ci.", "305.2"},
+    {"mana_pas_en_jeu", "Cette source de mana n'est pas sur votre champ de bataille.", ""},
+    {"mana_aucune_capacite", "Cette carte ne produit pas de mana.", ""},
+    {"mana_impossible", "Cette source ne produit pas ce mana.", ""},
+    {"mana_deja_engage", "Cette source de mana est déjà engagée.", ""},
+    {"mana_mal_d_invocation", "Cette créature ne peut pas encore s'engager pour produire du mana : elle a le mal d'invocation.", "302.6"},
+    {"mana_insuffisant", "Mana insuffisant : il manque {valeur} mana.", "601.2h"},
+    {"sort_pas_en_main", "Ce sort n'est pas dans votre main.", "601.2a"},
+    {"sort_est_un_terrain", "Un terrain ne se lance pas : il se joue.", "305.9"},
+    {"x_invalide", "Cette valeur de X n'est pas permise pour ce sort.", "601.2b"},
+    {"sort_pas_son_tour", "Ce sort ne se lance que pendant votre tour.", "307.1"},
+    {"sort_hors_phase", "Ce sort ne se lance qu'en phase principale.", "307.1"},
+    {"sort_pile_non_vide", "Ce sort ne se lance que lorsque la pile est vide.", "307.1"},
+    {"terrain_pile_non_vide", "On ne joue un terrain que lorsque la pile est vide.", "305.1"},
+    {"pas_de_declaration", "Ce n'est pas la décision attendue de vous.", "508.1"},
+    {"attaquant_double", "Cette créature est déjà déclarée attaquante.", "508.1"},
+    {"cible_attaque_invalide", "On n'attaque qu'un adversaire.", "508.1b"},
+    {"attaquant_invalide", "Seule une de vos créatures sur le champ de bataille peut attaquer.", "508.1a"},
+    {"attaquant_mal_d_invocation", "Cette créature ne peut pas encore attaquer : elle a le mal d'invocation.", "302.6"},
+    {"attaquant_engage", "Une créature engagée ne peut pas attaquer.", "508.1a"},
+    {"attaquant_defenseur", "Une créature avec Défenseur ne peut pas attaquer.", "702.3b"},
+    {"bloqueur_double", "Une créature ne bloque qu'un seul attaquant.", "509.1a"},
+    {"pas_un_attaquant", "Cette créature n'attaque pas.", "509.1"},
+    {"bloqueur_invalide", "Seule une de vos créatures sur le champ de bataille peut bloquer.", "509.1a"},
+    {"bloqueur_engage", "Une créature engagée ne peut pas bloquer.", "509.1a"},
+    {"bloqueur_vol", "Une créature avec le vol ne peut être bloquée que par le vol ou la portée.", "702.9b"},
+    {"menace", "Une créature avec la menace ne peut pas être bloquée par une seule créature.", "702.110b"},
+    {"repartition_invalide", "Cette répartition ne vise pas les bloqueurs de cette créature.", "510.1"},
+    {"repartition_somme", "Il faut répartir exactement la force de la créature.", "510.1"},
+    {"repartition_letal", "Avec le piétinement, chaque bloqueur doit recevoir des dégâts létaux avant le surplus.", "702.19b"},
+    {"partie_terminee", "La partie est terminée.", "104.1"},
+    {"demande_impossible", "Cette action n'est pas possible maintenant.", ""},
+    {"paiement_invalide", "Ce paiement ne correspond pas au coût du sort.", "601.2h"},
+    {"pas_encore_gere", "Cette action n'est pas encore gérée par le nouveau moteur.", ""},
+};
+
+std::string cleDuRefus(int refus) {
+    if (refus < 0 || refus >= nombre_de_refus) {
+        return "?";
+    }
+    return textes[refus].cle;
+}
+
+std::string phraseDuRefus(int refus, int valeur) {
+    if (refus < 0 || refus >= nombre_de_refus) {
+        return "Refus inconnu.";
+    }
+    std::string phrase = textes[refus].phrase;
+    std::string marque = "{valeur}";
+    int debut = phrase.find(marque);
+    if (debut >= 0) {
+        phrase.replace(debut, marque.size(), std::to_string(valeur));
+    }
+    return phrase;
+}
+
+std::string regleDuRefus(int refus) {
+    if (refus < 0 || refus >= nombre_de_refus) {
+        return "";
+    }
+    return textes[refus].regle;
+}
