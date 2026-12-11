@@ -51,6 +51,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].vie == attendu.joueurs[joueur].vie, "vie du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
                  "pioche dans le vide du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
     }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
@@ -68,6 +69,7 @@ static Etat etatComplet() {
     etat.decisionAttendue = decision_attaquants;
     etat.passesDePriorite = 1;
     etat.joueurs[1].aPiocheDansUneBibliothequeVide = true;
+    etat.joueurs[0].terrainsJoues = 1;
     etat.joueurs[0].vie = 17;
     etat.joueurs[1].vie = 12;
 

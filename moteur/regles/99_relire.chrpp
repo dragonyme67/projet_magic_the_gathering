@@ -7,6 +7,7 @@ relire_etape        @ relire(), etape(E) ==> relecture.etape(E);;
 relire_attente      @ relire(), attente(J, D) ==> relecture.attente(J, D);;
 relire_passes       @ relire(), passes(N) ==> relecture.passes(N);;
 relire_vie          @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+relire_terrains     @ relire(), terrains_joues(J, N) ==> relecture.terrainsJoues(J, N);;
 relire_vide         @ relire(), a_pioche_dans_le_vide(J) ==> relecture.aPiocheDansLeVide(J);;
 relire_objet        @ relire(), objet(O, J, Z) ==> relecture.objet(O, J, Z);;
 relire_proprietaire @ relire(), proprietaire(O, J) ==> relecture.proprietaire(O, J);;

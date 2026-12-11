@@ -24,6 +24,12 @@ std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const s
     return std::make_shared<const Carte>(carte);
 }
 
+std::shared_ptr<const Carte> fabriquerTerrain() {
+    Carte carte;
+    carte.types = {type_de_base, type_terrain, type_plaine};
+    return std::make_shared<const Carte>(carte);
+}
+
 Etat etatDeDepart() {
     Etat etat;
     etat.joueurs = {Joueur{"Alice"}, Joueur{"Bob"}};

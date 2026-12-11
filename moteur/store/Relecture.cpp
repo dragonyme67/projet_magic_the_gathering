@@ -39,6 +39,10 @@ void Relecture::passes(int nombre) {
     etat_.passesDePriorite = nombre;
 }
 
+void Relecture::terrainsJoues(int joueur, int nombre) {
+    etat_.joueurs.at(joueur).terrainsJoues = nombre;
+}
+
 void Relecture::aPiocheDansLeVide(int joueur) {
     etat_.joueurs.at(joueur).aPiocheDansUneBibliothequeVide = true;
 }

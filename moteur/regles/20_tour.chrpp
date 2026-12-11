@@ -1,6 +1,5 @@
 <chr_constraint> fin_etape(+int), debut_etape(+int, +int)
 <chr_constraint> piocher(+int, +int), dessus(+int, +int, +int), prendre_dessus(+int, +int)
-<chr_constraint> mettre_en_main(+int, +int), fond_de_main(+int, +int), placer_en_main(+int, +int)
 
 tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                   <=> tour(T + 1), joueur_actif(1 - J), etape(etape_degagement),
@@ -10,6 +9,7 @@ etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
 
 degager         @ debut_etape(etape_degagement, _), joueur_actif(J), objet(O, J, zone_champ_de_bataille) \ engage(O) <=> true;;
 degager_mal     @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> recalculer(O);;
+degager_terrain @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
 degager_fin     @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 
 // premier joueur ne pioche pas au tour 1
@@ -24,12 +24,6 @@ nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 pioche_dessus   @ piocher(J, _), objet(O, J, zone_bibliotheque), position(O, P) ==> dessus(J, O, P);;
 dessus_min      @ dessus(J, _, P1) \ dessus(J, _, P2) <=> P1 <= P2 | true;;
 pioche_prendre  @ piocher(J, I) <=> prendre_dessus(J, I);;
-pioche_carte    @ prendre_dessus(J, I), dessus(J, O, _) <=> journal.ajouter(evenement_pioche, I, J, O), mettre_en_main(J, O);;
+pioche_carte    @ prendre_dessus(J, I), dessus(J, O, _) <=> journal.ajouter(evenement_pioche, I, J, O), deplacer(O, zone_main);;
 pioche_vide     @ prendre_dessus(J, I) <=> a_pioche_dans_le_vide(J), journal.ajouter(evenement_pioche_dans_le_vide, I, J);;
 
-// fond de main : plus grande position, même principe
-main_fond       @ mettre_en_main(J, _), objet(A, J, zone_main), position(A, P) ==> fond_de_main(J, P);;
-fond_max        @ fond_de_main(J, P1) \ fond_de_main(J, P2) <=> P1 >= P2 | true;;
-main_placer     @ mettre_en_main(J, O) <=> placer_en_main(J, O);;
-main_apres      @ placer_en_main(J, O), fond_de_main(J, P), objet(O, J, _), position(O, _) <=> objet(O, J, zone_main), position(O, P + 1);;
-main_vide       @ placer_en_main(J, O), objet(O, J, _), position(O, _) <=> objet(O, J, zone_main), position(O, 0);;

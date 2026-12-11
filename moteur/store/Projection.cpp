@@ -12,6 +12,7 @@ void projeterPartie(const Etat& etat, REGLES& store) {
 
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
     store.vie(joueur, etat.joueurs[joueur].vie);
+    store.terrains_joues(joueur, etat.joueurs[joueur].terrainsJoues);
     if (etat.joueurs[joueur].aPiocheDansUneBibliothequeVide) {
         store.a_pioche_dans_le_vide(joueur);
     }
@@ -34,6 +35,9 @@ void projeterObjet(const Objet& objet, REGLES& store) {
 
 void projeterCarte(const Objet& objet, REGLES& store) {
     const Carte& carte = *objet.carte;
+    for (int type : carte.types) {
+        store.type(objet.id, type);
+    }
     store.stats_imprimees(objet.id, carte.force, carte.endurance);
     for (int motCle : carte.motsCles) {
         store.mot_cle_imprime(objet.id, motCle);

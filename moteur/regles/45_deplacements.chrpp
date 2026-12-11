@@ -1,0 +1,9 @@
+<chr_constraint> deplacer(+int, +int), fond_de_zone(+int, +int), placer(+int, +int)
+
+// bout de zone d'arrivée : plus grande position, prise après tous candidats comparés
+deplacer_fond   @ deplacer(O, Z), objet(O, J, _), objet(A, J, Z), position(A, P) ==> fond_de_zone(O, P);;
+fond_max        @ fond_de_zone(O, P1) \ fond_de_zone(O, P2) <=> P1 >= P2 | true;;
+deplacer_en_jeu @ deplacer(O, zone_champ_de_bataille), tour(T) ==> arrive_au_tour(O, T);;
+deplacer_placer @ deplacer(O, Z) <=> placer(O, Z);;
+placer_apres    @ placer(O, Z), fond_de_zone(O, P), objet(O, J, _), position(O, _) <=> objet(O, J, Z), position(O, P + 1), recalculer(O);;
+placer_premier  @ placer(O, Z), objet(O, J, _), position(O, _) <=> objet(O, J, Z), position(O, 0), recalculer(O);;
