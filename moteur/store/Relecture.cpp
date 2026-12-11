@@ -76,6 +76,14 @@ void Relecture::arriveAuTour(int id, int tour) {
     etat_.objets.at(id).arriveAuTour = tour;
 }
 
+void Relecture::degatsMarques(int id, int nombre) {
+    etat_.objets.at(id).degatsMarques = nombre;
+}
+
+void Relecture::blesseParContactMortel(int id) {
+    etat_.objets.at(id).blesseParContactMortel = true;
+}
+
 void Relecture::compteur(int id, int force, int endurance, int nombre) {
     etat_.objets.at(id).compteurs.push_back(Compteur{force, endurance, nombre});
 }

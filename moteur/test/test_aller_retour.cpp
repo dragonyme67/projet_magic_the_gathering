@@ -44,6 +44,8 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(relu.position == attendu.position, objet + "position");
     verifier(relu.engage == attendu.engage, objet + "engagé");
     verifier(relu.arriveAuTour == attendu.arriveAuTour, objet + "arrivé au tour");
+    verifier(relu.degatsMarques == attendu.degatsMarques, objet + "dégâts marqués");
+    verifier(relu.blesseParContactMortel == attendu.blesseParContactMortel, objet + "blessé par contact mortel");
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
 }
 
@@ -107,6 +109,8 @@ static Etat etatComplet() {
     premier.position = 3;
     premier.engage = true;
     premier.arriveAuTour = 5;
+    premier.degatsMarques = 2;
+    premier.blesseParContactMortel = true;
     premier.compteurs = {Compteur{1, 1, 2}, Compteur{-1, -1, 1}};
 
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_cimetiere);
@@ -115,6 +119,7 @@ static Etat etatComplet() {
     second.position = 4;
     second.engage = true;
     second.arriveAuTour = 2;
+    second.degatsMarques = 7;
     second.compteurs = {Compteur{0, 2, 3}};
 
     etat.combat = {Attaque{volant, 1, {ours, 7}}, Attaque{ours, 0}};

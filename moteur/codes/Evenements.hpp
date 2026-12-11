@@ -13,3 +13,6 @@ const int evenement_sort_lance = 9;
 const int evenement_resolution = 10;
 const int evenement_attaque = 11;
 const int evenement_blocage = 12;
+const int evenement_degats_joueur = 13;
+const int evenement_degats_objet = 14;
+const int evenement_lien_de_vie = 15;

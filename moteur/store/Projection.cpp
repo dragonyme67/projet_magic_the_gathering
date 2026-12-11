@@ -31,6 +31,12 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     if (objet.arriveAuTour > 0) {
         store.arrive_au_tour(objet.id, objet.arriveAuTour);
     }
+    if (objet.degatsMarques > 0) {
+        store.degats_marques(objet.id, objet.degatsMarques);
+    }
+    if (objet.blesseParContactMortel) {
+        store.blesse_par_contact_mortel(objet.id);
+    }
     for (const Compteur& compteur : objet.compteurs) {
         store.compteur(objet.id, compteur.force, compteur.endurance, compteur.nombre);
     }

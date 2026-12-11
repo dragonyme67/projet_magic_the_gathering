@@ -1,0 +1,15 @@
+// 52_degats_de_combat.chrpp
+<chr_constraint> degats_de_combat(+int), frappe_attaquant(+int, +int, +int)
+
+// 510.1 : dégâts simultanés ; créatures mortes retirées après (actions d'état)
+dc_attaquant     @ degats_de_combat(I), attaque(A, P), objet(A, _, zone_champ_de_bataille) ==> frappe_attaquant(A, P, I);;
+// 510.1d : bloqueur frappe l'attaquant qu'il bloque
+dc_bloqueur      @ degats_de_combat(I), bloque(B, A), objet(B, _, zone_champ_de_bataille), objet(A, _, zone_champ_de_bataille), stats(B, F, _)
+                   ==> infliger_objet(B, A, F, I);;
+dc_fin           @ degats_de_combat(_) <=> true;;
+
+// 510.1c : attaquant bloqué frappe son bloqueur ; sans bloqueur en jeu, ne frappe pas
+fa_bloque        @ bloque(B, A), objet(B, _, zone_champ_de_bataille), stats(A, F, _) \ frappe_attaquant(A, _, I) <=> infliger_objet(A, B, F, I);;
+fa_bloqueur_parti @ bloque(_, A) \ frappe_attaquant(A, _, _) <=> true;;
+// 510.1a : attaquant non bloqué frappe le joueur attaqué
+fa_libre         @ stats(A, F, _) \ frappe_attaquant(A, P, I) <=> infliger_joueur(A, P, F, I);;

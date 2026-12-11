@@ -15,6 +15,8 @@ relire_proprietaire @ relire(), proprietaire(O, J) ==> relecture.proprietaire(O,
 relire_position     @ relire(), position(O, P) ==> relecture.position(O, P);;
 relire_engage       @ relire(), engage(O) ==> relecture.engage(O);;
 relire_arrive       @ relire(), arrive_au_tour(O, T) ==> relecture.arriveAuTour(O, T);;
+relire_degats       @ relire(), degats_marques(O, N) ==> relecture.degatsMarques(O, N);;
+relire_contact      @ relire(), blesse_par_contact_mortel(O) ==> relecture.blesseParContactMortel(O);;
 relire_compteur     @ relire(), compteur(O, F, E, N) ==> relecture.compteur(O, F, E, N);;
 relire_pile         @ relire(), element_pile(E, P, G, S, C, N, X, M) ==> relecture.elementPile(E, P, G, S, C, N, X, M);;
 relire_attaque      @ relire(), attaque(A, J) ==> relecture.attaque(A, J);;

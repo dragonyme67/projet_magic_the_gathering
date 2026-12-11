@@ -28,11 +28,14 @@ bloqueurs       @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, 
 bloqueurs_saut  @ debut_etape(etape_bloqueurs, I) <=> fin_etape(I);;
 // seulement si initiative en combat
 saut_initiative @ debut_etape(etape_degats_initiative, I) <=> fin_etape(I);;
-degats_etape    @ debut_etape(etape_degats, I) <=> etape_de_combat(I);;
+degats_etape    @ debut_etape(etape_degats, I) <=> degats_de_combat(I), etape_de_combat(I);;
 // 508.8 : sans attaquant, ni bloqueurs ni dégâts
 combat_en_cours @ attaque(_, _), joueur_actif(J) \ etape_de_combat(_) <=> attente(J, decision_priorite), passes(0);;
 combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
 
+// 514.2 : dégâts retirés au nettoyage
+nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
+nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
 nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
 // dessus de bibliothèque : plus petite position ; prise seulement après tous candidats comparés

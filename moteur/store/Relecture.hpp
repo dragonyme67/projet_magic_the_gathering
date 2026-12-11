@@ -25,6 +25,8 @@ public:
     void position(int id, int rang);
     void engage(int id);
     void arriveAuTour(int id, int tour);
+    void degatsMarques(int id, int nombre);
+    void blesseParContactMortel(int id);
     void compteur(int id, int force, int endurance, int nombre);
     void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
     void attaque(int attaquant, int joueur);
