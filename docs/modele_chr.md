@@ -423,7 +423,7 @@ Le nouveau moteur n'est **pas** une transformation de l'ancien : il est écrit �
 
 Quand le nouveau moteur sait jouer une partie simple (tour, terrains, sorts de créature, combat, actions d'état), le backend **bascule** dessus. Ensuite viennent les capacités, les mécaniques de Kaladesh et les cartes.
 
-Les étapes, les fichiers et ce qui est repris de l'ancien moteur sont détaillés dans `architecture_moteur.md` (§10 et §12). Pour traduire une règle, on la retrouve dans l'ancien moteur grâce au tableau « Où trouver une règle » de `archive/moteur_v1/README.md`.
+Les étapes, les fichiers et ce qui est repris de l'ancien moteur sont détaillés dans `architecture_moteur.md` (§10 et §12). Pour traduire une règle, on la retrouve dans l'ancien moteur grâce au tableau « Qui fait quoi » de `archive/moteur_v1/README.md`.
 
 ---
 

@@ -1,0 +1,108 @@
+#include "codes/MotsCles.hpp"
+#include "codes/Zones.hpp"
+#include "test/Test.hpp"
+
+static int nombreDe(const std::vector<Compteur>& compteurs, const Compteur& cherche) {
+    int nombre = 0;
+    for (const Compteur& compteur : compteurs) {
+        if (compteur.force == cherche.force && compteur.endurance == cherche.endurance && compteur.nombre == cherche.nombre) {
+            nombre++;
+        }
+    }
+    return nombre;
+}
+
+// ordre de relecture non garanti : comparés comme ensembles
+static bool memesCompteurs(const std::vector<Compteur>& attendus, const std::vector<Compteur>& relus) {
+    if (attendus.size() != relus.size()) {
+        return false;
+    }
+    for (const Compteur& compteur : attendus) {
+        if (nombreDe(attendus, compteur) != nombreDe(relus, compteur)) {
+            return false;
+        }
+    }
+    return true;
+}
+
+static void verifierObjet(const Objet& attendu, const Objet& relu) {
+    std::string objet = "objet " + std::to_string(attendu.id) + " : ";
+    verifier(relu.id == attendu.id && relu.carte == attendu.carte, objet + "id et carte");
+    verifier(relu.proprietaire == attendu.proprietaire, objet + "propriétaire");
+    verifier(relu.controleur == attendu.controleur, objet + "contrôleur");
+    verifier(relu.zone == attendu.zone, objet + "zone");
+    verifier(relu.position == attendu.position, objet + "position");
+    verifier(relu.engage == attendu.engage, objet + "engagé");
+    verifier(relu.arriveAuTour == attendu.arriveAuTour, objet + "arrivé au tour");
+    verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
+}
+
+static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
+    verifier(relu.tour == attendu.tour, "tour");
+    verifier(relu.joueurs.size() == attendu.joueurs.size(), "nombre de joueurs");
+    for (int joueur = 0; joueur < attendu.joueurs.size(); joueur++) {
+        verifier(relu.joueurs[joueur].nom == attendu.joueurs[joueur].nom, "nom du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].vie == attendu.joueurs[joueur].vie, "vie du joueur " + std::to_string(joueur));
+    }
+    verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
+    for (int id = 0; id < attendu.objets.size(); id++) {
+        verifierObjet(attendu.objets[id], relu.objets[id]);
+    }
+}
+
+// chaque champ loin de sa valeur par défaut, valeurs différentes d'un objet à l'autre
+static Etat etatComplet() {
+    Etat etat = etatDeDepart();
+    etat.tour = 6;
+    etat.joueurs[0].vie = 17;
+    etat.joueurs[1].vie = 12;
+
+    int volant = ajouterObjet(etat, fabriquerCreature(2, 3, {mot_cle_vol}), 1, zone_champ_de_bataille);
+    Objet& premier = etat.objets[volant];
+    premier.controleur = 0;
+    premier.position = 3;
+    premier.engage = true;
+    premier.arriveAuTour = 5;
+    premier.compteurs = {Compteur{1, 1, 2}, Compteur{-1, -1, 1}};
+
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_cimetiere);
+    Objet& second = etat.objets[ours];
+    second.controleur = 1;
+    second.position = 4;
+    second.engage = true;
+    second.arriveAuTour = 2;
+    second.compteurs = {Compteur{0, 2, 3}};
+    return etat;
+}
+
+static void etatCompletRevientIdentique() {
+    Etat depart = etatComplet();
+    Relecture relecture = projeterPuisRelire(depart);
+    verifier(!relecture.aRefuse(), "aucun refus");
+    verifierMemeEtat(depart, relecture.etat());
+}
+
+static void etatParDefautRevientIdentique() {
+    Etat depart = etatDeDepart();
+    ajouterObjet(depart, fabriquerCreature(1, 1, {}), 0, zone_bibliotheque);
+    verifierMemeEtat(depart, projeterPuisRelire(depart).etat());
+}
+
+static void ordreDeMainGarde() {
+    Etat depart = etatDeDepart();
+    int premiere = ajouterObjet(depart, fabriquerCreature(1, 1, {}), 1, zone_main);
+    int deuxieme = ajouterObjet(depart, fabriquerCreature(1, 1, {}), 1, zone_main);
+    int troisieme = ajouterObjet(depart, fabriquerCreature(1, 1, {}), 1, zone_main);
+    depart.objets[premiere].position = 2;
+    depart.objets[troisieme].position = 0;
+    std::vector<int> attendu = {troisieme, deuxieme, premiere};
+    verifier(depart.dans(1, zone_main) == attendu, "dans : main triée par position");
+    verifier(projeterPuisRelire(depart).etat().dans(1, zone_main) == attendu, "ordre de main gardé à l'aller-retour");
+}
+
+int main() {
+    etatCompletRevientIdentique();
+    etatParDefautRevientIdentique();
+    ordreDeMainGarde();
+    return 0;
+}

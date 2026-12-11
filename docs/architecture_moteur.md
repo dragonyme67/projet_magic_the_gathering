@@ -2,7 +2,7 @@
 
 Ce document dit **comment** le moteur décrit dans `modele_chr.md` sera écrit : les dossiers, les fichiers, les classes, les codes entiers, l'organisation des règles CHR++ et l'ordre de construction.
 
-> Statut : **proposition à valider** (version 2, après les retours du 10 décembre). Rien n'est écrit dans `moteur/` avant la validation. Les points encore ouverts sont au §13.
+> Statut : **validé** (version 3, après les retours du 10 décembre). Le découpage en sessions de travail, avec le prompt de chacune, est dans `etapes_moteur.md`.
 > Tous les exemples CHR++ de ce document ont été compilés avec `chrppc` 1.90 et exécutés, avec ces noms et en C++17. C'est le cas de l'exemple complet du Secoureur aérien (`modele_chr.md` §8), des règles réparties en plusieurs fichiers, de la relecture par `99_relire.chrpp` et de la classe `Action` qui ne montre pas le store au backend.
 
 ## Sommaire
@@ -19,7 +19,7 @@ Ce document dit **comment** le moteur décrit dans `modele_chr.md` sera écrit :
 10. [Ce qu'on reprend de l'ancien moteur](#10-ce-quon-reprend-de-lancien-moteur)
 11. [Le backend et le front](#11-le-backend-et-le-front)
 12. [Ordre de construction](#12-ordre-de-construction)
-13. [À trancher](#13-à-trancher)
+13. [Décisions](#13-décisions)
 
 ---
 
@@ -51,7 +51,7 @@ Projet_Magic/
 ├── data/                database.sqlite : les cartes de Kaladesh (lecture seule)
 ├── resources/           decks (deck_1.json, deck_2.json) et exports Scryfall (kld.json, tkld.json)
 ├── utils/               import Scryfall → SQLite
-└── docs/                modele_chr.md (le quoi), architecture_moteur.md (le comment), tuto.md, composants_front.md
+└── docs/                modele_chr.md (le quoi), architecture_moteur.md (le comment), etapes_moteur.md (les prompts), tuto.md, composants_front.md
 ```
 
 ---
@@ -134,7 +134,7 @@ moteur/
 │   ├── Partie.hpp/.cpp               appliquer, essayer, ciblesPossibles
 │   ├── Resultat.hpp                  accepté, ou refusé avec la raison
 │   ├── MiseEnPlace.hpp/.cpp          l'Etat de départ : un objet par carte des decks, bibliothèques mélangées
-│   └── Hasard.hpp/.cpp               tirer un nombre, mélanger, à partir de la graine
+│   └── Hasard.hpp/.cpp               tirer un nombre, mélanger : graine et tirages propres à chaque partie
 │
 ├── journal/                          ce qui s'est passé
 │   ├── Evenement.hpp
@@ -156,21 +156,25 @@ moteur/
     └── test_couverture.cpp           liste les cartes du set qui ne sont pas entièrement gérées
 ```
 
-Qui utilise qui (jamais dans l'autre sens) :
+Qui utilise qui (jamais dans l'autre sens), sans compter le store généré :
 
 | Dossier | Utilise |
 |---|---|
 | `partie/` | `store/`, `actions/`, `journal/`, `etat/` |
-| `store/` | `etat/`, `cartes/`, `codes/`, et le store généré depuis `regles/` |
-| `actions/` | `etat/` (pour `Cible`), `codes/`, et le store généré (dans les `.cpp`) |
+| `store/` | `etat/`, `cartes/`, `codes/` |
+| `actions/` | `etat/` (pour `Cible`), `codes/` |
 | `textes/` | `etat/`, `journal/`, `codes/` |
 | `etat/` | `cartes/`, `codes/` |
-| `cartes/` | `codes/`, et le store généré (dans les `.cpp` des capacités) |
+| `cartes/` | `codes/` |
 | `journal/`, `codes/` | rien |
 
 Le backend utilise `partie/`, `actions/`, `etat/` et `textes/`.
 
-- Le store généré n'est inclus que dans des `.cpp` : `partie/Partie.cpp`, `store/*.cpp`, les `.cpp` d'`actions/` et de `cartes/Capacite*`. Les en-têtes `.hpp` le déclarent seulement (`class REGLES;`), donc le backend ne voit jamais CHR++ (testé).
+**Le store généré** (le C++ que `chrppc` écrit à partir de `regles/`) est à part :
+
+- Ses règles appellent `journal.ajouter`, `hasard.tirer` et `relecture.vie`. Il inclut donc `journal/Journal.hpp`, `partie/Hasard.hpp` et `store/Relecture.hpp`.
+- Il n'est inclus que dans des `.cpp` : `partie/Partie.cpp`, `store/*.cpp`, les `.cpp` d'`actions/` et ceux de `cartes/Capacite*`. Ces `.cpp` utilisent donc aussi, à travers lui, `store/` et `partie/`.
+- Les en-têtes `.hpp` le déclarent seulement (`class REGLES;`). Il n'y a donc pas de boucle entre les en-têtes, et le backend ne voit jamais CHR++ (testé).
 - `etat/` ne connaît pas le store : ce sont de simples données, que `store/` projette et relit.
 
 ---
@@ -436,6 +440,35 @@ private:
 };
 ```
 
+`partie/Hasard.hpp` :
+
+```cpp
+class Hasard {
+public:
+    explicit Hasard(unsigned graine);
+    int tirer(int max);                     // 0 … max-1
+    void melanger(std::vector<int>& objets);
+private:
+    unsigned graine_;
+    int tirages_ = 0;
+};
+```
+
+`partie/Hasard.cpp` :
+
+```cpp
+int Hasard::tirer(int max) {
+    std::srand(graine_ + tirages_);
+    tirages_++;
+    return std::rand() % max;
+}
+```
+
+`std::rand` seul garde son état caché, commun à tout le programme : une copie de `Hasard` ne le copierait pas. Ici, chaque tirage repart de `std::srand(graine + nombre de tirages déjà faits)`. Le résultat ne dépend donc que de deux nombres rangés dans l'objet, et copier un `Hasard` copie aussi son tirage (testé) :
+
+- `essayer` tire sur une copie : un essai ne change pas les tirages de la vraie partie ;
+- rejouer la sauvegarde (graine + requêtes, §11) redonne les mêmes mélanges, quel que soit le nombre d'essais faits pour griser les boutons.
+
 ### store/, journal/, textes/
 
 `store/Relecture.hpp` :
@@ -515,7 +548,7 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
 - **Trois temps** : `projeter` écrit les faits de base, puis `deduire(O)` pour chaque objet ; vient ensuite la demande (`demandeur`, puis `action.demander`) ; enfin `relire()` recopie l'état final dans `relecture`.
 - La demande vient **en dernier** : une règle ne se déclenche que lorsque sa contrainte active arrive, et elle doit alors trouver tous les autres faits déjà dans le store. C'est vérifié : une demande ajoutée avant les mots-clés est acceptée à tort.
 - **La relecture passe par des règles CHR++** (`regles/99_relire.chrpp`) qui appellent des fonctions C++ simples : `relire(), vie(J, V) ==> relecture.vie(J, V);;`. On n'a ainsi besoin ni d'itérateurs ni de `std::get` pour lire le store, et le C++17 suffit (testé).
-- **Un refus** ne change ni l'`Etat` ni le journal : les événements de l'action sont annulés, et seule une ligne `evenement_refus` est ajoutée. `essayer` travaille sur des copies, donc la vraie partie ne change jamais.
+- **Un refus** ne change ni l'`Etat` ni le journal : les événements de l'action sont annulés, et seule une ligne `evenement_refus` est ajoutée. `essayer` travaille sur des copies (y compris du hasard, §6), donc la vraie partie ne change jamais.
 - Le store reçoit trois objets C++ : le `journal` (écrire une ligne), le `hasard` (mélanger, tirer) et la `relecture` (recevoir l'état final).
 - `ciblesPossibles` suit le même chemin, avec une question au lieu d'une action : `question_cibles(J, O, C)`. Les règles de `41_cibles.chrpp` répondent par des `cible_possible(…)`, relues de la même façon.
 
@@ -637,7 +670,7 @@ relire_fin    @ relire() <=> true;;
 | `Journal.hpp`, `Evenement.hpp` | `journal/` : un code et des valeurs entières au lieu de noms et d'une `map` de chaînes |
 | `Explicateur.cpp`, `Libelles.cpp` | `textes/` : gabarits de phrases, chaîne des causes |
 | `Action.hpp` (une `struct` plate) | `actions/` : une classe fille par action, sans les actions de bac à sable |
-| `ArbitreBasique.cpp` (89 motifs de refus, réactions, actions d'état, résolution), `regles/Tools.cpp`, `regles/Regles.chrpp` | traduits règle par règle dans `regles/` ; le tableau « Où trouver une règle » du README de l'archive dit où chercher |
+| `ArbitreBasique.cpp` (89 motifs de refus, réactions, actions d'état, résolution), `regles/Tools.cpp`, `regles/Regles.chrpp` | traduits règle par règle dans `regles/` ; le tableau « Qui fait quoi » du README de l'archive dit où chercher |
 | `Arbitre`, `ArbitreChr`, `Executeur`, `Operation`, `Script`, `Options`, `Game` | **non repris** : `Partie` et `regles/` les remplacent |
 | `io/SauvegardeJson.cpp` | non repris : le backend sauvegarde lui-même (§11) |
 | `Couverture.cpp`, `console/rapport.cpp` | `test/test_couverture.cpp` |
@@ -651,18 +684,18 @@ relire_fin    @ relire() <=> true;;
 - **À la bascule** (après l'étape 5 du §12), `backend/services/JeuService` est réécrit sur `Partie`, `Etat` et `textes/`. Chaque route construit sa classe d'action (`DeclarerBloqueurs`…). Le contrat JSON (`openapi.yaml`) est gardé autant que possible pour que le front change peu : les compteurs restent envoyés en `{"+1/+1": 2}`, écrits par `textes/NomsDesCodes`.
 - **La sauvegarde** est la graine et la liste des requêtes reçues (route + JSON). Le backend la garde et la rejoue. Le moteur n'a donc ni historique ni conversion JSON.
 - **Griser les boutons** (carte jouable, mana qui manque, X maximum) : le backend appelle `Partie::essayer` pour chaque carte de la main et chaque capacité en jeu. Ce sont les mêmes règles qu'au vrai coup, rien n'est recopié en C++. Le coût (une projection par essai) est mesuré à l'étape 0.
-- **Après la bascule**, le backend ne dépend plus de `archive/`, qu'on supprime (l'historique git le garde).
+- **Après la bascule**, le backend ne dépend plus de `archive/`. On la garde en lecture jusqu'à la fin de l'étape 10, parce qu'elle sert à retrouver les anciennes règles, puis on la supprime (l'historique git la garde).
 
 ---
 
 ## 12. Ordre de construction
 
-Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fichiers de règles et leurs tests. À la fin de chaque étape, le moteur compile et tous les tests passent.
+Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fichiers de règles et leurs tests. À la fin de chaque étape, le moteur compile et tous les tests passent. `etapes_moteur.md` découpe ces étapes en sessions de travail.
 
 | Étape | Contenu | Fichiers de règles | Fini quand |
 |---|---|---|---|
 | 0. Squelette | CMake (recollage + `chrppc`), `codes/`, `cartes/Carte` + `Chargement`, `etat/` minimal, `store/`, `partie/`, `journal/` | `00`, `10`, `99` | le test d'aller-retour passe ; le coût d'une projection et d'un `essayer` est mesuré |
-| 1. Tour et priorité | étapes, actions de tour, priorité, passes | `20`, `21` | deux passes font avancer d'une étape ; le premier joueur ne pioche pas au tour 1 |
+| 1. Tour et priorité | étapes, actions de tour, priorité, passes, main de départ | `20`, `21`, début de `22` | deux passes font avancer d'une étape ; le premier joueur ne pioche pas au tour 1 |
 | 2. Terrains et mana | jouer un terrain, capacités de mana | `30`, `31` | refus `terrain_deja_joue`, `terrain_hors_phase`… |
 | 3. Sorts | coûts, lancer, pile, résolution, déplacements | `32`, `40`, `42`, `45` | une créature lancée arrive en jeu ; refus `mana_insuffisant` avec le manque |
 | 4. Combat | attaque, blocage, dégâts de combat, dégâts en général | `44`, `50`, `51`, `52` | l'exemple du Secoureur aérien (`modele_chr.md` §8) est un test |
@@ -671,32 +704,33 @@ Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fi
 | 6. Cibles et effets | lecture des effets et des cibles, choix | `41`, `43`, `62` | les éphémères et rituels « simples » marchent (piocher, dégâts ciblés, détruire…) |
 | 7. Capacités | activées, déclenchées, statiques, effets continus, remplacements | `11`, `60`, `61`, `63` | les déclencheurs « quand … arrive en jeu » et les seigneurs marchent |
 | 8. Kaladesh | énergie, fabrication, véhicules, équipements, auras, planeswalkers | `70` à `75` | un test par mécanique |
-| 9. Mise en place | premier joueur, mulligan de Londres | `22` | mulligan jusqu'à une main gardée |
+| 9. Mise en place | premier joueur, mulligan de Londres | fin de `22` | mulligan jusqu'à une main gardée |
 | 10. Cartes | règles propres, couleur par couleur | `80` à `87` | `test_couverture` : 264 cartes sur 264 |
 
 ---
 
-## 13. À trancher
+## 13. Décisions
 
-**Déjà décidé** (réponses du 10 décembre) : une hiérarchie de dossiers et de fichiers par rôle ; l'héritage là où il simplifie (actions, capacités) ; des codes nommés `famille_nom` ; peu de commentaires, courts et sans articles (§1) ; pas de console.
+**Déjà décidé** (réponses du 10 décembre) :
+
+- une hiérarchie de dossiers et de fichiers par rôle ; l'héritage là où il simplifie (actions, capacités) ; des codes nommés `famille_nom` ; peu de commentaires, courts et sans articles (§1) ; pas de console ;
+- nouveau moteur dans `moteur/`, ancien dans `archive/moteur_v1/`, gardé en lecture jusqu'à la fin de l'étape 10 puis supprimé (§11) ;
+- compteurs en `compteur(O, force, endurance, nombre)`, loyauté et énergie à part (§5) ;
+- règles propres à une carte repérées par son numéro de collection (`carte_animation_module = 194`) et rangées par couleur (§9) ;
+- journal et refus en codes entiers ; la clé texte pour l'API et la phrase ne sont que dans `textes/` ;
+- zone et position par objet dans l'`Etat` (§6) ;
+- relecture par `99_relire.chrpp`, qui appelle `Relecture` fait par fait (§7) ;
+- règles en fichiers numérotés, recollés par CMake (§9) ;
+- sauvegarde gérée par le backend, qui rejoue les requêtes : le moteur ne garde pas d'historique (§11) ;
+- boutons grisés avec `Partie::essayer` (§11) ;
+- un `Hasard` par partie, qui se copie avec elle (§6) ;
+- bascule après l'étape 5 : le jeu dans le navigateur fait un temps moins que le v1, mais chaque étape suivante s'y teste.
 
 **Notions C++ utilisées** : toutes sont déjà dans le projet ou connues.
 
 - `struct`, `class`, héritage (`virtual`, `override`), `std::vector`, `std::map`, `std::string`, `std::shared_ptr`, `std::unique_ptr`, exceptions, `const int`.
 - `chr::Shared_obj<REGLES>`, déjà utilisé dans `ArbitreChr.cpp` du v1 : il s'emploie comme un `shared_ptr`.
 - L'API C de SQLite et jsoncpp, comme dans `DeckRepository.cpp` du v1.
-- `std::rand` et `std::srand`, comme dans `Etat::tirer` du v1.
+- `std::rand` et `std::srand`, comme dans `Etat::tirer` du v1, avec `std::srand` appelé avant chaque tirage (§6).
 
 Il n'y a ni `std::get`, ni itérateur explicite, ni lambda, ni `optional`, ni `using`, et le C++17 suffit.
-
-**Encore à valider** (une proposition par défaut ; il suffit de dire oui ou non) :
-
-1. **Dossiers** : nouveau moteur dans `moteur/`, ancien dans `archive/moteur_v1/` (déjà déplacé), à supprimer après la bascule.
-2. **Compteurs** en `compteur(O, force, endurance, nombre)` ; loyauté et énergie à part (§5).
-3. **Règles propres à une carte** repérées par son numéro de collection (`carte_animation_module = 194`), et rangées par couleur (`80_cartes_blanches.chrpp`…).
-4. **Journal et refus en codes entiers** ; la clé texte pour l'API (`"bloqueur_vol"`) et la phrase ne sont que dans `textes/`.
-5. **Zone et position par objet** dans l'`Etat`, au lieu de listes d'identifiants par joueur (§6).
-6. **Relecture par `99_relire.chrpp`**, qui appelle `Relecture` fait par fait, plutôt qu'une lecture du store en C++ (qui demanderait itérateurs et `std::get`) (§7).
-7. **Règles en fichiers numérotés**, recollés par CMake ; une erreur de `chrppc` renvoie à la ligne du fichier recollé (§9).
-8. **Sauvegarde gérée par le backend** (requêtes rejouées) : le moteur ne garde pas d'historique (§11).
-9. **Griser les boutons avec `Partie::essayer`** : les mêmes règles que le vrai coup, au prix d'une projection par essai (§11).

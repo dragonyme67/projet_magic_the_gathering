@@ -1,0 +1,12 @@
+#pragma once
+
+#include "etat/Etat.hpp"
+
+class REGLES;                               // store CHR++
+
+// faits de base et faits de carte, puis deduire(O) pour chaque objet
+void projeter(const Etat& etat, REGLES& store);
+void projeterPartie(const Etat& etat, REGLES& store);
+void projeterJoueur(const Etat& etat, int joueur, REGLES& store);
+void projeterObjet(const Objet& objet, REGLES& store);
+void projeterCarte(const Objet& objet, REGLES& store);

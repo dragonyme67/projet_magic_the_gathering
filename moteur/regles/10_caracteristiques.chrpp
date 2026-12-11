@@ -1,0 +1,17 @@
+// 10_caracteristiques.chrpp
+<chr_constraint> deduire(+int), recalculer(+int)
+<chr_constraint> stats(+int, +int, +int), ajout_stats(+int, +int, +int), a_mot_cle(+int, +int), mal_d_invocation(+int)
+
+d_stats   @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+d_cpt     @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
+d_mc      @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
+d_mal     @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
+d_fin     @ deduire(O) <=> true;;
+mc_unique @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
+ajouter   @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+celerite  @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
+
+r_stats   @ recalculer(O) \ stats(O, _, _) <=> true;;
+r_mc      @ recalculer(O) \ a_mot_cle(O, _) <=> true;;
+r_mal     @ recalculer(O) \ mal_d_invocation(O) <=> true;;
+r_fin     @ recalculer(O) <=> deduire(O);;

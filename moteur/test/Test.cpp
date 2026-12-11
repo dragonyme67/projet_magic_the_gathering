@@ -1,0 +1,53 @@
+#include "test/Test.hpp"
+
+#include <cstdlib>
+#include <iostream>
+
+#include "ReglesREGLES.hh"
+#include "codes/Types.hpp"
+#include "store/Projection.hpp"
+
+void verifier(bool condition, const std::string& message) {
+    if (condition) {
+        return;
+    }
+    std::cerr << "échec : " << message << "\n";
+    std::exit(1);
+}
+
+std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const std::vector<int>& motsCles) {
+    Carte carte;
+    carte.types = {type_creature};
+    carte.motsCles = motsCles;
+    carte.force = force;
+    carte.endurance = endurance;
+    return std::make_shared<const Carte>(carte);
+}
+
+Etat etatDeDepart() {
+    Etat etat;
+    etat.joueurs = {Joueur{"Alice"}, Joueur{"Bob"}};
+    return etat;
+}
+
+int ajouterObjet(Etat& etat, std::shared_ptr<const Carte> carte, int joueur, int zone) {
+    Objet objet;
+    objet.id = etat.objets.size();
+    objet.carte = carte;
+    objet.proprietaire = joueur;
+    objet.controleur = joueur;
+    objet.zone = zone;
+    objet.position = etat.dans(joueur, zone).size();
+    etat.objets.push_back(objet);
+    return objet.id;
+}
+
+Relecture projeterPuisRelire(const Etat& etat) {
+    Journal journal;
+    Hasard hasard(1);
+    Relecture relecture(etat);
+    chr::Shared_obj<REGLES> store = REGLES::create(journal, hasard, relecture);
+    projeter(etat, *store);
+    store->relire();
+    return relecture;
+}

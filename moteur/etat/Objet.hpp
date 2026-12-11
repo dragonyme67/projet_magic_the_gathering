@@ -1,0 +1,25 @@
+#pragma once
+
+#include <memory>
+#include <vector>
+
+#include "cartes/Carte.hpp"
+#include "codes/Zones.hpp"
+
+struct Compteur {
+    int force = 0;
+    int endurance = 0;
+    int nombre = 0;
+};
+
+struct Objet {
+    int id = 0;
+    std::shared_ptr<const Carte> carte;
+    int proprietaire = 0;
+    int controleur = 0;
+    int zone = zone_bibliotheque;
+    int position = 0;                       // 0 = dessus de bibliothèque
+    bool engage = false;
+    int arriveAuTour = 0;
+    std::vector<Compteur> compteurs;
+};

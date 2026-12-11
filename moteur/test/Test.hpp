@@ -1,0 +1,22 @@
+#pragma once
+
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "cartes/Carte.hpp"
+#include "etat/Etat.hpp"
+#include "store/Relecture.hpp"
+
+void verifier(bool condition, const std::string& message);
+
+std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const std::vector<int>& motsCles);
+
+// Alice (0) et Bob (1), tour 1, aucun objet
+Etat etatDeDepart();
+
+// propriétaire et contrôleur : joueur ; position : après objets déjà dans zone ; renvoie id
+int ajouterObjet(Etat& etat, std::shared_ptr<const Carte> carte, int joueur, int zone);
+
+// projection puis relecture, sans demande
+Relecture projeterPuisRelire(const Etat& etat);

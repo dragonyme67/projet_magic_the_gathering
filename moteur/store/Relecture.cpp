@@ -1,0 +1,95 @@
+#include "store/Relecture.hpp"
+
+#include <stdexcept>
+
+// seuls ids, cartes et noms repris d'avant : fait absent = valeur par défaut
+Relecture::Relecture(const Etat& avant) {
+    for (const Joueur& joueur : avant.joueurs) {
+        Joueur relu;
+        relu.nom = joueur.nom;
+        etat_.joueurs.push_back(relu);
+    }
+    for (const Objet& objet : avant.objets) {
+        Objet relu;
+        relu.id = objet.id;
+        relu.carte = objet.carte;
+        etat_.objets.push_back(relu);
+    }
+    caracteristiques_ = std::vector<Caracteristiques>(avant.objets.size());
+}
+
+void Relecture::tour(int numero) {
+    etat_.tour = numero;
+}
+
+void Relecture::vie(int joueur, int points) {
+    etat_.joueurs.at(joueur).vie = points;
+}
+
+void Relecture::objet(int id, int controleur, int zone) {
+    etat_.objets.at(id).controleur = controleur;
+    etat_.objets.at(id).zone = zone;
+}
+
+void Relecture::proprietaire(int id, int joueur) {
+    etat_.objets.at(id).proprietaire = joueur;
+}
+
+void Relecture::position(int id, int rang) {
+    etat_.objets.at(id).position = rang;
+}
+
+void Relecture::engage(int id) {
+    etat_.objets.at(id).engage = true;
+}
+
+void Relecture::arriveAuTour(int id, int tour) {
+    etat_.objets.at(id).arriveAuTour = tour;
+}
+
+void Relecture::compteur(int id, int force, int endurance, int nombre) {
+    etat_.objets.at(id).compteurs.push_back(Compteur{force, endurance, nombre});
+}
+
+// 00_store ne garde qu'un refus
+void Relecture::refus(int code, int valeur) {
+    if (aRefuse_) {
+        throw std::runtime_error("plusieurs refus relus");
+    }
+    aRefuse_ = true;
+    codeDuRefus_ = code;
+    valeurDuRefus_ = valeur;
+}
+
+void Relecture::stats(int id, int force, int endurance) {
+    caracteristiques_.at(id).force = force;
+    caracteristiques_.at(id).endurance = endurance;
+}
+
+void Relecture::aMotCle(int id, int motCle) {
+    caracteristiques_.at(id).motsCles.push_back(motCle);
+}
+
+void Relecture::malDInvocation(int id) {
+    caracteristiques_.at(id).malDInvocation = true;
+}
+
+const Etat& Relecture::etat() const {
+    return etat_;
+}
+
+const std::vector<Caracteristiques>& Relecture::caracteristiques() const {
+    return caracteristiques_;
+}
+
+bool Relecture::aRefuse() const {
+    return aRefuse_;
+}
+
+int Relecture::codeDuRefus() const {
+    return codeDuRefus_;
+}
+
+int Relecture::valeurDuRefus() const {
+    return valeurDuRefus_;
+}

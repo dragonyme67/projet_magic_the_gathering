@@ -1,0 +1,48 @@
+#include "store/Projection.hpp"
+
+#include "ReglesREGLES.hh"
+
+void projeterPartie(const Etat& etat, REGLES& store) {
+    store.tour(etat.tour);
+}
+
+void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
+    store.vie(joueur, etat.joueurs[joueur].vie);
+}
+
+void projeterObjet(const Objet& objet, REGLES& store) {
+    store.objet(objet.id, objet.controleur, objet.zone);
+    store.proprietaire(objet.id, objet.proprietaire);
+    store.position(objet.id, objet.position);
+    if (objet.engage) {
+        store.engage(objet.id);
+    }
+    if (objet.arriveAuTour > 0) {
+        store.arrive_au_tour(objet.id, objet.arriveAuTour);
+    }
+    for (const Compteur& compteur : objet.compteurs) {
+        store.compteur(objet.id, compteur.force, compteur.endurance, compteur.nombre);
+    }
+}
+
+void projeterCarte(const Objet& objet, REGLES& store) {
+    const Carte& carte = *objet.carte;
+    store.stats_imprimees(objet.id, carte.force, carte.endurance);
+    for (int motCle : carte.motsCles) {
+        store.mot_cle_imprime(objet.id, motCle);
+    }
+}
+
+void projeter(const Etat& etat, REGLES& store) {
+    projeterPartie(etat, store);
+    for (int joueur = 0; joueur < etat.joueurs.size(); joueur++) {
+        projeterJoueur(etat, joueur, store);
+    }
+    for (const Objet& objet : etat.objets) {
+        projeterObjet(objet, store);
+        projeterCarte(objet, store);
+    }
+    for (const Objet& objet : etat.objets) {
+        store.deduire(objet.id);
+    }
+}

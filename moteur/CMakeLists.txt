@@ -1,0 +1,47 @@
+cmake_minimum_required(VERSION 3.18)
+project(moteur CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+set(DOSSIER_REGLES ${CMAKE_CURRENT_BINARY_DIR}/regles)
+set(DOSSIER_CHRPP /usr/local/include/chrpp)
+file(MAKE_DIRECTORY ${DOSSIER_REGLES})
+
+# chrppc ne lit qu'un fichier : regles/NN_theme.chrpp recollés dans ordre de numéro
+file(GLOB FICHIERS_REGLES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp)
+list(SORT FICHIERS_REGLES)
+add_custom_command(
+    OUTPUT ${DOSSIER_REGLES}/Regles.chrpp
+    COMMAND ${CMAKE_COMMAND} -E cat ${FICHIERS_REGLES} > ${DOSSIER_REGLES}/Regles.chrpp
+    DEPENDS ${FICHIERS_REGLES}
+)
+add_custom_command(
+    OUTPUT ${DOSSIER_REGLES}/ReglesREGLES.hh ${DOSSIER_REGLES}/ReglesREGLES.cpp ${DOSSIER_REGLES}/Regles_chr.cpp
+    COMMAND chrppc --output_dir ${DOSSIER_REGLES} ${DOSSIER_REGLES}/Regles.chrpp
+    DEPENDS ${DOSSIER_REGLES}/Regles.chrpp
+)
+
+add_library(magic_core STATIC
+    cartes/Chargement.cpp
+    cartes/Cout.cpp
+    cartes/Traduction.cpp
+    etat/Etat.cpp
+    journal/Journal.cpp
+    partie/Hasard.cpp
+    store/Projection.cpp
+    store/Relecture.cpp
+    ${DOSSIER_REGLES}/ReglesREGLES.cpp
+    ${DOSSIER_REGLES}/Regles_chr.cpp
+)
+target_include_directories(magic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} /usr/include/jsoncpp PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
+target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
+
+# tests lancés depuis racine du projet : data/ et resources/
+enable_testing()
+foreach(theme aller_retour caracteristiques chargement hasard journal store)
+    add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
+    target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
+    target_link_libraries(test_${theme} PRIVATE magic_core)
+    add_test(NAME ${theme} COMMAND test_${theme} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
+endforeach()
