@@ -24,6 +24,7 @@ struct Etat {
     std::vector<Attaque> combat;
     std::vector<EffetContinu> effets;
     ChoixEnAttente choix;
+    std::vector<std::shared_ptr<const Carte>> jetons;   // cartes de jetons créables, chargées au démarrage
     bool partieTerminee = false;
     int vainqueur = -1;                     // -1 : pas de vainqueur (partie en cours ou nulle)
 

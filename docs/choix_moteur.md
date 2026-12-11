@@ -36,6 +36,8 @@ Les choix faits en codant, quand les règles officielles ou `architecture_moteur
 | 6.4 | Sort modal : le mode est choisi au lancement (`LancerSort::mode`) ; chaque mode est projeté comme la capacité -2 - M, avec ses cibles numérotées depuis 0. « Choose one or both » : un seul mode à la fois. | 601.2b ; mêmes règles de cibles et d'effets que pour un sort simple. Le front ne propose qu'un mode. | `cartes/Mode.hpp`, `regles/41_cibles.chrpp` |
 | 6.4 | Défausse : sans question si la main n'a pas plus de cartes que demandé. Surveillance : les cartes choisies vont au fond, les autres restent dessus dans leur ordre. | 701.9b ; le front n'a pas d'écran pour réordonner le dessus. | `regles/43_effets.chrpp` |
 | 6.4 | Règle des légendes : une question à la fois ; après la réponse, la priorité revient au joueur actif et les actions d'état sont revérifiées. | Une légende arrive toujours par une résolution, après laquelle le joueur actif reçoit la priorité (117.3b). | `regles/90_actions_d_etat.chrpp` |
+| 6.5 | Catalogue `Etat::jetons` : une carte par nom du set tkld (Beast, Servo, Thopter) ; les Constructs */* ne sont pas chargés. Un jeton créé est un nouvel objet (id = `prochain_objet`) dont les caractéristiques sont copiées des faits `modele_…`. | Les ids restent des indices de `Etat::objets` ; la relecture ajoute les objets créés. | `cartes/Jetons.cpp`, `regles/43_effets.chrpp`, `store/Relecture.cpp` |
+| 6.5 | Un jeton qui quitte le champ de bataille y va vraiment (cimetière, main…), puis l'action d'état le met dans `zone_nulle_part`, au lieu de disparaître dans 45_deplacements. | 704.5d ; « meurt » et les déclencheurs de l'étape 7 voient passer le jeton. | `regles/90_actions_d_etat.chrpp` |
 
 ## Interface et backend
 

@@ -6,6 +6,7 @@
 #include "Coups.h"
 #include "PartieJson.h"
 #include "cartes/Chargement.hpp"
+#include "cartes/Jetons.hpp"
 #include "textes/Explication.hpp"
 #include "textes/TextesDesRefus.hpp"
 
@@ -35,7 +36,7 @@ std::vector<Deck> JeuService::chargerLesDecks() {
 Json::Value JeuService::creer(unsigned graine) {
     std::lock_guard<std::mutex> verrou(mutex_);
     graine_ = graine == 0 ? static_cast<unsigned>(std::time(nullptr)) : graine;
-    partie_ = std::make_unique<Partie>(chargerLesDecks(), graine_);
+    partie_ = std::make_unique<Partie>(chargerLesDecks(), graine_, lireJetons(base_));
     requetes_ = Json::Value(Json::arrayValue);
     return partieJson(*partie_, graine_);
 }
@@ -92,7 +93,7 @@ bool JeuService::reprendre(const Json::Value& sauvegarde, Json::Value& resultat,
         return false;
     }
     const unsigned graine = sauvegarde["graine"].asUInt();
-    std::unique_ptr<Partie> partie = std::make_unique<Partie>(chargerLesDecks(), graine);
+    std::unique_ptr<Partie> partie = std::make_unique<Partie>(chargerLesDecks(), graine, lireJetons(base_));
     for (const Json::Value& requete : sauvegarde["requetes"]) {
         if (!requete.isObject() || !requete["route"].isString()) {
             erreur = "Chaque requête : {\"route\": <texte>, \"corps\": {...}}";

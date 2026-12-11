@@ -16,4 +16,5 @@ void projeterPile(const Etat& etat, REGLES& store);
 void projeterCombat(const Etat& etat, REGLES& store);
 void projeterEffetsContinus(const Etat& etat, REGLES& store);
 void projeterChoix(const ChoixEnAttente& choix, REGLES& store);
+void projeterJetons(const Etat& etat, REGLES& store);
 void projeterEffets(int objet, int capacite, const std::vector<Effet>& effets, REGLES& store);

@@ -8,7 +8,7 @@
 #include "codes/Zones.hpp"
 
 // indice : code
-static const char* const zones[] = {"bibliotheque", "main", "champ_de_bataille", "cimetiere", "exil", "pile"};
+static const char* const zones[] = {"bibliotheque", "main", "champ_de_bataille", "cimetiere", "exil", "pile", "nulle_part"};
 static const char* const etapes[] = {"degagement", "entretien", "pioche", "principale1", "debut_combat", "attaquants", "bloqueurs",
                                      "degats_initiative", "degats", "fin_combat", "principale2", "fin", "nettoyage"};
 static const char* const phases[] = {"debut", "debut", "debut", "principale1", "combat", "combat", "combat",
@@ -20,7 +20,8 @@ static const char* const symboles[] = {"W", "U", "B", "R", "G", "C"};
 static const char* const couleurs[] = {"blanc", "bleu", "noir", "rouge", "vert", "incolore"};
 static const char* const motsCles[] = {"vol", "portée", "vigilance", "lien de vie", "célérité", "défenseur", "contact mortel",
                                        "initiative", "double initiative", "piétinement", "menace", "flash", "prouesse", "enchanter",
-                                       "affinité", "toucher terre", "combattre", "meuler", "regard"};
+                                       "affinité", "toucher terre", "combattre", "meuler", "regard", "indestructible",
+                                       "défense talismanique"};
 
 static std::string lire(const char* const noms[], int taille, int code) {
     if (code < 0 || code >= taille) {
@@ -30,7 +31,7 @@ static std::string lire(const char* const noms[], int taille, int code) {
 }
 
 std::string cleDeZone(int zone) {
-    return lire(zones, zone_pile + 1, zone);
+    return lire(zones, zone_nulle_part + 1, zone);
 }
 
 std::string cleDEtape(int etape) {
@@ -54,7 +55,7 @@ std::string nomDeCouleur(int couleur) {
 }
 
 std::string nomDeMotCle(int motCle) {
-    return lire(motsCles, mot_cle_regard + 1, motCle);
+    return lire(motsCles, mot_cle_defense_talismanique + 1, motCle);
 }
 
 static std::string signe(int n) {

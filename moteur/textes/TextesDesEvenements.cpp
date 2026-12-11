@@ -48,6 +48,7 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"defausser", "{joueur:joueur} défausse {objet:objet}.", "701.9", {"joueur", "objet"}},
     {"au_fond", "{joueur:joueur} met une carte au fond de sa bibliothèque.", "701.22", {"joueur"}},
     {"regle_des_legendes", "Règle des légendes : {objet:objet} de {joueur:joueur} va au cimetière.", "704.5j", {"joueur", "objet"}},
+    {"creer_jeton", "{joueur:joueur} crée un jeton {objet:objet}.", "111.2", {"joueur", "objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

@@ -39,6 +39,8 @@
 <chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int), effet_facultatif(+int, +int, +int)
 // sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
 <chr_constraint> modes(+int, +int), carte(+int, +int)
+// jeton(O, K) : objet créé d'après Etat::jetons[K] ; modèles : cartes de jetons ; prochain_objet : id du prochain objet créé
+<chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)
 // exigences de cible : objet, capacité (-1 : sort), rang
 <chr_constraint> exigence(+int, +int, +int), exigence_objet(+int, +int, +int), exigence_joueur(+int, +int, +int)
 <chr_constraint> exigence_type(+int, +int, +int, +int), exigence_controleur(+int, +int, +int, +int)

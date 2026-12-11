@@ -32,6 +32,7 @@ relire_effet_mc     @ relire(), effet_mot_cle(O, M, D, S) ==> relecture.effetMot
 relire_choix        @ relire(), choix_en_attente(J, G, S, C, Min, Max) ==> relecture.choixEnAttente(J, G, S, C, Min, Max);;
 relire_option       @ relire(), option(R, V) ==> relecture.option(R, V);;
 relire_reprise      @ relire(), choix_reprise(E, R) ==> relecture.choixReprise(E, R);;
+relire_jeton        @ relire(), jeton(O, K) ==> relecture.jeton(O, K);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat

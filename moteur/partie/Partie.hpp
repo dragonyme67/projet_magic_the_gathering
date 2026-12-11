@@ -11,7 +11,8 @@
 
 class Partie {
 public:
-    Partie(const std::vector<Deck>& decks, unsigned graine);
+    // jetons : cartes que les effets peuvent créer (lireJetons)
+    Partie(const std::vector<Deck>& decks, unsigned graine, const std::vector<std::shared_ptr<const Carte>>& jetons = {});
     explicit Partie(const Etat& depart);
 
     Resultat appliquer(int joueur, const Action& action);

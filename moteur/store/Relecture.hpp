@@ -43,6 +43,7 @@ public:
     void choixEnAttente(int joueur, int genre, int source, int capacite, int min, int max);
     void option(int rang, int valeur);
     void choixReprise(int element, int rangDEffet);
+    void jeton(int id, int carte);
     void refus(int code, int valeur);
 
     // faits déduits
@@ -58,6 +59,8 @@ public:
 
 private:
     Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
+    Objet& objetRelu(int id);            // objet créé pendant la transaction : ajouté
+    Caracteristiques& caracteristiquesRelues(int id);
     void placerCible(ElementPile& element, int rang, const Cible& cible);
 
     std::map<int, std::map<int, Cible>> ciblesEnAttente_;   // élément pas encore relu → rang → cible

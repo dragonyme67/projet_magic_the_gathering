@@ -97,7 +97,7 @@ static Json::Value carteJson(const Partie& partie, int id) {
     json["estTerrain"] = aLeType(carte, type_terrain);
     json["estCreature"] = creature;
     json["degats"] = objet.degatsMarques;
-    json["jeton"] = false;
+    json["jeton"] = objet.jeton >= 0;
     json["attacheA"] = -1;
     json["controleur"] = objet.controleur;
 

@@ -1,9 +1,10 @@
 // 43_effets.chrpp
 <chr_constraint> effets_de(+int, +int, +int, +int, +int, +int), viser(+int, +int, +int, +int, +int)
 <chr_constraint> vise_joueur(+int), vise_objet(+int), appliquer(+int, +int, +int, +int, +int, +int, +int, +int)
-<chr_constraint> sur_joueur(+int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> sur_joueur(+int, +int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> piocher_plusieurs(+int, +int, +int), detruire(+int, +int), appliquer_effet(+int, +int, +int, +int, +int, +int)
 <chr_constraint> en_attente_de_choix(), question(+int, +int, +int, +int, +int), proposer(+int), rang_d_option(+int)
+<chr_constraint> creer_jetons(+int, +int, +int, +int), creer_jeton(+int, +int, +int), copier_modele(+int, +int)
 <chr_constraint> numeroter_main(+int), defausser(+int, +int, +int, +int), tout_defausser(+int, +int)
 <chr_constraint> regarder(+int, +int, +int), chercher_regard(+int), candidat_regard(+int, +int), prendre_regard(+int, +int, +int), fin_regard(+int, +int)
 
@@ -31,19 +32,32 @@ v_creatures      @ viser(_, _, C, S, _), objet(X, P, zone_champ_de_bataille), ty
                    | vise_objet(X);;
 v_fin            @ viser(_, _, _, _, _) <=> true;;
 
-a_joueur         @ appliquer(G, Q, F, En, V, O, C, I), vise_joueur(P) <=> sur_joueur(G, Q, P, O, I), appliquer(G, Q, F, En, V, O, C, I);;
+a_joueur         @ appliquer(G, Q, F, En, V, O, C, I), vise_joueur(P) <=> sur_joueur(G, Q, V, P, O, I), appliquer(G, Q, F, En, V, O, C, I);;
 a_objet          @ appliquer(G, Q, F, En, V, O, C, I), vise_objet(X) <=> sur_objet(G, Q, F, En, V, X, O, I), appliquer(G, Q, F, En, V, O, C, I);;
 a_fin            @ appliquer(_, _, _, _, _, _, _, _) <=> true;;
 
-// sur_joueur(Genre, Quantite, Joueur, Source, Cause)
-j_piocher        @ sur_joueur(effet_piocher, Q, P, _, I) <=> piocher_plusieurs(P, Q, I);;
-j_gain           @ sur_joueur(effet_gagner_vie, Q, P, O, I), vie(P, V) <=> vie(P, V + Q), journal.ajouter(evenement_gain_de_vie, I, P, Q, O);;
-j_perte          @ sur_joueur(effet_perdre_vie, Q, P, O, I), vie(P, V) <=> vie(P, V - Q), journal.ajouter(evenement_perte_de_vie, I, P, Q, O);;
-j_energie        @ sur_joueur(effet_gagner_energie, Q, P, _, I), energie(P, N) <=> energie(P, N + Q), journal.ajouter(evenement_energie, I, P, Q);;
-j_degats         @ sur_joueur(effet_infliger_degats, Q, P, O, I) <=> infliger_joueur(O, P, Q, I);;
-j_defausse       @ sur_joueur(effet_defausser, Q, P, O, I) <=> numeroter_main(P), defausser(P, Q, O, I);;
-j_regard         @ sur_joueur(effet_regard, Q, P, O, _) <=> regarder(P, Q, O);;
-j_fin            @ sur_joueur(_, _, _, _, _) <=> true;;
+// sur_joueur(Genre, Quantite, Valeur, Joueur, Source, Cause)
+j_piocher        @ sur_joueur(effet_piocher, Q, _, P, _, I) <=> piocher_plusieurs(P, Q, I);;
+j_gain           @ sur_joueur(effet_gagner_vie, Q, _, P, O, I), vie(P, V) <=> vie(P, V + Q), journal.ajouter(evenement_gain_de_vie, I, P, Q, O);;
+j_perte          @ sur_joueur(effet_perdre_vie, Q, _, P, O, I), vie(P, V) <=> vie(P, V - Q), journal.ajouter(evenement_perte_de_vie, I, P, Q, O);;
+j_energie        @ sur_joueur(effet_gagner_energie, Q, _, P, _, I), energie(P, N) <=> energie(P, N + Q), journal.ajouter(evenement_energie, I, P, Q);;
+j_degats         @ sur_joueur(effet_infliger_degats, Q, _, P, O, I) <=> infliger_joueur(O, P, Q, I);;
+j_defausse       @ sur_joueur(effet_defausser, Q, _, P, O, I) <=> numeroter_main(P), defausser(P, Q, O, I);;
+j_regard         @ sur_joueur(effet_regard, Q, _, P, O, _) <=> regarder(P, Q, O);;
+j_jeton          @ sur_joueur(effet_creer_jeton, Q, T, P, _, I) <=> creer_jetons(T, Q, P, I);;
+j_fin            @ sur_joueur(_, _, _, _, _, _) <=> true;;
+
+// 111.2 : jeton créé sur le champ de bataille sous le contrôle de qui le crée, avec les caractéristiques de sa carte
+jetons_suivant   @ creer_jetons(T, Q, P, I) <=> Q > 0 | creer_jeton(T, P, I), creer_jetons(T, Q - 1, P, I);;
+jetons_fin       @ creer_jetons(_, _, _, _) <=> true;;
+jeton_cree       @ modele_type(K, T) \ creer_jeton(T, P, I), prochain_objet(O)
+                   <=> prochain_objet(O + 1), jeton(O, K), copier_modele(O, K), proprietaire(O, P), objet(O, P, zone_nulle_part), position(O, 0),
+                       deplacer(O, zone_champ_de_bataille), journal.ajouter(evenement_jeton, I, P, O);;
+jeton_inconnu    @ creer_jeton(_, _, _) <=> true;;
+copier_type      @ copier_modele(O, K), modele_type(K, T) ==> type(O, T);;
+copier_stats     @ copier_modele(O, K), modele_stats(K, F, E) ==> stats_imprimees(O, F, E);;
+copier_mot_cle   @ copier_modele(O, K), modele_mot_cle(K, M) ==> mot_cle_imprime(O, M);;
+copier_fin       @ copier_modele(_, _) <=> true;;
 
 // question(Joueur, Genre, Source, Min, Max) : options déjà proposées ; plus de priorité tant qu'elle attend
 q_attente        @ question(_, _, _, _, _) \ attente(_, _) <=> true;;

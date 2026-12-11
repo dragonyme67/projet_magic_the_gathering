@@ -24,4 +24,5 @@ struct Objet {
     int degatsMarques = 0;
     bool blesseParContactMortel = false;
     std::vector<Compteur> compteurs;
+    int jeton = -1;                         // indice dans Etat::jetons ; -1 : carte
 };

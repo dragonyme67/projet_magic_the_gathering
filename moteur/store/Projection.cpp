@@ -50,6 +50,9 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     for (const Compteur& compteur : objet.compteurs) {
         store.compteur(objet.id, compteur.force, compteur.endurance, compteur.nombre);
     }
+    if (objet.jeton >= 0) {
+        store.jeton(objet.id, objet.jeton);
+    }
 }
 
 int valeurDeMana(const Cout& cout) {
@@ -119,6 +122,17 @@ void projeterPile(const Etat& etat, REGLES& store) {
     }
 }
 
+// cartes de jetons : modèles copiés sur l'objet créé
+void projeterJetons(const Etat& etat, REGLES& store) {
+    store.prochain_objet(etat.objets.size());
+    for (int modele = 0; modele < etat.jetons.size(); modele++) {
+        const Carte& carte = *etat.jetons[modele];
+        for (int type : carte.types) store.modele_type(modele, type);
+        store.modele_stats(modele, carte.force, carte.endurance);
+        for (int motCle : carte.motsCles) store.modele_mot_cle(modele, motCle);
+    }
+}
+
 void projeterChoix(const ChoixEnAttente& choix, REGLES& store) {
     if (choix.joueur < 0) {
         return;
@@ -175,6 +189,7 @@ void projeter(const Etat& etat, REGLES& store) {
     projeterCombat(etat, store);
     projeterEffetsContinus(etat, store);
     projeterChoix(etat.choix, store);
+    projeterJetons(etat, store);
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);
     }

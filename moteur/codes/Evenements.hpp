@@ -35,4 +35,5 @@ const int evenement_compteurs = 31;         // objet, nombre de +1/+1
 const int evenement_defausse = 32;         // joueur, objet
 const int evenement_au_fond = 33;          // joueur
 const int evenement_legende = 34;          // joueur, objet mis au cimetière
-const int nombre_d_evenements = 35;
+const int evenement_jeton = 35;            // joueur, objet créé
+const int nombre_d_evenements = 36;

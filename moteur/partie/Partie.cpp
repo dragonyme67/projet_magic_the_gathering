@@ -9,8 +9,9 @@
 #include "store/Projection.hpp"
 #include "store/Relecture.hpp"
 
-Partie::Partie(const std::vector<Deck>& decks, unsigned graine) : hasard_(graine) {
+Partie::Partie(const std::vector<Deck>& decks, unsigned graine, const std::vector<std::shared_ptr<const Carte>>& jetons) : hasard_(graine) {
     etat_ = miseEnPlace(decks, hasard_);
+    etat_.jetons = jetons;
     appliquer(0, DebutDePartie());
 }
 
