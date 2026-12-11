@@ -13,6 +13,9 @@ void projeterPartie(const Etat& etat, REGLES& store) {
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
     store.vie(joueur, etat.joueurs[joueur].vie);
     store.terrains_joues(joueur, etat.joueurs[joueur].terrainsJoues);
+    for (int couleur = 0; couleur < nombre_de_couleurs; couleur++) {
+        store.mana(joueur, couleur, etat.joueurs[joueur].mana[couleur]);
+    }
     if (etat.joueurs[joueur].aPiocheDansUneBibliothequeVide) {
         store.a_pioche_dans_le_vide(joueur);
     }
@@ -41,6 +44,9 @@ void projeterCarte(const Objet& objet, REGLES& store) {
     store.stats_imprimees(objet.id, carte.force, carte.endurance);
     for (int motCle : carte.motsCles) {
         store.mot_cle_imprime(objet.id, motCle);
+    }
+    for (int numero = 0; numero < carte.capacites.size(); numero++) {
+        carte.capacites[numero]->projeter(objet.id, numero, store);
     }
 }
 

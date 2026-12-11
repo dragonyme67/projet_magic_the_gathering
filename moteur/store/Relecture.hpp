@@ -18,6 +18,7 @@ public:
     void passes(int nombre);
     void vie(int joueur, int points);
     void terrainsJoues(int joueur, int nombre);
+    void mana(int joueur, int couleur, int nombre);
     void aPiocheDansLeVide(int joueur);
     void objet(int id, int controleur, int zone);
     void proprietaire(int id, int joueur);

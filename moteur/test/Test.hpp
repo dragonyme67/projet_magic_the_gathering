@@ -11,6 +11,7 @@
 void verifier(bool condition, const std::string& message);
 
 std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const std::vector<int>& motsCles);
+// Plaine : {T}: Add {W}
 std::shared_ptr<const Carte> fabriquerTerrain();
 
 // Alice (0) et Bob (1), tour 1, aucun objet

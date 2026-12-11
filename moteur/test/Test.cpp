@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "ReglesREGLES.hh"
+#include "cartes/LectureCapacites.hpp"
 #include "codes/Types.hpp"
 #include "store/Projection.hpp"
 
@@ -27,6 +28,7 @@ std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const s
 std::shared_ptr<const Carte> fabriquerTerrain() {
     Carte carte;
     carte.types = {type_de_base, type_terrain, type_plaine};
+    carte.capacites = lireCapacites("", carte.types);
     return std::make_shared<const Carte>(carte);
 }
 

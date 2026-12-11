@@ -1,8 +1,10 @@
 #pragma once
 
+#include <memory>
 #include <string>
 #include <vector>
 
+#include "cartes/Capacite.hpp"
 #include "cartes/Cout.hpp"
 
 struct Carte {
@@ -13,6 +15,7 @@ struct Carte {
     int endurance = 0;
     int loyaute = 0;
     Cout cout;
+    std::vector<std::shared_ptr<const Capacite>> capacites;
 
     // affichage seulement
     std::string nom;                       
