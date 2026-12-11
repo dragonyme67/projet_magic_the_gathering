@@ -43,6 +43,10 @@ void Relecture::terrainsJoues(int joueur, int nombre) {
     etat_.joueurs.at(joueur).terrainsJoues = nombre;
 }
 
+void Relecture::mana(int joueur, int couleur, int nombre) {
+    etat_.joueurs.at(joueur).mana.at(couleur) = nombre;
+}
+
 void Relecture::aPiocheDansLeVide(int joueur) {
     etat_.joueurs.at(joueur).aPiocheDansUneBibliothequeVide = true;
 }

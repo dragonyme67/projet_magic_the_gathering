@@ -1,0 +1,18 @@
+// 31_mana.chrpp
+<chr_constraint> demande_activer_mana(+int, +int, +int), activer_mana(+int, +int, +int)
+
+// 605.3a : dès qu'on a la priorité, sans passer par la pile
+mana_priorite   @ attente(A, D) \ demande_activer_mana(J, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+mana_en_jeu     @ objet(O, C, Z) \ demande_activer_mana(J, O, _) <=> C != J || Z != zone_champ_de_bataille | refus(refus_mana_pas_en_jeu, 0);;
+mana_couleur    @ capacite_mana(O, _, K) \ demande_activer_mana(J, O, K) <=> activer_mana(J, O, K);;
+mana_impossible @ capacite_mana(O, _, _) \ demande_activer_mana(_, O, _) <=> refus(refus_mana_couleur_impossible, 0);;
+// autres motifs vérifiés plus haut : reste « aucune capacité de mana »
+mana_aucune     @ demande_activer_mana(_, _, _) <=> refus(refus_mana_aucune_capacite, 0);;
+
+// coût {T}
+mana_engage     @ engage(O) \ activer_mana(_, O, _) <=> refus(refus_mana_deja_engage, 0);;
+mana_mal        @ type(O, type_creature), mal_d_invocation(O) \ activer_mana(_, O, _) <=> refus(refus_mana_mal_d_invocation, 0);;
+// 117.4 : activer n'est pas passer, passes repartent à 0
+mana_ajoute     @ activer_mana(J, O, K), mana(J, K, N), passes(_)
+                  <=> engage(O), mana(J, K, N + 1), passes(0),
+                      journal.ajouter(evenement_mana_ajoute, journal.ajouter(evenement_engage, -1, O), J, K, 1);;

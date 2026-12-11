@@ -52,6 +52,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
                  "pioche dans le vide du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
     }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
@@ -72,6 +73,8 @@ static Etat etatComplet() {
     etat.joueurs[0].terrainsJoues = 1;
     etat.joueurs[0].vie = 17;
     etat.joueurs[1].vie = 12;
+    etat.joueurs[0].mana = {1, 0, 2, 0, 3, 0};
+    etat.joueurs[1].mana = {0, 4, 0, 5, 0, 6};
 
     int volant = ajouterObjet(etat, fabriquerCreature(2, 3, {mot_cle_vol}), 1, zone_champ_de_bataille);
     Objet& premier = etat.objets[volant];

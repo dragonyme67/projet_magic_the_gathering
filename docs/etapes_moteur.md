@@ -34,13 +34,13 @@ Claude lit cette section au début de chaque session.
 
 Avant la bascule (tests seulement) :
 
-- [ ] 0.1 Fondations : CMake, `codes/`, `journal/`, `Hasard`
-- [ ] 0.2 Cartes : lecture de la base et des decks
-- [ ] 0.3 État et store : projection, relecture, test d'aller-retour
-- [ ] 0.4 Partie : le chemin d'une action, mesure du coût
-- [ ] 1 Tour et priorité
-- [ ] 2.1 Terrains
-- [ ] 2.2 Mana
+- [x] 0.1 Fondations : CMake, `codes/`, `journal/`, `Hasard`
+- [x] 0.2 Cartes : lecture de la base et des decks
+- [x] 0.3 État et store : projection, relecture, test d'aller-retour
+- [x] 0.4 Partie : le chemin d'une action, mesure du coût
+- [x] 1 Tour et priorité
+- [x] 2.1 Terrains
+- [x] 2.2 Mana
 - [ ] 3.1 Lancer un sort
 - [ ] 3.2 Résolution et déplacements
 - [ ] 4.1 Attaque

@@ -7,6 +7,9 @@ tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
 etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
                   | etape(E + 1), debut_etape(E + 1, journal.ajouter(evenement_etape, I, E + 1, T));;
 
+// 500.4 : réserve vidée à chaque changement d'étape
+vider_reserve   @ debut_etape(_, _) \ mana(J, K, N) <=> N > 0 | mana(J, K, 0);;
+
 degager         @ debut_etape(etape_degagement, _), joueur_actif(J), objet(O, J, zone_champ_de_bataille) \ engage(O) <=> true;;
 degager_mal     @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> recalculer(O);;
 degager_terrain @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;

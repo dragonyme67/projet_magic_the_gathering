@@ -8,3 +8,4 @@ const int evenement_passe = 4;
 const int evenement_pioche = 5;
 const int evenement_pioche_dans_le_vide = 6;
 const int evenement_terrain_joue = 7;
+const int evenement_mana_ajoute = 8;
