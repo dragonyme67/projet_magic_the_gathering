@@ -39,6 +39,18 @@ void Relecture::passes(int nombre) {
     etat_.passesDePriorite = nombre;
 }
 
+void Relecture::partieTerminee() {
+    etat_.partieTerminee = true;
+}
+
+void Relecture::vainqueur(int joueur) {
+    etat_.vainqueur = joueur;
+}
+
+void Relecture::aPerdu(int joueur) {
+    etat_.joueurs.at(joueur).aPerdu = true;
+}
+
 void Relecture::terrainsJoues(int joueur, int nombre) {
     etat_.joueurs.at(joueur).terrainsJoues = nombre;
 }
@@ -76,8 +88,47 @@ void Relecture::arriveAuTour(int id, int tour) {
     etat_.objets.at(id).arriveAuTour = tour;
 }
 
+void Relecture::degatsMarques(int id, int nombre) {
+    etat_.objets.at(id).degatsMarques = nombre;
+}
+
+void Relecture::blesseParContactMortel(int id) {
+    etat_.objets.at(id).blesseParContactMortel = true;
+}
+
 void Relecture::compteur(int id, int force, int endurance, int nombre) {
     etat_.objets.at(id).compteurs.push_back(Compteur{force, endurance, nombre});
+}
+
+// relu dans n'importe quel ordre : rangé à sa position
+void Relecture::elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode) {
+    if (etat_.pile.size() <= position) {
+        etat_.pile.resize(position + 1);
+    }
+    etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
+}
+
+// attaque et bloque relus dans n'importe quel ordre
+Attaque& Relecture::attaqueDe(int attaquant) {
+    for (Attaque& attaque : etat_.combat) {
+        if (attaque.attaquant == attaquant) {
+            return attaque;
+        }
+    }
+    etat_.combat.push_back(Attaque{attaquant});
+    return etat_.combat.back();
+}
+
+void Relecture::attaque(int attaquant, int joueur) {
+    attaqueDe(attaquant).joueur = joueur;
+}
+
+void Relecture::bloque(int bloqueur, int attaquant) {
+    attaqueDe(attaquant).bloqueurs.push_back(bloqueur);
+}
+
+void Relecture::repartition(int attaquant, int bloqueur, int degats) {
+    attaqueDe(attaquant).repartition[bloqueur] = degats;
 }
 
 // 00_store ne garde qu'un refus

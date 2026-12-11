@@ -21,5 +21,7 @@ struct Objet {
     int position = 0;                       // 0 = dessus de bibliothèque
     bool engage = false;
     int arriveAuTour = 0;
+    int degatsMarques = 0;
+    bool blesseParContactMortel = false;
     std::vector<Compteur> compteurs;
 };

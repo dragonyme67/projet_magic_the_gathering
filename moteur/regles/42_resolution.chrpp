@@ -1,0 +1,19 @@
+// 42_resolution.chrpp
+<chr_constraint> resoudre_sommet(+int), chercher_sommet(), sommet(+int, +int), prendre_sommet(+int), resoudre(+int, +int), resolu(+int, +int, +int)
+
+// sommet : plus grande position, prise seulement après tous candidats comparés
+sommet_debut    @ resoudre_sommet(I) <=> chercher_sommet(), prendre_sommet(I);;
+sommet_candidat @ chercher_sommet(), element_pile(E, P, _, _, _, _, _, _) ==> sommet(E, P);;
+sommet_cherche  @ chercher_sommet() <=> true;;
+sommet_max      @ sommet(_, P1) \ sommet(_, P2) <=> P1 >= P2 | true;;
+sommet_resoudre @ prendre_sommet(I), sommet(E, _) <=> resoudre(E, I);;
+
+// 608.2n : éphémère et rituel au cimetière ; effets à l'étape 6.3
+res_ephemere    @ type(O, type_ephemere) \ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> resolu(O, zone_cimetiere, I);;
+res_rituel      @ type(O, type_rituel) \ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> resolu(O, zone_cimetiere, I);;
+// 608.3 : permanent sur champ de bataille
+res_permanent   @ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> resolu(O, zone_champ_de_bataille, I);;
+
+// 117.3b : joueur actif reçoit priorité
+res_priorite    @ joueur_actif(A) \ resolu(O, Z, I)
+                  <=> deplacer(O, Z), journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;

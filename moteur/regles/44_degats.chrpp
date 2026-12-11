@@ -1,0 +1,22 @@
+// 44_degats.chrpp
+<chr_constraint> infliger_joueur(+int, +int, +int, +int), infliger_objet(+int, +int, +int, +int), evt_degats(+int, +int, +int)
+<chr_constraint> gain_vie(+int, +int, +int, +int)
+
+// infliger_…(source, cible, quantité, cause)
+deg_nuls_joueur  @ infliger_joueur(_, _, N, _) <=> N <= 0 | true;;
+deg_nuls_objet   @ infliger_objet(_, _, N, _) <=> N <= 0 | true;;
+
+// 120.3a : joueur perd autant de points de vie
+deg_joueur       @ infliger_joueur(S, P, N, I), vie(P, V) <=> vie(P, V - N), evt_degats(journal.ajouter(evenement_degats_joueur, I, S, P, N), S, N);;
+
+// 120.3e : dégâts marqués sur créature ; 702.2b : contact mortel noté
+deg_contact      @ a_mot_cle(S, mot_cle_contact_mortel), infliger_objet(S, O, _, _) ==> blesse_par_contact_mortel(O);;
+contact_unique   @ blesse_par_contact_mortel(O) \ blesse_par_contact_mortel(O) <=> true;;
+deg_marques      @ infliger_objet(S, O, N, I), degats_marques(O, D)
+                   <=> degats_marques(O, D + N), evt_degats(journal.ajouter(evenement_degats_objet, I, S, O, N), S, N);;
+deg_premiers     @ infliger_objet(S, O, N, I) <=> degats_marques(O, N), evt_degats(journal.ajouter(evenement_degats_objet, I, S, O, N), S, N);;
+
+// 702.15b : contrôleur de la source gagne autant de points de vie ; événement de dégâts en cause
+lien_de_vie      @ a_mot_cle(S, mot_cle_lien_de_vie), objet(S, J, _) \ evt_degats(E, S, N) <=> gain_vie(E, J, N, S);;
+evt_degats_fin   @ evt_degats(_, _, _) <=> true;;
+gain             @ gain_vie(E, J, N, S), vie(J, V) <=> vie(J, V + N), journal.ajouter(evenement_lien_de_vie, E, S, J, N);;

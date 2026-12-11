@@ -41,13 +41,13 @@ Avant la bascule (tests seulement) :
 - [x] 1 Tour et priorité
 - [x] 2.1 Terrains
 - [x] 2.2 Mana
-- [ ] 3.1 Lancer un sort
-- [ ] 3.2 Résolution et déplacements
-- [ ] 4.1 Attaque
-- [ ] 4.2 Blocage
-- [ ] 4.3 Dégâts
-- [ ] 4.4 Initiative, piétinement, plusieurs bloqueurs
-- [ ] 5 Actions d'état et fin de partie
+- [x] 3.1 Lancer un sort
+- [x] 3.2 Résolution et déplacements
+- [x] 4.1 Attaque
+- [x] 4.2 Blocage
+- [x] 4.3 Dégâts
+- [x] 4.4 Initiative, piétinement, plusieurs bloqueurs
+- [x] 5 Actions d'état et fin de partie
 
 Bascule :
 

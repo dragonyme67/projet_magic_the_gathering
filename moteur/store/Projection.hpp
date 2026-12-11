@@ -10,3 +10,5 @@ void projeterPartie(const Etat& etat, REGLES& store);
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store);
 void projeterObjet(const Objet& objet, REGLES& store);
 void projeterCarte(const Objet& objet, REGLES& store);
+void projeterPile(const Etat& etat, REGLES& store);
+void projeterCombat(const Etat& etat, REGLES& store);

@@ -1,0 +1,22 @@
+// 50_attaque.chrpp
+<chr_constraint> demande_attaque(+int, +int, +int), verifier_attaquant(+int, +int, +int), fin_attaquants(+int), a_engager(+int)
+
+att_decision     @ attente(A, D) \ demande_attaque(J, _, _) <=> A != J || D != decision_attaquants | refus(refus_pas_ta_decision, 0);;
+att_double       @ attaque(O, _) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_deja_declare, 0);;
+att_cible        @ demande_attaque(J, _, C) <=> C != 1 - J | refus(refus_attaque_cible_invalide, 0);;
+att_creature     @ objet(O, J, zone_champ_de_bataille), type(O, type_creature) \ demande_attaque(J, O, C) <=> verifier_attaquant(J, O, C);;
+// autres motifs vérifiés plus haut : reste « pas une de tes créatures en jeu »
+att_invalide     @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
+
+att_mal          @ mal_d_invocation(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_mal_d_invocation, 0);;
+att_engage       @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_engage, 0);;
+att_defenseur    @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
+att_ok           @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O);;
+
+// 508.1f : attaquant engagé, sauf vigilance
+att_vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
+att_engager      @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
+
+// 508.2 : joueur actif reçoit priorité
+att_fin          @ fin_attaquants(J), attente(J, decision_attaquants) <=> attente(J, decision_priorite);;
+att_fin_refus    @ fin_attaquants(_) <=> refus(refus_pas_ta_decision, 0);;

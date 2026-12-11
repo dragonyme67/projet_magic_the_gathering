@@ -1,4 +1,5 @@
 #include "ReglesREGLES.hh"
+#include "actions/DeclarerAttaquants.hpp"
 #include "actions/PasserPriorite.hpp"
 #include "cartes/Chargement.hpp"
 #include "codes/Etapes.hpp"
@@ -14,9 +15,14 @@ static std::vector<Deck> deuxDecks() {
             chargerDeck("data/database.sqlite", "resources", "deck_2", "Bob")};
 }
 
+// sans attaquer
 static void passerJusqua(Partie& partie, int tour, int etape) {
     for (int passes = 0; passes < 200 && !(partie.etat().tour == tour && partie.etat().etape == etape); passes++) {
-        partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
+        if (partie.etat().decisionAttendue == decision_attaquants) {
+            partie.appliquer(partie.etat().joueurAttendu, DeclarerAttaquants({}));
+        } else {
+            partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
+        }
     }
     verifier(partie.etat().tour == tour && partie.etat().etape == etape, "étape atteinte en passant");
 }
@@ -147,12 +153,18 @@ static void piocheDansBibliothequeVide() {
     passerDeuxFois(partie);
     verifier(partie.etat().joueurs[1].aPiocheDansUneBibliothequeVide, "joueur actif a pioché dans le vide");
     verifier(!partie.etat().joueurs[0].aPiocheDansUneBibliothequeVide, "autre joueur non");
-    verifier(partie.journal().evenements.back().code == evenement_pioche_dans_le_vide, "pioche dans le vide notée");
+    bool notee = false;
+    for (const Evenement& evenement : partie.journal().evenements) {
+        notee = notee || (evenement.code == evenement_pioche_dans_le_vide && evenement.a == 1);
+    }
+    verifier(notee, "pioche dans le vide notée");
 }
 
 static void sansInitiativePasDEtapeDeDegatsDInitiative() {
     Etat etat = etatDeDepart();
     etat.etape = etape_bloqueurs;
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
+    etat.combat = {Attaque{ours, 1}};
     Partie partie(etat);
     passerDeuxFois(partie);
     verifier(partie.etat().etape == etape_degats, "bloqueurs puis dégâts, sans étape d'initiative");

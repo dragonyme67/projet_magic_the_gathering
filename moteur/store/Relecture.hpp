@@ -16,6 +16,9 @@ public:
     void etape(int code);
     void attente(int joueur, int decision);
     void passes(int nombre);
+    void partieTerminee();
+    void vainqueur(int joueur);
+    void aPerdu(int joueur);
     void vie(int joueur, int points);
     void terrainsJoues(int joueur, int nombre);
     void mana(int joueur, int couleur, int nombre);
@@ -25,7 +28,13 @@ public:
     void position(int id, int rang);
     void engage(int id);
     void arriveAuTour(int id, int tour);
+    void degatsMarques(int id, int nombre);
+    void blesseParContactMortel(int id);
     void compteur(int id, int force, int endurance, int nombre);
+    void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
+    void attaque(int attaquant, int joueur);
+    void bloque(int bloqueur, int attaquant);
+    void repartition(int attaquant, int bloqueur, int degats);
     void refus(int code, int valeur);
 
     // faits déduits
@@ -40,6 +49,8 @@ public:
     int valeurDuRefus() const;
 
 private:
+    Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
+
     Etat etat_;
     std::vector<Caracteristiques> caracteristiques_;
     bool aRefuse_ = false;

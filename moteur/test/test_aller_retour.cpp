@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "codes/Decisions.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/MotsCles.hpp"
@@ -27,6 +29,12 @@ static bool memesCompteurs(const std::vector<Compteur>& attendus, const std::vec
     return true;
 }
 
+static bool memesEntiers(std::vector<int> a, std::vector<int> b) {
+    std::sort(a.begin(), a.end());
+    std::sort(b.begin(), b.end());
+    return a == b;
+}
+
 static void verifierObjet(const Objet& attendu, const Objet& relu) {
     std::string objet = "objet " + std::to_string(attendu.id) + " : ";
     verifier(relu.id == attendu.id && relu.carte == attendu.carte, objet + "id et carte");
@@ -36,6 +44,8 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(relu.position == attendu.position, objet + "position");
     verifier(relu.engage == attendu.engage, objet + "engagé");
     verifier(relu.arriveAuTour == attendu.arriveAuTour, objet + "arrivé au tour");
+    verifier(relu.degatsMarques == attendu.degatsMarques, objet + "dégâts marqués");
+    verifier(relu.blesseParContactMortel == attendu.blesseParContactMortel, objet + "blessé par contact mortel");
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
 }
 
@@ -45,6 +55,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
     verifier(relu.etape == attendu.etape, "étape");
     verifier(relu.joueurAttendu == attendu.joueurAttendu && relu.decisionAttendue == attendu.decisionAttendue, "attente");
     verifier(relu.passesDePriorite == attendu.passesDePriorite, "passes");
+    verifier(relu.partieTerminee == attendu.partieTerminee && relu.vainqueur == attendu.vainqueur, "fin de partie");
     verifier(relu.joueurs.size() == attendu.joueurs.size(), "nombre de joueurs");
     for (int joueur = 0; joueur < attendu.joueurs.size(); joueur++) {
         verifier(relu.joueurs[joueur].nom == attendu.joueurs[joueur].nom, "nom du joueur " + std::to_string(joueur));
@@ -52,7 +63,25 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
                  "pioche dans le vide du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].aPerdu == attendu.joueurs[joueur].aPerdu, "défaite du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
+    }
+    verifier(relu.pile.size() == attendu.pile.size(), "taille de pile");
+    for (int position = 0; position < attendu.pile.size(); position++) {
+        const ElementPile& a = attendu.pile[position];
+        const ElementPile& r = relu.pile[position];
+        verifier(r.id == a.id && r.genre == a.genre && r.source == a.source && r.controleur == a.controleur && r.capacite == a.capacite
+                     && r.x == a.x && r.mode == a.mode,
+                 "élément de pile " + std::to_string(position));
+    }
+    verifier(relu.combat.size() == attendu.combat.size(), "nombre d'attaquants");
+    for (const Attaque& attaque : attendu.combat) {
+        bool trouve = false;
+        for (const Attaque& lue : relu.combat) {
+            trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur
+                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs) && lue.repartition == attaque.repartition);
+        }
+        verifier(trouve, "attaque de l'objet " + std::to_string(attaque.attaquant));
     }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
@@ -69,6 +98,9 @@ static Etat etatComplet() {
     etat.joueurAttendu = 1;
     etat.decisionAttendue = decision_attaquants;
     etat.passesDePriorite = 1;
+    etat.partieTerminee = true;
+    etat.vainqueur = 1;
+    etat.joueurs[0].aPerdu = true;
     etat.joueurs[1].aPiocheDansUneBibliothequeVide = true;
     etat.joueurs[0].terrainsJoues = 1;
     etat.joueurs[0].vie = 17;
@@ -82,6 +114,8 @@ static Etat etatComplet() {
     premier.position = 3;
     premier.engage = true;
     premier.arriveAuTour = 5;
+    premier.degatsMarques = 2;
+    premier.blesseParContactMortel = true;
     premier.compteurs = {Compteur{1, 1, 2}, Compteur{-1, -1, 1}};
 
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_cimetiere);
@@ -90,7 +124,11 @@ static Etat etatComplet() {
     second.position = 4;
     second.engage = true;
     second.arriveAuTour = 2;
+    second.degatsMarques = 7;
     second.compteurs = {Compteur{0, 2, 3}};
+
+    etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
+    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
     return etat;
 }
 

@@ -4,6 +4,7 @@ terrain_priorite  @ attente(A, D) \ demande_jouer_terrain(J, _) <=> A != J || D 
 terrain_tour      @ joueur_actif(A) \ demande_jouer_terrain(J, _) <=> A != J | refus(refus_terrain_pas_ton_tour, 0);;
 terrain_phase     @ etape(E) \ demande_jouer_terrain(_, _) <=> E != etape_principale_1 && E != etape_principale_2
                     | refus(refus_terrain_hors_phase, 0);;
+terrain_pile      @ element_pile(_, _, _, _, _, _, _, _) \ demande_jouer_terrain(_, _) <=> refus(refus_terrain_pile_non_vide, 0);;
 terrain_main      @ objet(O, C, Z) \ demande_jouer_terrain(J, O) <=> C != J || Z != zone_main | refus(refus_terrain_pas_en_main, 0);;
 terrain_type      @ type(O, type_terrain) \ demande_jouer_terrain(J, O) <=> jouer_terrain(J, O);;
 // autres motifs vérifiés plus haut : reste « pas un terrain »

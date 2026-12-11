@@ -1,9 +1,13 @@
-<chr_constraint> fin_etape(+int), debut_etape(+int, +int)
+<chr_constraint> fin_etape(+int), debut_etape(+int, +int), etape_de_combat(+int)
 <chr_constraint> piocher(+int, +int), dessus(+int, +int, +int), prendre_dessus(+int, +int)
 
 tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                   <=> tour(T + 1), joueur_actif(1 - J), etape(etape_degagement),
                       debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
+// 511.3 : combat effacé à la fin du combat
+fin_combat      @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
+fin_blocages    @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
+fin_repartition @ etape(etape_fin_combat), fin_etape(_) \ repartition(_, _, _) <=> true;;
 etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
                   | etape(E + 1), debut_etape(E + 1, journal.ajouter(evenement_etape, I, E + 1, T));;
 
@@ -18,9 +22,21 @@ degager_fin     @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 // premier joueur ne pioche pas au tour 1
 pioche_etape    @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
 
-// seulement si initiative en combat
-saut_initiative @ debut_etape(etape_degats_initiative, I) <=> fin_etape(I);;
+// 508.1 : joueur actif déclare ses attaquants avant toute priorité
+attaquants      @ joueur_actif(J) \ debut_etape(etape_attaquants, _) <=> attente(J, decision_attaquants), passes(0);;
+// 509.1 : joueur attaqué déclare ses bloqueurs avant toute priorité
+bloqueurs       @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, _) <=> attente(1 - J, decision_bloqueurs), passes(0);;
+bloqueurs_saut  @ debut_etape(etape_bloqueurs, I) <=> fin_etape(I);;
+// 52_degats_de_combat : priorité, attente d'une répartition, ou étape sautée
+initiative      @ debut_etape(etape_degats_initiative, I) <=> degats_de_combat(I);;
+degats_etape    @ debut_etape(etape_degats, I) <=> degats_de_combat(I);;
+// 508.8 : sans attaquant, ni bloqueurs ni dégâts
+combat_en_cours @ attaque(_, _), joueur_actif(J) \ etape_de_combat(_) <=> attente(J, decision_priorite), passes(0);;
+combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
 
+// 514.2 : dégâts retirés au nettoyage
+nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
+nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
 nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
 // dessus de bibliothèque : plus petite position ; prise seulement après tous candidats comparés
@@ -29,4 +45,3 @@ dessus_min      @ dessus(J, _, P1) \ dessus(J, _, P2) <=> P1 <= P2 | true;;
 pioche_prendre  @ piocher(J, I) <=> prendre_dessus(J, I);;
 pioche_carte    @ prendre_dessus(J, I), dessus(J, O, _) <=> journal.ajouter(evenement_pioche, I, J, O), deplacer(O, zone_main);;
 pioche_vide     @ prendre_dessus(J, I) <=> a_pioche_dans_le_vide(J), journal.ajouter(evenement_pioche_dans_le_vide, I, J);;
-

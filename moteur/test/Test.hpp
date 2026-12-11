@@ -11,6 +11,9 @@
 void verifier(bool condition, const std::string& message);
 
 std::shared_ptr<const Carte> fabriquerCreature(int force, int endurance, const std::vector<int>& motsCles);
+// types et coût imprimé, ex. "{1}{W}{W}" ; 0/0
+std::shared_ptr<const Carte> fabriquerCarte(const std::vector<int>& types, const std::string& cout);
+
 // Plaine : {T}: Add {W}
 std::shared_ptr<const Carte> fabriquerTerrain();
 

@@ -6,6 +6,9 @@ relire_actif        @ relire(), joueur_actif(J) ==> relecture.joueurActif(J);;
 relire_etape        @ relire(), etape(E) ==> relecture.etape(E);;
 relire_attente      @ relire(), attente(J, D) ==> relecture.attente(J, D);;
 relire_passes       @ relire(), passes(N) ==> relecture.passes(N);;
+relire_terminee     @ relire(), partie_terminee() ==> relecture.partieTerminee();;
+relire_vainqueur    @ relire(), vainqueur(J) ==> relecture.vainqueur(J);;
+relire_perdu        @ relire(), a_perdu(J) ==> relecture.aPerdu(J);;
 relire_vie          @ relire(), vie(J, V) ==> relecture.vie(J, V);;
 relire_terrains     @ relire(), terrains_joues(J, N) ==> relecture.terrainsJoues(J, N);;
 relire_mana         @ relire(), mana(J, K, N) ==> relecture.mana(J, K, N);;
@@ -15,7 +18,13 @@ relire_proprietaire @ relire(), proprietaire(O, J) ==> relecture.proprietaire(O,
 relire_position     @ relire(), position(O, P) ==> relecture.position(O, P);;
 relire_engage       @ relire(), engage(O) ==> relecture.engage(O);;
 relire_arrive       @ relire(), arrive_au_tour(O, T) ==> relecture.arriveAuTour(O, T);;
+relire_degats       @ relire(), degats_marques(O, N) ==> relecture.degatsMarques(O, N);;
+relire_contact      @ relire(), blesse_par_contact_mortel(O) ==> relecture.blesseParContactMortel(O);;
 relire_compteur     @ relire(), compteur(O, F, E, N) ==> relecture.compteur(O, F, E, N);;
+relire_pile         @ relire(), element_pile(E, P, G, S, C, N, X, M) ==> relecture.elementPile(E, P, G, S, C, N, X, M);;
+relire_attaque      @ relire(), attaque(A, J) ==> relecture.attaque(A, J);;
+relire_bloque       @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
+relire_repartition  @ relire(), repartition(A, B, N) ==> relecture.repartition(A, B, N);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat
