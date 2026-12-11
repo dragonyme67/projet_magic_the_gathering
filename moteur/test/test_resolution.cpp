@@ -24,7 +24,9 @@ static void empiler(Etat& etat, int objet, int joueur) {
 static void creatureLanceeArriveEnJeu() {
     Etat etat = etatDeDepart();
     etat.tour = 3;
-    int ours = ajouterObjet(etat, fabriquerCarte({type_creature}, "{G}"), 0, zone_main);
+    Carte carte = *fabriquerCreature(2, 2, {});
+    carte.cout = lireCout("{G}");
+    int ours = ajouterObjet(etat, std::make_shared<const Carte>(carte), 0, zone_main);
     etat.joueurs[0].mana[couleur_vert] = 1;
     Partie partie(etat);
     verifier(partie.appliquer(0, LancerSort(ours, 0, 0)).accepte, "créature lancée");

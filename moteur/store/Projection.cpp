@@ -8,6 +8,12 @@ void projeterPartie(const Etat& etat, REGLES& store) {
     store.etape(etat.etape);
     store.attente(etat.joueurAttendu, etat.decisionAttendue);
     store.passes(etat.passesDePriorite);
+    if (etat.partieTerminee) {
+        store.partie_terminee();
+    }
+    if (etat.vainqueur >= 0) {
+        store.vainqueur(etat.vainqueur);
+    }
 }
 
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
@@ -18,6 +24,9 @@ void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
     }
     if (etat.joueurs[joueur].aPiocheDansUneBibliothequeVide) {
         store.a_pioche_dans_le_vide(joueur);
+    }
+    if (etat.joueurs[joueur].aPerdu) {
+        store.a_perdu(joueur);
     }
 }
 

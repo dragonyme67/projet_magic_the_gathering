@@ -17,3 +17,7 @@ const int evenement_degats_joueur = 13;
 const int evenement_degats_objet = 14;
 const int evenement_lien_de_vie = 15;
 const int evenement_repartition = 16;
+const int evenement_meurt = 17;
+const int evenement_defaite = 18;
+const int evenement_victoire = 19;
+const int evenement_partie_nulle = 20;

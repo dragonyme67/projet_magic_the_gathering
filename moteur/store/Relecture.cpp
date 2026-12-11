@@ -39,6 +39,18 @@ void Relecture::passes(int nombre) {
     etat_.passesDePriorite = nombre;
 }
 
+void Relecture::partieTerminee() {
+    etat_.partieTerminee = true;
+}
+
+void Relecture::vainqueur(int joueur) {
+    etat_.vainqueur = joueur;
+}
+
+void Relecture::aPerdu(int joueur) {
+    etat_.joueurs.at(joueur).aPerdu = true;
+}
+
 void Relecture::terrainsJoues(int joueur, int nombre) {
     etat_.joueurs.at(joueur).terrainsJoues = nombre;
 }

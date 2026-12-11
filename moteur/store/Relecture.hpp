@@ -16,6 +16,9 @@ public:
     void etape(int code);
     void attente(int joueur, int decision);
     void passes(int nombre);
+    void partieTerminee();
+    void vainqueur(int joueur);
+    void aPerdu(int joueur);
     void vie(int joueur, int points);
     void terrainsJoues(int joueur, int nombre);
     void mana(int joueur, int couleur, int nombre);

@@ -55,6 +55,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
     verifier(relu.etape == attendu.etape, "étape");
     verifier(relu.joueurAttendu == attendu.joueurAttendu && relu.decisionAttendue == attendu.decisionAttendue, "attente");
     verifier(relu.passesDePriorite == attendu.passesDePriorite, "passes");
+    verifier(relu.partieTerminee == attendu.partieTerminee && relu.vainqueur == attendu.vainqueur, "fin de partie");
     verifier(relu.joueurs.size() == attendu.joueurs.size(), "nombre de joueurs");
     for (int joueur = 0; joueur < attendu.joueurs.size(); joueur++) {
         verifier(relu.joueurs[joueur].nom == attendu.joueurs[joueur].nom, "nom du joueur " + std::to_string(joueur));
@@ -62,6 +63,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
                  "pioche dans le vide du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].aPerdu == attendu.joueurs[joueur].aPerdu, "défaite du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
     }
     verifier(relu.pile.size() == attendu.pile.size(), "taille de pile");
@@ -96,6 +98,9 @@ static Etat etatComplet() {
     etat.joueurAttendu = 1;
     etat.decisionAttendue = decision_attaquants;
     etat.passesDePriorite = 1;
+    etat.partieTerminee = true;
+    etat.vainqueur = 1;
+    etat.joueurs[0].aPerdu = true;
     etat.joueurs[1].aPiocheDansUneBibliothequeVide = true;
     etat.joueurs[0].terrainsJoues = 1;
     etat.joueurs[0].vie = 17;

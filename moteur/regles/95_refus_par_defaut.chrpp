@@ -1,0 +1,16 @@
+// 95_refus_par_defaut.chrpp
+<chr_constraint> demandeur(+int)
+
+// partie finie : plus aucune demande
+demandeur_fini   @ partie_terminee() \ demandeur(_) <=> refus(refus_partie_terminee, 0);;
+demandeur_fin    @ demandeur(_) <=> true;;
+
+// demande qu'aucune règle n'a traitée
+defaut_debut     @ demande_debut_de_partie() <=> refus(refus_demande_impossible, 0);;
+defaut_passer    @ demande_passer(_) <=> refus(refus_demande_impossible, 0);;
+defaut_terrain   @ demande_jouer_terrain(_, _) <=> refus(refus_demande_impossible, 0);;
+defaut_mana      @ demande_activer_mana(_, _, _) <=> refus(refus_demande_impossible, 0);;
+defaut_sort      @ demande_lancer_sort(_, _, _, _) <=> refus(refus_demande_impossible, 0);;
+defaut_attaque   @ demande_attaque(_, _, _) <=> refus(refus_demande_impossible, 0);;
+defaut_blocage   @ demande_blocage(_, _, _) <=> refus(refus_demande_impossible, 0);;
+defaut_repartition @ demande_repartition(_, _, _, _) <=> refus(refus_demande_impossible, 0);;

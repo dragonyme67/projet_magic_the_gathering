@@ -20,6 +20,8 @@ struct Etat {
     int passesDePriorite = 0;
     std::vector<ElementPile> pile;          // sommet = dernier
     std::vector<Attaque> combat;
+    bool partieTerminee = false;
+    int vainqueur = -1;                     // -1 : pas de vainqueur (partie en cours ou nulle)
 
     std::vector<int> dans(int joueur, int zone) const;
 };

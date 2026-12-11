@@ -1,0 +1,29 @@
+// 90_actions_d_etat.chrpp
+<chr_constraint> demande_abandon(+int), actions_d_etat(), mourir(+int), perdre(+int), fin_de_partie()
+
+// 704.3 : vérifiées chaque fois qu'un joueur va recevoir priorité
+ae_priorite      @ attente(_, decision_priorite) ==> actions_d_etat();;
+// 704.5a, 704.5b : 0 PV ou moins, pioche dans bibliothèque vide
+ae_vie           @ actions_d_etat(), vie(J, V) ==> V <= 0 | perdre(J);;
+ae_vide          @ actions_d_etat(), a_pioche_dans_le_vide(J) ==> perdre(J);;
+// 704.5f, 704.5g, 704.5h : endurance 0 ou moins, dégâts mortels, contact mortel
+ae_endurance     @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E) ==> E <= 0 | mourir(O);;
+ae_letal         @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E), degats_marques(O, D)
+                   ==> D >= E | mourir(O);;
+ae_contact       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> mourir(O);;
+ae_fin           @ actions_d_etat() <=> fin_de_partie();;
+
+mourir_en_jeu    @ objet(O, _, zone_champ_de_bataille) \ mourir(O) <=> journal.ajouter(evenement_meurt, -1, O), deplacer(O, zone_cimetiere);;
+mourir_deja      @ mourir(_) <=> true;;
+
+perdre_deja      @ a_perdu(J) \ perdre(J) <=> true;;
+perdre           @ perdre(J) <=> a_perdu(J), journal.ajouter(evenement_defaite, -1, J);;
+
+// 104.3a : abandon à tout moment, sans priorité
+abandon          @ demande_abandon(J) <=> perdre(J), fin_de_partie();;
+
+// 104.2a, 104.4a : seul joueur restant gagne ; tous perdent ensemble : partie nulle
+fin_deja         @ partie_terminee() \ fin_de_partie() <=> true;;
+fin_nulle        @ a_perdu(0), a_perdu(1) \ fin_de_partie() <=> partie_terminee(), journal.ajouter(evenement_partie_nulle, -1);;
+fin_victoire     @ a_perdu(J) \ fin_de_partie() <=> partie_terminee(), vainqueur(1 - J), journal.ajouter(evenement_victoire, -1, 1 - J);;
+fin_continue     @ fin_de_partie() <=> true;;

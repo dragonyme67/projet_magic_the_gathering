@@ -153,7 +153,11 @@ static void piocheDansBibliothequeVide() {
     passerDeuxFois(partie);
     verifier(partie.etat().joueurs[1].aPiocheDansUneBibliothequeVide, "joueur actif a pioché dans le vide");
     verifier(!partie.etat().joueurs[0].aPiocheDansUneBibliothequeVide, "autre joueur non");
-    verifier(partie.journal().evenements.back().code == evenement_pioche_dans_le_vide, "pioche dans le vide notée");
+    bool notee = false;
+    for (const Evenement& evenement : partie.journal().evenements) {
+        notee = notee || (evenement.code == evenement_pioche_dans_le_vide && evenement.a == 1);
+    }
+    verifier(notee, "pioche dans le vide notée");
 }
 
 static void sansInitiativePasDEtapeDeDegatsDInitiative() {
