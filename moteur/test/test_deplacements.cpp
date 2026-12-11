@@ -57,7 +57,47 @@ static void autreZoneSansArrivee() {
     verifier(relu.objets[ours].arriveAuTour == 0, "main : pas d'arrivée en jeu");
 }
 
+static void quitterLeJeuRemetANeuf() {
+    Etat etat = etatDeDepart();
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
+    etat.objets[ours].engage = true;
+    etat.objets[ours].arriveAuTour = 1;
+    etat.objets[ours].compteurs = {Compteur{1, 1, 2}};
+    const Objet& relu = deplacerPuisRelire(etat, ours, zone_cimetiere).etat().objets[ours];
+    verifier(!relu.engage && relu.compteurs.empty() && relu.arriveAuTour == 0, "cimetière : dégagé, sans compteur, sans arrivée");
+}
+
+static void cimetiereDuProprietaire() {
+    Etat etat = etatDeDepart();
+    int vole = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
+    etat.objets[vole].controleur = 1;
+    int dejaLa = ajouterObjet(etat, fabriquerCreature(1, 1, {}), 0, zone_cimetiere);
+    const Objet& relu = deplacerPuisRelire(etat, vole, zone_cimetiere).etat().objets[vole];
+    verifier(relu.controleur == 0 && relu.zone == zone_cimetiere, "cimetière du propriétaire, pas du contrôleur");
+    verifier(relu.position == etat.objets[dejaLa].position + 1, "après cartes du cimetière du propriétaire");
+}
+
+static void resterEnJeuGardeTout() {
+    Etat etat = etatDeDepart();
+    etat.tour = 4;
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 1, zone_pile);
+    const Objet& relu = deplacerPuisRelire(etat, ours, zone_champ_de_bataille).etat().objets[ours];
+    verifier(relu.controleur == 1 && relu.arriveAuTour == 4, "pile vers jeu : contrôleur gardé, arrivée notée");
+}
+
+static void reentreeUneSeuleArrivee() {
+    Etat etat = etatDeDepart();
+    etat.tour = 5;
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_exil);
+    etat.objets[ours].arriveAuTour = 2;
+    verifier(deplacerPuisRelire(etat, ours, zone_champ_de_bataille).etat().objets[ours].arriveAuTour == 5, "ancienne arrivée remplacée");
+}
+
 int main() {
+    quitterLeJeuRemetANeuf();
+    cimetiereDuProprietaire();
+    resterEnJeuGardeTout();
+    reentreeUneSeuleArrivee();
     auBoutDeLaZone();
     zoneVide();
     arriveeEnJeu();

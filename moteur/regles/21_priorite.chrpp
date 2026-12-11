@@ -3,6 +3,9 @@
 priorite_etape  @ joueur_actif(J) \ debut_etape(_, _) <=> attente(J, decision_priorite), passes(0);;
 
 passer_refus    @ attente(A, D) \ demande_passer(J) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+// 117.4 : deux passes, pile non vide : sommet se résout au lieu de changer d'étape
+passer_resoudre @ element_pile(_, _, _, _, _, _, _, _) \ demande_passer(J), attente(J, decision_priorite), passes(1)
+                  <=> resoudre_sommet(journal.ajouter(evenement_passe, -1, J));;
 passer_second   @ demande_passer(J), attente(J, decision_priorite), passes(1) <=> fin_etape(journal.ajouter(evenement_passe, -1, J));;
 passer          @ demande_passer(J), attente(J, decision_priorite), passes(N)
                   <=> journal.ajouter(evenement_passe, -1, J), passes(N + 1), attente(1 - J, decision_priorite);;

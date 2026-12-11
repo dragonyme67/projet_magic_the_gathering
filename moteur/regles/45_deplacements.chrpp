@@ -1,9 +1,21 @@
-<chr_constraint> deplacer(+int, +int), fond_de_zone(+int, +int), placer(+int, +int)
+// 45_deplacements.chrpp
+<chr_constraint> deplacer(+int, +int), deplacer_chez(+int, +int, +int), fond_de_zone(+int, +int), placer(+int, +int, +int), entrer(+int, +int)
+
+// 400.3 : hors champ de bataille et pile, objet chez son propriétaire
+deplacer_proprio @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
+deplacer_ctrl    @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
+
+// 400.7 : objet qui change de zone redevient neuf
+quitter_engage   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
+quitter_compteur @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+quitter_arrivee  @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
 // bout de zone d'arrivée : plus grande position, prise après tous candidats comparés
-deplacer_fond   @ deplacer(O, Z), objet(O, J, _), objet(A, J, Z), position(A, P) ==> fond_de_zone(O, P);;
-fond_max        @ fond_de_zone(O, P1) \ fond_de_zone(O, P2) <=> P1 >= P2 | true;;
-deplacer_en_jeu @ deplacer(O, zone_champ_de_bataille), tour(T) ==> arrive_au_tour(O, T);;
-deplacer_placer @ deplacer(O, Z) <=> placer(O, Z);;
-placer_apres    @ placer(O, Z), fond_de_zone(O, P), objet(O, J, _), position(O, _) <=> objet(O, J, Z), position(O, P + 1), recalculer(O);;
-placer_premier  @ placer(O, Z), objet(O, J, _), position(O, _) <=> objet(O, J, Z), position(O, 0), recalculer(O);;
+deplacer_fond    @ deplacer_chez(O, Z, J), objet(A, J, Z), position(A, P) ==> fond_de_zone(O, P);;
+fond_max         @ fond_de_zone(O, P1) \ fond_de_zone(O, P2) <=> P1 >= P2 | true;;
+deplacer_placer  @ deplacer_chez(O, Z, J) <=> placer(O, Z, J);;
+placer_apres     @ placer(O, Z, J), fond_de_zone(O, P), objet(O, _, _), position(O, _)
+                   <=> objet(O, J, Z), position(O, P + 1), entrer(O, Z), recalculer(O);;
+placer_premier   @ placer(O, Z, J), objet(O, _, _), position(O, _) <=> objet(O, J, Z), position(O, 0), entrer(O, Z), recalculer(O);;
+entrer_en_jeu    @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T);;
+entrer_ailleurs  @ entrer(_, _) <=> true;;
