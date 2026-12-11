@@ -52,8 +52,8 @@ Avant la bascule (tests seulement) :
 Bascule :
 
 - [x] B.1 Textes de l'interface
-- [ ] B.2 Le backend passe sur le nouveau moteur (avec mon accord)
-- [ ] B.3 Sauvegarde rejouée (avec mon accord)
+- [x] B.2 Le backend passe sur le nouveau moteur (avec mon accord)
+- [x] B.3 Sauvegarde rejouée (avec mon accord)
 
 Après la bascule (tests et navigateur) :
 

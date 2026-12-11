@@ -682,7 +682,7 @@ relire_fin    @ relire() <=> true;;
 
 ## 11. Le backend et le front
 
-- **Jusqu'à la bascule**, le backend compile `archive/moteur_v1` : le jeu reste jouable dans le navigateur pendant qu'on construit `moteur/`.
+- **Jusqu'à la bascule**, le backend compilait `archive/moteur_v1`. **Depuis la bascule (B.2)**, il compile `moteur/` ; les routes dont l'action n'existe pas encore répondent `pas_encore_gere`.
 - **À la bascule** (après l'étape 5 du §12), `backend/services/JeuService` est réécrit sur `Partie`, `Etat` et `textes/`. Chaque route construit sa classe d'action (`DeclarerBloqueurs`…). Le contrat JSON (`openapi.yaml`) est gardé autant que possible pour que le front change peu : les compteurs restent envoyés en `{"+1/+1": 2}`, écrits par `textes/NomsDesCodes`.
 - **La sauvegarde** est la graine et la liste des requêtes reçues (route + JSON). Le backend la garde et la rejoue. Le moteur n'a donc ni historique ni conversion JSON.
 - **Griser les boutons** (carte jouable, mana qui manque, X maximum) : le backend appelle `Partie::essayer` pour chaque carte de la main et chaque capacité en jeu. Ce sont les mêmes règles qu'au vrai coup, rien n'est recopié en C++. Le coût (une projection par essai) est mesuré à l'étape 0.

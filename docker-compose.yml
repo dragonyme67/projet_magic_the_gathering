@@ -16,7 +16,7 @@ x-host-toolchain: &host-toolchain
   user: "1000:1000"
 
 services:
-  # Compile (cmake, incrémental) puis exécute le backend Drogon + CHR++ sur le port 8080.
+  # Compile (cmake, incrémental) le backend et le moteur CHR++, puis exécute le backend Drogon sur le port 8080.
   backend:
     <<: *host-toolchain
     working_dir: ${PWD}/backend
@@ -31,7 +31,7 @@ services:
       - /usr:/usr:ro
       - /etc/alternatives:/etc/alternatives:ro
       - ./backend:${PWD}/backend
-      - ./archive/moteur_v1:${PWD}/archive/moteur_v1:ro
+      - ./moteur:${PWD}/moteur:ro
       - ./docker:${PWD}/docker:ro
       - ./data:${PWD}/data
       - ./resources:${PWD}/resources:ro

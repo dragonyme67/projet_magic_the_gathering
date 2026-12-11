@@ -3,7 +3,11 @@ openapi: 3.0.3
 
 info:
   title: API Magic
-  version: 1.0.0
+  version: 2.0.0
+  description: |
+    Le jeu tourne sur le nouveau moteur (moteur/). Les routes dont l'action n'existe pas encore
+    (bac à sable, mulligan, garder-main, piloter, activer-capacite, choisir, degager) répondent 409
+    avec regle "pas_encore_gere", sans rien jouer. /api/jeu/cibles renvoie [] : aucun sort ne cible encore.
 
 paths:
   /api/cartes:
@@ -60,8 +64,6 @@ paths:
       tags: [jeu]
       summary: "Créer une partie (la précédente est remplacée)"
       parameters:
-        - {name: complet, in: query, schema: {type: string, enum: ['1']}, description: "Règles complètes : tirage au sort du premier joueur et mulligan. Par défaut : une main aléatoire, Alice commence, pas de mulligan."}
-        - {name: bac, in: query, schema: {type: string, enum: ['1']}, description: Actions de bac à sable permises.}
         - {name: graine, in: query, schema: {type: integer}, description: Graine du mélange (l'heure par défaut).}
       responses:
         '201':
@@ -140,13 +142,23 @@ paths:
   /api/jeu/sauvegarde:
     get:
       tags: [jeu]
-      summary: "Graine, réglages et actions jouées : de quoi rejouer la partie"
+      summary: "Graine et requêtes d'action reçues : de quoi rejouer la partie"
       responses:
         '200':
-          description: "La sauvegarde"
+          description: "La sauvegarde ; les requêtes pas_encore_gere n'y sont pas"
           content:
             application/json:
-              schema: {type: object}
+              schema:
+                type: object
+                properties:
+                  graine: {type: integer}
+                  requetes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        route: {type: string, example: lancer}
+                        corps: {type: object, description: "Le corps JSON reçu par /api/jeu/<route>"}
 
   /api/jeu/reprendre:
     post:
@@ -1257,7 +1269,7 @@ components:
         modeBac: {type: boolean}
         partieTerminee: {type: boolean}
         vainqueur: {type: integer, description: "-1 : pas de vainqueur"}
-        declaration: {type: string, enum: [aucune, attaquants, bloqueurs]}
+        declaration: {type: string, enum: [aucune, attaquants, bloqueurs, repartition], description: "repartition : l'attaquant bloqué par plusieurs créatures répartit ses dégâts (/api/jeu/repartir-degats)"}
         combat:
           type: array
           items:
