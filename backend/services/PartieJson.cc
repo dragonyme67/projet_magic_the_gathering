@@ -110,6 +110,13 @@ static Json::Value carteJson(const Partie& partie, int id) {
         endurance += compteur.endurance * compteur.nombre;
     }
     json["compteurs"] = compteurs;
+    // effets « jusqu'à la fin du tour » : bonus ajouté, mot-clé donné cité dans description
+    for (const EffetContinu& effet : etat.effets) {
+        if (effet.objet != id) continue;
+        force += effet.force;
+        endurance += effet.endurance;
+        if (effet.genre == effet_donner_mot_cle) json["description"] = json["description"].asString() + "\n(" + nomDeMotCle(effet.motCle) + " jusqu'à la fin du tour)";
+    }
     json["force"] = creature ? std::to_string(force) : "";
     json["endurance"] = creature ? std::to_string(endurance) : "";
 
@@ -158,7 +165,7 @@ static Json::Value joueurJson(const Partie& partie, int j) {
     json["nom"] = joueur.nom;
     json["vie"] = joueur.vie;
     json["terrainsJoues"] = joueur.terrainsJoues;
-    json["energie"] = 0;
+    json["energie"] = joueur.energie;
     json["perdu"] = joueur.aPerdu;
     Json::Value reserve(Json::objectValue);
     for (int couleur = 0; couleur < nombre_de_couleurs; ++couleur) reserve[symboleDeCouleur(couleur)] = joueur.mana[couleur];

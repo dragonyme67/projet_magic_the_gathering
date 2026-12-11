@@ -35,6 +35,16 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"victoire", "{gagnant:joueur} gagne la partie.", "104.2a", {"gagnant"}},
     {"partie_nulle", "Partie nulle : les deux joueurs ont perdu en même temps.", "104.4a", {}},
     {"echec_cible", "{objet:objet} n'a plus de cible légale : il est sans effet.", "608.2b", {"objet"}},
+    {"gagner_vie", "{joueur:joueur} gagne {quantite} PV ({source:objet}).", "119.3", {"joueur", "quantite", "source"}},
+    {"perdre_vie", "{joueur:joueur} perd {quantite} PV ({source:objet}).", "119.3", {"joueur", "quantite", "source"}},
+    {"energie", "{joueur:joueur} reçoit {quantite} énergie.", "122.1", {"joueur", "quantite"}},
+    {"detruire", "{objet:objet} est détruit.", "701.8", {"objet"}},
+    {"exiler", "{objet:objet} est exilé.", "701.13", {"objet"}},
+    {"renvoyer_en_main", "{objet:objet} retourne dans la main de son propriétaire.", "400.7", {"objet"}},
+    {"degager", "{objet:objet} est dégagé.", "701.26", {"objet"}},
+    {"bonus", "{objet:objet} prend {force}/{endurance} jusqu'à la fin du tour.", "611.2a", {"objet", "force", "endurance"}},
+    {"donner_mot_cle", "{objet:objet} acquiert {mot_cle:mot_cle} jusqu'à la fin du tour.", "611.2a", {"objet", "mot_cle"}},
+    {"compteurs", "{objet:objet} reçoit {nombre} marqueur(s) +1/+1.", "122.1", {"objet", "nombre"}},
 };
 
 std::string cleDeLEvenement(int code) {
@@ -72,6 +82,9 @@ static std::string rendre(const Etat& etat, const Evenement& evenement, const st
     }
     if (genre == "etape") {
         return nomDEtape(v);
+    }
+    if (genre == "mot_cle") {
+        return nomDeMotCle(v);
     }
     if (genre == "couleur") {
         return nomDeCouleur(v);

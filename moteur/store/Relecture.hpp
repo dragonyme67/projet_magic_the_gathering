@@ -21,6 +21,7 @@ public:
     void vainqueur(int joueur);
     void aPerdu(int joueur);
     void vie(int joueur, int points);
+    void energie(int joueur, int nombre);
     void terrainsJoues(int joueur, int nombre);
     void mana(int joueur, int couleur, int nombre);
     void aPiocheDansLeVide(int joueur);
@@ -37,6 +38,8 @@ public:
     void attaque(int attaquant, int joueur);
     void bloque(int bloqueur, int attaquant);
     void repartition(int attaquant, int bloqueur, int degats);
+    void bonus(int objet, int force, int endurance, int duree, int source);
+    void effetMotCle(int objet, int motCle, int duree, int source);
     void refus(int code, int valeur);
 
     // faits déduits

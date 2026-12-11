@@ -567,11 +567,11 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
 | objet | `objet(O, J, Zone)`, `proprietaire(O, J)`, `position(O, P)`, `engage(O)`, `arrive_au_tour(O, T)`, `degats_marques(O, N)`, `blesse_par_contact_mortel(O)`, `compteur(O, F, E, N)`, `jeton(O, Carte)`, `attache_a(O, Cible)`, `loyaute(O, N)`, `loyaute_activee_au_tour(O, T)` | 0 à 8 |
 | pile | `element_pile(E, Position, Genre, Source, Controleur, Capacite, X, Mode)`, `cible_element(E, Rang, EstUnJoueur, Id)` | 3, 6 |
 | combat | `attaque(A, J)`, `attaque_planeswalker(A, P)`, `bloque(B, A)`, `repartition(A, B, N)` | 4, 8 |
-| effets continus | `bonus(O, F, E, Duree, Source)`, `effet_mot_cle(O, M, Duree, Source)`, `effet_type(O, T, Duree, Source)` | 7 |
+| effets continus | `bonus(O, F, E, Duree, Source)`, `effet_mot_cle(O, M, Duree, Source)`, `effet_type(O, T, Duree, Source)` | 6, 7 |
 | déclencheurs | `declencheur_en_attente(Source, Capacite, Controleur, Cause)` | 7 |
 | choix | `choix_en_attente(J, Genre, Source, Capacite, Min, Max)`, `option(Rang, Valeur)` | 6, 7 |
 
-**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…).
+**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…). Les sorts (capacité -1) et capacités donnent aussi `effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur)`, `exigence(O, Capacite, Rang)` avec ses conditions `exigence_…(O, Capacite, Rang, …)`, et `valeur_de_mana(O, N)`.
 
 **Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`, précédées de `demandeur(J)`, qui refuse tout une fois la partie finie ; `paiement_choisi(J, Couleur, N)` accompagne `demande_lancer_sort` quand le joueur choisit son paiement), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
 

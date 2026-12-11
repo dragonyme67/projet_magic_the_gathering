@@ -34,9 +34,11 @@ oublier_compte  @ oublier_cibles(E) \ compte_cible(E) <=> true;;
 oublier_avait   @ oublier_cibles(E) \ avait_cibles(E) <=> true;;
 oublier_fin     @ oublier_cibles(_) <=> true;;
 
-// 608.2n : éphémère et rituel au cimetière ; effets à l'étape 6.3
-res_ephemere    @ type(O, type_ephemere) \ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
-res_rituel      @ type(O, type_rituel) \ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
+// 608.2c, 608.2n : effets dans l'ordre, puis éphémère et rituel au cimetière
+res_ephemere    @ type(O, type_ephemere) \ resoudre(E, I), element_pile(E, _, element_sort, O, C, _, _, _)
+                  <=> effets_de(E, O, -1, C, 0, I), oublier_cibles(E), resolu(O, zone_cimetiere, I);;
+res_rituel      @ type(O, type_rituel) \ resoudre(E, I), element_pile(E, _, element_sort, O, C, _, _, _)
+                  <=> effets_de(E, O, -1, C, 0, I), oublier_cibles(E), resolu(O, zone_cimetiere, I);;
 // 608.3 : permanent sur champ de bataille
 res_permanent   @ resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
 

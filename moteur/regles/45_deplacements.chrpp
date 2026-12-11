@@ -14,6 +14,8 @@ quitter_bloque   @ deplacer_chez(O, _, _) \ bloque(_, O) <=> true;;
 quitter_repartie @ deplacer_chez(O, _, _) \ repartition(O, _, _) <=> true;;
 quitter_degats   @ deplacer_chez(O, _, _) \ degats_marques(O, _) <=> true;;
 quitter_contact  @ deplacer_chez(O, _, _) \ blesse_par_contact_mortel(O) <=> true;;
+quitter_bonus    @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ bonus(O, _, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+quitter_mot_cle  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 quitter_arrivee  @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
 // bout de zone d'arrivée : plus grande position, prise après tous candidats comparés

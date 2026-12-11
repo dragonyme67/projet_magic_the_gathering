@@ -238,6 +238,16 @@ static bool lireProposition(std::string texte, Lecture& lecture) {
     if (commencePar(texte, "return ") && finitPar(texte, retour)) {
         return lireAction(texte.substr(0, texte.size() - retour.size()), "return ", effet_renvoyer_en_main, lecture);
     }
+    // « return target A and target B to their owners' hands »
+    const std::string retours = " to their owners' hands";
+    if (commencePar(texte, "return ") && finitPar(texte, retours)) {
+        for (const std::string& sujet : decouper(texte.substr(7, texte.size() - 7 - retours.size()), " and ")) {
+            if (!lireAction("return " + sujet, "return ", effet_renvoyer_en_main, lecture)) {
+                return false;
+            }
+        }
+        return true;
+    }
     return lireQuantite(texte, "draw ", " cards", effet_piocher, lecture) || lireQuantite(texte, "gain ", " life", effet_gagner_vie, lecture)
         || lireQuantite(texte, "lose ", " life", effet_perdre_vie, lecture) || lireQuantite(texte, "scry ", "", effet_regard, lecture)
         || lireEnergie(texte, lecture) || lireAction(texte, "destroy ", effet_detruire, lecture)

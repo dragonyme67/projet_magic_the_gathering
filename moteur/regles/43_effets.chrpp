@@ -1,0 +1,61 @@
+// 43_effets.chrpp
+<chr_constraint> effets_de(+int, +int, +int, +int, +int, +int), viser(+int, +int, +int, +int, +int)
+<chr_constraint> vise_joueur(+int), vise_objet(+int), appliquer(+int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> sur_joueur(+int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> piocher_plusieurs(+int, +int, +int), detruire(+int, +int)
+
+// 608.2c : effets dans l'ordre du texte ; effets_de(Element, Objet, Capacite, Controleur, Rang, Cause)
+effet_suivant    @ effet(O, N, R, G, Q, S, K, F, En, V) \ effets_de(E, O, N, C, R, I)
+                   <=> viser(E, O, C, S, K), appliquer(G, Q, F, En, V, O, C, I), effets_de(E, O, N, C, R + 1, I);;
+effets_fin       @ effets_de(_, _, _, _, _, _) <=> true;;
+
+// sujets visés d'abord, effet appliqué ensuite à chacun : rien ne bouge pendant qu'on parcourt le champ de bataille
+v_controleur     @ viser(_, _, C, sujet_controleur, _) <=> vise_joueur(C);;
+v_adversaires    @ viser(_, _, C, sujet_adversaires, _) <=> vise_joueur(1 - C);;
+v_source         @ viser(_, O, _, sujet_source, _) <=> vise_objet(O);;
+// 608.2b : rien sur cible devenue illégale
+v_illegale       @ cible_illegale(E, K) \ viser(E, _, _, sujet_cible, K) <=> true;;
+v_cible_joueur   @ cible_element(E, K, 1, P) \ viser(E, _, _, sujet_cible, K) <=> vise_joueur(P);;
+v_cible_objet    @ cible_element(E, K, 0, X) \ viser(E, _, _, sujet_cible, K) <=> vise_objet(X);;
+v_creatures      @ viser(_, _, C, S, _), objet(X, P, zone_champ_de_bataille), type(X, type_creature)
+                   ==> S == sujet_chaque_creature || (S == sujet_tes_creatures && P == C) || (S == sujet_creatures_adverses && P != C)
+                   | vise_objet(X);;
+v_fin            @ viser(_, _, _, _, _) <=> true;;
+
+a_joueur         @ appliquer(G, Q, F, En, V, O, C, I), vise_joueur(P) <=> sur_joueur(G, Q, P, O, I), appliquer(G, Q, F, En, V, O, C, I);;
+a_objet          @ appliquer(G, Q, F, En, V, O, C, I), vise_objet(X) <=> sur_objet(G, Q, F, En, V, X, O, I), appliquer(G, Q, F, En, V, O, C, I);;
+a_fin            @ appliquer(_, _, _, _, _, _, _, _) <=> true;;
+
+// sur_joueur(Genre, Quantite, Joueur, Source, Cause)
+j_piocher        @ sur_joueur(effet_piocher, Q, P, _, I) <=> piocher_plusieurs(P, Q, I);;
+j_gain           @ sur_joueur(effet_gagner_vie, Q, P, O, I), vie(P, V) <=> vie(P, V + Q), journal.ajouter(evenement_gain_de_vie, I, P, Q, O);;
+j_perte          @ sur_joueur(effet_perdre_vie, Q, P, O, I), vie(P, V) <=> vie(P, V - Q), journal.ajouter(evenement_perte_de_vie, I, P, Q, O);;
+j_energie        @ sur_joueur(effet_gagner_energie, Q, P, _, I), energie(P, N) <=> energie(P, N + Q), journal.ajouter(evenement_energie, I, P, Q);;
+j_degats         @ sur_joueur(effet_infliger_degats, Q, P, O, I) <=> infliger_joueur(O, P, Q, I);;
+// défausse, regard : choix du joueur, étape 6.4
+j_fin            @ sur_joueur(_, _, _, _, _) <=> true;;
+pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher_plusieurs(P, N - 1, I);;
+pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
+
+// sur_objet(Genre, Quantite, Force, Endurance, Valeur, Objet, Source, Cause) : seulement en jeu
+o_hors_jeu       @ objet(X, _, Z) \ sur_objet(_, _, _, _, _, X, _, _) <=> Z != zone_champ_de_bataille | true;;
+o_degats         @ sur_objet(effet_infliger_degats, Q, _, _, _, X, O, I) <=> infliger_objet(O, X, Q, I);;
+o_detruire       @ sur_objet(effet_detruire, _, _, _, _, X, _, I) <=> detruire(X, I);;
+o_exiler         @ sur_objet(effet_exiler, _, _, _, _, X, _, I) <=> journal.ajouter(evenement_exile, I, X), deplacer(X, zone_exil);;
+o_renvoyer       @ sur_objet(effet_renvoyer_en_main, _, _, _, _, X, _, I) <=> journal.ajouter(evenement_renvoye, I, X), deplacer(X, zone_main);;
+o_deja_engage    @ engage(X) \ sur_objet(effet_engager, _, _, _, _, X, _, _) <=> true;;
+o_engager        @ sur_objet(effet_engager, _, _, _, _, X, _, I) <=> engage(X), journal.ajouter(evenement_engage, I, X);;
+o_degager        @ sur_objet(effet_degager, _, _, _, _, X, _, I), engage(X) <=> journal.ajouter(evenement_degage, I, X);;
+// 611.2a : jusqu'à la fin du tour, effacé au nettoyage (20_tour)
+o_bonus          @ sur_objet(effet_bonus, _, F, En, _, X, O, I)
+                   <=> bonus(X, F, En, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_bonus, I, X, F, En);;
+o_mot_cle        @ sur_objet(effet_donner_mot_cle, _, _, _, M, X, O, I)
+                   <=> effet_mot_cle(X, M, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_mot_cle_donne, I, X, M);;
+o_compteurs_plus @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I), compteur(X, CF, CE, N) <=> CF == 1 && CE == 1
+                   | compteur(X, 1, 1, N + Q), recalculer(X), journal.ajouter(evenement_compteurs, I, X, Q);;
+o_compteurs      @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I) <=> compteur(X, 1, 1, Q), recalculer(X), journal.ajouter(evenement_compteurs, I, X, Q);;
+o_fin            @ sur_objet(_, _, _, _, _, _, _, _) <=> true;;
+
+// 701.8 : détruire ; 702.12b : indestructible
+d_indestructible @ a_mot_cle(X, mot_cle_indestructible) \ detruire(X, _) <=> true;;
+d_detruit        @ detruire(X, I) <=> journal.ajouter(evenement_detruit, I, X), deplacer(X, zone_cimetiere);;

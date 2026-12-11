@@ -10,6 +10,7 @@ relire_terminee     @ relire(), partie_terminee() ==> relecture.partieTerminee()
 relire_vainqueur    @ relire(), vainqueur(J) ==> relecture.vainqueur(J);;
 relire_perdu        @ relire(), a_perdu(J) ==> relecture.aPerdu(J);;
 relire_vie          @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+relire_energie      @ relire(), energie(J, N) ==> relecture.energie(J, N);;
 relire_terrains     @ relire(), terrains_joues(J, N) ==> relecture.terrainsJoues(J, N);;
 relire_mana         @ relire(), mana(J, K, N) ==> relecture.mana(J, K, N);;
 relire_vide         @ relire(), a_pioche_dans_le_vide(J) ==> relecture.aPiocheDansLeVide(J);;
@@ -26,6 +27,8 @@ relire_cible        @ relire(), cible_element(E, R, J, I) ==> relecture.cibleEle
 relire_attaque      @ relire(), attaque(A, J) ==> relecture.attaque(A, J);;
 relire_bloque       @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
 relire_repartition  @ relire(), repartition(A, B, N) ==> relecture.repartition(A, B, N);;
+relire_bonus        @ relire(), bonus(O, F, E, D, S) ==> relecture.bonus(O, F, E, D, S);;
+relire_effet_mc     @ relire(), effet_mot_cle(O, M, D, S) ==> relecture.effetMotCle(O, M, D, S);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat

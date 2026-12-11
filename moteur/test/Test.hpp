@@ -17,6 +17,9 @@ std::shared_ptr<const Carte> fabriquerCarte(const std::vector<int>& types, const
 // texte oracle lu comme au chargement ; nom pour « Nom deals … »
 std::shared_ptr<const Carte> fabriquerSort(int type, const std::string& cout, const std::string& texte, const std::string& nom = "Sort");
 
+// carte de Kaladesh lue dans data/database.sqlite (tests lancés depuis la racine), par nom anglais
+std::shared_ptr<const Carte> carteDuSet(const std::string& nom);
+
 // Plaine : {T}: Add {W}
 std::shared_ptr<const Carte> fabriquerTerrain();
 

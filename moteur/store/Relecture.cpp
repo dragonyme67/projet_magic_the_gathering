@@ -155,6 +155,18 @@ void Relecture::repartition(int attaquant, int bloqueur, int degats) {
     attaqueDe(attaquant).repartition[bloqueur] = degats;
 }
 
+void Relecture::energie(int joueur, int nombre) {
+    etat_.joueurs[joueur].energie = nombre;
+}
+
+void Relecture::bonus(int objet, int force, int endurance, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
+}
+
+void Relecture::effetMotCle(int objet, int motCle, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_donner_mot_cle, objet, 0, 0, motCle, duree, source});
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {

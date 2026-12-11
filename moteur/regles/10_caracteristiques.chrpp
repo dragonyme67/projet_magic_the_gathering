@@ -5,6 +5,8 @@ d_stats   @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
 d_cpt     @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
 d_mc      @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
 d_mal     @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
+d_bonus   @ deduire(O), bonus(O, F, E, _, _) ==> ajout_stats(O, F, E);;
+d_donne   @ deduire(O), effet_mot_cle(O, M, _, _) ==> a_mot_cle(O, M);;
 d_fin     @ deduire(O) <=> true;;
 mc_unique @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
 ajouter   @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;

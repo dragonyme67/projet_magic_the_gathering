@@ -37,6 +37,9 @@ combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
 // 514.2 : dégâts retirés au nettoyage
 nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
 nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
+// 514.2 : effets « jusqu'à la fin du tour » terminés
+nettoyer_bonus  @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyer_mc     @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
 nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
 // dessus de bibliothèque : plus petite position ; prise seulement après tous candidats comparés
