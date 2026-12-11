@@ -16,3 +16,4 @@ const int evenement_blocage = 12;
 const int evenement_degats_joueur = 13;
 const int evenement_degats_objet = 14;
 const int evenement_lien_de_vie = 15;
+const int evenement_repartition = 16;

@@ -46,7 +46,7 @@ Avant la bascule (tests seulement) :
 - [x] 4.1 Attaque
 - [x] 4.2 Blocage
 - [x] 4.3 Dégâts
-- [ ] 4.4 Initiative, piétinement, plusieurs bloqueurs
+- [x] 4.4 Initiative, piétinement, plusieurs bloqueurs
 - [ ] 5 Actions d'état et fin de partie
 
 Bascule :

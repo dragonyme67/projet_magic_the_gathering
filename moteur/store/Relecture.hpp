@@ -31,6 +31,7 @@ public:
     void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
     void attaque(int attaquant, int joueur);
     void bloque(int bloqueur, int attaquant);
+    void repartition(int attaquant, int bloqueur, int degats);
     void refus(int code, int valeur);
 
     // faits déduits

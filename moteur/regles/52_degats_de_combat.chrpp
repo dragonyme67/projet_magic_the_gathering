@@ -1,15 +1,106 @@
 // 52_degats_de_combat.chrpp
-<chr_constraint> degats_de_combat(+int), frappe_attaquant(+int, +int, +int)
+<chr_constraint> degats_de_combat(+int), choisir_frappeurs(+int), combattant(+int), frappe(+int), regler_combat(+int)
+<chr_constraint> verifier_repartitions(+int), a_repartir(+int), frapper(+int), effacer_repartitions()
+<chr_constraint> frappe_attaquant(+int, +int, +int, +int), frappe_seul(+int, +int, +int, +int, +int)
+<chr_constraint> reste_a_frapper(+int, +int, +int, +int), frapper_bloqueurs(+int, +int), moins(+int, +int), pietiner(+int)
+<chr_constraint> calcul_letal(+int, +int), letal(+int, +int, +int)
+<chr_constraint> demande_repartition(+int, +int, +int, +int), proposee(+int, +int, +int), fin_repartition(+int, +int)
+<chr_constraint> verifier_total(+int, +int), total_propose(+int, +int), sommer(+int), ajout_total(+int, +int), juger(+int, +int)
+<chr_constraint> verifier_letal(+int, +int), controler_letal(+int, +int), accepter_repartition(+int, +int)
 
-// 510.1 : dégâts simultanés ; créatures mortes retirées après (actions d'état)
-dc_attaquant     @ degats_de_combat(I), attaque(A, P), objet(A, _, zone_champ_de_bataille) ==> frappe_attaquant(A, P, I);;
+// étape des dégâts d'initiative ou des dégâts ; I : cause
+dc_debut         @ degats_de_combat(I) <=> choisir_frappeurs(I), regler_combat(I);;
+
+// 510.4, 702.4b, 702.7b : qui frappe dans cette étape
+cf_attaquant     @ choisir_frappeurs(_), attaque(A, _), objet(A, _, zone_champ_de_bataille) ==> combattant(A);;
+cf_bloqueur      @ choisir_frappeurs(_), bloque(B, A), attaque(A, _), objet(B, _, zone_champ_de_bataille) ==> combattant(B);;
+cf_fin           @ choisir_frappeurs(_) <=> true;;
+cb_double        @ a_mot_cle(O, mot_cle_double_initiative) \ combattant(O) <=> frappe(O);;
+cb_initiative    @ etape(etape_degats_initiative), a_mot_cle(O, mot_cle_initiative) \ combattant(O) <=> frappe(O);;
+cb_deja_frappe   @ a_mot_cle(O, mot_cle_initiative) \ combattant(O) <=> true;;
+cb_attend        @ etape(etape_degats_initiative) \ combattant(_) <=> true;;
+cb_normal        @ combattant(O) <=> frappe(O);;
+
+// 510.4 : sans initiative en combat, pas d'étape des dégâts d'initiative
+rc_frappe        @ frappe(_) \ regler_combat(I) <=> verifier_repartitions(I);;
+rc_saut          @ etape(etape_degats_initiative) \ regler_combat(I) <=> fin_etape(I);;
+rc_rien          @ regler_combat(I) <=> etape_de_combat(I);;
+
+// 510.1c : plusieurs bloqueurs en jeu, attaquant répartit ; dégâts attendent sa décision
+vr_besoin        @ verifier_repartitions(_), frappe(A), attaque(A, _), stats(A, F, _), bloque(B1, A), bloque(B2, A),
+                   objet(B1, _, zone_champ_de_bataille), objet(B2, _, zone_champ_de_bataille) ==> B1 < B2 && F > 0 | a_repartir(A);;
+vr_deja          @ repartition(A, _, _) \ a_repartir(A) <=> true;;
+vr_unique        @ a_repartir(A) \ a_repartir(A) <=> true;;
+vr_attendre      @ a_repartir(_), joueur_actif(J) \ verifier_repartitions(_) <=> attente(J, decision_repartition), passes(0);;
+vr_frapper       @ verifier_repartitions(I) <=> frapper(I), effacer_repartitions(), etape_de_combat(I);;
+
+// 510.2 : dégâts simultanés ; morts retirées ensuite par actions d'état
+fr_attaquant     @ frapper(I), frappe(A), attaque(A, P), stats(A, F, _) ==> frappe_attaquant(A, P, F, I);;
 // 510.1d : bloqueur frappe l'attaquant qu'il bloque
-dc_bloqueur      @ degats_de_combat(I), bloque(B, A), objet(B, _, zone_champ_de_bataille), objet(A, _, zone_champ_de_bataille), stats(B, F, _)
-                   ==> infliger_objet(B, A, F, I);;
-dc_fin           @ degats_de_combat(_) <=> true;;
+fr_bloqueur      @ frapper(I), frappe(B), bloque(B, A), objet(A, _, zone_champ_de_bataille), stats(B, F, _) ==> infliger_objet(B, A, F, I);;
+fr_fin           @ frapper(_) <=> true;;
+effacer_rep      @ effacer_repartitions() \ repartition(_, _, _) <=> true;;
+effacer_rep_fin  @ effacer_repartitions() <=> true;;
 
-// 510.1c : attaquant bloqué frappe son bloqueur ; sans bloqueur en jeu, ne frappe pas
-fa_bloque        @ bloque(B, A), objet(B, _, zone_champ_de_bataille), stats(A, F, _) \ frappe_attaquant(A, _, I) <=> infliger_objet(A, B, F, I);;
-fa_bloqueur_parti @ bloque(_, A) \ frappe_attaquant(A, _, _) <=> true;;
-// 510.1a : attaquant non bloqué frappe le joueur attaqué
-fa_libre         @ stats(A, F, _) \ frappe_attaquant(A, P, I) <=> infliger_joueur(A, P, F, I);;
+fa_repartie      @ repartition(A, _, _) \ frappe_attaquant(A, P, F, I) <=> reste_a_frapper(A, P, F, I), frapper_bloqueurs(A, I), pietiner(A);;
+fa_seul          @ bloque(B, A), objet(B, _, zone_champ_de_bataille) \ frappe_attaquant(A, P, F, I) <=> calcul_letal(A, B), frappe_seul(A, B, P, F, I);;
+// 702.19e : bloqueurs partis, piétinement frappe le joueur ; sinon attaquant bloqué ne frappe pas
+fa_pietine_libre @ a_mot_cle(A, mot_cle_pietinement), bloque(_, A) \ frappe_attaquant(A, P, F, I) <=> infliger_joueur(A, P, F, I);;
+fa_bloque        @ bloque(_, A) \ frappe_attaquant(A, _, _, _) <=> true;;
+// 510.1a : non bloqué, frappe le joueur attaqué
+fa_libre         @ frappe_attaquant(A, P, F, I) <=> infliger_joueur(A, P, F, I);;
+
+fb_coup          @ frapper_bloqueurs(A, I), repartition(A, B, N), objet(B, _, zone_champ_de_bataille) ==> infliger_objet(A, B, N, I);;
+fb_reste         @ frapper_bloqueurs(A, _), repartition(A, _, N) ==> moins(A, N);;
+fb_fin           @ frapper_bloqueurs(_, _) <=> true;;
+fb_moins         @ moins(A, N), reste_a_frapper(A, P, R, I) <=> reste_a_frapper(A, P, R - N, I);;
+// surplus validé à la répartition : seulement avec piétinement
+fb_pietiner      @ pietiner(A), reste_a_frapper(A, P, R, I) <=> infliger_joueur(A, P, R, I);;
+
+// 702.19c : un bloqueur, piétinement : dégâts mortels au bloqueur, surplus au joueur
+seul_pietine     @ a_mot_cle(A, mot_cle_pietinement) \ frappe_seul(A, B, P, F, I), letal(A, B, L) <=> F > L
+                   | infliger_objet(A, B, L, I), infliger_joueur(A, P, F - L, I);;
+seul             @ frappe_seul(A, B, _, F, I), letal(A, B, _) <=> infliger_objet(A, B, F, I);;
+
+// 702.19b : dégâts mortels ; dégâts déjà marqués comptés, contact mortel : 1
+letal_contact    @ a_mot_cle(A, mot_cle_contact_mortel) \ calcul_letal(A, B) <=> letal(A, B, 1);;
+letal_blesse     @ stats(B, _, E), degats_marques(B, D) \ calcul_letal(A, B) <=> E > D | letal(A, B, E - D);;
+letal_deja       @ degats_marques(B, _) \ calcul_letal(A, B) <=> letal(A, B, 0);;
+letal_neuf       @ stats(B, _, E) \ calcul_letal(A, B) <=> E > 0 | letal(A, B, E);;
+letal_nul        @ calcul_letal(A, B) <=> letal(A, B, 0);;
+
+// ───── répartition (RepartirDegats) ─────
+rep_decision     @ attente(X, D) \ demande_repartition(J, _, _, _) <=> X != J || D != decision_repartition | refus(refus_pas_ta_decision, 0);;
+rep_negatif      @ demande_repartition(_, _, _, N) <=> N < 0 | refus(refus_repartition_invalide, 0);;
+rep_deja         @ repartition(A, _, _) \ demande_repartition(_, A, _, _) <=> refus(refus_repartition_invalide, 0);;
+rep_double       @ proposee(A, B, _) \ demande_repartition(_, A, B, _) <=> refus(refus_repartition_invalide, 0);;
+rep_bloqueur     @ attaque(A, _), objet(A, J, zone_champ_de_bataille), bloque(B, A), objet(B, _, zone_champ_de_bataille)
+                   \ demande_repartition(J, A, B, N) <=> proposee(A, B, N);;
+rep_pas_bloqueur @ demande_repartition(_, _, _, _) <=> refus(refus_repartition_invalide, 0);;
+
+fin_rep_decision @ attente(X, D) \ fin_repartition(J, _) <=> X != J || D != decision_repartition | refus(refus_pas_ta_decision, 0);;
+fin_rep_besoin   @ bloque(B1, A), bloque(B2, A), objet(B1, _, zone_champ_de_bataille), objet(B2, _, zone_champ_de_bataille)
+                   \ fin_repartition(J, A) <=> B1 < B2 | verifier_total(J, A);;
+fin_rep_inutile  @ fin_repartition(_, _) <=> refus(refus_repartition_invalide, 0);;
+
+// 510.1c : toute la force répartie ; moins seulement avec piétinement
+vt_debut         @ verifier_total(J, A) <=> total_propose(A, 0), sommer(A), juger(J, A);;
+vt_sommer        @ sommer(A), proposee(A, _, N) ==> ajout_total(A, N);;
+vt_sommer_fin    @ sommer(_) <=> true;;
+vt_ajout         @ ajout_total(A, N), total_propose(A, T) <=> total_propose(A, T + N);;
+juger_trop       @ stats(A, F, _), total_propose(A, T) \ juger(_, A) <=> T > F | refus(refus_repartition_total, 0);;
+juger_juste      @ stats(A, F, _), total_propose(A, T) \ juger(J, A) <=> T == F | accepter_repartition(J, A);;
+juger_pietine    @ a_mot_cle(A, mot_cle_pietinement) \ juger(J, A) <=> verifier_letal(J, A);;
+juger_manque     @ juger(_, _) <=> refus(refus_repartition_total, 0);;
+
+// 702.19c : surplus au joueur seulement si chaque bloqueur reçoit des dégâts mortels
+vl_bloqueurs     @ verifier_letal(_, A), bloque(B, A), objet(B, _, zone_champ_de_bataille) ==> calcul_letal(A, B), controler_letal(A, B);;
+vl_fin           @ verifier_letal(J, A) <=> accepter_repartition(J, A);;
+controle_ok      @ proposee(A, B, N) \ letal(A, B, L), controler_letal(A, B) <=> N >= L | true;;
+controle_zero    @ letal(A, B, 0), controler_letal(A, B) <=> true;;
+controle_refus   @ controler_letal(_, _) <=> refus(refus_repartition_letale, 0);;
+
+// répartition gardée jusqu'aux dégâts ; dégâts réglés quand plus aucune n'est attendue
+acc_fixer        @ accepter_repartition(_, A) \ proposee(A, B, N) <=> repartition(A, B, N);;
+acc_degats       @ accepter_repartition(J, A), attente(J, decision_repartition), passes(_)
+                   <=> degats_de_combat(journal.ajouter(evenement_repartition, -1, A));;

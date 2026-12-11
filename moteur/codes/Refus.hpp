@@ -33,3 +33,6 @@ const int refus_bloqueur_invalide = 29;
 const int refus_bloqueur_engage = 30;
 const int refus_bloqueur_vol = 31;
 const int refus_bloqueur_menace = 32;
+const int refus_repartition_invalide = 33;
+const int refus_repartition_total = 34;
+const int refus_repartition_letale = 35;

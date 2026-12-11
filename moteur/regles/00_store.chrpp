@@ -21,7 +21,7 @@
 <chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
 <chr_constraint> degats_marques(+int, +int), blesse_par_contact_mortel(+int)
 <chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int)
-<chr_constraint> attaque(+int, +int), bloque(+int, +int)
+<chr_constraint> attaque(+int, +int), bloque(+int, +int), repartition(+int, +int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte

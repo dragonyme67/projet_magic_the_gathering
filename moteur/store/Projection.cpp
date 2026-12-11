@@ -76,6 +76,9 @@ void projeterCombat(const Etat& etat, REGLES& store) {
         for (int bloqueur : attaque.bloqueurs) {
             store.bloque(bloqueur, attaque.attaquant);
         }
+        for (const std::pair<const int, int>& part : attaque.repartition) {
+            store.repartition(attaque.attaquant, part.first, part.second);
+        }
     }
 }
 

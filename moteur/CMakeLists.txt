@@ -30,6 +30,7 @@ add_library(magic_core STATIC
     actions/JouerTerrain.cpp
     actions/LancerSort.cpp
     actions/PasserPriorite.cpp
+    actions/RepartirDegats.cpp
     cartes/CapaciteMana.cpp
     cartes/Chargement.cpp
     cartes/Cout.cpp

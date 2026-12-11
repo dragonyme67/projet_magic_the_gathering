@@ -115,6 +115,10 @@ void Relecture::bloque(int bloqueur, int attaquant) {
     attaqueDe(attaquant).bloqueurs.push_back(bloqueur);
 }
 
+void Relecture::repartition(int attaquant, int bloqueur, int degats) {
+    attaqueDe(attaquant).repartition[bloqueur] = degats;
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {
