@@ -37,7 +37,7 @@ public:
     // chaîne de causes de l'événement, de la cause initiale à l'événement
     bool explication(int id, Json::Value& resultat);
     // pour chaque rang de cible du sort, les cibles légales
-    bool cibles(int joueur, int objet, int mode, Json::Value& resultat);
+    bool cibles(int joueur, int objet, int mode, int capacite, Json::Value& resultat);
 
 private:
     std::vector<Deck> chargerLesDecks();

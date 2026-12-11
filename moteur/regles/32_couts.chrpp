@@ -1,7 +1,7 @@
 // 32_couts.chrpp
 <chr_constraint> payer_cout(+int, +int, +int), payer(+int, +int, +int), payer_couleur(+int, +int, +int)
 <chr_constraint> payer_generique(+int, +int), chercher_abondante(+int), plus_abondante(+int, +int, +int), prendre_abondante(+int, +int)
-<chr_constraint> manque(+int, +int), fin_paiement(+int)
+<chr_constraint> manque(+int, +int), fin_paiement(+int), payer_capacite(+int, +int, +int), payer_de_capacite(+int, +int, +int)
 <chr_constraint> paiement_choisi(+int, +int, +int), payer_choisi(+int, +int, +int), comparer_paiement(+int, +int, +int)
 <chr_constraint> ecart(+int, +int), ecart_ajout(+int, +int), juger_paiement(+int), debiter(+int)
 
@@ -12,6 +12,11 @@ cout_choisi        @ paiement_choisi(J, _, _) \ payer_cout(J, O, X) <=> payer_ch
 cout_debut         @ payer_cout(J, O, X) <=> manque(J, 0), payer(J, O, X), fin_paiement(J);;
 cout_couleurs      @ payer(J, O, _), cout(O, K, N) ==> payer_couleur(J, K, N);;
 cout_generique     @ payer(J, O, X), cout_generique(O, G), cout_x(O, NX) <=> payer_generique(J, G + NX * X);;
+
+// 602.2b : coût de mana d'une capacité activée, payé comme celui d'un sort
+capacite_debut     @ payer_capacite(J, O, N) <=> manque(J, 0), payer_de_capacite(J, O, N), fin_paiement(J);;
+capacite_couleurs  @ payer_de_capacite(J, O, N), cout_capacite(O, N, K, Q) ==> payer_couleur(J, K, Q);;
+capacite_generique @ payer_de_capacite(J, O, N), cout_generique_capacite(O, N, G) <=> payer_generique(J, G);;
 
 couleur_assez      @ payer_couleur(J, K, N), mana(J, K, M) <=> M >= N | mana(J, K, M - N);;
 couleur_manque     @ payer_couleur(J, K, N), mana(J, K, M), manque(J, Q) <=> mana(J, K, 0), manque(J, Q + N - M);;

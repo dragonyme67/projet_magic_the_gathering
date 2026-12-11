@@ -39,6 +39,8 @@
 <chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int), effet_facultatif(+int, +int, +int)
 // sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
 <chr_constraint> modes(+int, +int), carte(+int, +int)
+// capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
+<chr_constraint> capacite_activee(+int, +int, +int, +int, +int), cout_capacite(+int, +int, +int, +int), cout_generique_capacite(+int, +int, +int)
 // jeton(O, K) : objet créé d'après Etat::jetons[K] ; modèles : cartes de jetons ; prochain_objet : id du prochain objet créé
 <chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)
 // exigences de cible : objet, capacité (-1 : sort), rang

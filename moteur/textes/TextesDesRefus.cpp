@@ -65,6 +65,10 @@ static const TexteDeRefus textes[nombre_de_refus] = {
     {"reponse_invalide", "Cette réponse ({valeur}) ne fait pas partie des options.", ""},
     {"nombre_de_reponses", "Nombre de réponses incorrect ({valeur}).", ""},
     {"mode_invalide", "Ce mode n'existe pas pour ce sort.", "601.2b"},
+    {"capacite_pas_en_jeu", "On n'active que les capacités d'un permanent qu'on contrôle.", "602.2"},
+    {"capacite_inconnue", "Ce permanent n'a pas cette capacité activée.", "602.1"},
+    {"capacite_engagee", "Ce permanent est déjà engagé : il ne peut pas payer {T}.", "602.5a"},
+    {"capacite_mal_d_invocation", "Cette créature vient d'arriver : elle ne peut pas payer {T}.", "302.6"},
 };
 
 std::string cleDuRefus(int refus) {

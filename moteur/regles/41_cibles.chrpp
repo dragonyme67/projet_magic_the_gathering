@@ -1,6 +1,6 @@
 // 41_cibles.chrpp
 <chr_constraint> demande_cible(+int, +int, +int, +int), verifier_cibles(+int, +int, +int, +int), cible_attendue(+int, +int)
-<chr_constraint> verifier_cibles_de(+int, +int, +int, +int, +int), demande_tester_cible(+int, +int, +int, +int, +int, +int), tester(+int, +int, +int, +int, +int, +int)
+<chr_constraint> verifier_cibles_de(+int, +int, +int, +int, +int), demande_tester_cible(+int, +int, +int, +int, +int, +int, +int), tester(+int, +int, +int, +int, +int, +int)
 <chr_constraint> verification_lancement(), verification_de(+int), echec_cible(+int, +int), cible_illegale(+int, +int)
 <chr_constraint> controler_cible(+int, +int, +int, +int, +int, +int), controler_genre(+int, +int, +int, +int, +int, +int)
 <chr_constraint> controler_joueur(+int, +int, +int, +int, +int), controler_objet(+int, +int, +int, +int, +int, +int)
@@ -24,8 +24,9 @@ controler_dem    @ controler_demandes(J, O, N), demande_cible(J, R, EJ, I) ==> c
 controler_dem_fin @ controler_demandes(_, _, _) <=> true;;
 
 // boutons : une cible seule, sans rien lancer (Partie::ciblesPossibles)
-tester_modal     @ modes(O, _) \ demande_tester_cible(J, O, M, R, EJ, I) <=> tester(J, O, -2 - M, R, EJ, I);;
-tester_simple    @ demande_tester_cible(J, O, _, R, EJ, I) <=> tester(J, O, -1, R, EJ, I);;
+tester_capacite  @ demande_tester_cible(J, O, _, N, R, EJ, I) <=> N >= 0 | tester(J, O, N, R, EJ, I);;
+tester_modal     @ modes(O, _) \ demande_tester_cible(J, O, M, _, R, EJ, I) <=> tester(J, O, -2 - M, R, EJ, I);;
+tester_simple    @ demande_tester_cible(J, O, _, _, R, EJ, I) <=> tester(J, O, -1, R, EJ, I);;
 tester_cible     @ tester(J, O, N, R, EJ, I) <=> verification_lancement(), controler_cible(J, O, N, R, EJ, I), fin_lancement();;
 
 // cibles demandées par le lanceur : seulement le nouvel élément

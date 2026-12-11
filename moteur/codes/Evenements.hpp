@@ -36,4 +36,6 @@ const int evenement_defausse = 32;         // joueur, objet
 const int evenement_au_fond = 33;          // joueur
 const int evenement_legende = 34;          // joueur, objet mis au cimetière
 const int evenement_jeton = 35;            // joueur, objet créé
-const int nombre_d_evenements = 36;
+const int evenement_capacite_activee = 36; // joueur, objet
+const int evenement_sacrifie = 37;         // objet
+const int nombre_d_evenements = 38;

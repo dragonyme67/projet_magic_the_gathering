@@ -3,6 +3,7 @@
 #include "Paiement.h"
 
 #include "actions/Abandonner.hpp"
+#include "actions/ActiverCapacite.hpp"
 #include "actions/ActiverMana.hpp"
 #include "actions/Choisir.hpp"
 #include "actions/DeclarerAttaquants.hpp"
@@ -92,6 +93,45 @@ static bool lireLiens(const Json::Value& corps, std::vector<Lien>& liens, bool& 
     return true;
 }
 
+// paiement automatique : engage d'abord les terrains qu'il faut, seulement si l'action devient payable ;
+// même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
+static bool engagerLesTerrains(Partie& partie, int joueur, const Action& action, Resultat& refus) {
+    int manque = 0;
+    std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, action, manque);
+    if (manque > 0) {
+        refus = refuser(refus_mana_insuffisant);
+        refus.valeurDuRefus = manque;
+        return false;
+    }
+    for (const Engagement& engagement : engagements) partie.appliquer(joueur, ActiverMana(engagement.objet, engagement.couleur));
+    return true;
+}
+
+static bool lireCibles(const Json::Value& corps, std::vector<Cible>& cibles, std::string& erreur) {
+    for (const Json::Value& cible : corps["cibles"]) {
+        if (!cible.isObject() || !cible["id"].isInt()) {
+            erreur = "Chaque cible : {\"joueur\": <booléen>, \"id\": <entier>}";
+            return false;
+        }
+        cibles.push_back(Cible{cible["joueur"].asBool(), cible["id"].asInt()});
+    }
+    return true;
+}
+
+static Resultat activer(Partie& partie, int joueur, int objet, const Json::Value& corps, std::string& erreur) {
+    int capacite = 0;
+    int x = 0;
+    std::vector<Cible> cibles;
+    if (!lireEntier(corps, "capacite", capacite) || !lireEntier(corps, "x", x, true) || !lireCibles(corps, cibles, erreur)) {
+        if (erreur.empty()) erreur = "\"capacite\" (indice dans carte.capacites) et \"x\" sont des entiers.";
+        return Resultat();
+    }
+    ActiverCapacite action(objet, capacite, x, cibles);
+    Resultat refus;
+    if (!engagerLesTerrains(partie, joueur, action, refus)) return refus;
+    return partie.appliquer(joueur, action);
+}
+
 static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value& corps, std::string& erreur) {
     int x = 0;
     int mode = 0;
@@ -100,25 +140,11 @@ static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value&
         return Resultat();
     }
     std::vector<Cible> cibles;
-    for (const Json::Value& cible : corps["cibles"]) {
-        if (!cible.isObject() || !cible["id"].isInt()) {
-            erreur = "Chaque cible : {\"joueur\": <booléen>, \"id\": <entier>}";
-            return Resultat();
-        }
-        cibles.push_back(Cible{cible["joueur"].asBool(), cible["id"].asInt()});
-    }
+    if (!lireCibles(corps, cibles, erreur)) return Resultat();
     std::vector<int> paiement;
     if (!corps["paiement"].isObject()) {
-        // paiement automatique : engage d'abord les terrains qu'il faut, seulement si le sort devient payable
-        int manque = 0;
-        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, mode, cibles, manque);
-        // même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
-        if (manque > 0) {
-            Resultat refus = refuser(refus_mana_insuffisant);
-            refus.valeurDuRefus = manque;
-            return refus;
-        }
-        for (const Engagement& engagement : engagements) partie.appliquer(joueur, ActiverMana(engagement.objet, engagement.couleur));
+        Resultat refus;
+        if (!engagerLesTerrains(partie, joueur, LancerSort(objet, x, mode, {}, cibles), refus)) return refus;
     } else {
         paiement = std::vector<int>(nombre_de_couleurs, 0);
         for (int couleur = 0; couleur < nombre_de_couleurs; ++couleur) {
@@ -192,7 +218,7 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
 
     int objet = 0;
     const bool avecObjet = lireEntier(corps, "objet", objet);
-    if (route == "jouer-terrain" || route == "lancer" || route == "mana" || route == "repartir-degats") {
+    if (route == "jouer-terrain" || route == "lancer" || route == "mana" || route == "repartir-degats" || route == "activer-capacite") {
         if (!avecObjet) {
             erreur = "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, ...}";
             return Resultat();
@@ -200,6 +226,7 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
     }
     if (route == "jouer-terrain") return partie.appliquer(joueur, JouerTerrain(objet));
     if (route == "lancer") return lancer(partie, joueur, objet, corps, erreur);
+    if (route == "activer-capacite") return activer(partie, joueur, objet, corps, erreur);
     if (route == "repartir-degats") return repartir(partie, joueur, objet, corps, erreur);
     if (route == "mana") {
         int couleur = -1;

@@ -2,7 +2,11 @@
 
 #include "Paiement.h"
 
+#include "actions/ActiverCapacite.hpp"
+#include "actions/LancerSort.hpp"
+#include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteMana.hpp"
+#include "cartes/LectureCapacites.hpp"
 #include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
 #include "codes/Evenements.hpp"
@@ -57,20 +61,40 @@ static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
 // sort à cibles : essayé avec la première cible légale de chaque rang
 static int manaManquant(const Partie& partie, const Objet& objet, int x, const std::vector<Cible>& cibles) {
     int manque = 0;
-    terrainsAEngager(partie, objet.controleur, objet.id, x, 0, cibles, manque);
+    terrainsAEngager(partie, objet.controleur, LancerSort(objet.id, x, 0, {}, cibles), manque);
     return manque;
 }
 
-static std::vector<Cible> premieresCibles(const Partie& partie, const Objet& objet) {
+// capacite : -1 pour le sort, sinon capacité activée
+static std::vector<Cible> premieresCibles(const Partie& partie, const Objet& objet, int capacite = -1) {
     std::vector<Cible> cibles;
-    if (objet.carte->cibles.empty() || objet.controleur != partie.etat().joueurAttendu) return cibles;
-    for (const std::vector<Cible>& possibles : partie.ciblesPossibles(objet.controleur, objet.id)) {
+    if (objet.controleur != partie.etat().joueurAttendu) return cibles;
+    for (const std::vector<Cible>& possibles : partie.ciblesPossibles(objet.controleur, objet.id, 0, capacite)) {
         if (!possibles.empty()) cibles.push_back(possibles[0]);
     }
     return cibles;
 }
 
 // plafond de X : réserve et terrains libres
+// texte imprimé de même rang que la ligne oracle, sinon le texte anglais
+static Json::Value capaciteActiveeJson(const Partie& partie, const Objet& objet, int indice, const CapaciteActivee& capacite) {
+    std::vector<std::string> imprimees = lignes(objet.carte->texteAffiche);
+    Json::Value json;
+    json["indice"] = indice;
+    json["genre"] = "activee";
+    json["texte"] = capacite.texte();
+    json["texteAffiche"] = capacite.ligne() < imprimees.size() ? imprimees[capacite.ligne()] : capacite.texte();
+    json["supportee"] = true;
+    json["raison"] = "";
+    int manque = 0;
+    if (objet.zone == zone_champ_de_bataille) {
+        terrainsAEngager(partie, objet.controleur, ActiverCapacite(objet.id, indice, 0, premieresCibles(partie, objet, indice)), manque);
+    }
+    json["manaManquant"] = manque;
+    json["energieManquante"] = 0;
+    return json;
+}
+
 static int manaDisponible(const Etat& etat, int joueur) {
     int total = 0;
     for (int n : etat.joueurs[joueur].mana) total += n;
@@ -139,6 +163,8 @@ static Json::Value carteJson(const Partie& partie, int id) {
     for (int i = 0; i < carte.capacites.size(); ++i) {
         const CapaciteMana* mana = dynamic_cast<const CapaciteMana*>(carte.capacites[i].get());
         if (mana) json["capacites"].append(capaciteManaJson(i, *mana));
+        const CapaciteActivee* activee = dynamic_cast<const CapaciteActivee*>(carte.capacites[i].get());
+        if (activee) json["capacites"].append(capaciteActiveeJson(partie, objet, i, *activee));
     }
     return json;
 }
@@ -226,7 +252,7 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
     json["pile"] = Json::Value(Json::arrayValue);
     for (const ElementPile& element : etat.pile) {
         Json::Value e;
-        e["genre"] = "sort";
+        e["genre"] = element.genre == element_sort ? "sort" : "capacite_activee";
         e["controleur"] = element.controleur;
         e["source"] = carteJson(partie, element.source);
         e["x"] = element.x;

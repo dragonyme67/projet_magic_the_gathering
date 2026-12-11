@@ -63,7 +63,7 @@ Après la bascule (tests et navigateur) :
 - [x] 6.3 Effets
 - [x] 6.4 Choix
 - [x] 6.5 Jetons
-- [ ] 7.1 Capacités activées
+- [x] 7.1 Capacités activées
 - [ ] 7.2 Capacités déclenchées
 - [ ] 7.3 Capacités statiques et effets continus
 - [ ] 7.4 Remplacements

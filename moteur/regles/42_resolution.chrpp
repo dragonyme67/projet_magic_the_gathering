@@ -2,6 +2,7 @@
 <chr_constraint> resoudre_sommet(+int), chercher_sommet(), sommet(+int, +int), prendre_sommet(+int), resoudre(+int, +int), resolu(+int, +int, +int)
 <chr_constraint> verifier_resolution(+int, +int, +int, +int), controler_les_cibles(+int, +int, +int, +int), juger_cibles(+int), conclure(+int)
 <chr_constraint> compte_cible(+int), compte_illegale(+int), avait_cibles(+int), sans_effet(+int), oublier_cibles(+int), terminer_sort(+int, +int, +int)
+<chr_constraint> capacite_resolue(+int, +int)
 
 // sommet : plus grande position, prise seulement après tous candidats comparés
 sommet_debut    @ resoudre_sommet(I) <=> chercher_sommet(), prendre_sommet(I);;
@@ -28,6 +29,8 @@ conclure_fin    @ conclure(_) <=> true;;
 
 res_sans_effet  @ sans_effet(E), resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _)
                   <=> oublier_cibles(E), resolu(O, zone_cimetiere, journal.ajouter(evenement_sans_effet, I, O));;
+sans_effet_cap  @ sans_effet(E), resoudre(E, I), element_pile(E, _, _, O, _, _, _, _)
+                  <=> oublier_cibles(E), capacite_resolue(O, journal.ajouter(evenement_sans_effet, I, O));;
 oublier         @ oublier_cibles(E) \ cible_element(E, _, _, _) <=> true;;
 oublier_illeg   @ oublier_cibles(E) \ cible_illegale(E, _) <=> true;;
 oublier_compte  @ oublier_cibles(E) \ compte_cible(E) <=> true;;
@@ -35,12 +38,15 @@ oublier_avait   @ oublier_cibles(E) \ avait_cibles(E) <=> true;;
 oublier_fin     @ oublier_cibles(_) <=> true;;
 
 // 608.2c : effets dans l'ordre (43_effets), qui appelle terminer_sort à la fin, même après une question (62_choix)
-res_sort        @ element_pile(E, _, element_sort, O, C, N, _, _) \ resoudre(E, I) <=> effets_de(E, O, N, C, 0, I);;
+res_sort        @ element_pile(E, _, _, O, C, N, _, _) \ resoudre(E, I) <=> effets_de(E, O, N, C, 0, I);;
+// capacité : quitte la pile, source laissée où elle est
+fin_capacite    @ terminer_sort(E, O, I), element_pile(E, _, G, _, _, _, _, _) <=> G != element_sort | oublier_cibles(E), capacite_resolue(O, I);;
 // 608.2n : éphémère et rituel au cimetière ; 608.3 : permanent sur champ de bataille
 fin_ephemere    @ type(O, type_ephemere) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
 fin_rituel      @ type(O, type_rituel) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
 fin_permanent   @ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
 
 // 117.3b : joueur actif reçoit priorité
+cap_priorite    @ joueur_actif(A) \ capacite_resolue(O, I) <=> journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;
 res_priorite    @ joueur_actif(A) \ resolu(O, Z, I)
                   <=> deplacer(O, Z), journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;

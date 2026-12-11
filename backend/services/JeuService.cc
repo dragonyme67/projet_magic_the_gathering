@@ -134,11 +134,11 @@ bool JeuService::explication(int id, Json::Value& resultat) {
     return true;
 }
 
-bool JeuService::cibles(int joueur, int objet, int mode, Json::Value& resultat) {
+bool JeuService::cibles(int joueur, int objet, int mode, int capacite, Json::Value& resultat) {
     std::lock_guard<std::mutex> verrou(mutex_);
     if (!partie_) return false;
     resultat = Json::Value(Json::arrayValue);
-    for (const std::vector<Cible>& possibles : partie_->ciblesPossibles(joueur, objet, mode)) {
+    for (const std::vector<Cible>& possibles : partie_->ciblesPossibles(joueur, objet, mode, capacite)) {
         Json::Value liste(Json::arrayValue);
         for (const Cible& cible : possibles) {
             Json::Value json;

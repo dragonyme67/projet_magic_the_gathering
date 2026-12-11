@@ -2,6 +2,7 @@
 
 #include <map>
 
+#include "cartes/CapaciteActivee.hpp"
 #include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
 #include "codes/Couleurs.hpp"
@@ -116,8 +117,15 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
     carte.capacites = lireCapacites(texteOracle, carte.types);
     const bool sort = contient(carte.types, type_ephemere) || contient(carte.types, type_rituel);
     bool modal = false;
-    for (const std::string& ligne : lignes(texteOracle)) {
+    std::vector<std::string> lues = lignes(texteOracle);
+    for (int rang = 0; rang < lues.size(); rang++) {
+        const std::string& ligne = lues[rang];
         if (sansRappel(ligne).empty() || lireCapaciteMana(ligne) != nullptr || estUneLigneDeMotsCles(ligne)) {
+            continue;
+        }
+        std::shared_ptr<const CapaciteActivee> activee = lireCapaciteActivee(sansRappel(ligne), carte.nom, rang);
+        if (activee != nullptr) {
+            carte.capacites.push_back(activee);
             continue;
         }
         std::string lue = normaliser(ligne, carte.nom);
