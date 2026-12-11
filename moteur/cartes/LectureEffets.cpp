@@ -203,6 +203,16 @@ static bool lireEnergie(const std::string& texte, Lecture& lecture) {
 }
 
 static bool lireProposition(std::string texte, Lecture& lecture) {
+    if (commencePar(texte, "you may ")) {
+        int avant = lecture.effets.size();
+        if (!lireProposition(texte.substr(8), lecture)) {
+            return false;
+        }
+        for (int rang = avant; rang < lecture.effets.size(); rang++) {
+            lecture.effets[rang].facultatif = true;
+        }
+        return true;
+    }
     if (commencePar(texte, "you ")) {
         texte = texte.substr(4);
     }

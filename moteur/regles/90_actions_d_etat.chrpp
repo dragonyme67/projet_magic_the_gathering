@@ -1,5 +1,6 @@
 // 90_actions_d_etat.chrpp
 <chr_constraint> demande_abandon(+int), actions_d_etat(), mourir(+int), detruit_par_etat(+int), perdre(+int), fin_de_partie()
+<chr_constraint> conflit_legende(+int, +int), proposer_legendes(+int, +int)
 
 // 704.3 : vérifiées chaque fois qu'un joueur va recevoir priorité
 ae_priorite      @ attente(_, decision_priorite) ==> actions_d_etat();;
@@ -11,11 +12,19 @@ ae_endurance     @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O
 ae_letal         @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E), degats_marques(O, D)
                    ==> D >= E | detruit_par_etat(O);;
 ae_contact       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> detruit_par_etat(O);;
+// 704.5j : deux légendes de même nom chez un joueur : il en garde une (62_choix)
+ae_legende       @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A, type_legendaire), carte(A, N),
+                   objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
 ae_fin           @ actions_d_etat() <=> fin_de_partie();;
 
 // 702.12b : indestructible n'est pas détruit, mais meurt d'endurance 0
 indestructible   @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
 detruit_meurt    @ detruit_par_etat(O) <=> mourir(O);;
+// une question à la fois ; les autres conflits reviennent à la priorité suivante
+legende_attend   @ choix_en_attente(_, _, _, _, _, _) \ conflit_legende(_, _) <=> true;;
+legende_poser    @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, 1, 1);;
+legende_options  @ proposer_legendes(J, N), objet(X, J, zone_champ_de_bataille), type(X, type_legendaire), carte(X, N) ==> proposer(X);;
+legende_proposee @ proposer_legendes(_, _) <=> true;;
 mourir_en_jeu    @ objet(O, _, zone_champ_de_bataille) \ mourir(O) <=> journal.ajouter(evenement_meurt, -1, O), deplacer(O, zone_cimetiere);;
 mourir_deja      @ mourir(_) <=> true;;
 

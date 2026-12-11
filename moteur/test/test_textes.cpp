@@ -3,6 +3,7 @@
 #include "codes/Couleurs.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
+#include "codes/GenresDeChoix.hpp"
 #include "codes/Refus.hpp"
 #include "codes/Zones.hpp"
 #include "test/Test.hpp"
@@ -58,6 +59,9 @@ static void nomsDesCodes() {
         verifier(symboleDeCouleur(couleur) != "?" && nomDeCouleur(couleur) != "?", "couleur " + std::to_string(couleur));
     }
     verifier(cleDeZone(zone_champ_de_bataille) == "champ_de_bataille", "clé de zone");
+    for (int genre = 0; genre <= choix_legende; genre++) {
+        verifier(cleDuGenreDeChoix(genre) != "?", "genre de choix " + std::to_string(genre));
+    }
     verifier(nomDeCompteur(1, 1) == "+1/+1" && nomDeCompteur(-1, -1) == "-1/-1" && nomDeCompteur(0, 2) == "+0/+2", "compteurs");
     verifier(cleDEtape(-1) == "?" && cleDEtape(etape_nettoyage + 1) == "?", "code hors famille");
 }

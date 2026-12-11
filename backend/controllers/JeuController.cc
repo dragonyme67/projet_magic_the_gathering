@@ -84,14 +84,16 @@ void JeuController::cibles(const drogon::HttpRequestPtr& req, std::function<void
     }
     // cibles d'une capacité : avec les capacités activées (étape 7.1)
     int capacite = -1;
+    int mode = 0;
     lireEntierRequete(req, "capacite", capacite);
+    lireEntierRequete(req, "mode", mode);
     if (capacite >= 0) {
         callback(drogon::HttpResponse::newHttpJsonResponse(Json::Value(Json::arrayValue)));
         return;
     }
     try {
         Json::Value json;
-        callback(service_.cibles(joueur, objet, json) ? drogon::HttpResponse::newHttpJsonResponse(json) : aucunePartie());
+        callback(service_.cibles(joueur, objet, mode, json) ? drogon::HttpResponse::newHttpJsonResponse(json) : aucunePartie());
     } catch (const std::exception& e) {
         callback(erreurInterne(e));
     }

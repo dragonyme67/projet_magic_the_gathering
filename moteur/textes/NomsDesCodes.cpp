@@ -1,5 +1,7 @@
 #include "textes/NomsDesCodes.hpp"
 
+#include "codes/GenresDeChoix.hpp"
+
 #include "codes/Couleurs.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/MotsCles.hpp"
@@ -61,4 +63,9 @@ static std::string signe(int n) {
 
 std::string nomDeCompteur(int force, int endurance) {
     return signe(force) + "/" + signe(endurance);
+}
+
+std::string cleDuGenreDeChoix(int genre) {
+    const char* cles[] = {"defausse", "surveillance", "oui_non", "legende"};
+    return genre >= 0 && genre <= choix_legende ? cles[genre] : "?";
 }

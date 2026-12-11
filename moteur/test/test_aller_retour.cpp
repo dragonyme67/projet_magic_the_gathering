@@ -87,6 +87,11 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
                      && r.duree == a.duree && r.source == a.source,
                  "effet continu " + std::to_string(rang));
     }
+    const ChoixEnAttente& c = attendu.choix;
+    const ChoixEnAttente& rc = relu.choix;
+    verifier(rc.joueur == c.joueur && rc.genre == c.genre && rc.source == c.source && rc.capacite == c.capacite && rc.min == c.min && rc.max == c.max
+                 && rc.options == c.options && rc.element == c.element && rc.rangDEffet == c.rangDEffet,
+             "choix en attente");
     verifier(relu.combat.size() == attendu.combat.size(), "nombre d'attaquants");
     for (const Attaque& attaque : attendu.combat) {
         bool trouve = false;
@@ -144,6 +149,7 @@ static Etat etatComplet() {
     etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
     etat.effets = {EffetContinu{effet_bonus, ours, 2, -1, -1, duree_fin_du_tour, volant},
                    EffetContinu{effet_donner_mot_cle, volant, 0, 0, mot_cle_vol, duree_permanente, ours}};
+    etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};
     return etat;
 }

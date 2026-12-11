@@ -54,11 +54,16 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
     return jouer(joueur, action, etat, journal, hasard);
 }
 
-std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet) const {
+std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet, int mode) const {
     std::vector<std::vector<Cible>> possibles;
     if (objet < 0 || objet >= etat_.objets.size()) {
         return possibles;
     }
+    const Carte& carte = *etat_.objets[objet].carte;
+    if (!carte.modes.empty() && (mode < 0 || mode >= carte.modes.size())) {
+        return possibles;
+    }
+    const std::vector<ExigenceDeCible>& exigences = carte.modes.empty() ? carte.cibles : carte.modes[mode].cibles;
     std::vector<Cible> candidats;
     for (int j = 0; j < etat_.joueurs.size(); j++) {
         candidats.push_back(Cible{true, j});
@@ -68,10 +73,10 @@ std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet) c
             candidats.push_back(Cible{false, candidat.id});
         }
     }
-    for (int rang = 0; rang < etat_.objets[objet].carte->cibles.size(); rang++) {
+    for (int rang = 0; rang < exigences.size(); rang++) {
         std::vector<Cible> legales;
         for (const Cible& candidat : candidats) {
-            if (essayer(joueur, TesterCible(objet, rang, candidat)).accepte) {
+            if (essayer(joueur, TesterCible(objet, mode, rang, candidat)).accepte) {
                 legales.push_back(candidat);
             }
         }

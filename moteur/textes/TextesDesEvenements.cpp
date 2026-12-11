@@ -45,6 +45,9 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"bonus", "{objet:objet} prend {force}/{endurance} jusqu'à la fin du tour.", "611.2a", {"objet", "force", "endurance"}},
     {"donner_mot_cle", "{objet:objet} acquiert {mot_cle:mot_cle} jusqu'à la fin du tour.", "611.2a", {"objet", "mot_cle"}},
     {"compteurs", "{objet:objet} reçoit {nombre} marqueur(s) +1/+1.", "122.1", {"objet", "nombre"}},
+    {"defausser", "{joueur:joueur} défausse {objet:objet}.", "701.9", {"joueur", "objet"}},
+    {"au_fond", "{joueur:joueur} met une carte au fond de sa bibliothèque.", "701.22", {"joueur"}},
+    {"regle_des_legendes", "Règle des légendes : {objet:objet} de {joueur:joueur} va au cimetière.", "704.5j", {"joueur", "objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

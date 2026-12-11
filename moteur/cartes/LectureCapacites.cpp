@@ -115,11 +115,28 @@ static bool contient(const std::vector<int>& codes, int code) {
 void lireTexte(Carte& carte, const std::string& texteOracle) {
     carte.capacites = lireCapacites(texteOracle, carte.types);
     const bool sort = contient(carte.types, type_ephemere) || contient(carte.types, type_rituel);
+    bool modal = false;
     for (const std::string& ligne : lignes(texteOracle)) {
         if (sansRappel(ligne).empty() || lireCapaciteMana(ligne) != nullptr || estUneLigneDeMotsCles(ligne)) {
             continue;
         }
-        if (!sort || !lireEffets(normaliser(ligne, carte.nom), carte.effets, carte.cibles)) {
+        std::string lue = normaliser(ligne, carte.nom);
+        // « choose one or both » : un seul mode à la fois (choix_moteur.md)
+        if (sort && (lue == "choose one \xe2\x80\x94" || lue == "choose one or both \xe2\x80\x94")) {
+            modal = true;
+            continue;
+        }
+        // mode illisible gardé vide : indices alignés sur les « • » du texte
+        if (sort && modal && commencePar(lue, "\xe2\x80\xa2 ")) {
+            Mode mode;
+            if (!lireEffets(lue.substr(4), mode.effets, mode.cibles)) {
+                mode = Mode();
+                carte.lignesNonLues.push_back(ligne);
+            }
+            carte.modes.push_back(mode);
+            continue;
+        }
+        if (!sort || !lireEffets(lue, carte.effets, carte.cibles)) {
             carte.lignesNonLues.push_back(ligne);
         }
     }

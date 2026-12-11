@@ -57,7 +57,7 @@ static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
 // sort à cibles : essayé avec la première cible légale de chaque rang
 static int manaManquant(const Partie& partie, const Objet& objet, int x, const std::vector<Cible>& cibles) {
     int manque = 0;
-    terrainsAEngager(partie, objet.controleur, objet.id, x, cibles, manque);
+    terrainsAEngager(partie, objet.controleur, objet.id, x, 0, cibles, manque);
     return manque;
 }
 
@@ -206,6 +206,22 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         json["combat"].append(a);
     }
     json["choixEnAttente"] = Json::nullValue;
+    if (etat.choix.joueur >= 0) {
+        // options objets (défausse, surveillance, légende) : cartes montrées ; oui ou non : aucune
+        Json::Value choix;
+        choix["joueur"] = etat.choix.joueur;
+        choix["genre"] = cleDuGenreDeChoix(etat.choix.genre);
+        choix["min"] = etat.choix.min;
+        choix["max"] = etat.choix.max;
+        choix["source"] = etat.choix.source;
+        choix["options"] = Json::Value(Json::arrayValue);
+        choix["cartes"] = Json::Value(Json::arrayValue);
+        for (int option : etat.choix.options) {
+            choix["options"].append(option);
+            if (etat.choix.genre != choix_oui_non) choix["cartes"].append(carteJson(partie, option));
+        }
+        json["choixEnAttente"] = choix;
+    }
     json["declencheursEnAttente"] = Json::Value(Json::arrayValue);
     json["pile"] = Json::Value(Json::arrayValue);
     for (const ElementPile& element : etat.pile) {

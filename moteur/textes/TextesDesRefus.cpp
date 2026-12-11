@@ -61,6 +61,10 @@ static const TexteDeRefus textes[nombre_de_refus] = {
     {"cible_force", "La force de cette créature est trop faible.", "601.2c"},
     {"cible_valeur", "La valeur de mana de cette cible est trop élevée.", "601.2c"},
     {"cible_defense_talismanique", "Ce permanent a la défense talismanique : un adversaire ne peut pas le cibler.", "702.11b"},
+    {"pas_de_choix", "Aucune question ne t'est posée.", ""},
+    {"reponse_invalide", "Cette réponse ({valeur}) ne fait pas partie des options.", ""},
+    {"nombre_de_reponses", "Nombre de réponses incorrect ({valeur}).", ""},
+    {"mode_invalide", "Ce mode n'existe pas pour ce sort.", "601.2b"},
 };
 
 std::string cleDuRefus(int refus) {

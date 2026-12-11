@@ -1,6 +1,6 @@
 // 41_cibles.chrpp
 <chr_constraint> demande_cible(+int, +int, +int, +int), verifier_cibles(+int, +int, +int, +int), cible_attendue(+int, +int)
-<chr_constraint> demande_tester_cible(+int, +int, +int, +int, +int)
+<chr_constraint> verifier_cibles_de(+int, +int, +int, +int, +int), demande_tester_cible(+int, +int, +int, +int, +int, +int), tester(+int, +int, +int, +int, +int, +int)
 <chr_constraint> verification_lancement(), verification_de(+int), echec_cible(+int, +int), cible_illegale(+int, +int)
 <chr_constraint> controler_cible(+int, +int, +int, +int, +int, +int), controler_genre(+int, +int, +int, +int, +int, +int)
 <chr_constraint> controler_joueur(+int, +int, +int, +int, +int), controler_objet(+int, +int, +int, +int, +int, +int)
@@ -9,18 +9,24 @@
 
 // 601.2c : une cible par rang, une par exigence ; refus par motif au lancement
 cible_double     @ demande_cible(J, R, _, _) \ demande_cible(J, R, _, _) <=> refus(refus_nombre_de_cibles, 0);;
-vc_debut         @ verifier_cibles(J, O, X, M)
-                   <=> verification_lancement(), compter_cibles(J, O), controler_demandes(J, O), fin_lancement(), lancer(J, O, X, M);;
-<chr_constraint> compter_cibles(+int, +int), controler_demandes(+int, +int), fin_lancement(), fin_resolution(+int)
-compter          @ compter_cibles(J, O), exigence(O, C, R) ==> C == -1 | cible_attendue(J, R);;
-compter_fin      @ compter_cibles(_, _) <=> true;;
+// 601.2b : mode choisi au lancement ; ses cibles sont celles de la capacité -2 - M
+vc_mode_invalide @ modes(O, N) \ verifier_cibles(_, O, _, M) <=> M < 0 || M >= N | refus(refus_mode_invalide, M);;
+vc_modal         @ modes(O, _) \ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -2 - M, X, M);;
+vc_simple        @ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -1, X, M);;
+vc_debut         @ verifier_cibles_de(J, O, N, X, M)
+                   <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), lancer(J, O, X, M);;
+<chr_constraint> compter_cibles(+int, +int, +int), controler_demandes(+int, +int, +int), fin_lancement(), fin_resolution(+int)
+compter          @ compter_cibles(J, O, N), exigence(O, C, R) ==> C == N | cible_attendue(J, R);;
+compter_fin      @ compter_cibles(_, _, _) <=> true;;
 attendue_donnee  @ demande_cible(J, R, _, _) \ cible_attendue(J, R) <=> true;;
 attendue_manque  @ cible_attendue(_, _) <=> refus(refus_nombre_de_cibles, 0);;
-controler_dem    @ controler_demandes(J, O), demande_cible(J, R, EJ, I) ==> controler_cible(J, O, -1, R, EJ, I);;
-controler_dem_fin @ controler_demandes(_, _) <=> true;;
+controler_dem    @ controler_demandes(J, O, N), demande_cible(J, R, EJ, I) ==> controler_cible(J, O, N, R, EJ, I);;
+controler_dem_fin @ controler_demandes(_, _, _) <=> true;;
 
 // boutons : une cible seule, sans rien lancer (Partie::ciblesPossibles)
-tester           @ demande_tester_cible(J, O, R, EJ, I) <=> verification_lancement(), controler_cible(J, O, -1, R, EJ, I), fin_lancement();;
+tester_modal     @ modes(O, _) \ demande_tester_cible(J, O, M, R, EJ, I) <=> tester(J, O, -2 - M, R, EJ, I);;
+tester_simple    @ demande_tester_cible(J, O, _, R, EJ, I) <=> tester(J, O, -1, R, EJ, I);;
+tester_cible     @ tester(J, O, N, R, EJ, I) <=> verification_lancement(), controler_cible(J, O, N, R, EJ, I), fin_lancement();;
 
 // cibles demandées par le lanceur : seulement le nouvel élément
 attacher         @ attacher_cibles(E, J) \ demande_cible(J, R, EJ, I) <=> cible_element(E, R, EJ, I);;

@@ -7,6 +7,7 @@
 #include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
 #include "codes/GenresDEffets.hpp"
+#include "codes/GenresDeChoix.hpp"
 #include "codes/MotsCles.hpp"
 #include "codes/Refus.hpp"
 #include "codes/Sujets.hpp"
@@ -26,6 +27,8 @@
 <chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int), cible_element(+int, +int, +int, +int)
 <chr_constraint> attaque(+int, +int), bloque(+int, +int), repartition(+int, +int, +int)
 <chr_constraint> bonus(+int, +int, +int, +int, +int), effet_mot_cle(+int, +int, +int, +int)
+// question en attente ; choix_reprise(E, Rang) : résolution de E à reprendre à l'effet Rang
+<chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int), option(+int, +int), choix_reprise(+int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte
@@ -33,7 +36,9 @@
 <chr_constraint> cout(+int, +int, +int), cout_generique(+int, +int), cout_x(+int, +int)
 <chr_constraint> capacite_mana(+int, +int, +int), valeur_de_mana(+int, +int)
 // effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur) : capacité -1 = sort
-<chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int), effet_facultatif(+int, +int, +int)
+// sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
+<chr_constraint> modes(+int, +int), carte(+int, +int)
 // exigences de cible : objet, capacité (-1 : sort), rang
 <chr_constraint> exigence(+int, +int, +int), exigence_objet(+int, +int, +int), exigence_joueur(+int, +int, +int)
 <chr_constraint> exigence_type(+int, +int, +int, +int), exigence_controleur(+int, +int, +int, +int)

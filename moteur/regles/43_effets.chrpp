@@ -2,12 +2,21 @@
 <chr_constraint> effets_de(+int, +int, +int, +int, +int, +int), viser(+int, +int, +int, +int, +int)
 <chr_constraint> vise_joueur(+int), vise_objet(+int), appliquer(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> sur_joueur(+int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
-<chr_constraint> piocher_plusieurs(+int, +int, +int), detruire(+int, +int)
+<chr_constraint> piocher_plusieurs(+int, +int, +int), detruire(+int, +int), appliquer_effet(+int, +int, +int, +int, +int, +int)
+<chr_constraint> en_attente_de_choix(), question(+int, +int, +int, +int, +int), proposer(+int), rang_d_option(+int)
+<chr_constraint> numeroter_main(+int), defausser(+int, +int, +int, +int), tout_defausser(+int, +int)
+<chr_constraint> regarder(+int, +int, +int), chercher_regard(+int), candidat_regard(+int, +int), prendre_regard(+int, +int, +int), fin_regard(+int, +int)
 
 // 608.2c : effets dans l'ordre du texte ; effets_de(Element, Objet, Capacite, Controleur, Rang, Cause)
-effet_suivant    @ effet(O, N, R, G, Q, S, K, F, En, V) \ effets_de(E, O, N, C, R, I)
+// question posée par un effet : résolution suspendue, reprise par 62_choix au rang noté
+suspendre        @ en_attente_de_choix(), effets_de(E, _, _, _, R, _) <=> choix_reprise(E, R);;
+// « you may » : oui ou non d'abord ; oui reprend par appliquer_effet
+facultatif       @ effet_facultatif(O, N, R) \ effets_de(E, O, N, C, R, _)
+                   <=> choix_reprise(E, R), option(0, 0), option(1, 1), question(C, choix_oui_non, O, 1, 1);;
+effet_suivant    @ effet(O, N, R, _, _, _, _, _, _, _) \ effets_de(E, O, N, C, R, I) <=> appliquer_effet(E, O, N, C, R, I);;
+effets_fin       @ effets_de(E, O, _, _, _, I) <=> terminer_sort(E, O, I);;
+appliquer_rang   @ effet(O, N, R, G, Q, S, K, F, En, V) \ appliquer_effet(E, O, N, C, R, I)
                    <=> viser(E, O, C, S, K), appliquer(G, Q, F, En, V, O, C, I), effets_de(E, O, N, C, R + 1, I);;
-effets_fin       @ effets_de(_, _, _, _, _, _) <=> true;;
 
 // sujets visés d'abord, effet appliqué ensuite à chacun : rien ne bouge pendant qu'on parcourt le champ de bataille
 v_controleur     @ viser(_, _, C, sujet_controleur, _) <=> vise_joueur(C);;
@@ -32,8 +41,37 @@ j_gain           @ sur_joueur(effet_gagner_vie, Q, P, O, I), vie(P, V) <=> vie(P
 j_perte          @ sur_joueur(effet_perdre_vie, Q, P, O, I), vie(P, V) <=> vie(P, V - Q), journal.ajouter(evenement_perte_de_vie, I, P, Q, O);;
 j_energie        @ sur_joueur(effet_gagner_energie, Q, P, _, I), energie(P, N) <=> energie(P, N + Q), journal.ajouter(evenement_energie, I, P, Q);;
 j_degats         @ sur_joueur(effet_infliger_degats, Q, P, O, I) <=> infliger_joueur(O, P, Q, I);;
-// défausse, regard : choix du joueur, étape 6.4
+j_defausse       @ sur_joueur(effet_defausser, Q, P, O, I) <=> numeroter_main(P), defausser(P, Q, O, I);;
+j_regard         @ sur_joueur(effet_regard, Q, P, O, _) <=> regarder(P, Q, O);;
 j_fin            @ sur_joueur(_, _, _, _, _) <=> true;;
+
+// question(Joueur, Genre, Source, Min, Max) : options déjà proposées ; plus de priorité tant qu'elle attend
+q_attente        @ question(_, _, _, _, _) \ attente(_, _) <=> true;;
+q_rang           @ question(_, _, _, _, _) \ rang_d_option(_) <=> true;;
+q_poser          @ question(P, G, S, Min, Max) <=> choix_en_attente(P, G, S, -1, Min, Max), attente(P, decision_choix);;
+proposer_suite   @ proposer(X), rang_d_option(K) <=> option(K, X), rang_d_option(K + 1);;
+proposer_premier @ proposer(X) <=> option(0, X), rang_d_option(1);;
+
+// 701.9 : défausse choisie par le joueur qui défausse ; toute la main sans question si elle n'a pas plus de cartes
+numeroter        @ numeroter_main(P), objet(X, P, zone_main) ==> proposer(X);;
+numeroter_fin    @ numeroter_main(_) <=> true;;
+defausse_toute   @ rang_d_option(K), defausser(P, Q, _, I) <=> K <= Q | tout_defausser(P, I);;
+defausse_choix   @ rang_d_option(_), defausser(P, Q, O, _) <=> question(P, choix_defausse, O, Q, Q), en_attente_de_choix();;
+defausse_vide    @ defausser(_, _, _, _) <=> true;;
+tout_defausser   @ tout_defausser(P, I) \ option(_, X) <=> journal.ajouter(evenement_defausse, I, P, X), deplacer(X, zone_cimetiere);;
+tout_fin         @ tout_defausser(_, _) <=> true;;
+
+// 701.22 : surveillance N : N cartes du dessus proposées dans l'ordre, les choisies vont au fond
+regard_suivant   @ regarder(P, Q, O) <=> Q > 0 | chercher_regard(P), prendre_regard(P, Q, O);;
+regard_fin       @ regarder(P, _, O) <=> fin_regard(P, O);;
+regard_deja      @ option(_, X) \ candidat_regard(X, _) <=> true;;
+regard_candidat  @ chercher_regard(P), objet(X, P, zone_bibliotheque), position(X, Pos) ==> candidat_regard(X, Pos);;
+regard_cherche   @ chercher_regard(_) <=> true;;
+regard_min       @ candidat_regard(_, P1) \ candidat_regard(_, P2) <=> P1 <= P2 | true;;
+regard_prendre   @ prendre_regard(P, Q, O), candidat_regard(X, _) <=> proposer(X), regarder(P, Q - 1, O);;
+regard_vide      @ prendre_regard(P, _, O) <=> fin_regard(P, O);;
+regard_question  @ rang_d_option(K), fin_regard(P, O) <=> question(P, choix_surveillance, O, 0, K), en_attente_de_choix();;
+regard_rien      @ fin_regard(_, _) <=> true;;
 pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher_plusieurs(P, N - 1, I);;
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
 

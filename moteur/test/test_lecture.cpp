@@ -107,8 +107,25 @@ static void lectureDUneCarte() {
     verifier(roc.lignesNonLues.size() == 1 && roc.effets.empty(), "ligne de mots-clés lue, déclencheur pas encore");
 }
 
+// « choose one — » : un mode par « • », cibles propres à chaque mode ; « you may » : facultatif
+static void modesEtFacultatif() {
+    Carte carte;
+    carte.nom = "Subtle Strike";
+    carte.types = {type_ephemere};
+    lireTexte(carte, "Choose one or both \xe2\x80\x94\n\xe2\x80\xa2 Target creature gets -1/-1 until end of turn.\n\xe2\x80\xa2 Put a +1/+1 counter on target creature.");
+    verifier(carte.lignesNonLues.empty() && carte.effets.empty() && carte.modes.size() == 2, "deux modes");
+    verifier(carte.modes[0].cibles.size() == 1 && carte.modes[1].effets[0].genre == effet_compteurs && carte.modes[1].effets[0].cible == 0, "cibles par mode");
+    Carte inconnue;
+    inconnue.types = {type_ephemere};
+    lireTexte(inconnue, "Choose one \xe2\x80\x94\n\xe2\x80\xa2 Counter target spell.\n\xe2\x80\xa2 Draw a card.");
+    verifier(inconnue.modes.size() == 2 && inconnue.modes[0].effets.empty() && inconnue.lignesNonLues.size() == 1, "mode illisible gardé vide");
+    std::vector<Effet> effets = lire("You may draw a card.");
+    verifier(effets.size() == 1 && effets[0].facultatif && effets[0].genre == effet_piocher, "you may");
+}
+
 int main() {
     piocheVieEnergieRegard();
+    modesEtFacultatif();
     degatsAvecLeNomDeLaCarte();
     exigencesDeCible();
     bonusEtMotsCles();

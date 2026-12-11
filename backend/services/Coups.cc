@@ -4,6 +4,7 @@
 
 #include "actions/Abandonner.hpp"
 #include "actions/ActiverMana.hpp"
+#include "actions/Choisir.hpp"
 #include "actions/DeclarerAttaquants.hpp"
 #include "actions/DeclarerBloqueurs.hpp"
 #include "actions/JouerTerrain.hpp"
@@ -110,7 +111,7 @@ static Resultat lancer(Partie& partie, int joueur, int objet, const Json::Value&
     if (!corps["paiement"].isObject()) {
         // paiement automatique : engage d'abord les terrains qu'il faut, seulement si le sort devient payable
         int manque = 0;
-        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, cibles, manque);
+        std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, objet, x, mode, cibles, manque);
         // même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
         if (manque > 0) {
             Resultat refus = refuser(refus_mana_insuffisant);
@@ -166,6 +167,17 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
     }
     if (route == "passer-priorite") return partie.appliquer(joueur, PasserPriorite());
     if (route == "abandonner") return partie.appliquer(joueur, Abandonner());
+    if (route == "choisir") {
+        std::vector<int> valeurs;
+        for (const Json::Value& valeur : corps["choix"]) {
+            if (!valeur.isInt()) {
+                erreur = "\"choix\" : liste d'entiers pris dans choixEnAttente.options";
+                return Resultat();
+            }
+            valeurs.push_back(valeur.asInt());
+        }
+        return partie.appliquer(joueur, Choisir(valeurs));
+    }
     if (route == "attaquer" || route == "bloquer") {
         std::vector<Lien> liens;
         bool versUnObjet = false;

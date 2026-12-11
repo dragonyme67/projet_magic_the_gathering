@@ -5,6 +5,7 @@
 #include "codes/Decisions.hpp"
 #include "codes/Etapes.hpp"
 #include "etat/Combat.hpp"
+#include "etat/ChoixEnAttente.hpp"
 #include "etat/EffetContinu.hpp"
 #include "etat/ElementPile.hpp"
 #include "etat/Joueur.hpp"
@@ -22,6 +23,7 @@ struct Etat {
     std::vector<ElementPile> pile;          // sommet = dernier
     std::vector<Attaque> combat;
     std::vector<EffetContinu> effets;
+    ChoixEnAttente choix;
     bool partieTerminee = false;
     int vainqueur = -1;                     // -1 : pas de vainqueur (partie en cours ou nulle)
 

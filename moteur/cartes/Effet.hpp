@@ -12,4 +12,5 @@ struct Effet {
     int force = 0;                          // effet_bonus
     int endurance = 0;
     int valeur = -1;                        // mot-clé donné, type du jeton
+    bool facultatif = false;                // « you may » : oui ou non avant l'effet
 };

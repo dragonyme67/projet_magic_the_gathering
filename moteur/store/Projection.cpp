@@ -95,6 +95,12 @@ void projeterCarte(const Objet& objet, REGLES& store) {
     store.valeur_de_mana(objet.id, valeurDeMana(carte.cout));
     projeterExigences(objet.id, -1, carte.cibles, store);
     projeterEffets(objet.id, -1, carte.effets, store);
+    if (!carte.modes.empty()) store.modes(objet.id, carte.modes.size());
+    for (int mode = 0; mode < carte.modes.size(); mode++) {
+        projeterExigences(objet.id, -2 - mode, carte.modes[mode].cibles, store);
+        projeterEffets(objet.id, -2 - mode, carte.modes[mode].effets, store);
+    }
+    store.carte(objet.id, carte.numero);
     for (int motCle : carte.motsCles) {
         store.mot_cle_imprime(objet.id, motCle);
     }
@@ -113,6 +119,19 @@ void projeterPile(const Etat& etat, REGLES& store) {
     }
 }
 
+void projeterChoix(const ChoixEnAttente& choix, REGLES& store) {
+    if (choix.joueur < 0) {
+        return;
+    }
+    store.choix_en_attente(choix.joueur, choix.genre, choix.source, choix.capacite, choix.min, choix.max);
+    for (int rang = 0; rang < choix.options.size(); rang++) {
+        store.option(rang, choix.options[rang]);
+    }
+    if (choix.element >= 0) {
+        store.choix_reprise(choix.element, choix.rangDEffet);
+    }
+}
+
 void projeterEffetsContinus(const Etat& etat, REGLES& store) {
     for (const EffetContinu& effet : etat.effets) {
         if (effet.genre == effet_bonus) {
@@ -127,6 +146,7 @@ void projeterEffets(int objet, int capacite, const std::vector<Effet>& effets, R
     for (int rang = 0; rang < effets.size(); rang++) {
         const Effet& effet = effets[rang];
         store.effet(objet, capacite, rang, effet.genre, effet.quantite, effet.sujet, effet.cible, effet.force, effet.endurance, effet.valeur);
+        if (effet.facultatif) store.effet_facultatif(objet, capacite, rang);
     }
 }
 
@@ -154,6 +174,7 @@ void projeter(const Etat& etat, REGLES& store) {
     projeterPile(etat, store);
     projeterCombat(etat, store);
     projeterEffetsContinus(etat, store);
+    projeterChoix(etat.choix, store);
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);
     }

@@ -167,6 +167,28 @@ void Relecture::effetMotCle(int objet, int motCle, int duree, int source) {
     etat_.effets.push_back(EffetContinu{effet_donner_mot_cle, objet, 0, 0, motCle, duree, source});
 }
 
+void Relecture::choixEnAttente(int joueur, int genre, int source, int capacite, int min, int max) {
+    etat_.choix.joueur = joueur;
+    etat_.choix.genre = genre;
+    etat_.choix.source = source;
+    etat_.choix.capacite = capacite;
+    etat_.choix.min = min;
+    etat_.choix.max = max;
+}
+
+// options relues dans n'importe quel ordre : placées à leur rang
+void Relecture::option(int rang, int valeur) {
+    if (etat_.choix.options.size() <= rang) {
+        etat_.choix.options.resize(rang + 1, -1);
+    }
+    etat_.choix.options[rang] = valeur;
+}
+
+void Relecture::choixReprise(int element, int rangDEffet) {
+    etat_.choix.element = element;
+    etat_.choix.rangDEffet = rangDEffet;
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {

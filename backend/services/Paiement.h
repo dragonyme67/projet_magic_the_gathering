@@ -12,4 +12,4 @@ struct Engagement {
 // terrains à engager pour lancer le sort, choisis en simulant sur une copie de la partie : les règles décident.
 // Un terrain à la fois, celui qui réduit le plus le mana manquant ; égalité : le moins de couleurs, puis le plus petit id.
 // manque : mana qui manque encore après ces terrains (0 : payable). Refus pour une autre raison que le mana : liste vide, manque 0.
-std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, int objet, int x, const std::vector<Cible>& cibles, int& manque);
+std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, int objet, int x, int mode, const std::vector<Cible>& cibles, int& manque);

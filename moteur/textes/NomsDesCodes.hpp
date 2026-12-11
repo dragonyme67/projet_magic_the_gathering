@@ -11,3 +11,4 @@ std::string symboleDeCouleur(int couleur);
 std::string nomDeCouleur(int couleur);
 std::string nomDeMotCle(int motCle);
 std::string nomDeCompteur(int force, int endurance);
+std::string cleDuGenreDeChoix(int genre);

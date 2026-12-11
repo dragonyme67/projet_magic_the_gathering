@@ -9,8 +9,8 @@
 #include "codes/Zones.hpp"
 
 // -1 : refusé pour une autre raison que le mana
-static int manqueDuSort(const Partie& partie, int joueur, int objet, int x, const std::vector<Cible>& cibles) {
-    Resultat essai = partie.essayer(joueur, LancerSort(objet, x, 0, {}, cibles));
+static int manqueDuSort(const Partie& partie, int joueur, int objet, int x, int mode, const std::vector<Cible>& cibles) {
+    Resultat essai = partie.essayer(joueur, LancerSort(objet, x, mode, {}, cibles));
     if (essai.accepte) return 0;
     return essai.refus == refus_mana_insuffisant ? essai.valeurDuRefus : -1;
 }
@@ -31,9 +31,9 @@ static std::vector<int> couleursProduites(const Carte& carte) {
     return couleurs;
 }
 
-std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, int objet, int x, const std::vector<Cible>& cibles, int& manque) {
+std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, int objet, int x, int mode, const std::vector<Cible>& cibles, int& manque) {
     std::vector<Engagement> engagements;
-    manque = manqueDuSort(partie, joueur, objet, x, cibles);
+    manque = manqueDuSort(partie, joueur, objet, x, mode, cibles);
     if (manque <= 0) {
         manque = 0;
         return engagements;
@@ -52,7 +52,7 @@ std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, int o
             for (int couleur : couleurs) {
                 Partie essai = simulation;
                 if (!essai.appliquer(joueur, ActiverMana(id, couleur)).accepte) continue;
-                int reste = manqueDuSort(essai, joueur, objet, x, cibles);
+                int reste = manqueDuSort(essai, joueur, objet, x, mode, cibles);
                 bool mieux = reste < meilleurManque || (reste == meilleurManque && reste < manque && couleurs.size() < meilleurNombreDeCouleurs);
                 if (reste >= 0 && mieux) {
                     meilleur = Engagement{id, couleur};

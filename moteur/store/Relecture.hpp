@@ -40,6 +40,9 @@ public:
     void repartition(int attaquant, int bloqueur, int degats);
     void bonus(int objet, int force, int endurance, int duree, int source);
     void effetMotCle(int objet, int motCle, int duree, int source);
+    void choixEnAttente(int joueur, int genre, int source, int capacite, int min, int max);
+    void option(int rang, int valeur);
+    void choixReprise(int element, int rangDEffet);
     void refus(int code, int valeur);
 
     // faits déduits
