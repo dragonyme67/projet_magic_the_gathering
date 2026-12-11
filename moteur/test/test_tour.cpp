@@ -1,4 +1,5 @@
 #include "ReglesREGLES.hh"
+#include "actions/DeclarerAttaquants.hpp"
 #include "actions/PasserPriorite.hpp"
 #include "cartes/Chargement.hpp"
 #include "codes/Etapes.hpp"
@@ -14,9 +15,14 @@ static std::vector<Deck> deuxDecks() {
             chargerDeck("data/database.sqlite", "resources", "deck_2", "Bob")};
 }
 
+// sans attaquer
 static void passerJusqua(Partie& partie, int tour, int etape) {
     for (int passes = 0; passes < 200 && !(partie.etat().tour == tour && partie.etat().etape == etape); passes++) {
-        partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
+        if (partie.etat().decisionAttendue == decision_attaquants) {
+            partie.appliquer(partie.etat().joueurAttendu, DeclarerAttaquants({}));
+        } else {
+            partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
+        }
     }
     verifier(partie.etat().tour == tour && partie.etat().etape == etape, "étape atteinte en passant");
 }
@@ -153,6 +159,8 @@ static void piocheDansBibliothequeVide() {
 static void sansInitiativePasDEtapeDeDegatsDInitiative() {
     Etat etat = etatDeDepart();
     etat.etape = etape_bloqueurs;
+    int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
+    etat.combat = {Attaque{ours, 1}};
     Partie partie(etat);
     passerDeuxFois(partie);
     verifier(partie.etat().etape == etape_degats, "bloqueurs puis dégâts, sans étape d'initiative");

@@ -88,6 +88,10 @@ void Relecture::elementPile(int id, int position, int genre, int source, int con
     etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
 }
 
+void Relecture::attaque(int attaquant, int joueur) {
+    etat_.combat.push_back(Attaque{attaquant, joueur});
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {

@@ -64,6 +64,12 @@ void projeterPile(const Etat& etat, REGLES& store) {
     }
 }
 
+void projeterCombat(const Etat& etat, REGLES& store) {
+    for (const Attaque& attaque : etat.combat) {
+        store.attaque(attaque.attaquant, attaque.joueur);
+    }
+}
+
 void projeter(const Etat& etat, REGLES& store) {
     projeterPartie(etat, store);
     for (int joueur = 0; joueur < etat.joueurs.size(); joueur++) {
@@ -74,6 +80,7 @@ void projeter(const Etat& etat, REGLES& store) {
         projeterCarte(objet, store);
     }
     projeterPile(etat, store);
+    projeterCombat(etat, store);
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);
     }

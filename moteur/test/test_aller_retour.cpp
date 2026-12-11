@@ -62,6 +62,14 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
                      && r.x == a.x && r.mode == a.mode,
                  "élément de pile " + std::to_string(position));
     }
+    verifier(relu.combat.size() == attendu.combat.size(), "nombre d'attaquants");
+    for (const Attaque& attaque : attendu.combat) {
+        bool trouve = false;
+        for (const Attaque& lue : relu.combat) {
+            trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur);
+        }
+        verifier(trouve, "attaque de l'objet " + std::to_string(attaque.attaquant));
+    }
     verifier(relu.objets.size() == attendu.objets.size(), "nombre d'objets");
     for (int id = 0; id < attendu.objets.size(); id++) {
         verifierObjet(attendu.objets[id], relu.objets[id]);
@@ -100,6 +108,7 @@ static Etat etatComplet() {
     second.arriveAuTour = 2;
     second.compteurs = {Compteur{0, 2, 3}};
 
+    etat.combat = {Attaque{volant, 1}, Attaque{ours, 0}};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
     return etat;
 }

@@ -43,7 +43,7 @@ Avant la bascule (tests seulement) :
 - [x] 2.2 Mana
 - [x] 3.1 Lancer un sort
 - [x] 3.2 Résolution et déplacements
-- [ ] 4.1 Attaque
+- [x] 4.1 Attaque
 - [ ] 4.2 Blocage
 - [ ] 4.3 Dégâts
 - [ ] 4.4 Initiative, piétinement, plusieurs bloqueurs

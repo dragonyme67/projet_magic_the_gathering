@@ -8,6 +8,8 @@ deplacer_ctrl    @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
 // 400.7 : objet qui change de zone redevient neuf
 quitter_engage   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
 quitter_compteur @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+// 506.4 : retiré du combat
+quitter_attaque  @ deplacer_chez(O, _, _) \ attaque(O, _) <=> true;;
 quitter_arrivee  @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
 // bout de zone d'arrivée : plus grande position, prise après tous candidats comparés

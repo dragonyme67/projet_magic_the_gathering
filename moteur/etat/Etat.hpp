@@ -4,6 +4,7 @@
 
 #include "codes/Decisions.hpp"
 #include "codes/Etapes.hpp"
+#include "etat/Combat.hpp"
 #include "etat/ElementPile.hpp"
 #include "etat/Joueur.hpp"
 #include "etat/Objet.hpp"
@@ -18,6 +19,7 @@ struct Etat {
     int decisionAttendue = decision_priorite;
     int passesDePriorite = 0;
     std::vector<ElementPile> pile;          // sommet = dernier
+    std::vector<Attaque> combat;
 
     std::vector<int> dans(int joueur, int zone) const;
 };
