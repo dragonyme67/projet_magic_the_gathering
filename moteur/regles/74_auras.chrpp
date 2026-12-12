@@ -1,0 +1,6 @@
+// 74_auras.chrpp
+<chr_constraint> aura_attachee(+int)
+
+// 704.5m : aura qui n'enchante plus un permanent en jeu : cimetière (légalité de « Enchant … » pas revérifiée)
+aura_ok          @ attache_a(O, X), objet(X, _, zone_champ_de_bataille) \ aura_attachee(O) <=> true;;
+aura_seule       @ aura_attachee(O) <=> journal.ajouter(evenement_aura_seule, -1, O), deplacer(O, zone_cimetiere);;

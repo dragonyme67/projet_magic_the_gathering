@@ -7,56 +7,45 @@
 #include <string>
 #include <vector>
 
-#include "magic/Game.hpp"
-#include "magic/io/DeckRepository.hpp"
+#include "cartes/Deck.hpp"
+#include "partie/Partie.hpp"
 
 struct ReponseAction {
     bool accepte = false;
     Json::Value json;
 };
 
-// "main", "champ_de_bataille"... ; false si la clé est inconnue
-bool zoneDepuisCle(const std::string& cle, magic::Zone& zone);
-
 class JeuService {
 public:
     JeuService();
 
-    // bac : actions de bac à sable autorisées ; rapide : Alice commence et pas de mulligan (sinon tirage au sort et mulligan).
-    // Un deck invalide : std::invalid_argument avec l'explication
-    Json::Value creer(bool bac, bool rapide, unsigned graine);
+    // graine 0 : tirée de l'heure. Un deck invalide : std::invalid_argument avec l'explication
+    Json::Value creer(unsigned graine);
 
-    // passe la priorité jusqu'à l'étape (clé : entretien, pioche, principale1, debut_combat, attaquants, bloqueurs, degats, fin_combat, principale2, fin)
-    // false si aucune partie ou clé inconnue
-    bool avancer(const std::string& cle, ReponseAction& reponse);
+    // une route d'action (« lancer », « avancer »…) ; false si aucune partie ;
+    // erreur non vide : corps invalide, rien n'est joué. Refus du moteur : reponse.accepte == false
+    bool agir(const std::string& route, const Json::Value& corps, ReponseAction& reponse, std::string& erreur);
 
-    // les joueurs passent la priorité jusqu'à ce que le sommet de la pile se résolve ; false si aucune partie
-    bool resoudre(ReponseAction& reponse);
-
-    // false si aucune partie
+    // sauvegarde : graine et requêtes jouées, rejouées par reprendre ; false si aucune partie
     bool sauvegarde(Json::Value& resultat);
-    // false avec l'explication si la sauvegarde est invalide
+    // false avec l'explication si la sauvegarde est invalide ; la partie en cours n'est alors pas touchée
     bool reprendre(const Json::Value& sauvegarde, Json::Value& resultat, std::string& erreur);
 
     // false si aucune partie
     bool etat(Json::Value& resultat);
-
-    // false si aucune partie
     bool journal(Json::Value& resultat);
     // chaîne de causes de l'événement, de la cause initiale à l'événement
     bool explication(int id, Json::Value& resultat);
-
-    // pour chaque « target » du sort, les cibles légales ; false si aucune partie
-    bool cibles(magic::JoueurId joueur, magic::ObjetId objet, int mode, int capacite, Json::Value& resultat);
-
-    // false si aucune partie ; refus du moteur : reponse.accepte == false
-    bool appliquer(magic::JoueurId joueur, const magic::Action& action, ReponseAction& reponse);
+    // pour chaque rang de cible du sort, les cibles légales
+    bool cibles(int joueur, int objet, int mode, int capacite, Json::Value& resultat);
 
 private:
-    void remplir(const magic::Resultat& resultat, ReponseAction& reponse);
-    std::vector<magic::Deck> chargerLesDecks();
+    std::vector<Deck> chargerLesDecks();
 
     std::mutex mutex_;
-    magic::DeckRepository decks_;
-    std::unique_ptr<magic::Game> jeu_;
+    std::string base_;
+    std::string dossierDecks_;
+    std::unique_ptr<Partie> partie_;
+    unsigned graine_ = 0;
+    Json::Value requetes_ = Json::Value(Json::arrayValue);   // [{"route": …, "corps": …}]
 };

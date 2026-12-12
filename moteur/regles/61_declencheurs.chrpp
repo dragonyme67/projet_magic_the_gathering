@@ -1,0 +1,54 @@
+// 61_declencheurs.chrpp
+<chr_constraint> evt_arrivee(+int), evt_meurt(+int, +int), evt_attaque(+int), evt_entretien(), evt_lancer(+int, +int), evt_degats_combat(+int)
+<chr_constraint> empiler_declencheurs(), empiler_de(+int), mettre_sur_pile(+int, +int, +int), si_non_creature(+int, +int, +int, +int)
+<chr_constraint> proposer_cibles(+int, +int, +int), tester_option(+int, +int, +int, +int, +int), verification_option(), option_echouee(), juger_option(+int, +int)
+
+// 603.2 : événement → capacité en attente, chez le contrôleur de sa source
+arr_soi          @ evt_arrivee(X), declencheur(X, N, declencheur_arrivee, quoi_soi), objet(X, C, zone_champ_de_bataille)
+                   ==> declencheur_en_attente(X, N, C);;
+arr_type         @ evt_arrivee(X), objet(X, C, zone_champ_de_bataille), type(X, T), declencheur(S, N, declencheur_arrivee, Q),
+                   objet(S, C, zone_champ_de_bataille)
+                   ==> (Q == quoi_creature_a_toi && T == type_creature) || (Q == quoi_artefact_a_toi && T == type_artefact)
+                       || (Q == quoi_terrain_a_toi && T == type_terrain)
+                   | declencheur_en_attente(S, N, C);;
+arr_fin          @ evt_arrivee(_) <=> true;;
+// 603.10a : « meurt » regarde en arrière : contrôleur d'avant
+meurt_soi        @ evt_meurt(X, K), declencheur(X, N, declencheur_meurt, quoi_soi) ==> declencheur_en_attente(X, N, K);;
+meurt_autre      @ evt_meurt(X, _), declencheur(S, N, declencheur_meurt, quoi_autre_creature), objet(S, C, zone_champ_de_bataille)
+                   ==> S != X | declencheur_en_attente(S, N, C);;
+meurt_fin        @ evt_meurt(_, _) <=> true;;
+attaque_soi      @ evt_attaque(A), declencheur(A, N, declencheur_attaque, _), objet(A, C, _) ==> declencheur_en_attente(A, N, C);;
+attaque_fin      @ evt_attaque(_) <=> true;;
+entretien        @ evt_entretien(), joueur_actif(J), declencheur(S, N, declencheur_entretien, _), objet(S, J, zone_champ_de_bataille)
+                   ==> declencheur_en_attente(S, N, J);;
+entretien_fin    @ evt_entretien() <=> true;;
+lancer_sort      @ evt_lancer(J, O), type(O, T), declencheur(S, N, declencheur_lancer, quoi_soi), objet(S, J, zone_champ_de_bataille)
+                   ==> T == type_ephemere || T == type_rituel | declencheur_en_attente(S, N, J);;
+// 702.108a : prouesse, sort non-créature
+lancer_non_crea  @ evt_lancer(J, O), declencheur(S, N, declencheur_lancer, quoi_non_creature), objet(S, J, zone_champ_de_bataille)
+                   ==> si_non_creature(O, S, N, J);;
+non_crea_non     @ type(O, type_creature) \ si_non_creature(O, _, _, _) <=> true;;
+non_crea_oui     @ si_non_creature(_, S, N, J) <=> declencheur_en_attente(S, N, J);;
+lancer_fin       @ evt_lancer(_, _) <=> true;;
+degats_joueur    @ evt_degats_combat(A), declencheur(A, N, declencheur_degats_joueur, _), objet(A, C, _) ==> declencheur_en_attente(A, N, C);;
+degats_fin       @ evt_degats_combat(_) <=> true;;
+
+// 603.3b : après les actions d'état, joueur actif d'abord : ses capacités se résolvent en dernier ; une question arrête tout
+ed_ordre         @ joueur_actif(A) \ empiler_declencheurs() <=> empiler_de(A), empiler_de(1 - A);;
+ed_question      @ choix_en_attente(_, _, _, _, _, _) \ empiler_de(_) <=> true;;
+ed_suivant       @ empiler_de(J), declencheur_en_attente(S, N, J) <=> mettre_sur_pile(S, N, J), empiler_de(J);;
+ed_fin           @ empiler_de(_) <=> true;;
+// 603.3d : cible choisie en mettant sur la pile ; aucune cible légale : retirée
+msp_cible        @ exigence(S, N, 0) \ mettre_sur_pile(S, N, J) <=> proposer_cibles(J, S, N), question(J, choix_cible, S, N, 1, 1);;
+msp_simple       @ mettre_sur_pile(S, N, J), passes(_)
+                   <=> passes(0), empiler(element_capacite_declenchee, S, J, N, 0, 0);;
+// sans cible légale : rang_d_option absent, question annulée (62_choix)
+pc_joueurs       @ proposer_cibles(J, S, N) ==> tester_option(J, S, N, 1, 0), tester_option(J, S, N, 1, 1);;
+pc_objets        @ proposer_cibles(J, S, N), objet(X, _, zone_champ_de_bataille) ==> tester_option(J, S, N, 0, X);;
+pc_fin           @ proposer_cibles(_, _, _) <=> true;;
+to_tester        @ tester_option(J, S, N, EJ, I) <=> verification_option(), controler_cible(J, S, N, 0, EJ, I), juger_option(EJ, I);;
+to_echec         @ verification_option() \ echec_cible(_, _) <=> option_echouee();;
+to_unique        @ option_echouee() \ option_echouee() <=> true;;
+to_illegale      @ juger_option(_, _), option_echouee(), verification_option() <=> true;;
+to_joueur        @ juger_option(1, I), verification_option() <=> proposer(-1 - I);;
+to_objet         @ juger_option(0, I), verification_option() <=> proposer(I);;

@@ -75,6 +75,7 @@ moteur/
 │   ├── GenresDEffets.hpp             effet_piocher, effet_gagner_vie, effet_infliger_degats…
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
 │   ├── Refus.hpp                     refus_aucun, refus_bloqueur_vol…
+│   ├── ElementsDePile.hpp            element_sort : genre d'un élément de pile
 │   ├── Evenements.hpp                evenement_engage, evenement_degats_joueur…
 │   └── Cartes.hpp                    carte_animation_module = 194… : les cartes qui ont des règles propres
 │
@@ -228,8 +229,9 @@ Ce sont des `const int` : un argument de contrainte CHR++ est un entier, et la c
 | `GenresDeChoix.hpp` | `choix_defausse`, `choix_surveillance`, `choix_oui_non`, `choix_mode`, `choix_ordre`, `choix_legende`, `choix_fabrication`, `choix_cible` | |
 | `GenresDEffets.hpp` | `effet_piocher`, `effet_gagner_vie`, `effet_infliger_degats`, `effet_detruire`, `effet_exiler`, `effet_creer_jeton`, `effet_gagner_energie`… | ce que `LectureEffets` reconnaît |
 | `Declencheurs.hpp` | `declencheur_arrive_en_jeu`, `declencheur_meurt`, `declencheur_attaque`, `declencheur_debut_entretien`, `declencheur_sort_lance`… | |
-| `Refus.hpp` | `refus_aucun` (= 0), `refus_pas_ta_priorite`, `refus_bloqueur_vol`… | 0 veut dire « accepté » |
-| `Evenements.hpp` | `evenement_engage`, `evenement_degats_joueur`, `evenement_lien_de_vie`, `evenement_refus`… | le code d'une ligne du journal |
+| `Refus.hpp` | `refus_aucun` (= 0), `refus_pas_ta_priorite`, `refus_bloqueur_vol`…, `nombre_de_refus` | 0 veut dire « accepté » |
+| `Evenements.hpp` | `evenement_engage`, `evenement_degats_joueur`, `evenement_lien_de_vie`, `evenement_refus`…, `nombre_d_evenements` | le code d'une ligne du journal |
+| `ElementsDePile.hpp` | `element_sort` ; les genres de capacités viendront avec leur étape | genre d'un `element_pile` |
 | `Cartes.hpp` | `carte_animation_module = 194` | numéro de collection Kaladesh, seulement pour les cartes qui ont une règle propre |
 
 Règle de nommage : une constante ne porte jamais le nom d'une contrainte CHR++. Et aucun nom ne commence par `not` : `chrppc` le lit comme une négation.
@@ -565,13 +567,13 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
 | objet | `objet(O, J, Zone)`, `proprietaire(O, J)`, `position(O, P)`, `engage(O)`, `arrive_au_tour(O, T)`, `degats_marques(O, N)`, `blesse_par_contact_mortel(O)`, `compteur(O, F, E, N)`, `jeton(O, Carte)`, `attache_a(O, Cible)`, `loyaute(O, N)`, `loyaute_activee_au_tour(O, T)` | 0 à 8 |
 | pile | `element_pile(E, Position, Genre, Source, Controleur, Capacite, X, Mode)`, `cible_element(E, Rang, EstUnJoueur, Id)` | 3, 6 |
 | combat | `attaque(A, J)`, `attaque_planeswalker(A, P)`, `bloque(B, A)`, `repartition(A, B, N)` | 4, 8 |
-| effets continus | `bonus(O, F, E, Duree, Source)`, `effet_mot_cle(O, M, Duree, Source)`, `effet_type(O, T, Duree, Source)` | 7 |
-| déclencheurs | `declencheur_en_attente(Source, Capacite, Controleur, Cause)` | 7 |
-| choix | `choix_en_attente(J, Genre, Source, Capacite, Min, Max)`, `option(Rang, Valeur)` | 6, 7 |
+| effets continus | `bonus(O, F, E, Duree, Source)`, `effet_mot_cle(O, M, Duree, Source)`, `effet_type(O, T, Duree, Source)`, `prevention_combat(Duree, Source)` | 6, 7 |
+| déclencheurs | `declencheur_en_attente(Source, Capacite, Controleur)` | 7 |
+| choix | `choix_en_attente(J, Genre, Source, Capacite, Min, Max)`, `option(Rang, Valeur)`, `choix_reprise(E, RangDEffet)` (résolution suspendue) | 6, 7 |
 
-**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)` et les faits écrits par chaque `Capacite::projeter` (`capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…).
+**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…). Un remplacement donne `remplacement(O, Genre, Sauf)` (codes/Remplacements.hpp). Une capacité statique donne `statique(O, N, Qui, Condition)`, `statique_type`, `statique_bonus`, `statique_mot_cle` (codes/Statiques.hpp). Une capacité déclenchée donne `declencheur(O, N, Genre, Quoi)` (codes/Declencheurs.hpp). « Equip {N} » est une capacité activée d'effet `effet_attacher` ; « Enchant … » donne l'exigence de cible du sort d'aura. Une capacité de loyauté donne `capacite_loyaute(O, N, Cout)` ; un planeswalker, `loyaute_imprimee(O, N)`. Un Crew donne `equipage(O, N, Force)`. Un coût en énergie donne `cout_energie_capacite(O, N, Q)`. Une capacité activée donne `capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel)`, `cout_capacite(O, N, Couleur, Q)` et `cout_generique_capacite(O, N, G)`. Les sorts (capacité -1) et capacités donnent aussi `effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur)`, `exigence(O, Capacite, Rang)` avec ses conditions `exigence_…(O, Capacite, Rang, …)`, et `valeur_de_mana(O, N)` ; `effet_facultatif(O, Capacite, Rang)` (« you may »), `modes(O, N)` (le mode M d'un sort modal est projeté comme capacité -2 - M) et `carte(O, Numero)` (règle des légendes) ; pour les jetons, `modele_type(K, T)`, `modele_stats(K, F, E)`, `modele_mot_cle(K, M)` (carte `Etat::jetons[K]`) et `prochain_objet(N)`.
 
-**Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
+**Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`, précédées de `demandeur(J)`, qui refuse tout une fois la partie finie ; `paiement_choisi(J, Couleur, N)` accompagne `demande_lancer_sort` quand le joueur choisit son paiement), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
 
 Le **test d'aller-retour** projette un état complet, ajoute une demande qu'aucune règle ne traite, relit, et vérifie qu'on retrouve exactement l'état de départ. Un fait oublié dans `Projection.cpp`, dans `99_relire.chrpp` ou dans `Relecture.cpp` le fait échouer.
 
@@ -680,7 +682,7 @@ relire_fin    @ relire() <=> true;;
 
 ## 11. Le backend et le front
 
-- **Jusqu'à la bascule**, le backend compile `archive/moteur_v1` : le jeu reste jouable dans le navigateur pendant qu'on construit `moteur/`.
+- **Jusqu'à la bascule**, le backend compilait `archive/moteur_v1`. **Depuis la bascule (B.2)**, il compile `moteur/` ; les routes dont l'action n'existe pas encore répondent `pas_encore_gere`.
 - **À la bascule** (après l'étape 5 du §12), `backend/services/JeuService` est réécrit sur `Partie`, `Etat` et `textes/`. Chaque route construit sa classe d'action (`DeclarerBloqueurs`…). Le contrat JSON (`openapi.yaml`) est gardé autant que possible pour que le front change peu : les compteurs restent envoyés en `{"+1/+1": 2}`, écrits par `textes/NomsDesCodes`.
 - **La sauvegarde** est la graine et la liste des requêtes reçues (route + JSON). Le backend la garde et la rejoue. Le moteur n'a donc ni historique ni conversion JSON.
 - **Griser les boutons** (carte jouable, mana qui manque, X maximum) : le backend appelle `Partie::essayer` pour chaque carte de la main et chaque capacité en jeu. Ce sont les mêmes règles qu'au vrai coup, rien n'est recopié en C++. Le coût (une projection par essai) est mesuré à l'étape 0.

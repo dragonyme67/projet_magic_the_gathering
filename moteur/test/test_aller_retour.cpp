@@ -47,6 +47,9 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(relu.degatsMarques == attendu.degatsMarques, objet + "dégâts marqués");
     verifier(relu.blesseParContactMortel == attendu.blesseParContactMortel, objet + "blessé par contact mortel");
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
+    verifier(relu.jeton == attendu.jeton && relu.carte == attendu.carte, objet + "jeton");
+    verifier(relu.attacheA == attendu.attacheA, objet + "attaché à");
+    verifier(relu.loyaute == attendu.loyaute && relu.loyauteActiveeAuTour == attendu.loyauteActiveeAuTour, objet + "loyauté");
 }
 
 static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
@@ -65,6 +68,7 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].aPerdu == attendu.joueurs[joueur].aPerdu, "défaite du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].energie == attendu.joueurs[joueur].energie, "énergie du joueur " + std::to_string(joueur));
     }
     verifier(relu.pile.size() == attendu.pile.size(), "taille de pile");
     for (int position = 0; position < attendu.pile.size(); position++) {
@@ -73,13 +77,39 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(r.id == a.id && r.genre == a.genre && r.source == a.source && r.controleur == a.controleur && r.capacite == a.capacite
                      && r.x == a.x && r.mode == a.mode,
                  "élément de pile " + std::to_string(position));
+        verifier(r.cibles.size() == a.cibles.size(), "nombre de cibles de l'élément " + std::to_string(position));
+        for (int rang = 0; rang < a.cibles.size(); rang++) {
+            verifier(r.cibles[rang].joueur == a.cibles[rang].joueur && r.cibles[rang].id == a.cibles[rang].id, "cible " + std::to_string(rang));
+        }
     }
+    verifier(relu.effets.size() == attendu.effets.size(), "nombre d'effets continus");
+    for (int rang = 0; rang < attendu.effets.size(); rang++) {
+        const EffetContinu& a = attendu.effets[rang];
+        const EffetContinu& r = relu.effets[rang];
+        verifier(r.genre == a.genre && r.objet == a.objet && r.force == a.force && r.endurance == a.endurance && r.motCle == a.motCle
+                     && r.duree == a.duree && r.source == a.source,
+                 "effet continu " + std::to_string(rang));
+    }
+    verifier(relu.declencheurs.size() == attendu.declencheurs.size(), "nombre de déclencheurs en attente");
+    for (const DeclencheurEnAttente& d : attendu.declencheurs) {
+        bool trouve = false;
+        for (const DeclencheurEnAttente& r : relu.declencheurs) {
+            trouve = trouve || (r.source == d.source && r.capacite == d.capacite && r.controleur == d.controleur);
+        }
+        verifier(trouve, "déclencheur en attente de " + std::to_string(d.source));
+    }
+    const ChoixEnAttente& c = attendu.choix;
+    const ChoixEnAttente& rc = relu.choix;
+    verifier(rc.joueur == c.joueur && rc.genre == c.genre && rc.source == c.source && rc.capacite == c.capacite && rc.min == c.min && rc.max == c.max
+                 && rc.options == c.options && rc.element == c.element && rc.rangDEffet == c.rangDEffet,
+             "choix en attente");
     verifier(relu.combat.size() == attendu.combat.size(), "nombre d'attaquants");
     for (const Attaque& attaque : attendu.combat) {
         bool trouve = false;
         for (const Attaque& lue : relu.combat) {
             trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur
-                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs) && lue.repartition == attaque.repartition);
+                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs) && lue.repartition == attaque.repartition
+                                && lue.planeswalker == attaque.planeswalker);
         }
         verifier(trouve, "attaque de l'objet " + std::to_string(attaque.attaquant));
     }
@@ -105,6 +135,7 @@ static Etat etatComplet() {
     etat.joueurs[0].terrainsJoues = 1;
     etat.joueurs[0].vie = 17;
     etat.joueurs[1].vie = 12;
+    etat.joueurs[1].energie = 3;
     etat.joueurs[0].mana = {1, 0, 2, 0, 3, 0};
     etat.joueurs[1].mana = {0, 4, 0, 5, 0, 6};
 
@@ -127,8 +158,20 @@ static Etat etatComplet() {
     second.degatsMarques = 7;
     second.compteurs = {Compteur{0, 2, 3}};
 
-    etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
-    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1}};
+    etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0, {}, {}, volant}};
+    etat.effets = {EffetContinu{effet_bonus, ours, 2, -1, -1, duree_fin_du_tour, volant},
+                   EffetContinu{effet_donner_mot_cle, volant, 0, 0, mot_cle_vol, duree_permanente, ours},
+                   EffetContinu{effet_devenir_creature, volant, 0, 0, -1, duree_fin_du_tour, volant},
+                   EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree_fin_du_tour, ours}};
+    etat.jetons = {fabriquerCreature(1, 1, {mot_cle_vol})};
+    int thopter = ajouterObjet(etat, etat.jetons[0], 0, zone_champ_de_bataille);
+    etat.objets[thopter].jeton = 0;
+    etat.objets[volant].attacheA = ours;
+    etat.objets[volant].loyaute = 4;
+    etat.objets[volant].loyauteActiveeAuTour = 2;
+    etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1}, DeclencheurEnAttente{ours, 0, 0}};
+    etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
+    etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};
     return etat;
 }
 

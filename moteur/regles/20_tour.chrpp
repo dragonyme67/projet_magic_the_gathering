@@ -6,6 +6,7 @@ tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                       debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
 // 511.3 : combat effacé à la fin du combat
 fin_combat      @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
+fin_combat_pw   @ etape(etape_fin_combat), fin_etape(_) \ attaque_planeswalker(_, _) <=> true;;
 fin_blocages    @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
 fin_repartition @ etape(etape_fin_combat), fin_etape(_) \ repartition(_, _, _) <=> true;;
 etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
@@ -19,6 +20,8 @@ degager_mal     @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> reca
 degager_terrain @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
 degager_fin     @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 
+// 503.1a : capacités « au début de ton entretien »
+entretien_evt   @ debut_etape(etape_entretien, _) ==> evt_entretien();;
 // premier joueur ne pioche pas au tour 1
 pioche_etape    @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
 
@@ -37,6 +40,11 @@ combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
 // 514.2 : dégâts retirés au nettoyage
 nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
 nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
+// 514.2 : effets « jusqu'à la fin du tour » terminés
+nettoyer_bonus  @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyer_type   @ debut_etape(etape_nettoyage, _) \ effet_type(O, T, duree_fin_du_tour, _) <=> retirer_type(O, T);;
+nettoyer_prev   @ debut_etape(etape_nettoyage, _) \ prevention_combat(duree_fin_du_tour, _) <=> true;;
+nettoyer_mc     @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
 nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
 // dessus de bibliothèque : plus petite position ; prise seulement après tous candidats comparés

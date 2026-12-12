@@ -10,6 +10,7 @@ relire_terminee     @ relire(), partie_terminee() ==> relecture.partieTerminee()
 relire_vainqueur    @ relire(), vainqueur(J) ==> relecture.vainqueur(J);;
 relire_perdu        @ relire(), a_perdu(J) ==> relecture.aPerdu(J);;
 relire_vie          @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+relire_energie      @ relire(), energie(J, N) ==> relecture.energie(J, N);;
 relire_terrains     @ relire(), terrains_joues(J, N) ==> relecture.terrainsJoues(J, N);;
 relire_mana         @ relire(), mana(J, K, N) ==> relecture.mana(J, K, N);;
 relire_vide         @ relire(), a_pioche_dans_le_vide(J) ==> relecture.aPiocheDansLeVide(J);;
@@ -19,18 +20,33 @@ relire_position     @ relire(), position(O, P) ==> relecture.position(O, P);;
 relire_engage       @ relire(), engage(O) ==> relecture.engage(O);;
 relire_arrive       @ relire(), arrive_au_tour(O, T) ==> relecture.arriveAuTour(O, T);;
 relire_degats       @ relire(), degats_marques(O, N) ==> relecture.degatsMarques(O, N);;
+relire_attache      @ relire(), attache_a(O, X) ==> relecture.attacheA(O, X);;
+relire_loyaute      @ relire(), loyaute(O, N) ==> relecture.loyaute(O, N);;
+relire_loyaute_tour @ relire(), loyaute_activee_au_tour(O, T) ==> relecture.loyauteActiveeAuTour(O, T);;
 relire_contact      @ relire(), blesse_par_contact_mortel(O) ==> relecture.blesseParContactMortel(O);;
 relire_compteur     @ relire(), compteur(O, F, E, N) ==> relecture.compteur(O, F, E, N);;
 relire_pile         @ relire(), element_pile(E, P, G, S, C, N, X, M) ==> relecture.elementPile(E, P, G, S, C, N, X, M);;
+relire_cible        @ relire(), cible_element(E, R, J, I) ==> relecture.cibleElement(E, R, J, I);;
 relire_attaque      @ relire(), attaque(A, J) ==> relecture.attaque(A, J);;
+relire_attaque_pw   @ relire(), attaque_planeswalker(A, W) ==> relecture.attaquePlaneswalker(A, W);;
 relire_bloque       @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
 relire_repartition  @ relire(), repartition(A, B, N) ==> relecture.repartition(A, B, N);;
+relire_bonus        @ relire(), bonus(O, F, E, D, S) ==> relecture.bonus(O, F, E, D, S);;
+relire_effet_mc     @ relire(), effet_mot_cle(O, M, D, S) ==> relecture.effetMotCle(O, M, D, S);;
+relire_effet_type   @ relire(), effet_type(O, T, D, S) ==> relecture.effetType(O, T, D, S);;
+relire_prevention   @ relire(), prevention_combat(D, S) ==> relecture.preventionCombat(D, S);;
+relire_choix        @ relire(), choix_en_attente(J, G, S, C, Min, Max) ==> relecture.choixEnAttente(J, G, S, C, Min, Max);;
+relire_option       @ relire(), option(R, V) ==> relecture.option(R, V);;
+relire_reprise      @ relire(), choix_reprise(E, R) ==> relecture.choixReprise(E, R);;
+relire_jeton        @ relire(), jeton(O, K) ==> relecture.jeton(O, K);;
+relire_declencheur  @ relire(), declencheur_en_attente(S, N, C) ==> relecture.declencheurEnAttente(S, N, C);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 // faits déduits : relus à part, jamais remis dans Etat
 relire_stats        @ relire(), stats(O, F, E) ==> relecture.stats(O, F, E);;
 relire_mot_cle      @ relire(), a_mot_cle(O, M) ==> relecture.aMotCle(O, M);;
 relire_mal          @ relire(), mal_d_invocation(O) ==> relecture.malDInvocation(O);;
+relire_type         @ relire(), type(O, T) ==> relecture.typeDeduit(O, T);;
 
 relire_fin          @ relire() <=> true;;
 </CHR>

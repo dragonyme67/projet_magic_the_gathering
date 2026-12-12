@@ -16,6 +16,31 @@ Relecture::Relecture(const Etat& avant) {
         etat_.objets.push_back(relu);
     }
     caracteristiques_ = std::vector<Caracteristiques>(avant.objets.size());
+    etat_.jetons = avant.jetons;
+}
+
+Objet& Relecture::objetRelu(int id) {
+    while (etat_.objets.size() <= id) {
+        Objet cree;
+        cree.id = etat_.objets.size();
+        etat_.objets.push_back(cree);
+        caracteristiques_.push_back(Caracteristiques());
+    }
+    return etat_.objets[id];
+}
+
+Caracteristiques& Relecture::caracteristiquesRelues(int id) {
+    objetRelu(id);
+    return caracteristiques_[id];
+}
+
+void Relecture::declencheurEnAttente(int source, int capacite, int controleur) {
+    etat_.declencheurs.push_back(DeclencheurEnAttente{source, capacite, controleur});
+}
+
+void Relecture::jeton(int id, int carte) {
+    objetRelu(id).jeton = carte;
+    objetRelu(id).carte = etat_.jetons.at(carte);
 }
 
 void Relecture::tour(int numero) {
@@ -68,36 +93,52 @@ void Relecture::vie(int joueur, int points) {
 }
 
 void Relecture::objet(int id, int controleur, int zone) {
-    etat_.objets.at(id).controleur = controleur;
-    etat_.objets.at(id).zone = zone;
+    objetRelu(id).controleur = controleur;
+    objetRelu(id).zone = zone;
 }
 
 void Relecture::proprietaire(int id, int joueur) {
-    etat_.objets.at(id).proprietaire = joueur;
+    objetRelu(id).proprietaire = joueur;
 }
 
 void Relecture::position(int id, int rang) {
-    etat_.objets.at(id).position = rang;
+    objetRelu(id).position = rang;
 }
 
 void Relecture::engage(int id) {
-    etat_.objets.at(id).engage = true;
+    objetRelu(id).engage = true;
+}
+
+void Relecture::loyaute(int id, int loyaute) {
+    objetRelu(id).loyaute = loyaute;
+}
+
+void Relecture::loyauteActiveeAuTour(int id, int tour) {
+    objetRelu(id).loyauteActiveeAuTour = tour;
+}
+
+void Relecture::attaquePlaneswalker(int attaquant, int planeswalker) {
+    attaqueDe(attaquant).planeswalker = planeswalker;
+}
+
+void Relecture::attacheA(int id, int cible) {
+    objetRelu(id).attacheA = cible;
 }
 
 void Relecture::arriveAuTour(int id, int tour) {
-    etat_.objets.at(id).arriveAuTour = tour;
+    objetRelu(id).arriveAuTour = tour;
 }
 
 void Relecture::degatsMarques(int id, int nombre) {
-    etat_.objets.at(id).degatsMarques = nombre;
+    objetRelu(id).degatsMarques = nombre;
 }
 
 void Relecture::blesseParContactMortel(int id) {
-    etat_.objets.at(id).blesseParContactMortel = true;
+    objetRelu(id).blesseParContactMortel = true;
 }
 
 void Relecture::compteur(int id, int force, int endurance, int nombre) {
-    etat_.objets.at(id).compteurs.push_back(Compteur{force, endurance, nombre});
+    objetRelu(id).compteurs.push_back(Compteur{force, endurance, nombre});
 }
 
 // relu dans n'importe quel ordre : rangé à sa position
@@ -106,6 +147,30 @@ void Relecture::elementPile(int id, int position, int genre, int source, int con
         etat_.pile.resize(position + 1);
     }
     etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
+    positionDeLElement_[id] = position;
+    if (ciblesEnAttente_.count(id) > 0) {
+        for (const std::pair<const int, Cible>& cible : ciblesEnAttente_[id]) {
+            placerCible(etat_.pile[position], cible.first, cible.second);
+        }
+        ciblesEnAttente_.erase(id);
+    }
+}
+
+void Relecture::placerCible(ElementPile& element, int rang, const Cible& cible) {
+    if (element.cibles.size() <= rang) {
+        element.cibles.resize(rang + 1);
+    }
+    element.cibles[rang] = cible;
+}
+
+// cible relue avant ou après son élément
+void Relecture::cibleElement(int element, int rang, int estUnJoueur, int id) {
+    Cible cible{estUnJoueur != 0, id};
+    if (positionDeLElement_.count(element) > 0) {
+        placerCible(etat_.pile[positionDeLElement_[element]], rang, cible);
+    } else {
+        ciblesEnAttente_[element][rang] = cible;
+    }
 }
 
 // attaque et bloque relus dans n'importe quel ordre
@@ -131,6 +196,53 @@ void Relecture::repartition(int attaquant, int bloqueur, int degats) {
     attaqueDe(attaquant).repartition[bloqueur] = degats;
 }
 
+void Relecture::energie(int joueur, int nombre) {
+    etat_.joueurs[joueur].energie = nombre;
+}
+
+void Relecture::bonus(int objet, int force, int endurance, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
+}
+
+// seul type donné : créature (EffetContinu sans champ de type)
+void Relecture::effetType(int objet, int, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_devenir_creature, objet, 0, 0, -1, duree, source});
+}
+
+void Relecture::typeDeduit(int objet, int type) {
+    caracteristiquesRelues(objet).types.push_back(type);
+}
+
+void Relecture::preventionCombat(int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree, source});
+}
+
+void Relecture::effetMotCle(int objet, int motCle, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_donner_mot_cle, objet, 0, 0, motCle, duree, source});
+}
+
+void Relecture::choixEnAttente(int joueur, int genre, int source, int capacite, int min, int max) {
+    etat_.choix.joueur = joueur;
+    etat_.choix.genre = genre;
+    etat_.choix.source = source;
+    etat_.choix.capacite = capacite;
+    etat_.choix.min = min;
+    etat_.choix.max = max;
+}
+
+// options relues dans n'importe quel ordre : placées à leur rang
+void Relecture::option(int rang, int valeur) {
+    if (etat_.choix.options.size() <= rang) {
+        etat_.choix.options.resize(rang + 1, -1);
+    }
+    etat_.choix.options[rang] = valeur;
+}
+
+void Relecture::choixReprise(int element, int rangDEffet) {
+    etat_.choix.element = element;
+    etat_.choix.rangDEffet = rangDEffet;
+}
+
 // 00_store ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {
@@ -142,16 +254,16 @@ void Relecture::refus(int code, int valeur) {
 }
 
 void Relecture::stats(int id, int force, int endurance) {
-    caracteristiques_.at(id).force = force;
-    caracteristiques_.at(id).endurance = endurance;
+    caracteristiquesRelues(id).force = force;
+    caracteristiquesRelues(id).endurance = endurance;
 }
 
 void Relecture::aMotCle(int id, int motCle) {
-    caracteristiques_.at(id).motsCles.push_back(motCle);
+    caracteristiquesRelues(id).motsCles.push_back(motCle);
 }
 
 void Relecture::malDInvocation(int id) {
-    caracteristiques_.at(id).malDInvocation = true;
+    caracteristiquesRelues(id).malDInvocation = true;
 }
 
 const Etat& Relecture::etat() const {

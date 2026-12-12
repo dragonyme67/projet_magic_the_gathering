@@ -25,17 +25,30 @@ add_custom_command(
 add_library(magic_core STATIC
     actions/Abandonner.cpp
     actions/ActiverMana.cpp
+    actions/ActiverCapacite.cpp
+    actions/Choisir.cpp
     actions/DebutDePartie.cpp
     actions/DeclarerAttaquants.cpp
     actions/DeclarerBloqueurs.cpp
     actions/JouerTerrain.cpp
     actions/LancerSort.cpp
     actions/PasserPriorite.cpp
+    actions/Piloter.cpp
     actions/RepartirDegats.cpp
+    actions/TesterCible.cpp
     cartes/CapaciteMana.cpp
+    cartes/CapaciteStatique.cpp
+    cartes/Equipage.cpp
+    cartes/Remplacement.cpp
+    cartes/CapaciteActivee.cpp
+    cartes/CapaciteDeclenchee.cpp
+    cartes/CapaciteLoyaute.cpp
     cartes/Chargement.cpp
+    cartes/Jetons.cpp
     cartes/Cout.cpp
     cartes/LectureCapacites.cpp
+    cartes/LectureCibles.cpp
+    cartes/LectureEffets.cpp
     cartes/Traduction.cpp
     etat/Etat.cpp
     journal/Journal.cpp
@@ -44,6 +57,10 @@ add_library(magic_core STATIC
     partie/Partie.cpp
     store/Projection.cpp
     store/Relecture.cpp
+    textes/Explication.cpp
+    textes/NomsDesCodes.cpp
+    textes/TextesDesEvenements.cpp
+    textes/TextesDesRefus.cpp
     ${DOSSIER_REGLES}/ReglesREGLES.cpp
     ${DOSSIER_REGLES}/Regles_chr.cpp
 )
@@ -52,7 +69,7 @@ target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 # tests lancés depuis racine du projet : data/ et resources/
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque blocage caracteristiques chargement couts degats degats_de_combat deplacements hasard journal mana partie partie_complete priorite resolution secoureur_aerien sorts store terrains tour)
+foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)

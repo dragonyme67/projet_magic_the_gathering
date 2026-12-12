@@ -1,7 +1,7 @@
 // 52_degats_de_combat.chrpp
 <chr_constraint> degats_de_combat(+int), choisir_frappeurs(+int), combattant(+int), frappe(+int), regler_combat(+int)
 <chr_constraint> verifier_repartitions(+int), a_repartir(+int), frapper(+int), effacer_repartitions()
-<chr_constraint> frappe_attaquant(+int, +int, +int, +int), frappe_seul(+int, +int, +int, +int, +int)
+<chr_constraint> frappe_attaquant(+int, +int, +int, +int), frappe_seul(+int, +int, +int, +int, +int), frappe_joueur(+int, +int, +int, +int)
 <chr_constraint> reste_a_frapper(+int, +int, +int, +int), frapper_bloqueurs(+int, +int), moins(+int, +int), pietiner(+int)
 <chr_constraint> calcul_letal(+int, +int), letal(+int, +int, +int)
 <chr_constraint> demande_repartition(+int, +int, +int, +int), proposee(+int, +int, +int), fin_repartition(+int, +int)
@@ -45,21 +45,21 @@ effacer_rep_fin  @ effacer_repartitions() <=> true;;
 fa_repartie      @ repartition(A, _, _) \ frappe_attaquant(A, P, F, I) <=> reste_a_frapper(A, P, F, I), frapper_bloqueurs(A, I), pietiner(A);;
 fa_seul          @ bloque(B, A), objet(B, _, zone_champ_de_bataille) \ frappe_attaquant(A, P, F, I) <=> calcul_letal(A, B), frappe_seul(A, B, P, F, I);;
 // 702.19e : bloqueurs partis, piétinement frappe le joueur ; sinon attaquant bloqué ne frappe pas
-fa_pietine_libre @ a_mot_cle(A, mot_cle_pietinement), bloque(_, A) \ frappe_attaquant(A, P, F, I) <=> infliger_joueur(A, P, F, I);;
+fa_pietine_libre @ a_mot_cle(A, mot_cle_pietinement), bloque(_, A) \ frappe_attaquant(A, P, F, I) <=> frappe_joueur(A, P, F, I);;
 fa_bloque        @ bloque(_, A) \ frappe_attaquant(A, _, _, _) <=> true;;
 // 510.1a : non bloqué, frappe le joueur attaqué
-fa_libre         @ frappe_attaquant(A, P, F, I) <=> infliger_joueur(A, P, F, I);;
+fa_libre         @ frappe_attaquant(A, P, F, I) <=> frappe_joueur(A, P, F, I);;
 
 fb_coup          @ frapper_bloqueurs(A, I), repartition(A, B, N), objet(B, _, zone_champ_de_bataille) ==> infliger_objet(A, B, N, I);;
 fb_reste         @ frapper_bloqueurs(A, _), repartition(A, _, N) ==> moins(A, N);;
 fb_fin           @ frapper_bloqueurs(_, _) <=> true;;
 fb_moins         @ moins(A, N), reste_a_frapper(A, P, R, I) <=> reste_a_frapper(A, P, R - N, I);;
 // surplus validé à la répartition : seulement avec piétinement
-fb_pietiner      @ pietiner(A), reste_a_frapper(A, P, R, I) <=> infliger_joueur(A, P, R, I);;
+fb_pietiner      @ pietiner(A), reste_a_frapper(A, P, R, I) <=> frappe_joueur(A, P, R, I);;
 
 // 702.19c : un bloqueur, piétinement : dégâts mortels au bloqueur, surplus au joueur
 seul_pietine     @ a_mot_cle(A, mot_cle_pietinement) \ frappe_seul(A, B, P, F, I), letal(A, B, L) <=> F > L
-                   | infliger_objet(A, B, L, I), infliger_joueur(A, P, F - L, I);;
+                   | infliger_objet(A, B, L, I), frappe_joueur(A, P, F - L, I);;
 seul             @ frappe_seul(A, B, _, F, I), letal(A, B, _) <=> infliger_objet(A, B, F, I);;
 
 // 702.19b : dégâts mortels ; dégâts déjà marqués comptés, contact mortel : 1
@@ -104,3 +104,12 @@ controle_refus   @ controler_letal(_, _) <=> refus(refus_repartition_letale, 0);
 acc_fixer        @ accepter_repartition(_, A) \ proposee(A, B, N) <=> repartition(A, B, N);;
 acc_degats       @ accepter_repartition(J, A), attente(J, decision_repartition), passes(_)
                    <=> degats_de_combat(journal.ajouter(evenement_repartition, -1, A));;
+
+// dégâts de combat à un joueur : déclencheurs « deals combat damage to a player » (61)
+// 510.1b : attaquant d'un planeswalker : dégâts au planeswalker, rien s'il a quitté le jeu
+frappe_pw_parti  @ attaque_planeswalker(A, W), objet(W, _, Z) \ frappe_joueur(A, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+frappe_pw        @ attaque_planeswalker(A, W) \ frappe_joueur(A, _, N, I) <=> infliger_objet(A, W, N, I);;
+// 615 : dégâts prévenus, rien ne se déclenche
+frappe_prevenue  @ prevention_combat(_, _) \ frappe_joueur(_, _, _, _) <=> true;;
+frappe_joueur    @ frappe_joueur(A, P, N, I) <=> N > 0 | evt_degats_combat(A), infliger_joueur(A, P, N, I);;
+frappe_nulle     @ frappe_joueur(_, _, _, _) <=> true;;

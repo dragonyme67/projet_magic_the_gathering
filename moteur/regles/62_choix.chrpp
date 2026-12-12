@@ -1,0 +1,58 @@
+// 62_choix.chrpp
+<chr_constraint> demande_reponse(+int, +int), demande_choisir(+int), controler_reponses(+int), reponse_a_controler(+int)
+<chr_constraint> compte_reponse(), nombre_de_reponses(+int), juger_reponses(+int), appliquer_reponse(+int), oui(), fin_du_choix(+int)
+<chr_constraint> remettre_passes(), cible_retenue(+int, +int), fabrication_choisie(+int)
+
+reponse_double   @ demande_reponse(J, V) \ demande_reponse(J, V) <=> refus(refus_reponse_invalide, V);;
+choisir_attente  @ attente(A, D) \ demande_choisir(J) <=> A != J || D != decision_choix | refus(refus_pas_de_choix, 0);;
+choisir          @ choix_en_attente(J, _, _, _, _, _) \ demande_choisir(J) <=> nombre_de_reponses(0), controler_reponses(J), juger_reponses(J);;
+
+// chaque réponse parmi les options ; nombre entre Min et Max
+controler        @ controler_reponses(J), demande_reponse(J, V) ==> reponse_a_controler(V);;
+controler_fin    @ controler_reponses(_) <=> true;;
+reponse_offerte  @ option(_, V) \ reponse_a_controler(V) <=> compte_reponse();;
+reponse_refus    @ reponse_a_controler(V) <=> refus(refus_reponse_invalide, V);;
+reponse_comptee  @ compte_reponse(), nombre_de_reponses(N) <=> nombre_de_reponses(N + 1);;
+juger_refuse     @ refus(_, _) \ juger_reponses(_), nombre_de_reponses(_) <=> true;;
+juger_nombre     @ choix_en_attente(J, _, _, _, Min, Max) \ juger_reponses(J), nombre_de_reponses(N)
+                   <=> N < Min || N > Max | refus(refus_nombre_de_reponses, N);;
+juger            @ juger_reponses(J), nombre_de_reponses(_) <=> appliquer_reponse(J), fin_du_choix(J);;
+
+ar_defausse      @ appliquer_reponse(J), choix_en_attente(J, choix_defausse, _, _, _, _) \ demande_reponse(J, X)
+                   <=> journal.ajouter(evenement_defausse, -1, J, X), deplacer(X, zone_cimetiere);;
+ar_au_fond       @ appliquer_reponse(J), choix_en_attente(J, choix_surveillance, _, _, _, _) \ demande_reponse(J, X)
+                   <=> journal.ajouter(evenement_au_fond, -1, J), deplacer(X, zone_bibliotheque);;
+ar_oui           @ appliquer_reponse(J), choix_en_attente(J, choix_oui_non, _, _, _, _) \ demande_reponse(J, V) <=> V == 1 | oui();;
+// 704.5j : légendes non gardées au cimetière
+ar_legende       @ appliquer_reponse(J), choix_en_attente(J, choix_legende, _, _, _, _), demande_reponse(J, G) \ option(_, X)
+                   <=> X != G | journal.ajouter(evenement_legende, -1, J, X), deplacer(X, zone_cimetiere);;
+// 603.3d : joueur J codé -1 - J
+ar_cible_joueur  @ appliquer_reponse(J), choix_en_attente(J, choix_cible, _, _, _, _) \ demande_reponse(J, V) <=> V < 0 | cible_retenue(1, -1 - V);;
+ar_cible_objet   @ appliquer_reponse(J), choix_en_attente(J, choix_cible, _, _, _, _) \ demande_reponse(J, V) <=> cible_retenue(0, V);;
+ar_fabrication   @ appliquer_reponse(J), choix_en_attente(J, choix_fabrication, _, _, _, _) \ demande_reponse(J, V) <=> fabrication_choisie(V);;
+ar_fin           @ appliquer_reponse(_) <=> true;;
+
+// question effacée, puis résolution reprise ou priorité rendue au joueur actif
+fc_reponses      @ fin_du_choix(J) \ demande_reponse(J, _) <=> true;;
+fc_options       @ fin_du_choix(_) \ option(_, _) <=> true;;
+fc_oui           @ element_pile(E, _, _, O, C, N, _, _)
+                   \ fin_du_choix(J), choix_en_attente(J, choix_oui_non, _, _, _, _), attente(J, decision_choix), oui(), choix_reprise(E, R)
+                   <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), appliquer_effet(E, O, N, C, R, -1);;
+fc_non           @ element_pile(E, _, _, O, C, N, _, _)
+                   \ fin_du_choix(J), choix_en_attente(J, choix_oui_non, _, _, _, _), attente(J, decision_choix), choix_reprise(E, R)
+                   <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), effets_de(E, O, N, C, R + 1, -1);;
+// 702.123a : quantité relue sur l'effet de fabrication, juste avant le rang de reprise
+fc_fabrication   @ element_pile(E, _, _, O, C, N, _, _), effet(O, N, RF, effet_fabrication, Q, _, _, _, _, _)
+                   \ fin_du_choix(J), choix_en_attente(J, choix_fabrication, X, _, _, _), attente(J, decision_choix), choix_reprise(E, R), fabrication_choisie(V)
+                   <=> RF == R - 1 | verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), fabrication(V, X, Q, C), effets_de(E, O, N, C, R, -1);;
+fc_reprise       @ element_pile(E, _, _, O, C, N, _, _)
+                   \ fin_du_choix(J), choix_en_attente(J, _, _, _, _, _), attente(J, decision_choix), choix_reprise(E, R)
+                   <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), effets_de(E, O, N, C, R, -1);;
+// capacité déclenchée posée avec sa cible, puis priorité rendue : les autres en attente suivent
+fc_cible         @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, choix_cible, S, N, _, _), attente(J, decision_choix), cible_retenue(EJ, I)
+                   <=> demande_cible(J, 0, EJ, I), empiler(element_capacite_declenchee, S, J, N, 0, 0), remettre_passes(), attente(A, decision_priorite);;
+fc_priorite      @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, _, _, _, _, _), attente(J, decision_choix)
+                   <=> remettre_passes(), attente(A, decision_priorite);;
+fc_fin           @ fin_du_choix(_) <=> true;;
+passes_remises   @ remettre_passes(), passes(_) <=> passes(0);;
+passes_posees    @ remettre_passes() <=> passes(0);;

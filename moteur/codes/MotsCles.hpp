@@ -20,3 +20,5 @@ const int mot_cle_toucher_terre = 15;
 const int mot_cle_combattre = 16;
 const int mot_cle_meuler = 17;
 const int mot_cle_regard = 18;
+const int mot_cle_indestructible = 19;
+const int mot_cle_defense_talismanique = 20;

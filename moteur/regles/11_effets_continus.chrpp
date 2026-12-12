@@ -1,0 +1,34 @@
+// 11_effets_continus.chrpp
+<chr_constraint> retirer_type(+int, +int)
+<chr_constraint> deduire_statiques(+int), appliquer_statique(+int, +int, +int, +int, +int), donner_statique(+int, +int, +int), recalculer_tout()
+
+// 611.3a : capacité statique d'une source en jeu, sur les objets en jeu qu'elle concerne
+st_soi           @ deduire_statiques(X), statique(X, N, qui_soi, Cond), objet(X, C, zone_champ_de_bataille) ==> appliquer_statique(X, N, X, C, Cond);;
+st_creatures     @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), type(X, type_creature), statique(S, N, Q, Cond),
+                   objet(S, C, zone_champ_de_bataille)
+                   ==> Q == qui_creatures_a_toi || (Q == qui_autres_creatures_a_toi && S != X) | appliquer_statique(S, N, X, C, Cond);;
+st_types         @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), statique(S, N, qui_types_a_toi, Cond), objet(S, C, zone_champ_de_bataille),
+                   statique_type(S, N, T), type(X, T) ==> appliquer_statique(S, N, X, C, Cond);;
+st_attache       @ deduire_statiques(X), attache_a(S, X), statique(S, N, qui_attache, Cond), objet(S, C, zone_champ_de_bataille)
+                   ==> appliquer_statique(S, N, X, C, Cond);;
+st_fin           @ deduire_statiques(_) <=> true;;
+
+st_toujours      @ appliquer_statique(S, N, X, _, condition_toujours) <=> donner_statique(S, N, X);;
+st_artefact      @ objet(A, C, zone_champ_de_bataille), type(A, type_artefact) \ appliquer_statique(S, N, X, C, condition_artefact)
+                   <=> donner_statique(S, N, X);;
+st_sans          @ appliquer_statique(_, _, _, _, _) <=> true;;
+st_bonus         @ donner_statique(S, N, X), statique_bonus(S, N, F, E) ==> ajout_stats(X, F, E);;
+st_mot_cle       @ donner_statique(S, N, X), statique_mot_cle(S, N, M) ==> a_mot_cle(X, M);;
+st_donne         @ donner_statique(_, _, _) <=> true;;
+
+// 613 : un objet qui entre ou quitte une zone peut changer ce que donnent les statiques : tout recalculé
+tout_recalculer  @ recalculer_tout(), objet(X, _, zone_champ_de_bataille) ==> recalculer(X);;
+recalcul_fin     @ recalculer_tout() <=> true;;
+
+// 613.1d : type donné par un effet ; un seul fait type(O, T)
+type_unique      @ type(O, T) \ type(O, T) <=> true;;
+type_donne       @ effet_type(O, T, _, _) ==> type(O, T);;
+// fin d'effet : le type part avec le dernier effet qui le donne (aucune carte du set ne le possède déjà)
+rt_reste         @ effet_type(O, T, _, _) \ retirer_type(O, T) <=> recalculer(O);;
+rt_retirer       @ retirer_type(O, T), type(O, T) <=> recalculer(O);;
+rt_fin           @ retirer_type(_, _) <=> true;;

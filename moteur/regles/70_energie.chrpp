@@ -1,0 +1,7 @@
+// 70_energie.chrpp
+<chr_constraint> payer_energie(+int, +int, +int)
+
+// 107.14 : {E} payé en retirant des marqueurs d'énergie ; refus avec le manque
+energie_payee    @ cout_energie_capacite(O, N, Q) \ payer_energie(J, O, N), energie(J, E) <=> E >= Q | energie(J, E - Q);;
+energie_manque   @ cout_energie_capacite(O, N, Q), energie(J, E) \ payer_energie(J, O, N) <=> refus(refus_energie_manquante, Q - E);;
+energie_sans     @ payer_energie(_, _, _) <=> true;;

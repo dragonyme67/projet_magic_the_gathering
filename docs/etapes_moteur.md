@@ -29,6 +29,7 @@ Claude lit cette section au début de chaque session.
 9. **Ancien moteur.** Pour retrouver une règle, chercher dans `archive/moteur_v1/src/ArbitreBasique.cpp` (`valider` pour les refus, `reagir`, `verifierEtat`, `resoudre`) et dans `archive/moteur_v1/regles/Tools.cpp`. On traduit la règle en CHR++ ; on ne recopie pas le code C++.
 10. **Fin de session.** Ne pas commiter. Donner la liste des fichiers créés ou modifiés, le résultat des tests et ce qui reste ouvert. Après la bascule, donner aussi un court scénario à jouer dans le navigateur pour vérifier l'étape.
 11. **Backend après la bascule.** Si une route doit être branchée ou changée pour tester l'étape dans le navigateur, présenter le changement (fichiers, JSON) et attendre mon accord. Le frontend ne change pas sans mon accord.
+12. **Choix notés.** Chaque choix d'implémentation que les règles officielles ou l'architecture laissaient ouvert (ordre, cas limite, comportement par défaut) est ajouté à `docs/choix_moteur.md` dans la même session : le choix, pourquoi, où.
 
 ## Liste des étapes
 
@@ -51,25 +52,25 @@ Avant la bascule (tests seulement) :
 
 Bascule :
 
-- [ ] B.1 Textes de l'interface
-- [ ] B.2 Le backend passe sur le nouveau moteur (avec mon accord)
-- [ ] B.3 Sauvegarde rejouée (avec mon accord)
+- [x] B.1 Textes de l'interface
+- [x] B.2 Le backend passe sur le nouveau moteur (avec mon accord)
+- [x] B.3 Sauvegarde rejouée (avec mon accord)
 
 Après la bascule (tests et navigateur) :
 
-- [ ] 6.1 Lecture des effets et des cibles
-- [ ] 6.2 Cibles
-- [ ] 6.3 Effets
-- [ ] 6.4 Choix
-- [ ] 6.5 Jetons
-- [ ] 7.1 Capacités activées
-- [ ] 7.2 Capacités déclenchées
-- [ ] 7.3 Capacités statiques et effets continus
-- [ ] 7.4 Remplacements
-- [ ] 8.1 Énergie et fabrication
-- [ ] 8.2 Véhicules
-- [ ] 8.3 Équipements et auras
-- [ ] 8.4 Planeswalkers
+- [x] 6.1 Lecture des effets et des cibles
+- [x] 6.2 Cibles
+- [x] 6.3 Effets
+- [x] 6.4 Choix
+- [x] 6.5 Jetons
+- [x] 7.1 Capacités activées
+- [x] 7.2 Capacités déclenchées
+- [x] 7.3 Capacités statiques et effets continus
+- [x] 7.4 Remplacements
+- [x] 8.1 Énergie et fabrication
+- [x] 8.2 Véhicules
+- [x] 8.3 Équipements et auras
+- [x] 8.4 Planeswalkers
 - [ ] 9 Mise en place et mulligan
 - [ ] 10.1 à 10.8 Cartes, fichier par fichier
 - [ ] Fin : suppression de l'ancien moteur (avec mon accord)

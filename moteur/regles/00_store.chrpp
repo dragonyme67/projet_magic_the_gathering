@@ -2,11 +2,18 @@
 
 #include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
+#include "codes/Declencheurs.hpp"
+#include "codes/Durees.hpp"
 #include "codes/ElementsDePile.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
+#include "codes/GenresDEffets.hpp"
+#include "codes/GenresDeChoix.hpp"
 #include "codes/MotsCles.hpp"
 #include "codes/Refus.hpp"
+#include "codes/Remplacements.hpp"
+#include "codes/Statiques.hpp"
+#include "codes/Sujets.hpp"
 #include "codes/Types.hpp"
 #include "codes/Zones.hpp"
 #include "journal/Journal.hpp"
@@ -16,18 +23,53 @@
 <CHR name="REGLES" parameters="Journal& journal, Hasard& hasard, Relecture& relecture">
 // faits de base
 <chr_constraint> tour(+int), joueur_actif(+int), etape(+int), attente(+int, +int), passes(+int), partie_terminee(), vainqueur(+int)
-<chr_constraint> vie(+int, +int), terrains_joues(+int, +int), mana(+int, +int, +int), a_pioche_dans_le_vide(+int), a_perdu(+int)
+<chr_constraint> vie(+int, +int), energie(+int, +int), terrains_joues(+int, +int), mana(+int, +int, +int), a_pioche_dans_le_vide(+int), a_perdu(+int)
 <chr_constraint> objet(+int, +int, +int), proprietaire(+int, +int), position(+int, +int)
 <chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
 <chr_constraint> degats_marques(+int, +int), blesse_par_contact_mortel(+int)
-<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int)
+<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int), cible_element(+int, +int, +int, +int)
 <chr_constraint> attaque(+int, +int), bloque(+int, +int), repartition(+int, +int, +int)
+<chr_constraint> bonus(+int, +int, +int, +int, +int), effet_mot_cle(+int, +int, +int, +int)
+// question en attente ; choix_reprise(E, Rang) : résolution de E à reprendre à l'effet Rang
+<chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int), option(+int, +int), choix_reprise(+int, +int)
+<chr_constraint> declencheur_en_attente(+int, +int, +int)
 <chr_constraint> refus(+int, +int)
 
 // faits de carte
 <chr_constraint> type(+int, +int), stats_imprimees(+int, +int, +int), mot_cle_imprime(+int, +int)
 <chr_constraint> cout(+int, +int, +int), cout_generique(+int, +int), cout_x(+int, +int)
-<chr_constraint> capacite_mana(+int, +int, +int)
+<chr_constraint> capacite_mana(+int, +int, +int), valeur_de_mana(+int, +int)
+// effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur) : capacité -1 = sort
+<chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int), effet_facultatif(+int, +int, +int)
+// sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
+<chr_constraint> modes(+int, +int), carte(+int, +int)
+// capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
+// remplacement(O, Genre, Sauf) : codes/Remplacements.hpp
+<chr_constraint> remplacement(+int, +int, +int)
+// 306.5 : loyaute(O, N) ; 606.3 : loyaute_activee_au_tour(O, T) ; 508.1b : attaque_planeswalker(A, P)
+<chr_constraint> loyaute(+int, +int), loyaute_activee_au_tour(+int, +int), attaque_planeswalker(+int, +int)
+// faits de carte : loyaute_imprimee(O, N), capacite_loyaute(O, N, Cout)
+<chr_constraint> loyaute_imprimee(+int, +int), capacite_loyaute(+int, +int, +int)
+// attache_a(O, X) : équipement ou aura O attaché à X
+<chr_constraint> attache_a(+int, +int)
+// effet_type(O, T, Duree, Source) : type donné ; equipage(O, N, Force) : Crew
+<chr_constraint> effet_type(+int, +int, +int, +int), equipage(+int, +int, +int)
+// 615 : prevention_combat(Duree, Source), effet continu
+<chr_constraint> prevention_combat(+int, +int)
+// statique(O, N, Qui, Condition) : codes/Statiques.hpp
+<chr_constraint> statique(+int, +int, +int, +int), statique_type(+int, +int, +int), statique_bonus(+int, +int, +int, +int), statique_mot_cle(+int, +int, +int)
+// declencheur(O, N, Genre, Quoi) : codes/Declencheurs.hpp
+<chr_constraint> declencheur(+int, +int, +int, +int)
+<chr_constraint> cout_energie_capacite(+int, +int, +int)
+<chr_constraint> capacite_activee(+int, +int, +int, +int, +int), cout_capacite(+int, +int, +int, +int), cout_generique_capacite(+int, +int, +int)
+// jeton(O, K) : objet créé d'après Etat::jetons[K] ; modèles : cartes de jetons ; prochain_objet : id du prochain objet créé
+<chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)
+// exigences de cible : objet, capacité (-1 : sort), rang
+<chr_constraint> exigence(+int, +int, +int), exigence_objet(+int, +int, +int), exigence_joueur(+int, +int, +int)
+<chr_constraint> exigence_type(+int, +int, +int, +int), exigence_controleur(+int, +int, +int, +int)
+<chr_constraint> exigence_attaquant(+int, +int, +int), exigence_attaquant_ou_bloqueur(+int, +int, +int), exigence_engage(+int, +int, +int)
+<chr_constraint> exigence_mot_cle(+int, +int, +int, +int), exigence_force_min(+int, +int, +int, +int), exigence_valeur_max(+int, +int, +int, +int)
+<chr_constraint> exigence_autre(+int, +int, +int)
 
 
 refus_unique @ refus(_, _) \ refus(_, _) <=> true;;

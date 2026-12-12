@@ -1,0 +1,31 @@
+// 60_capacites_activees.chrpp
+<chr_constraint> demande_activer(+int, +int, +int, +int), verifier_activation(+int, +int, +int, +int), activer(+int, +int, +int, +int)
+
+// 602.2 : avec la priorité, permanent qu'on contrôle
+act_priorite     @ attente(A, D) \ demande_activer(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+act_en_jeu       @ objet(O, C, Z) \ demande_activer(J, O, _, _) <=> C != J || Z != zone_champ_de_bataille | refus(refus_capacite_pas_en_jeu, 0);;
+act_connue       @ capacite_activee(O, N, _, _, _) \ demande_activer(J, O, N, X) <=> verifier_activation(J, O, N, X);;
+// 606 : capacité de loyauté (75_planeswalkers)
+act_loyaute      @ capacite_loyaute(O, N, _) \ demande_activer(J, O, N, X) <=> verifier_loyaute(J, O, N, X);;
+act_inconnue     @ demande_activer(_, _, _, _) <=> refus(refus_capacite_inconnue, 0);;
+
+// 602.5d : « activate only as a sorcery »
+act_rituel_tour  @ capacite_activee(O, N, _, _, 1), joueur_actif(A) \ verifier_activation(J, O, N, _) <=> A != J | refus(refus_sort_pas_ton_tour, 0);;
+act_rituel_phase @ capacite_activee(O, N, _, _, 1), etape(E) \ verifier_activation(_, O, N, _)
+                   <=> E != etape_principale_1 && E != etape_principale_2 | refus(refus_sort_hors_phase, 0);;
+act_rituel_pile  @ capacite_activee(O, N, _, _, 1), element_pile(_, _, _, _, _, _, _, _) \ verifier_activation(_, O, N, _)
+                   <=> refus(refus_sort_pile_non_vide, 0);;
+// coût {T} ; 302.6 : créature avec le mal d'invocation
+act_engagee      @ capacite_activee(O, N, 1, _, _), engage(O) \ verifier_activation(_, O, N, _) <=> refus(refus_capacite_engagee, 0);;
+act_mal          @ capacite_activee(O, N, 1, _, _), type(O, type_creature), mal_d_invocation(O) \ verifier_activation(_, O, N, _)
+                   <=> refus(refus_capacite_mal_d_invocation, 0);;
+// cibles par 41_cibles, comme un sort
+act_cibles       @ verifier_activation(J, O, N, X)
+                   <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), activer(J, O, N, X);;
+
+// 602.2b : coûts payés, capacité sur la pile ; 117.3c : joueur garde la priorité
+act_payer        @ activer(J, O, N, _) ==> payer_capacite(J, O, N), payer_energie(J, O, N);;
+act_engager      @ capacite_activee(O, N, 1, _, _), activer(_, O, N, _) ==> engage(O), journal.ajouter(evenement_engage, -1, O);;
+act_sacrifier    @ capacite_activee(O, N, _, 1, _), activer(_, O, N, _) ==> journal.ajouter(evenement_sacrifie, -1, O), deplacer(O, zone_cimetiere);;
+act_empiler      @ activer(J, O, N, X), passes(_)
+                   <=> passes(0), journal.ajouter(evenement_capacite_activee, -1, J, O), empiler(element_capacite_activee, O, J, N, X, 0), actions_d_etat();;
