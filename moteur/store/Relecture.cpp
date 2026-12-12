@@ -109,6 +109,18 @@ void Relecture::engage(int id) {
     objetRelu(id).engage = true;
 }
 
+void Relecture::loyaute(int id, int loyaute) {
+    objetRelu(id).loyaute = loyaute;
+}
+
+void Relecture::loyauteActiveeAuTour(int id, int tour) {
+    objetRelu(id).loyauteActiveeAuTour = tour;
+}
+
+void Relecture::attaquePlaneswalker(int attaquant, int planeswalker) {
+    attaqueDe(attaquant).planeswalker = planeswalker;
+}
+
 void Relecture::attacheA(int id, int cible) {
     objetRelu(id).attacheA = cible;
 }

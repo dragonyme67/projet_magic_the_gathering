@@ -1,0 +1,34 @@
+// 75_planeswalkers.chrpp
+<chr_constraint> entrer_loyaute(+int), verifier_loyaute(+int, +int, +int, +int), activer_loyaute(+int, +int, +int, +int)
+<chr_constraint> demande_attaque_planeswalker(+int, +int, +int), vise_planeswalker(+int, +int), loyaute_epuisee(+int)
+
+// 306.5b : arrive avec sa loyauté imprimée
+el_loyaute       @ loyaute_imprimee(O, N) \ entrer_loyaute(O) <=> loyaute(O, N);;
+el_fin           @ entrer_loyaute(_) <=> true;;
+
+// 606.3 : au moment d'un rituel, une capacité de loyauté par planeswalker et par tour
+vl_tour          @ joueur_actif(A) \ verifier_loyaute(J, _, _, _) <=> A != J | refus(refus_sort_pas_ton_tour, 0);;
+vl_phase         @ etape(E) \ verifier_loyaute(_, _, _, _) <=> E != etape_principale_1 && E != etape_principale_2 | refus(refus_sort_hors_phase, 0);;
+vl_pile          @ element_pile(_, _, _, _, _, _, _, _) \ verifier_loyaute(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
+vl_deja          @ tour(T), loyaute_activee_au_tour(O, T) \ verifier_loyaute(_, O, _, _) <=> refus(refus_loyaute_deja_activee, 0);;
+// 606.6 : coût négatif payable seulement avec assez de loyauté ; valeur : loyauté qui manque
+vl_cout          @ capacite_loyaute(O, N, D), loyaute(O, L) \ verifier_loyaute(_, O, N, _) <=> L + D < 0 | refus(refus_loyaute_insuffisante, -D - L);;
+vl_cibles        @ verifier_loyaute(J, O, N, X)
+                   <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), activer_loyaute(J, O, N, X);;
+
+// 606.4 : loyauté payée, capacité sur la pile, joueur garde la priorité
+al_payer         @ tour(T), capacite_loyaute(O, N, D) \ activer_loyaute(J, O, N, X), loyaute(O, L), passes(_)
+                   <=> loyaute(O, L + D), loyaute_activee_au_tour(O, T), passes(0), journal.ajouter(evenement_capacite_activee, -1, J, O),
+                       empiler(element_capacite_activee, O, J, N, X, 0), actions_d_etat();;
+al_fin           @ activer_loyaute(_, _, _, _) <=> true;;
+lat_dernier      @ loyaute_activee_au_tour(O, T1) \ loyaute_activee_au_tour(O, T2) <=> T1 >= T2 | true;;
+
+// 508.1b : planeswalker adverse attaqué ; attaque aussi notée contre son contrôleur
+dap_ok           @ objet(W, C, zone_champ_de_bataille), type(W, type_planeswalker) \ demande_attaque_planeswalker(J, O, W)
+                   <=> C == 1 - J | vise_planeswalker(O, W), demande_attaque(J, O, C);;
+dap_invalide     @ demande_attaque_planeswalker(_, _, _) <=> refus(refus_attaque_cible_invalide, 0);;
+vp_attaque       @ attaque(O, _) \ vise_planeswalker(O, W) <=> attaque_planeswalker(O, W);;
+
+// 704.5i : loyauté 0 : cimetière
+le_cimetiere     @ objet(O, _, zone_champ_de_bataille) \ loyaute_epuisee(O) <=> journal.ajouter(evenement_loyaute_epuisee, -1, O), deplacer(O, zone_cimetiere);;
+le_fin           @ loyaute_epuisee(_) <=> true;;

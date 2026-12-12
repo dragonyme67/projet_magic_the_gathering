@@ -73,6 +73,8 @@ static const TexteDeRefus textes[nombre_de_refus] = {
     {"pas_un_vehicule", "Ce permanent n'est pas un véhicule.", "702.122"},
     {"equipage_invalide", "L'équipage se compose d'autres créatures dégagées que vous contrôlez, chacune une fois.", "702.122a"},
     {"equipage_trop_faible", "L'équipage manque de force ({valeur}).", "702.122a"},
+    {"loyaute_deja_activee", "Une seule capacité de loyauté par planeswalker et par tour.", "606.3"},
+    {"loyaute_insuffisante", "Il manque {valeur} loyauté.", "606.6"},
 };
 
 std::string cleDuRefus(int refus) {

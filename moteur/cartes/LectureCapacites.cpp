@@ -5,6 +5,7 @@
 #include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/CapaciteStatique.hpp"
+#include "cartes/CapaciteLoyaute.hpp"
 #include "cartes/Equipage.hpp"
 #include "cartes/LectureCibles.hpp"
 #include "cartes/Remplacement.hpp"
@@ -163,6 +164,11 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         ExigenceDeCible enchanter;
         if (commencePar(sansRappel(ligne), "Enchant ") && lireCible("target " + minuscules(sansRappel(ligne).substr(8)), enchanter)) {
             carte.cibles.push_back(enchanter);
+            continue;
+        }
+        std::shared_ptr<const CapaciteLoyaute> loyaute = lireCapaciteLoyaute(sansRappel(ligne), carte.nom, rang);
+        if (loyaute != nullptr) {
+            carte.capacites.push_back(loyaute);
             continue;
         }
         std::shared_ptr<const Equipage> equipage = lireEquipage(sansRappel(ligne));

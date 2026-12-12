@@ -106,6 +106,9 @@ acc_degats       @ accepter_repartition(J, A), attente(J, decision_repartition),
                    <=> degats_de_combat(journal.ajouter(evenement_repartition, -1, A));;
 
 // dégâts de combat à un joueur : déclencheurs « deals combat damage to a player » (61)
+// 510.1b : attaquant d'un planeswalker : dégâts au planeswalker, rien s'il a quitté le jeu
+frappe_pw_parti  @ attaque_planeswalker(A, W), objet(W, _, Z) \ frappe_joueur(A, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+frappe_pw        @ attaque_planeswalker(A, W) \ frappe_joueur(A, _, N, I) <=> infliger_objet(A, W, N, I);;
 // 615 : dégâts prévenus, rien ne se déclenche
 frappe_prevenue  @ prevention_combat(_, _) \ frappe_joueur(_, _, _, _) <=> true;;
 frappe_joueur    @ frappe_joueur(A, P, N, I) <=> N > 0 | evt_degats_combat(A), infliger_joueur(A, P, N, I);;

@@ -57,6 +57,7 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"attacher", "{objet:objet} est attaché à {cible:objet}.", "701.3a", {"objet", "cible"}},
     {"aura_seule", "{objet:objet} n'enchante plus rien : cimetière.", "704.5m", {"objet"}},
     {"detacher", "{objet:objet} est détaché.", "704.5n", {"objet"}},
+    {"loyaute_epuisee", "{objet:objet} n'a plus de loyauté : cimetière.", "704.5i", {"objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

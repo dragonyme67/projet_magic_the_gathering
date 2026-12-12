@@ -84,12 +84,13 @@ static Resultat activerMana(Partie& partie, int joueur, int objet, int couleur) 
 }
 
 // [{"de": <objet>, "joueur": <booléen>, "vers": <entier>}] ; planeswalker attaqué : pas encore géré
-static bool lireLiens(const Json::Value& corps, std::vector<Lien>& liens, bool& versUnObjet) {
+// "joueur": false : vers un objet (planeswalker attaqué), rangé dans versDesObjets
+static bool lireLiens(const Json::Value& corps, std::vector<Lien>& liens, std::vector<Lien>& versDesObjets) {
     if (!corps["liens"].isArray()) return false;
     for (const Json::Value& json : corps["liens"]) {
         if (!json.isObject() || !json["de"].isInt() || !json["vers"].isInt()) return false;
-        versUnObjet = versUnObjet || (json.isMember("joueur") && !json["joueur"].asBool());
-        liens.push_back(Lien{json["de"].asInt(), json["vers"].asInt()});
+        const bool versUnObjet = json.isMember("joueur") && !json["joueur"].asBool();
+        (versUnObjet ? versDesObjets : liens).push_back(Lien{json["de"].asInt(), json["vers"].asInt()});
     }
     return true;
 }
@@ -207,14 +208,16 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
     }
     if (route == "attaquer" || route == "bloquer") {
         std::vector<Lien> liens;
-        bool versUnObjet = false;
-        if (!lireLiens(corps, liens, versUnObjet)) {
+        std::vector<Lien> versDesObjets;
+        if (!lireLiens(corps, liens, versDesObjets)) {
             erreur = "Corps attendu : {\"joueur\": <entier>, \"liens\": [{\"de\": <objet>, \"joueur\": <booléen>, \"vers\": <entier>}]}";
             return Resultat();
         }
-        if (route == "bloquer") return partie.appliquer(joueur, DeclarerBloqueurs(liens));
-        if (versUnObjet) return refuser(refus_pas_encore_gere);
-        return partie.appliquer(joueur, DeclarerAttaquants(liens));
+        if (route == "bloquer") {
+            liens.insert(liens.end(), versDesObjets.begin(), versDesObjets.end());
+            return partie.appliquer(joueur, DeclarerBloqueurs(liens));
+        }
+        return partie.appliquer(joueur, DeclarerAttaquants(liens, versDesObjets));
     }
 
     int objet = 0;

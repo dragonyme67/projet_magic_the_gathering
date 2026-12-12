@@ -6,6 +6,7 @@ tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                       debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
 // 511.3 : combat effacé à la fin du combat
 fin_combat      @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
+fin_combat_pw   @ etape(etape_fin_combat), fin_etape(_) \ attaque_planeswalker(_, _) <=> true;;
 fin_blocages    @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
 fin_repartition @ etape(etape_fin_combat), fin_etape(_) \ repartition(_, _, _) <=> true;;
 etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage

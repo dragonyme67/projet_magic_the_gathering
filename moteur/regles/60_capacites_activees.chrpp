@@ -5,6 +5,8 @@
 act_priorite     @ attente(A, D) \ demande_activer(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 act_en_jeu       @ objet(O, C, Z) \ demande_activer(J, O, _, _) <=> C != J || Z != zone_champ_de_bataille | refus(refus_capacite_pas_en_jeu, 0);;
 act_connue       @ capacite_activee(O, N, _, _, _) \ demande_activer(J, O, N, X) <=> verifier_activation(J, O, N, X);;
+// 606 : capacité de loyauté (75_planeswalkers)
+act_loyaute      @ capacite_loyaute(O, N, _) \ demande_activer(J, O, N, X) <=> verifier_loyaute(J, O, N, X);;
 act_inconnue     @ demande_activer(_, _, _, _) <=> refus(refus_capacite_inconnue, 0);;
 
 // 602.5d : « activate only as a sorcery »

@@ -49,6 +49,7 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
     verifier(relu.jeton == attendu.jeton && relu.carte == attendu.carte, objet + "jeton");
     verifier(relu.attacheA == attendu.attacheA, objet + "attaché à");
+    verifier(relu.loyaute == attendu.loyaute && relu.loyauteActiveeAuTour == attendu.loyauteActiveeAuTour, objet + "loyauté");
 }
 
 static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
@@ -107,7 +108,8 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         bool trouve = false;
         for (const Attaque& lue : relu.combat) {
             trouve = trouve || (lue.attaquant == attaque.attaquant && lue.joueur == attaque.joueur
-                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs) && lue.repartition == attaque.repartition);
+                                && memesEntiers(lue.bloqueurs, attaque.bloqueurs) && lue.repartition == attaque.repartition
+                                && lue.planeswalker == attaque.planeswalker);
         }
         verifier(trouve, "attaque de l'objet " + std::to_string(attaque.attaquant));
     }
@@ -156,7 +158,7 @@ static Etat etatComplet() {
     second.degatsMarques = 7;
     second.compteurs = {Compteur{0, 2, 3}};
 
-    etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
+    etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0, {}, {}, volant}};
     etat.effets = {EffetContinu{effet_bonus, ours, 2, -1, -1, duree_fin_du_tour, volant},
                    EffetContinu{effet_donner_mot_cle, volant, 0, 0, mot_cle_vol, duree_permanente, ours},
                    EffetContinu{effet_devenir_creature, volant, 0, 0, -1, duree_fin_du_tour, volant},
@@ -165,6 +167,8 @@ static Etat etatComplet() {
     int thopter = ajouterObjet(etat, etat.jetons[0], 0, zone_champ_de_bataille);
     etat.objets[thopter].jeton = 0;
     etat.objets[volant].attacheA = ours;
+    etat.objets[volant].loyaute = 4;
+    etat.objets[volant].loyauteActiveeAuTour = 2;
     etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1}, DeclencheurEnAttente{ours, 0, 0}};
     etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};

@@ -41,6 +41,9 @@ public:
     void bonus(int objet, int force, int endurance, int duree, int source);
     void preventionCombat(int duree, int source);
     void attacheA(int objet, int cible);
+    void loyaute(int objet, int loyaute);
+    void loyauteActiveeAuTour(int objet, int tour);
+    void attaquePlaneswalker(int attaquant, int planeswalker);
     void effetType(int objet, int type, int duree, int source);
     void typeDeduit(int objet, int type);
     void effetMotCle(int objet, int motCle, int duree, int source);

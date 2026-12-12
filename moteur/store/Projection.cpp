@@ -56,6 +56,12 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     if (objet.attacheA >= 0) {
         store.attache_a(objet.id, objet.attacheA);
     }
+    if (objet.loyaute != 0 || (objet.zone == zone_champ_de_bataille && objet.carte->loyaute > 0)) {
+        store.loyaute(objet.id, objet.loyaute);
+    }
+    if (objet.loyauteActiveeAuTour > 0) {
+        store.loyaute_activee_au_tour(objet.id, objet.loyauteActiveeAuTour);
+    }
 }
 
 int valeurDeMana(const Cout& cout) {
@@ -91,6 +97,7 @@ void projeterCarte(const Objet& objet, REGLES& store) {
         store.type(objet.id, type);
     }
     store.stats_imprimees(objet.id, carte.force, carte.endurance);
+    if (carte.loyaute > 0) store.loyaute_imprimee(objet.id, carte.loyaute);
     for (int couleur = 0; couleur < nombre_de_couleurs; couleur++) {
         if (carte.cout.couleurs[couleur] > 0) {
             store.cout(objet.id, couleur, carte.cout.couleurs[couleur]);
@@ -174,6 +181,7 @@ void projeterEffets(int objet, int capacite, const std::vector<Effet>& effets, R
 void projeterCombat(const Etat& etat, REGLES& store) {
     for (const Attaque& attaque : etat.combat) {
         store.attaque(attaque.attaquant, attaque.joueur);
+        if (attaque.planeswalker >= 0) store.attaque_planeswalker(attaque.attaquant, attaque.planeswalker);
         for (int bloqueur : attaque.bloqueurs) {
             store.bloque(bloqueur, attaque.attaquant);
         }

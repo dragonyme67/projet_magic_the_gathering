@@ -6,6 +6,7 @@
 #include "actions/LancerSort.hpp"
 #include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteDeclenchee.hpp"
+#include "cartes/CapaciteLoyaute.hpp"
 #include "cartes/Equipage.hpp"
 #include "cartes/CapaciteMana.hpp"
 #include "cartes/LectureCapacites.hpp"
@@ -137,6 +138,7 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     for (const Compteur& compteur : objet.compteurs) {
         compteurs[nomDeCompteur(compteur.force, compteur.endurance)] = compteur.nombre;
     }
+    if (objet.zone == zone_champ_de_bataille && carte.loyaute > 0) compteurs["loyaute"] = objet.loyaute;
     json["compteurs"] = compteurs;
     // mot-clé donné « jusqu'à la fin du tour » cité dans description
     for (const EffetContinu& effet : etat.effets) {
@@ -170,6 +172,21 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
         if (mana) json["capacites"].append(capaciteManaJson(i, *mana));
         const CapaciteActivee* activee = dynamic_cast<const CapaciteActivee*>(carte.capacites[i].get());
         if (activee) json["capacites"].append(capaciteActiveeJson(partie, objet, i, *activee));
+        const CapaciteLoyaute* loyaute = dynamic_cast<const CapaciteLoyaute*>(carte.capacites[i].get());
+        if (loyaute) {
+            Json::Value l;
+            std::vector<std::string> imprimees = lignes(carte.texteAffiche);
+            l["indice"] = i;
+            l["genre"] = "loyaute";
+            l["texte"] = loyaute->texte();
+            l["texteAffiche"] = loyaute->ligne() < imprimees.size() ? imprimees[loyaute->ligne()] : loyaute->texte();
+            l["supportee"] = true;
+            l["raison"] = "";
+            l["manaManquant"] = 0;
+            l["energieManquante"] = 0;
+            l["cout"] = loyaute->cout();
+            json["capacites"].append(l);
+        }
         const CapaciteDeclenchee* declenchee = dynamic_cast<const CapaciteDeclenchee*>(carte.capacites[i].get());
         if (declenchee) {
             Json::Value d;
@@ -247,6 +264,11 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         Json::Value a;
         a["attaquant"] = attaque.attaquant;
         a["cible"] = joueurCible(etat, attaque.joueur);
+        if (attaque.planeswalker >= 0) {
+            a["cible"]["joueur"] = false;
+            a["cible"]["id"] = attaque.planeswalker;
+            a["cible"]["nom"] = etat.objets[attaque.planeswalker].carte->nomAffiche;
+        }
         a["bloqueurs"] = Json::Value(Json::arrayValue);
         for (int bloqueur : attaque.bloqueurs) a["bloqueurs"].append(bloqueur);
         json["combat"].append(a);

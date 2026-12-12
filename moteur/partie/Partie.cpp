@@ -4,6 +4,7 @@
 #include "actions/DebutDePartie.hpp"
 #include "actions/TesterCible.hpp"
 #include "cartes/CapaciteActivee.hpp"
+#include "cartes/CapaciteLoyaute.hpp"
 #include "codes/Zones.hpp"
 #include "codes/Evenements.hpp"
 #include "partie/MiseEnPlace.hpp"
@@ -77,11 +78,13 @@ std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet, i
     }
     const std::vector<ExigenceDeCible>* exigences = carte.modes.empty() ? &carte.cibles : &carte.modes[mode].cibles;
     if (capacite >= 0) {
-        const CapaciteActivee* activee = capacite < carte.capacites.size() ? dynamic_cast<const CapaciteActivee*>(carte.capacites[capacite].get()) : nullptr;
-        if (activee == nullptr) {
+        const Capacite* trouvee = capacite < carte.capacites.size() ? carte.capacites[capacite].get() : nullptr;
+        const CapaciteActivee* activee = dynamic_cast<const CapaciteActivee*>(trouvee);
+        const CapaciteLoyaute* loyaute = dynamic_cast<const CapaciteLoyaute*>(trouvee);
+        if (activee == nullptr && loyaute == nullptr) {
             return possibles;
         }
-        exigences = &activee->cibles();
+        exigences = activee != nullptr ? &activee->cibles() : &loyaute->cibles();
     }
     std::vector<Cible> candidats;
     for (int j = 0; j < etat_.joueurs.size(); j++) {

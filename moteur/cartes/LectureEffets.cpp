@@ -23,6 +23,9 @@ static std::string remplacer(std::string texte, const std::string& ancien, const
 
 std::string normaliser(const std::string& texte, const std::string& nom) {
     std::string resultat = remplacer(minuscules(sansRappel(texte)), minuscules(nom), "this");
+    // légendaire : « Chandra » pour « Chandra, Torch of Defiance »
+    int virgule = nom.find(", ");
+    if (virgule > 0) resultat = remplacer(resultat, minuscules(nom.substr(0, virgule)), "this");
     const std::vector<std::string> designations = {"this creature", "this artifact", "this enchantment", "this vehicle", "this land"};
     for (const std::string& designation : designations) {
         resultat = remplacer(resultat, designation, "this");

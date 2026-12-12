@@ -44,4 +44,5 @@ const int evenement_devient_creature = 40; // objet
 const int evenement_attache = 41;          // objet, cible
 const int evenement_aura_seule = 42;       // aura
 const int evenement_detache = 43;          // équipement
-const int nombre_d_evenements = 44;
+const int evenement_loyaute_epuisee = 44;  // planeswalker
+const int nombre_d_evenements = 45;

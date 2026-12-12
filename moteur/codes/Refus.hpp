@@ -63,4 +63,6 @@ const int refus_energie_manquante = 59;
 const int refus_pas_un_vehicule = 60;
 const int refus_equipage_invalide = 61;     // valeur : objet refusé
 const int refus_equipage_trop_faible = 62;  // valeur : force qui manque
-const int nombre_de_refus = 63;
+const int refus_loyaute_deja_activee = 63;
+const int refus_loyaute_insuffisante = 64;  // valeur : loyauté qui manque
+const int nombre_de_refus = 65;

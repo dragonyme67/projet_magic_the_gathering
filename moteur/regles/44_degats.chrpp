@@ -12,6 +12,9 @@ deg_joueur       @ infliger_joueur(S, P, N, I), vie(P, V) <=> vie(P, V - N), evt
 // 120.3e : dégâts marqués sur créature ; 702.2b : contact mortel noté
 deg_contact      @ a_mot_cle(S, mot_cle_contact_mortel), infliger_objet(S, O, _, _) ==> blesse_par_contact_mortel(O);;
 contact_unique   @ blesse_par_contact_mortel(O) \ blesse_par_contact_mortel(O) <=> true;;
+// 120.3c : dégâts à un planeswalker : autant de loyauté retirée
+deg_planeswalker @ type(O, type_planeswalker) \ infliger_objet(S, O, N, I), loyaute(O, L)
+                   <=> loyaute(O, L - N), evt_degats(journal.ajouter(evenement_degats_objet, I, S, O, N), S, N);;
 deg_marques      @ infliger_objet(S, O, N, I), degats_marques(O, D)
                    <=> degats_marques(O, D + N), evt_degats(journal.ajouter(evenement_degats_objet, I, S, O, N), S, N);;
 deg_premiers     @ infliger_objet(S, O, N, I) <=> degats_marques(O, N), evt_degats(journal.ajouter(evenement_degats_objet, I, S, O, N), S, N);;

@@ -46,6 +46,10 @@
 // capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
 // remplacement(O, Genre, Sauf) : codes/Remplacements.hpp
 <chr_constraint> remplacement(+int, +int, +int)
+// 306.5 : loyaute(O, N) ; 606.3 : loyaute_activee_au_tour(O, T) ; 508.1b : attaque_planeswalker(A, P)
+<chr_constraint> loyaute(+int, +int), loyaute_activee_au_tour(+int, +int), attaque_planeswalker(+int, +int)
+// faits de carte : loyaute_imprimee(O, N), capacite_loyaute(O, N, Cout)
+<chr_constraint> loyaute_imprimee(+int, +int), capacite_loyaute(+int, +int, +int)
 // attache_a(O, X) : équipement ou aura O attaché à X
 <chr_constraint> attache_a(+int, +int)
 // effet_type(O, T, Duree, Source) : type donné ; equipage(O, N, Force) : Crew
