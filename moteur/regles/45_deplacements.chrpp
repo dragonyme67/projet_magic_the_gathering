@@ -28,5 +28,5 @@ placer_apres     @ placer(O, Z, J), fond_de_zone(O, P), objet(O, _, _), position
                    <=> objet(O, J, Z), position(O, P + 1), entrer(O, Z), recalculer(O);;
 placer_premier   @ placer(O, Z, J), objet(O, _, _), position(O, _) <=> objet(O, J, Z), position(O, 0), entrer(O, Z), recalculer(O);;
 entrer_recalcul  @ entrer(_, _) ==> recalculer_tout();;
-entrer_en_jeu    @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), evt_arrivee(O);;
+entrer_en_jeu    @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), arriver(O), evt_arrivee(O);;
 entrer_ailleurs  @ entrer(_, _) <=> true;;

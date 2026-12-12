@@ -106,5 +106,7 @@ acc_degats       @ accepter_repartition(J, A), attente(J, decision_repartition),
                    <=> degats_de_combat(journal.ajouter(evenement_repartition, -1, A));;
 
 // dégâts de combat à un joueur : déclencheurs « deals combat damage to a player » (61)
+// 615 : dégâts prévenus, rien ne se déclenche
+frappe_prevenue  @ prevention_combat(_, _) \ frappe_joueur(_, _, _, _) <=> true;;
 frappe_joueur    @ frappe_joueur(A, P, N, I) <=> N > 0 | evt_degats_combat(A), infliger_joueur(A, P, N, I);;
 frappe_nulle     @ frappe_joueur(_, _, _, _) <=> true;;

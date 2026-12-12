@@ -150,6 +150,8 @@ void projeterEffetsContinus(const Etat& etat, REGLES& store) {
     for (const EffetContinu& effet : etat.effets) {
         if (effet.genre == effet_bonus) {
             store.bonus(effet.objet, effet.force, effet.endurance, effet.duree, effet.source);
+        } else if (effet.genre == effet_prevenir_combat) {
+            store.prevention_combat(effet.duree, effet.source);
         } else {
             store.effet_mot_cle(effet.objet, effet.motCle, effet.duree, effet.source);
         }

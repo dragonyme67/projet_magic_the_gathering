@@ -5,6 +5,7 @@
 #include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/CapaciteStatique.hpp"
+#include "cartes/Remplacement.hpp"
 #include "codes/Declencheurs.hpp"
 #include "codes/MotsCles.hpp"
 #include "cartes/LectureEffets.hpp"
@@ -145,6 +146,11 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         std::shared_ptr<const CapaciteDeclenchee> declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
         if (declenchee != nullptr) {
             carte.capacites.push_back(declenchee);
+            continue;
+        }
+        std::shared_ptr<const Remplacement> remplacement = sort ? nullptr : lireRemplacement(normaliser(ligne, carte.nom));
+        if (remplacement != nullptr) {
+            carte.capacites.push_back(remplacement);
             continue;
         }
         std::shared_ptr<const CapaciteStatique> statique = sort ? nullptr : lireCapaciteStatique(normaliser(ligne, carte.nom));

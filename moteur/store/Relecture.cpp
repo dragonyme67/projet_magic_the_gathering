@@ -188,6 +188,10 @@ void Relecture::bonus(int objet, int force, int endurance, int duree, int source
     etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
 }
 
+void Relecture::preventionCombat(int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree, source});
+}
+
 void Relecture::effetMotCle(int objet, int motCle, int duree, int source) {
     etat_.effets.push_back(EffetContinu{effet_donner_mot_cle, objet, 0, 0, motCle, duree, source});
 }

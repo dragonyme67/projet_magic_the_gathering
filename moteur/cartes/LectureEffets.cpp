@@ -23,7 +23,7 @@ static std::string remplacer(std::string texte, const std::string& ancien, const
 
 std::string normaliser(const std::string& texte, const std::string& nom) {
     std::string resultat = remplacer(minuscules(sansRappel(texte)), minuscules(nom), "this");
-    const std::vector<std::string> designations = {"this creature", "this artifact", "this enchantment", "this vehicle"};
+    const std::vector<std::string> designations = {"this creature", "this artifact", "this enchantment", "this vehicle", "this land"};
     for (const std::string& designation : designations) {
         resultat = remplacer(resultat, designation, "this");
     }
@@ -232,6 +232,13 @@ static bool lireProposition(std::string texte, Lecture& lecture) {
     }
     if (commencePar(texte, "this deals ")) {
         return lireDegats(texte.substr(11), lecture);
+    }
+    if (texte == "prevent all combat damage that would be dealt to players this turn") {
+        Effet effet;
+        effet.genre = effet_prevenir_combat;
+        effet.sujet = sujet_controleur;
+        lecture.effets.push_back(effet);
+        return true;
     }
     if (commencePar(texte, "create ")) {
         return lireJeton(texte.substr(7), lecture);

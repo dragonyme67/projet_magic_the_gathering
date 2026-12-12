@@ -11,6 +11,7 @@
 #include "codes/GenresDeChoix.hpp"
 #include "codes/MotsCles.hpp"
 #include "codes/Refus.hpp"
+#include "codes/Remplacements.hpp"
 #include "codes/Statiques.hpp"
 #include "codes/Sujets.hpp"
 #include "codes/Types.hpp"
@@ -43,6 +44,10 @@
 // sort modal : nombre de modes ; mode M projeté comme capacité -2 - M
 <chr_constraint> modes(+int, +int), carte(+int, +int)
 // capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
+// remplacement(O, Genre, Sauf) : codes/Remplacements.hpp
+<chr_constraint> remplacement(+int, +int, +int)
+// 615 : prevention_combat(Duree, Source), effet continu
+<chr_constraint> prevention_combat(+int, +int)
 // statique(O, N, Qui, Condition) : codes/Statiques.hpp
 <chr_constraint> statique(+int, +int, +int, +int), statique_type(+int, +int, +int), statique_bonus(+int, +int, +int, +int), statique_mot_cle(+int, +int, +int)
 // declencheur(O, N, Genre, Quoi) : codes/Declencheurs.hpp
