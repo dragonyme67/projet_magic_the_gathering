@@ -22,7 +22,7 @@ act_cibles       @ verifier_activation(J, O, N, X)
                    <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), activer(J, O, N, X);;
 
 // 602.2b : coûts payés, capacité sur la pile ; 117.3c : joueur garde la priorité
-act_payer        @ activer(J, O, N, _) ==> payer_capacite(J, O, N);;
+act_payer        @ activer(J, O, N, _) ==> payer_capacite(J, O, N), payer_energie(J, O, N);;
 act_engager      @ capacite_activee(O, N, 1, _, _), activer(_, O, N, _) ==> engage(O), journal.ajouter(evenement_engage, -1, O);;
 act_sacrifier    @ capacite_activee(O, N, _, 1, _), activer(_, O, N, _) ==> journal.ajouter(evenement_sacrifie, -1, O), deplacer(O, zone_cimetiere);;
 act_empiler      @ activer(J, O, N, X), passes(_)

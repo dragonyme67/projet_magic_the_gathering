@@ -52,6 +52,7 @@
 <chr_constraint> statique(+int, +int, +int, +int), statique_type(+int, +int, +int), statique_bonus(+int, +int, +int, +int), statique_mot_cle(+int, +int, +int)
 // declencheur(O, N, Genre, Quoi) : codes/Declencheurs.hpp
 <chr_constraint> declencheur(+int, +int, +int, +int)
+<chr_constraint> cout_energie_capacite(+int, +int, +int)
 <chr_constraint> capacite_activee(+int, +int, +int, +int, +int), cout_capacite(+int, +int, +int, +int), cout_generique_capacite(+int, +int, +int)
 // jeton(O, K) : objet créé d'après Etat::jetons[K] ; modèles : cartes de jetons ; prochain_objet : id du prochain objet créé
 <chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)

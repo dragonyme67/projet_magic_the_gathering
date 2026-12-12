@@ -67,6 +67,6 @@ std::string nomDeCompteur(int force, int endurance) {
 }
 
 std::string cleDuGenreDeChoix(int genre) {
-    const char* cles[] = {"defausse", "surveillance", "oui_non", "legende", "cible"};
-    return genre >= 0 && genre <= choix_cible ? cles[genre] : "?";
+    const char* cles[] = {"defausse", "surveillance", "oui_non", "legende", "cible", "fabrication"};
+    return genre >= 0 && genre <= choix_fabrication ? cles[genre] : "?";
 }

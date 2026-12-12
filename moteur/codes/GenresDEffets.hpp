@@ -18,4 +18,5 @@ const int effet_creer_jeton = 13;           // quantité, valeur : type du jeton
 const int effet_regard = 14;
 const int effet_defausser = 15;
 const int effet_prevenir_combat = 16;       // 615 : dégâts de combat aux joueurs, ce tour
+const int effet_fabrication = 17;           // 702.123 : quantité de +1/+1 ou de Servos, au choix
 const int nombre_de_genres_d_effets = 16;

@@ -26,3 +26,6 @@ private:
 
 // nullptr si la condition ou les effets ne sont pas lus
 std::shared_ptr<const CapaciteDeclenchee> lireCapaciteDeclenchee(const std::string& ligne, const std::string& nom, int rang);
+
+// 702.123a : « Fabricate 2 », capacité déclenchée d'arrivée ; nullptr sinon
+std::shared_ptr<const CapaciteDeclenchee> lireFabrication(const std::string& ligne, int rang);

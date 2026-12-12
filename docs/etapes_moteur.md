@@ -67,7 +67,7 @@ Après la bascule (tests et navigateur) :
 - [x] 7.2 Capacités déclenchées
 - [x] 7.3 Capacités statiques et effets continus
 - [x] 7.4 Remplacements
-- [ ] 8.1 Énergie et fabrication
+- [x] 8.1 Énergie et fabrication
 - [ ] 8.2 Véhicules
 - [ ] 8.3 Équipements et auras
 - [ ] 8.4 Planeswalkers

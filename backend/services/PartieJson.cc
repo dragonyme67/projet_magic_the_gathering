@@ -92,7 +92,8 @@ static Json::Value capaciteActiveeJson(const Partie& partie, const Objet& objet,
         terrainsAEngager(partie, objet.controleur, ActiverCapacite(objet.id, indice, 0, premieresCibles(partie, objet, indice)), manque);
     }
     json["manaManquant"] = manque;
-    json["energieManquante"] = 0;
+    int energie = partie.etat().joueurs[objet.controleur].energie;
+    json["energieManquante"] = capacite.energie() > energie ? capacite.energie() - energie : 0;
     return json;
 }
 
@@ -260,7 +261,7 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         for (int option : etat.choix.options) {
             choix["options"].append(option);
             // cible : joueur codé -1 - J, sans carte
-            if (etat.choix.genre != choix_oui_non && option >= 0) choix["cartes"].append(carteJson(partie, option));
+            if (etat.choix.genre != choix_oui_non && etat.choix.genre != choix_fabrication && option >= 0) choix["cartes"].append(carteJson(partie, option));
         }
         json["choixEnAttente"] = choix;
     }

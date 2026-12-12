@@ -1,0 +1,11 @@
+// 71_fabrication.chrpp
+<chr_constraint> fabriquer(+int, +int, +int), fabrication(+int, +int, +int, +int)
+
+// 702.123a : N marqueurs +1/+1 sur la source ou N Servos ; source partie : Servos sans question
+fab_hors_jeu     @ objet(X, C, Z) \ fabriquer(X, Q, I) <=> Z != zone_champ_de_bataille | creer_jetons(type_servo, Q, C, I);;
+fab_question     @ objet(X, C, _) \ fabriquer(X, _, _) <=> option(0, 0), option(1, 1), question(C, choix_fabrication, X, -1, 1, 1), en_attente_de_choix();;
+fab_rien         @ fabriquer(_, _, _) <=> true;;
+
+// réponse : fabrication(Choix, Source, Quantite, Controleur), depuis 62_choix
+fab_compteurs    @ fabrication(0, X, Q, _) <=> sur_objet(effet_compteurs, Q, 0, 0, 0, X, X, -1);;
+fab_servos       @ fabrication(_, _, Q, C) <=> creer_jetons(type_servo, Q, C, -1);;

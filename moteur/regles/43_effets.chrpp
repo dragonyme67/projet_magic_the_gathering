@@ -95,6 +95,8 @@ pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
 
 // sur_objet(Genre, Quantite, Force, Endurance, Valeur, Objet, Source, Cause) : seulement en jeu
+// 702.123a : fabrication traitée même hors jeu (71_fabrication)
+o_fabriquer      @ sur_objet(effet_fabrication, Q, _, _, _, X, _, I) <=> fabriquer(X, Q, I);;
 o_hors_jeu       @ objet(X, _, Z) \ sur_objet(_, _, _, _, _, X, _, _) <=> Z != zone_champ_de_bataille | true;;
 o_degats         @ sur_objet(effet_infliger_degats, Q, _, _, _, X, O, I) <=> infliger_objet(O, X, Q, I);;
 o_detruire       @ sur_objet(effet_detruire, _, _, _, _, X, _, I) <=> detruire(X, I);;

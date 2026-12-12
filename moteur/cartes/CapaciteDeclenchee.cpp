@@ -2,7 +2,11 @@
 
 #include "ReglesREGLES.hh"
 #include "cartes/LectureEffets.hpp"
+#include "cartes/Cout.hpp"
+#include "cartes/Traduction.hpp"
 #include "codes/Declencheurs.hpp"
+#include "codes/GenresDEffets.hpp"
+#include "codes/Sujets.hpp"
 #include "store/Projection.hpp"
 
 CapaciteDeclenchee::CapaciteDeclenchee(int genre, int quoi, std::vector<Effet> effets, std::vector<ExigenceDeCible> cibles, std::string texte,
@@ -62,4 +66,16 @@ std::shared_ptr<const CapaciteDeclenchee> lireCapaciteDeclenchee(const std::stri
         return std::make_shared<const CapaciteDeclenchee>(connue.genre, connue.quoi, effets, cibles, ligne, rang);
     }
     return nullptr;
+}
+
+std::shared_ptr<const CapaciteDeclenchee> lireFabrication(const std::string& ligne, int rang) {
+    const std::string debut = "Fabricate ";
+    if (!commencePar(ligne, debut) || !estUnNombre(ligne.substr(debut.size()))) {
+        return nullptr;
+    }
+    Effet effet;
+    effet.genre = effet_fabrication;
+    effet.sujet = sujet_source;
+    effet.quantite = std::stoi(ligne.substr(debut.size()));
+    return std::make_shared<const CapaciteDeclenchee>(declencheur_arrivee, quoi_soi, std::vector<Effet>{effet}, std::vector<ExigenceDeCible>{}, ligne, rang);
 }

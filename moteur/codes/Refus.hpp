@@ -59,4 +59,5 @@ const int refus_capacite_pas_en_jeu = 55;
 const int refus_capacite_inconnue = 56;
 const int refus_capacite_engagee = 57;
 const int refus_capacite_mal_d_invocation = 58;
-const int nombre_de_refus = 59;
+const int refus_energie_manquante = 59;
+const int nombre_de_refus = 60;

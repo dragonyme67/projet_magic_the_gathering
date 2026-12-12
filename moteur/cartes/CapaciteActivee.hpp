@@ -12,15 +12,17 @@
 // « {2}{G}, {T}, Sacrifice this: effets » ; ligne : rang de la ligne dans le texte, pour l'affichage
 class CapaciteActivee : public Capacite {
 public:
-    CapaciteActivee(Cout cout, bool engager, bool sacrifier, bool commeUnRituel, std::vector<Effet> effets, std::vector<ExigenceDeCible> cibles,
+    CapaciteActivee(Cout cout, int energie, bool engager, bool sacrifier, bool commeUnRituel, std::vector<Effet> effets, std::vector<ExigenceDeCible> cibles,
                     std::string texte, int ligne);
     void projeter(int objet, int numero, REGLES& store) const override;
     const Cout& cout() const;
+    int energie() const;                    // {E} à payer
     const std::vector<ExigenceDeCible>& cibles() const;
     const std::string& texte() const;
     int ligne() const;
 private:
     Cout cout_;
+    int energie_;
     bool engager_;
     bool sacrifier_;
     bool commeUnRituel_;

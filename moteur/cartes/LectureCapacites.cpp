@@ -143,7 +143,8 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         if (sansRappel(ligne).empty() || lireCapaciteMana(ligne) != nullptr || estUneLigneDeMotsCles(ligne)) {
             continue;
         }
-        std::shared_ptr<const CapaciteDeclenchee> declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
+        std::shared_ptr<const CapaciteDeclenchee> declenchee = lireFabrication(sansRappel(ligne), rang);
+        if (declenchee == nullptr) declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
         if (declenchee != nullptr) {
             carte.capacites.push_back(declenchee);
             continue;
