@@ -17,6 +17,9 @@ ae_legende       @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A
                    objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
 // 704.5d : jeton hors du champ de bataille : n'existe plus
 ae_jeton         @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
+// 704.5m, 704.5n : auras et équipements (73, 74), après les morts de cette vérification
+ae_aura          @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_aura) ==> aura_attachee(O);;
+ae_equipement    @ actions_d_etat(), attache_a(O, X), type(O, type_equipement) ==> equipement_porte(O, X);;
 ae_fin           @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();;
 
 // 702.12b : indestructible n'est pas détruit, mais meurt d'endurance 0

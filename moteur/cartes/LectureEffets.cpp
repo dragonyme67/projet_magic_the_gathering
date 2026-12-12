@@ -269,7 +269,8 @@ static bool lireProposition(std::string texte, Lecture& lecture) {
         || lireQuantite(texte, "lose ", " life", effet_perdre_vie, lecture) || lireQuantite(texte, "scry ", "", effet_regard, lecture)
         || lireEnergie(texte, lecture) || lireAction(texte, "destroy ", effet_detruire, lecture)
         || lireAction(texte, "exile ", effet_exiler, lecture) || lireAction(texte, "tap ", effet_engager, lecture)
-        || lireAction(texte, "untap ", effet_degager, lecture) || lireModification(texte, lecture);
+        || lireAction(texte, "untap ", effet_degager, lecture) || lireAction(texte, "attach this to ", effet_attacher, lecture)
+        || lireModification(texte, lecture);
 }
 
 // « you draw two cards, lose 2 life, and get {e}{e} » : « you » vaut pour chaque morceau

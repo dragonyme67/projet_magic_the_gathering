@@ -54,6 +54,9 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"prevenir", "{source:objet} prévient les dégâts de combat aux joueurs ce tour.", "615.1", {"source"}},
     {"piloter", "{joueur:joueur} pilote {objet:objet}.", "702.122", {"joueur", "objet"}},
     {"devient_creature", "{objet:objet} devient une créature jusqu'à la fin du tour.", "702.122a", {"objet"}},
+    {"attacher", "{objet:objet} est attaché à {cible:objet}.", "701.3a", {"objet", "cible"}},
+    {"aura_seule", "{objet:objet} n'enchante plus rien : cimetière.", "704.5m", {"objet"}},
+    {"detacher", "{objet:objet} est détaché.", "704.5n", {"objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

@@ -9,6 +9,8 @@ st_creatures     @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), ty
                    ==> Q == qui_creatures_a_toi || (Q == qui_autres_creatures_a_toi && S != X) | appliquer_statique(S, N, X, C, Cond);;
 st_types         @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), statique(S, N, qui_types_a_toi, Cond), objet(S, C, zone_champ_de_bataille),
                    statique_type(S, N, T), type(X, T) ==> appliquer_statique(S, N, X, C, Cond);;
+st_attache       @ deduire_statiques(X), attache_a(S, X), statique(S, N, qui_attache, Cond), objet(S, C, zone_champ_de_bataille)
+                   ==> appliquer_statique(S, N, X, C, Cond);;
 st_fin           @ deduire_statiques(_) <=> true;;
 
 st_toujours      @ appliquer_statique(S, N, X, _, condition_toujours) <=> donner_statique(S, N, X);;

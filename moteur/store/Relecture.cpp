@@ -109,6 +109,10 @@ void Relecture::engage(int id) {
     objetRelu(id).engage = true;
 }
 
+void Relecture::attacheA(int id, int cible) {
+    objetRelu(id).attacheA = cible;
+}
+
 void Relecture::arriveAuTour(int id, int tour) {
     objetRelu(id).arriveAuTour = tour;
 }

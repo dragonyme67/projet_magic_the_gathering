@@ -33,6 +33,8 @@ static bool lireSujet(const std::string& texte, int& qui, std::vector<int>& type
         qui = qui_soi;
     } else if (texte == "other creatures you control") {
         qui = qui_autres_creatures_a_toi;
+    } else if (texte == "equipped creature" || texte == "enchanted creature" || texte == "enchanted permanent") {
+        qui = qui_attache;
     } else if (texte == "creatures you control") {
         qui = qui_creatures_a_toi;
     } else if (finitPar(texte, fin) && lireTypes(texte.substr(0, texte.size() - fin.size()), types)) {

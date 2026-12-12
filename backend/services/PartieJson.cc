@@ -128,7 +128,7 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     json["estCreature"] = creature;
     json["degats"] = objet.degatsMarques;
     json["jeton"] = objet.jeton >= 0;
-    json["attacheA"] = -1;
+    json["attacheA"] = objet.attacheA;
     json["controleur"] = objet.controleur;
 
     int force = enJeu ? caracteristiques[id].force : carte.force;

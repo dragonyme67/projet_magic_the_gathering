@@ -6,6 +6,7 @@
 #include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/CapaciteStatique.hpp"
 #include "cartes/Equipage.hpp"
+#include "cartes/LectureCibles.hpp"
 #include "cartes/Remplacement.hpp"
 #include "codes/Declencheurs.hpp"
 #include "codes/MotsCles.hpp"
@@ -148,6 +149,20 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         if (declenchee == nullptr) declenchee = lireCapaciteDeclenchee(sansRappel(ligne), carte.nom, rang);
         if (declenchee != nullptr) {
             carte.capacites.push_back(declenchee);
+            continue;
+        }
+        // 702.6a : « Equip {2} », capacité activée au moment d'un rituel ; 303.4a : « Enchant creature », cible de l'aura
+        if (commencePar(sansRappel(ligne), "Equip {")) {
+            std::shared_ptr<const CapaciteActivee> equiper = lireCapaciteActivee(
+                sansRappel(ligne).substr(6) + ": Attach this to target creature you control. Activate only as a sorcery.", carte.nom, rang);
+            if (equiper != nullptr) {
+                carte.capacites.push_back(equiper);
+                continue;
+            }
+        }
+        ExigenceDeCible enchanter;
+        if (commencePar(sansRappel(ligne), "Enchant ") && lireCible("target " + minuscules(sansRappel(ligne).substr(8)), enchanter)) {
+            carte.cibles.push_back(enchanter);
             continue;
         }
         std::shared_ptr<const Equipage> equipage = lireEquipage(sansRappel(ligne));

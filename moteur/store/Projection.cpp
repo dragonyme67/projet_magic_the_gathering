@@ -53,6 +53,9 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     if (objet.jeton >= 0) {
         store.jeton(objet.id, objet.jeton);
     }
+    if (objet.attacheA >= 0) {
+        store.attache_a(objet.id, objet.attacheA);
+    }
 }
 
 int valeurDeMana(const Cout& cout) {

@@ -1,0 +1,13 @@
+// 73_equipements.chrpp
+<chr_constraint> attacher_a(+int, +int, +int), equipement_porte(+int, +int)
+
+// 701.3a : source en jeu attachée à X ; 701.3b : déjà attachée à X, rien
+att_partie       @ objet(O, _, Z) \ attacher_a(O, _, _) <=> Z != zone_champ_de_bataille | true;;
+att_deja         @ attache_a(O, X) \ attacher_a(O, X, _) <=> true;;
+att_ancien       @ attacher_a(O, _, _) \ attache_a(O, Y) <=> recalculer(Y);;
+att_poser        @ attacher_a(O, X, I) <=> attache_a(O, X), recalculer(X), journal.ajouter(evenement_attache, I, O, X);;
+
+// 704.5n : équipement attaché à autre chose qu'une créature : détaché
+ep_creature      @ type(X, type_creature) \ equipement_porte(_, X) <=> true;;
+ep_detacher      @ equipement_porte(O, X), attache_a(O, X) <=> recalculer(X), journal.ajouter(evenement_detache, -1, O);;
+ep_fin           @ equipement_porte(_, _) <=> true;;

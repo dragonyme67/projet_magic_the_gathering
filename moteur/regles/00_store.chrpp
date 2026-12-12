@@ -46,6 +46,8 @@
 // capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) : 1 ou 0 ; coût de mana de la capacité N
 // remplacement(O, Genre, Sauf) : codes/Remplacements.hpp
 <chr_constraint> remplacement(+int, +int, +int)
+// attache_a(O, X) : équipement ou aura O attaché à X
+<chr_constraint> attache_a(+int, +int)
 // effet_type(O, T, Duree, Source) : type donné ; equipage(O, N, Force) : Crew
 <chr_constraint> effet_type(+int, +int, +int, +int), equipage(+int, +int, +int)
 // 615 : prevention_combat(Duree, Source), effet continu

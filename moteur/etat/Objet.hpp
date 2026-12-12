@@ -25,4 +25,5 @@ struct Objet {
     bool blesseParContactMortel = false;
     std::vector<Compteur> compteurs;
     int jeton = -1;                         // indice dans Etat::jetons ; -1 : carte
+    int attacheA = -1;                      // équipement ou aura : objet auquel il est attaché
 };

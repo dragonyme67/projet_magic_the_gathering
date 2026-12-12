@@ -40,6 +40,7 @@ public:
     void repartition(int attaquant, int bloqueur, int degats);
     void bonus(int objet, int force, int endurance, int duree, int source);
     void preventionCombat(int duree, int source);
+    void attacheA(int objet, int cible);
     void effetType(int objet, int type, int duree, int source);
     void typeDeduit(int objet, int type);
     void effetMotCle(int objet, int motCle, int duree, int source);

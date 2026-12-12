@@ -44,6 +44,9 @@ fin_capacite    @ terminer_sort(E, O, I), element_pile(E, _, G, _, _, _, _, _) <
 // 608.2n : éphémère et rituel au cimetière ; 608.3 : permanent sur champ de bataille
 fin_ephemere    @ type(O, type_ephemere) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
 fin_rituel      @ type(O, type_rituel) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
+// 303.4f : aura attachée à sa cible en arrivant
+fin_aura        @ type(O, type_aura), cible_element(E, 0, 0, X) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _)
+                  <=> attache_a(O, X), journal.ajouter(evenement_attache, I, O, X), oublier_cibles(E), resolu(O, zone_champ_de_bataille, I), recalculer(X);;
 fin_permanent   @ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
 
 // 117.3b : joueur actif reçoit priorité

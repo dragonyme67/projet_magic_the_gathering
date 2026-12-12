@@ -16,6 +16,9 @@ quitter_degats   @ deplacer_chez(O, _, _) \ degats_marques(O, _) <=> true;;
 quitter_contact  @ deplacer_chez(O, _, _) \ blesse_par_contact_mortel(O) <=> true;;
 quitter_bonus    @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ bonus(O, _, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 quitter_type     @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_type(O, T, _, _) <=> Z != zone_champ_de_bataille | retirer_type(O, T);;
+// 701.3 : ce qui part n'est plus attaché, ni attaché à rien
+quitter_attache  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ attache_a(O, X) <=> Z != zone_champ_de_bataille | recalculer(X);;
+quitter_porteur  @ objet(X, _, zone_champ_de_bataille), deplacer_chez(X, Z, _) \ attache_a(_, X) <=> Z != zone_champ_de_bataille | true;;
 quitter_mot_cle  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 // 700.4 : meurt = du champ de bataille au cimetière
 quitter_meurt    @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;

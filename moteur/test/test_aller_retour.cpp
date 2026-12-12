@@ -48,6 +48,7 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(relu.blesseParContactMortel == attendu.blesseParContactMortel, objet + "blessé par contact mortel");
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
     verifier(relu.jeton == attendu.jeton && relu.carte == attendu.carte, objet + "jeton");
+    verifier(relu.attacheA == attendu.attacheA, objet + "attaché à");
 }
 
 static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
@@ -158,11 +159,12 @@ static Etat etatComplet() {
     etat.combat = {Attaque{volant, 1, {ours, 7}, {{ours, 1}, {7, 2}}}, Attaque{ours, 0}};
     etat.effets = {EffetContinu{effet_bonus, ours, 2, -1, -1, duree_fin_du_tour, volant},
                    EffetContinu{effet_donner_mot_cle, volant, 0, 0, mot_cle_vol, duree_permanente, ours},
-                   EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree_fin_du_tour, ours},
-                   EffetContinu{effet_devenir_creature, volant, 0, 0, -1, duree_fin_du_tour, volant}};
+                   EffetContinu{effet_devenir_creature, volant, 0, 0, -1, duree_fin_du_tour, volant},
+                   EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree_fin_du_tour, ours}};
     etat.jetons = {fabriquerCreature(1, 1, {mot_cle_vol})};
     int thopter = ajouterObjet(etat, etat.jetons[0], 0, zone_champ_de_bataille);
     etat.objets[thopter].jeton = 0;
+    etat.objets[volant].attacheA = ours;
     etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1}, DeclencheurEnAttente{ours, 0, 0}};
     etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};

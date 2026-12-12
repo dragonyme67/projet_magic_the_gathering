@@ -69,7 +69,7 @@ Après la bascule (tests et navigateur) :
 - [x] 7.4 Remplacements
 - [x] 8.1 Énergie et fabrication
 - [x] 8.2 Véhicules
-- [ ] 8.3 Équipements et auras
+- [x] 8.3 Équipements et auras
 - [ ] 8.4 Planeswalkers
 - [ ] 9 Mise en place et mulligan
 - [ ] 10.1 à 10.8 Cartes, fichier par fichier
