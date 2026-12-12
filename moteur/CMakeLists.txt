@@ -33,10 +33,12 @@ add_library(magic_core STATIC
     actions/JouerTerrain.cpp
     actions/LancerSort.cpp
     actions/PasserPriorite.cpp
+    actions/Piloter.cpp
     actions/RepartirDegats.cpp
     actions/TesterCible.cpp
     cartes/CapaciteMana.cpp
     cartes/CapaciteStatique.cpp
+    cartes/Equipage.cpp
     cartes/Remplacement.cpp
     cartes/CapaciteActivee.cpp
     cartes/CapaciteDeclenchee.cpp
@@ -66,7 +68,7 @@ target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 # tests lancés depuis racine du projet : data/ et resources/
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements effets effets_continus energie fabrication hasard jetons journal lecture mana partie partie_complete priorite remplacements resolution secoureur_aerien sorts store terrains textes tour)
+foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements effets effets_continus energie fabrication hasard jetons journal lecture mana partie partie_complete priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)

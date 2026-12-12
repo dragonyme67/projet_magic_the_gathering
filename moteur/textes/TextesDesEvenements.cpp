@@ -52,6 +52,8 @@ static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"activer_capacite", "{joueur:joueur} active une capacité de {objet:objet}.", "602.2", {"joueur", "objet"}},
     {"sacrifier", "{objet:objet} est sacrifié.", "701.17", {"objet"}},
     {"prevenir", "{source:objet} prévient les dégâts de combat aux joueurs ce tour.", "615.1", {"source"}},
+    {"piloter", "{joueur:joueur} pilote {objet:objet}.", "702.122", {"joueur", "objet"}},
+    {"devient_creature", "{objet:objet} devient une créature jusqu'à la fin du tour.", "702.122a", {"objet"}},
 };
 
 std::string cleDeLEvenement(int code) {

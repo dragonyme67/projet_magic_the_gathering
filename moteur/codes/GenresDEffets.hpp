@@ -19,4 +19,5 @@ const int effet_regard = 14;
 const int effet_defausser = 15;
 const int effet_prevenir_combat = 16;       // 615 : dégâts de combat aux joueurs, ce tour
 const int effet_fabrication = 17;           // 702.123 : quantité de +1/+1 ou de Servos, au choix
+const int effet_devenir_creature = 18;      // jusqu'à la fin du tour (véhicule piloté)
 const int nombre_de_genres_d_effets = 16;

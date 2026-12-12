@@ -188,6 +188,15 @@ void Relecture::bonus(int objet, int force, int endurance, int duree, int source
     etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
 }
 
+// seul type donné : créature (EffetContinu sans champ de type)
+void Relecture::effetType(int objet, int, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_devenir_creature, objet, 0, 0, -1, duree, source});
+}
+
+void Relecture::typeDeduit(int objet, int type) {
+    caracteristiquesRelues(objet).types.push_back(type);
+}
+
 void Relecture::preventionCombat(int duree, int source) {
     etat_.effets.push_back(EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree, source});
 }

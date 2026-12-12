@@ -39,4 +39,6 @@ const int evenement_jeton = 35;            // joueur, objet créé
 const int evenement_capacite_activee = 36; // joueur, objet
 const int evenement_sacrifie = 37;         // objet
 const int evenement_prevention = 38;       // source
-const int nombre_d_evenements = 39;
+const int evenement_piloter = 39;          // joueur, véhicule
+const int evenement_devient_creature = 40; // objet
+const int nombre_d_evenements = 41;

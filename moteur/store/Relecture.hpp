@@ -40,6 +40,8 @@ public:
     void repartition(int attaquant, int bloqueur, int degats);
     void bonus(int objet, int force, int endurance, int duree, int source);
     void preventionCombat(int duree, int source);
+    void effetType(int objet, int type, int duree, int source);
+    void typeDeduit(int objet, int type);
     void effetMotCle(int objet, int motCle, int duree, int source);
     void choixEnAttente(int joueur, int genre, int source, int capacite, int min, int max);
     void option(int rang, int valeur);

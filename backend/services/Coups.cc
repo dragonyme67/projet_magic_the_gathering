@@ -4,6 +4,7 @@
 
 #include "actions/Abandonner.hpp"
 #include "actions/ActiverCapacite.hpp"
+#include "actions/Piloter.hpp"
 #include "actions/ActiverMana.hpp"
 #include "actions/Choisir.hpp"
 #include "actions/DeclarerAttaquants.hpp"
@@ -218,11 +219,22 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
 
     int objet = 0;
     const bool avecObjet = lireEntier(corps, "objet", objet);
-    if (route == "jouer-terrain" || route == "lancer" || route == "mana" || route == "repartir-degats" || route == "activer-capacite") {
+    if (route == "jouer-terrain" || route == "lancer" || route == "mana" || route == "repartir-degats" || route == "activer-capacite" || route == "piloter") {
         if (!avecObjet) {
             erreur = "Corps attendu : {\"joueur\": <entier>, \"objet\": <entier>, ...}";
             return Resultat();
         }
+    }
+    if (route == "piloter") {
+        std::vector<int> equipage;
+        for (const Json::Value& membre : corps["equipage"]) {
+            if (!membre.isInt()) {
+                erreur = "Corps attendu : {\"joueur\": <entier>, \"objet\": <véhicule>, \"equipage\": [<créature>, ...]}";
+                return Resultat();
+            }
+            equipage.push_back(membre.asInt());
+        }
+        return partie.appliquer(joueur, Piloter(objet, equipage));
     }
     if (route == "jouer-terrain") return partie.appliquer(joueur, JouerTerrain(objet));
     if (route == "lancer") return lancer(partie, joueur, objet, corps, erreur);

@@ -29,6 +29,7 @@ relire_bloque       @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
 relire_repartition  @ relire(), repartition(A, B, N) ==> relecture.repartition(A, B, N);;
 relire_bonus        @ relire(), bonus(O, F, E, D, S) ==> relecture.bonus(O, F, E, D, S);;
 relire_effet_mc     @ relire(), effet_mot_cle(O, M, D, S) ==> relecture.effetMotCle(O, M, D, S);;
+relire_effet_type   @ relire(), effet_type(O, T, D, S) ==> relecture.effetType(O, T, D, S);;
 relire_prevention   @ relire(), prevention_combat(D, S) ==> relecture.preventionCombat(D, S);;
 relire_choix        @ relire(), choix_en_attente(J, G, S, C, Min, Max) ==> relecture.choixEnAttente(J, G, S, C, Min, Max);;
 relire_option       @ relire(), option(R, V) ==> relecture.option(R, V);;
@@ -41,6 +42,7 @@ relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 relire_stats        @ relire(), stats(O, F, E) ==> relecture.stats(O, F, E);;
 relire_mot_cle      @ relire(), a_mot_cle(O, M) ==> relecture.aMotCle(O, M);;
 relire_mal          @ relire(), mal_d_invocation(O) ==> relecture.malDInvocation(O);;
+relire_type         @ relire(), type(O, T) ==> relecture.typeDeduit(O, T);;
 
 relire_fin          @ relire() <=> true;;
 </CHR>

@@ -45,6 +45,16 @@ Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& jo
     return resultat;
 }
 
+std::vector<Caracteristiques> Partie::caracteristiques() const {
+    Journal journal = journal_;
+    Hasard hasard = hasard_;
+    Relecture relecture(etat_);
+    chr::Shared_obj<REGLES> store = REGLES::create(journal, hasard, relecture);
+    projeter(etat_, *store);
+    store->relire();
+    return relecture.caracteristiques();
+}
+
 Resultat Partie::appliquer(int joueur, const Action& action) {
     return jouer(joueur, action, etat_, journal_, hasard_);
 }

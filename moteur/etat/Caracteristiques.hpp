@@ -7,4 +7,5 @@ struct Caracteristiques {
     int endurance = 0;
     std::vector<int> motsCles;
     bool malDInvocation = false;
+    std::vector<int> types;                 // imprimés et donnés
 };

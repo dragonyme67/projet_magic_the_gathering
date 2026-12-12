@@ -41,6 +41,7 @@ nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> tru
 nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
 // 514.2 : effets « jusqu'à la fin du tour » terminés
 nettoyer_bonus  @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyer_type   @ debut_etape(etape_nettoyage, _) \ effet_type(O, T, duree_fin_du_tour, _) <=> retirer_type(O, T);;
 nettoyer_prev   @ debut_etape(etape_nettoyage, _) \ prevention_combat(duree_fin_du_tour, _) <=> true;;
 nettoyer_mc     @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
 nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;

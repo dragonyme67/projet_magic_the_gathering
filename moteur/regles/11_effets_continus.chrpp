@@ -1,4 +1,5 @@
 // 11_effets_continus.chrpp
+<chr_constraint> retirer_type(+int, +int)
 <chr_constraint> deduire_statiques(+int), appliquer_statique(+int, +int, +int, +int, +int), donner_statique(+int, +int, +int), recalculer_tout()
 
 // 611.3a : capacité statique d'une source en jeu, sur les objets en jeu qu'elle concerne
@@ -21,3 +22,11 @@ st_donne         @ donner_statique(_, _, _) <=> true;;
 // 613 : un objet qui entre ou quitte une zone peut changer ce que donnent les statiques : tout recalculé
 tout_recalculer  @ recalculer_tout(), objet(X, _, zone_champ_de_bataille) ==> recalculer(X);;
 recalcul_fin     @ recalculer_tout() <=> true;;
+
+// 613.1d : type donné par un effet ; un seul fait type(O, T)
+type_unique      @ type(O, T) \ type(O, T) <=> true;;
+type_donne       @ effet_type(O, T, _, _) ==> type(O, T);;
+// fin d'effet : le type part avec le dernier effet qui le donne (aucune carte du set ne le possède déjà)
+rt_reste         @ effet_type(O, T, _, _) \ retirer_type(O, T) <=> recalculer(O);;
+rt_retirer       @ retirer_type(O, T), type(O, T) <=> recalculer(O);;
+rt_fin           @ retirer_type(_, _) <=> true;;

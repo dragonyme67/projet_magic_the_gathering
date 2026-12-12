@@ -6,6 +6,7 @@
 #include "actions/LancerSort.hpp"
 #include "cartes/CapaciteActivee.hpp"
 #include "cartes/CapaciteDeclenchee.hpp"
+#include "cartes/Equipage.hpp"
 #include "cartes/CapaciteMana.hpp"
 #include "cartes/LectureCapacites.hpp"
 #include "codes/Couleurs.hpp"
@@ -106,11 +107,14 @@ static int manaDisponible(const Etat& etat, int joueur) {
     return total;
 }
 
-static Json::Value carteJson(const Partie& partie, int id) {
+static Json::Value carteJson(const Partie& partie, const std::vector<Caracteristiques>& caracteristiques, int id) {
     const Etat& etat = partie.etat();
     const Objet& objet = etat.objets[id];
     const Carte& carte = *objet.carte;
-    const bool creature = aLeType(carte, type_creature);
+    // en jeu : types et stats déduits (véhicule piloté, seigneurs) ; ailleurs : la carte
+    const bool enJeu = objet.zone == zone_champ_de_bataille && id < caracteristiques.size();
+    bool creature = aLeType(carte, type_creature);
+    for (int type : enJeu ? caracteristiques[id].types : std::vector<int>()) creature = creature || type == type_creature;
     Json::Value json;
     json["id"] = id;
     json["nom"] = carte.nomAffiche;
@@ -127,20 +131,16 @@ static Json::Value carteJson(const Partie& partie, int id) {
     json["attacheA"] = -1;
     json["controleur"] = objet.controleur;
 
-    int force = carte.force;
-    int endurance = carte.endurance;
+    int force = enJeu ? caracteristiques[id].force : carte.force;
+    int endurance = enJeu ? caracteristiques[id].endurance : carte.endurance;
     Json::Value compteurs(Json::objectValue);
     for (const Compteur& compteur : objet.compteurs) {
         compteurs[nomDeCompteur(compteur.force, compteur.endurance)] = compteur.nombre;
-        force += compteur.force * compteur.nombre;
-        endurance += compteur.endurance * compteur.nombre;
     }
     json["compteurs"] = compteurs;
-    // effets « jusqu'à la fin du tour » : bonus ajouté, mot-clé donné cité dans description
+    // mot-clé donné « jusqu'à la fin du tour » cité dans description
     for (const EffetContinu& effet : etat.effets) {
         if (effet.objet != id) continue;
-        force += effet.force;
-        endurance += effet.endurance;
         if (effet.genre == effet_donner_mot_cle) json["description"] = json["description"].asString() + "\n(" + nomDeMotCle(effet.motCle) + " jusqu'à la fin du tour)";
     }
     json["force"] = creature ? std::to_string(force) : "";
@@ -162,7 +162,10 @@ static Json::Value carteJson(const Partie& partie, int id) {
     json["xMaximum"] = xMaximum;
 
     json["capacites"] = Json::Value(Json::arrayValue);
+    json["equipage"] = -1;                  // force du Crew, -1 sans
     for (int i = 0; i < carte.capacites.size(); ++i) {
+        const Equipage* equipage = dynamic_cast<const Equipage*>(carte.capacites[i].get());
+        if (equipage) json["equipage"] = equipage->force();
         const CapaciteMana* mana = dynamic_cast<const CapaciteMana*>(carte.capacites[i].get());
         if (mana) json["capacites"].append(capaciteManaJson(i, *mana));
         const CapaciteActivee* activee = dynamic_cast<const CapaciteActivee*>(carte.capacites[i].get());
@@ -200,7 +203,7 @@ static const char* declaration(int decision) {
     return "aucune";
 }
 
-static Json::Value joueurJson(const Partie& partie, int j) {
+static Json::Value joueurJson(const Partie& partie, const std::vector<Caracteristiques>& caracteristiques, int j) {
     const Etat& etat = partie.etat();
     const Joueur& joueur = etat.joueurs[j];
     Json::Value json;
@@ -216,7 +219,7 @@ static Json::Value joueurJson(const Partie& partie, int j) {
     const int zones[] = {zone_main, zone_champ_de_bataille, zone_cimetiere, zone_exil};
     for (int zone : zones) {
         Json::Value cartes(Json::arrayValue);
-        for (int id : etat.dans(j, zone)) cartes.append(carteJson(partie, id));
+        for (int id : etat.dans(j, zone)) cartes.append(carteJson(partie, caracteristiques, id));
         json[cleDeZone(zone)] = cartes;
     }
     return json;
@@ -224,6 +227,7 @@ static Json::Value joueurJson(const Partie& partie, int j) {
 
 Json::Value partieJson(const Partie& partie, unsigned graine) {
     const Etat& etat = partie.etat();
+    const std::vector<Caracteristiques> caracteristiques = partie.caracteristiques();
     Json::Value json;
     json["graine"] = graine;
     json["tour"] = etat.tour;
@@ -261,14 +265,14 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         for (int option : etat.choix.options) {
             choix["options"].append(option);
             // cible : joueur codé -1 - J, sans carte
-            if (etat.choix.genre != choix_oui_non && etat.choix.genre != choix_fabrication && option >= 0) choix["cartes"].append(carteJson(partie, option));
+            if (etat.choix.genre != choix_oui_non && etat.choix.genre != choix_fabrication && option >= 0) choix["cartes"].append(carteJson(partie, caracteristiques, option));
         }
         json["choixEnAttente"] = choix;
     }
     json["declencheursEnAttente"] = Json::Value(Json::arrayValue);
     for (const DeclencheurEnAttente& declencheur : etat.declencheurs) {
         Json::Value d;
-        d["source"] = carteJson(partie, declencheur.source);
+        d["source"] = carteJson(partie, caracteristiques, declencheur.source);
         d["controleur"] = declencheur.controleur;
         const CapaciteDeclenchee* capacite = dynamic_cast<const CapaciteDeclenchee*>(etat.objets[declencheur.source].carte->capacites[declencheur.capacite].get());
         d["texte"] = capacite ? capacite->texte() : "";
@@ -279,14 +283,14 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         Json::Value e;
         e["genre"] = element.genre == element_sort ? "sort" : element.genre == element_capacite_activee ? "capacite_activee" : "capacite_declenchee";
         e["controleur"] = element.controleur;
-        e["source"] = carteJson(partie, element.source);
+        e["source"] = carteJson(partie, caracteristiques, element.source);
         e["x"] = element.x;
         e["capacite"] = element.capacite;
         e["cibles"] = Json::Value(Json::arrayValue);
         json["pile"].append(e);
     }
     json["joueurs"] = Json::Value(Json::arrayValue);
-    for (int j = 0; j < etat.joueurs.size(); ++j) json["joueurs"].append(joueurJson(partie, j));
+    for (int j = 0; j < etat.joueurs.size(); ++j) json["joueurs"].append(joueurJson(partie, caracteristiques, j));
     return json;
 }
 

@@ -1,0 +1,31 @@
+// 72_vehicules.chrpp
+<chr_constraint> demande_piloter(+int, +int), membre_equipage(+int, +int), verifier_equipage(+int, +int, +int, +int), controler_membre(+int, +int, +int)
+<chr_constraint> force_equipage(+int), total_equipage(+int), juger_equipage(+int, +int, +int, +int), piloter(+int, +int, +int)
+
+// 702.122 : capacité activée, avec la priorité, d'un véhicule qu'on contrôle
+pil_priorite     @ attente(A, D) \ demande_piloter(J, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+pil_en_jeu       @ objet(V, C, Z) \ demande_piloter(J, V) <=> C != J || Z != zone_champ_de_bataille | refus(refus_capacite_pas_en_jeu, 0);;
+pil_vehicule     @ equipage(V, N, Q) \ demande_piloter(J, V) <=> total_equipage(0), verifier_equipage(J, V, N, Q), juger_equipage(J, V, N, Q);;
+pil_pas_vehicule @ demande_piloter(_, _) <=> refus(refus_pas_un_vehicule, 0);;
+
+// équipage : autres créatures dégagées qu'on contrôle, chacune une fois
+membre_double    @ membre_equipage(J, C) \ membre_equipage(J, C) <=> refus(refus_equipage_invalide, C);;
+ve_membres       @ verifier_equipage(J, V, _, _), membre_equipage(J, C) ==> controler_membre(J, V, C);;
+ve_fin           @ verifier_equipage(_, _, _, _) <=> true;;
+cm_soi           @ controler_membre(_, V, V) <=> refus(refus_equipage_invalide, V);;
+cm_ailleurs      @ objet(C, K, Z) \ controler_membre(J, _, C) <=> K != J || Z != zone_champ_de_bataille | refus(refus_equipage_invalide, C);;
+cm_engage        @ engage(C) \ controler_membre(_, _, C) <=> refus(refus_equipage_invalide, C);;
+cm_creature      @ type(C, type_creature), stats(C, F, _) \ controler_membre(_, _, C) <=> force_equipage(F);;
+cm_autre         @ controler_membre(_, _, C) <=> refus(refus_equipage_invalide, C);;
+// 107.1b : force négative comptée 0
+fe_ajouter       @ force_equipage(F), total_equipage(S) <=> F > 0 | total_equipage(S + F);;
+fe_nulle         @ force_equipage(_) <=> true;;
+
+je_refus         @ refus(_, _) \ juger_equipage(_, _, _, _), total_equipage(_) <=> true;;
+je_faible        @ juger_equipage(_, _, _, Q), total_equipage(S) <=> S < Q | refus(refus_equipage_trop_faible, Q - S);;
+je_ok            @ juger_equipage(J, V, N, _), total_equipage(_) <=> piloter(J, V, N);;
+
+// 602.2b : équipage engagé en coût, capacité sur la pile, joueur garde la priorité
+pil_engager      @ piloter(J, _, _) \ membre_equipage(J, C) <=> engage(C), journal.ajouter(evenement_engage, -1, C);;
+pil_empiler      @ piloter(J, V, N), passes(_)
+                   <=> passes(0), journal.ajouter(evenement_piloter, -1, J, V), empiler(element_capacite_activee, V, J, N, 0, 0), actions_d_etat();;

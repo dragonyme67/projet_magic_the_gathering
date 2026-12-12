@@ -110,6 +110,8 @@ o_bonus          @ sur_objet(effet_bonus, _, F, En, _, X, O, I)
                    <=> bonus(X, F, En, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_bonus, I, X, F, En);;
 o_mot_cle        @ sur_objet(effet_donner_mot_cle, _, _, _, M, X, O, I)
                    <=> effet_mot_cle(X, M, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_mot_cle_donne, I, X, M);;
+o_creature       @ sur_objet(effet_devenir_creature, _, _, _, _, X, O, I)
+                   <=> effet_type(X, type_creature, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_devient_creature, I, X);;
 o_compteurs_plus @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I), compteur(X, CF, CE, N) <=> CF == 1 && CE == 1
                    | compteur(X, 1, 1, N + Q), recalculer(X), journal.ajouter(evenement_compteurs, I, X, Q);;
 o_compteurs      @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I) <=> compteur(X, 1, 1, Q), recalculer(X), journal.ajouter(evenement_compteurs, I, X, Q);;

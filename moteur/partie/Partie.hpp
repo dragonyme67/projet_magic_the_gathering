@@ -4,6 +4,7 @@
 
 #include "actions/Action.hpp"
 #include "cartes/Deck.hpp"
+#include "etat/Caracteristiques.hpp"
 #include "etat/Etat.hpp"
 #include "journal/Journal.hpp"
 #include "partie/Hasard.hpp"
@@ -22,6 +23,8 @@ public:
     std::vector<std::vector<Cible>> ciblesPossibles(int joueur, int objet, int mode = 0, int capacite = -1) const;
 
     const Etat& etat() const;
+    // caractéristiques déduites (bonus, statiques, types donnés), par objet
+    std::vector<Caracteristiques> caracteristiques() const;
     const Journal& journal() const;
 
 private:
