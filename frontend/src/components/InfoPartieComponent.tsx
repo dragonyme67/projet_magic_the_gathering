@@ -96,6 +96,11 @@ function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPil
           <div className="font-titre text-lg font-bold text-[#e4d194]">{actif.nom} joue</div>
           <div>{ETAPES[partie.etape] ?? partie.etape}</div>
         </div>
+        {partie.preventionCombat !== null && (
+          <div className="rounded-xl border border-[#9fc3e7]/60 bg-[#4a6fa5]/40 p-2 text-center text-xs">
+            Ce tour, les dégâts de combat aux joueurs sont prévenus{partie.preventionCombat ? ` (${partie.preventionCombat})` : ''}.
+          </div>
+        )}
 
         <details className="rounded-xl border border-[#cfe0d0]/25 bg-[#2a4d3f]/40 p-2">
           <summary className="cursor-pointer font-bold">Options</summary>

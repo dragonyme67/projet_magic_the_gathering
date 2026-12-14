@@ -2,6 +2,11 @@ import type { Partie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
 import formaterDescription from "../utils/formaterDescription"
 
+// ligne « • … » du mode choisi, dans le texte affiché de la carte
+function texteDuMode(description: string, mode: number): string | undefined {
+  return description.split('\n').filter((ligne) => ligne.trim().startsWith('•'))[mode]
+}
+
 function PileComponent({ partie }: { partie: Partie }) {
   const elements = [...partie.pile].reverse()
   return (
@@ -16,9 +21,10 @@ function PileComponent({ partie }: { partie: Partie }) {
               <div className="font-bold">{element.genre === 'sort' ? 'Sort' : element.genre === 'capacite_activee' ? 'Capacité activée' : 'Capacité déclenchée'}</div>
               <div>de {partie.joueurs[element.controleur].nom}</div>
               {element.capacite >= 0 && element.source.capacites[element.capacite] && <div className="italic">{formaterDescription(element.source.capacites[element.capacite].texteAffiche)}</div>}
+              {element.mode >= 0 && <div className="italic">mode : {formaterDescription(texteDuMode(element.source.description, element.mode) ?? `option ${element.mode + 1}`)}</div>}
               {element.x > 0 && <div>X = {element.x}</div>}
               {element.cibles.map((cible, j) => (
-                <div key={j}>cible : {cible.joueur ? partie.joueurs[cible.id].nom : `carte ${cible.id}`}</div>
+                <div key={j}>cible : {cible.nom ?? (cible.joueur ? partie.joueurs[cible.id].nom : `carte ${cible.id}`)}</div>
               ))}
             </div>
           </div>

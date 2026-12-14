@@ -46,10 +46,10 @@ function ActionComponent(props: ActionProps) {
       <p className="w-full text-sm">{conseil(partie, props.journal)}</p>
       {libre && partie.declaration === 'attaquants' && (
         <>
-          <select className="rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1 text-sm" value={props.cibleAttaque} onChange={(e) => props.onCibleAttaque(e.target.value)}>
+          {props.adversaires.length > 0 && <select className="rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1 text-sm" value={props.cibleAttaque} onChange={(e) => props.onCibleAttaque(e.target.value)}>
             <option value="joueur">Attaquer le joueur</option>
             {props.adversaires.map((c) => <option key={c.id} value={`objet:${c.id}`}>Attaquer {c.nom}</option>)}
-          </select>
+          </select>}
           <button className={bouton} onClick={props.onValiderAttaquants}>{props.nbAttaquants === 0 ? "Ne pas attaquer" : `Attaquer (${props.nbAttaquants})`}</button>
         </>
       )}

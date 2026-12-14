@@ -59,6 +59,7 @@ export interface ElementPile {
   source: CarteEnJeu
   x: number
   capacite: number
+  mode: number  // mode choisi d'un sort modal (rang du « • ») ; -1 sinon
   cibles: Cible[]
 }
 
@@ -103,6 +104,7 @@ export interface Partie {
   choixEnAttente: ChoixEnAttente | null
   miseEnPlace: { decideur: number; mulligans: number[] } | null
   declencheursEnAttente: DeclencheurEnAttente[]
+  preventionCombat: string | null  // carte qui prévient les dégâts de combat aux joueurs ce tour ; null sinon
   pile: ElementPile[]
   joueurs: JoueurPartie[]
 }
