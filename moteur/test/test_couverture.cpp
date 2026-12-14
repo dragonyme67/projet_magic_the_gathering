@@ -3,6 +3,8 @@
 #include <map>
 
 #include "cartes/Chargement.hpp"
+#include "cartes/LectureCapacites.hpp"
+#include "cartes/Traduction.hpp"
 #include "test/Test.hpp"
 
 static const std::string base = "data/database.sqlite";
@@ -13,7 +15,7 @@ static const char* requeteDuSet =
     "SELECT id, CAST(numero_collection AS INTEGER),"
     " CASE WHEN ligne_type LIKE '%Land%' THEN 7 WHEN couleurs = '[]' THEN 6 WHEN couleurs LIKE '%,%' THEN 5"
     " WHEN couleurs = '[\"W\"]' THEN 0 WHEN couleurs = '[\"U\"]' THEN 1 WHEN couleurs = '[\"B\"]' THEN 2"
-    " WHEN couleurs = '[\"R\"]' THEN 3 ELSE 4 END"
+    " WHEN couleurs = '[\"R\"]' THEN 3 ELSE 4 END, texte_oracle"
     " FROM Cartes WHERE code_set = 'kld' AND langue = 'en' AND CAST(numero_collection AS INTEGER) <= 264"
     " ORDER BY CAST(numero_collection AS INTEGER)";
 
@@ -25,8 +27,20 @@ static const char* fichiers[] = {
 };
 const int nombre_de_groupes = 8;
 
-// cartes de Kaladesh (1 à 264), en anglais : texte oracle ; groupes : numéro -> rang dans fichiers
-static std::vector<LigneDeDeck> cartesDuSet(std::map<int, int>& groupes) {
+// lignes qui portent du texte ; « Choose one — » seule ne fait rien
+static int lignesPorteuses(const std::string& texteOracle) {
+    int nombre = 0;
+    for (const std::string& ligne : lignes(texteOracle)) {
+        if (!sansRappel(ligne).empty() && ligne.rfind("Choose one", 0) != 0) {
+            nombre++;
+        }
+    }
+    return nombre;
+}
+
+// cartes de Kaladesh (1 à 264), en anglais : texte oracle
+// groupes : numéro -> rang dans fichiers ; porteuses : numéro -> lignes porteuses
+static std::vector<LigneDeDeck> cartesDuSet(std::map<int, int>& groupes, std::map<int, int>& porteuses) {
     sqlite3* connexion = nullptr;
     sqlite3_stmt* requete = nullptr;
     std::vector<LigneDeDeck> lignes;
@@ -35,14 +49,16 @@ static std::vector<LigneDeDeck> cartesDuSet(std::map<int, int>& groupes) {
     while (sqlite3_step(requete) == SQLITE_ROW) {
         lignes.push_back(LigneDeDeck{colonne(requete, 0), 1});
         groupes[sqlite3_column_int(requete, 1)] = sqlite3_column_int(requete, 2);
+        porteuses[sqlite3_column_int(requete, 1)] = lignesPorteuses(colonne(requete, 3));
     }
     sqlite3_finalize(requete);
     sqlite3_close(connexion);
     return lignes;
 }
 
-static void ecrireCarte(std::ofstream& sortie, const Carte& carte) {
-    sortie << "- " << carte.numero << " " << carte.nom << "\n";
+static void ecrireCarte(std::ofstream& sortie, const Carte& carte, int porteuses) {
+    const bool partielle = carte.lignesNonLues.size() < porteuses;
+    sortie << "- " << carte.numero << " " << carte.nom << (partielle ? " — partielle" : " — rien de lu") << "\n";
     for (const std::string& ligne : carte.lignesNonLues) {
         sortie << "    - " << ligne << "\n";
     }
@@ -51,7 +67,8 @@ static void ecrireCarte(std::ofstream& sortie, const Carte& carte) {
 // n'échoue pas avant l'étape Fin : écrit ce qui reste dans rapport
 int main() {
     std::map<int, int> groupes;
-    std::vector<std::shared_ptr<const Carte>> cartes = lireCartes(base, cartesDuSet(groupes));
+    std::map<int, int> porteuses;
+    std::vector<std::shared_ptr<const Carte>> cartes = lireCartes(base, cartesDuSet(groupes, porteuses));
     verifier(cartes.size() == 264, "264 cartes dans le set");
     std::ofstream sortie(rapport);
     verifier(sortie.good(), "rapport ouvert en écriture");
@@ -66,7 +83,7 @@ int main() {
         }
         sortie << "\n## " << fichiers[groupe] << " (" << restantes.size() << ")\n\n";
         for (const std::shared_ptr<const Carte>& carte : restantes) {
-            ecrireCarte(sortie, *carte);
+            ecrireCarte(sortie, *carte, porteuses[carte->numero]);
         }
         nonGerees += restantes.size();
     }
