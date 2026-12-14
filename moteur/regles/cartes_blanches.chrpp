@@ -1,4 +1,4 @@
-// 80_cartes_blanches.chrpp
+// cartes_blanches.chrpp
 // cartes blanches non gérées (moteur/cartes_non_gerees.md, écrit par test_couverture)
 // « reste » : texte oracle non lu ; « piste » : lecture si phrase revient ailleurs, sinon règle ici
 

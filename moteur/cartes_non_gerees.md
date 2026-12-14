@@ -2,7 +2,7 @@
 
 Écrit par test_couverture : ne pas modifier à la main.
 
-## 80_cartes_blanches.chrpp — blanches (20)
+## cartes_blanches.chrpp — blanches (20)
 
 - 1 Acrobatic Maneuver — partielle
     - Exile target creature you control, then return that card to the battlefield under its owner's control.
@@ -47,7 +47,7 @@
 - 35 Wispweaver Angel — partielle
     - When this creature enters, you may exile another target creature you control, then return that card to the battlefield under its owner's control.
 
-## 81_cartes_bleues.chrpp — bleues (25)
+## cartes_bleues.chrpp — bleues (25)
 
 - 36 Aether Meltdown — partielle
     - Enchant creature or Vehicle
@@ -108,7 +108,7 @@
 - 67 Torrential Gearhulk — partielle
     - When this creature enters, you may cast target instant card from your graveyard without paying its mana cost. If that spell would be put into your graveyard, exile it instead.
 
-## 82_cartes_noires.chrpp — noires (21)
+## cartes_noires.chrpp — noires (21)
 
 - 71 Aetherborn Marauder — partielle
     - When this creature enters, move any number of +1/+1 counters from other permanents you control onto this creature.
@@ -161,7 +161,7 @@
     - Whenever an artifact you control enters, you may pay {1}. If you do, each opponent loses 1 life and you gain 1 life.
     - {1}{B}, Sacrifice this enchantment: Destroy target creature. Activate only if you control two or more artifacts.
 
-## 83_cartes_rouges.chrpp — rouges (24)
+## cartes_rouges.chrpp — rouges (24)
 
 - 106 Aethertorch Renegade — partielle
     - {T}, Pay eight {E}: This creature deals 6 damage to target player or planeswalker.
@@ -215,7 +215,7 @@
 - 140 Welding Sparks — rien de lu
     - Welding Sparks deals X damage to target creature, where X is 3 plus the number of artifacts you control.
 
-## 84_cartes_vertes.chrpp — vertes (20)
+## cartes_vertes.chrpp — vertes (20)
 
 - 143 Architect of the Untamed — partielle
     - Pay eight {E}: Create a 6/6 colorless Beast artifact creature token.
@@ -261,7 +261,7 @@
 - 174 Wildest Dreams — rien de lu
     - Return X target cards from your graveyard to your hand. Exile Wildest Dreams.
 
-## 85_cartes_multicolores.chrpp — multicolores (12)
+## cartes_multicolores.chrpp — multicolores (12)
 
 - 176 Cloudblazer — partielle
     - When this creature enters, you gain 2 life and draw two cards.
@@ -293,7 +293,7 @@
 - 189 Voltaic Brawler — partielle
     - Whenever this creature attacks, you may pay {E}. If you do, it gets +1/+1 and gains trample until end of turn.
 
-## 86_cartes_artefacts.chrpp — artefacts incolores (28)
+## cartes_artefacts.chrpp — artefacts incolores (28)
 
 - 192 Aetherflux Reservoir — rien de lu
     - Whenever you cast a spell, you gain 1 life for each spell you've cast this turn.
@@ -364,7 +364,7 @@
 - 241 Workshop Assistant — rien de lu
     - When this creature dies, return another target artifact card from your graveyard to your hand.
 
-## 87_cartes_terrains.chrpp — terrains (3)
+## cartes_terrains.chrpp — terrains (3)
 
 - 242 Aether Hub — partielle
     - {T}, Pay {E}: Add one mana of any color.

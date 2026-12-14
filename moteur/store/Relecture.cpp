@@ -239,7 +239,7 @@ void Relecture::choixReprise(int element, int rangDEffet) {
     etat_.choix.rangDEffet = rangDEffet;
 }
 
-// 00_store ne garde qu'un refus
+// store.chrpp ne garde qu'un refus
 void Relecture::refus(int code, int valeur) {
     if (aRefuse_) {
         throw std::runtime_error("plusieurs refus relus");
