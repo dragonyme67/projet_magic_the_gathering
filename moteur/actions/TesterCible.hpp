@@ -3,7 +3,7 @@
 #include "actions/Action.hpp"
 #include "etat/Cible.hpp"
 
-// lancée par Partie::ciblesPossibles, jamais par un joueur : acceptée si la cible convient au rang
+
 class TesterCible : public Action {
 public:
     // capacite : -1 pour le sort lui-même

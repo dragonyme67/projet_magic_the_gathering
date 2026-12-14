@@ -7,7 +7,7 @@
 
 class DeclarerBloqueurs : public Action {
 public:
-    explicit DeclarerBloqueurs(std::vector<Lien> blocages);   // bloqueur → attaquant ; vide : pas de blocage
+    explicit DeclarerBloqueurs(std::vector<Lien> blocages); 
     void demander(int joueur, REGLES& store) const override;
 private:
     std::vector<Lien> blocages_;

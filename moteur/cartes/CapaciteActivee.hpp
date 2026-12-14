@@ -9,7 +9,7 @@
 #include "cartes/Effet.hpp"
 #include "cartes/ExigenceDeCible.hpp"
 
-// « {2}{G}, {T}, Sacrifice this: effets » ; ligne : rang de la ligne dans le texte, pour l'affichage
+
 class CapaciteActivee : public Capacite {
 public:
     CapaciteActivee(Cout cout, int energie, bool engager, bool sacrifier, bool commeUnRituel, std::vector<Effet> effets, std::vector<ExigenceDeCible> cibles,
@@ -32,5 +32,5 @@ private:
     int ligne_;
 };
 
-// nullptr si la ligne n'est pas une capacité activée que le moteur sait lire (énergie : étape 8.1)
+
 std::shared_ptr<const CapaciteActivee> lireCapaciteActivee(const std::string& ligne, const std::string& nom, int rang);

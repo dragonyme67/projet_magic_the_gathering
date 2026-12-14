@@ -28,7 +28,7 @@ int CapaciteDeclenchee::ligne() const {
 }
 
 struct Condition {
-    const char* texte;                      // après normaliser
+    const char* texte; 
     int genre;
     int quoi;
 };

@@ -1,0 +1,8 @@
+Capacités :
+    Active --> payer pour activer la capacité
+    Statique --> Gagné +1/+1 tant que ...
+    Mana --> Gagne du mana
+    Declenchée --> activer la capacité si la condition est respectée
+    Loyauté --> Si loyauté = 0 --> Cimetière
+    Equipage --> Kaladesh --> Voiture
+

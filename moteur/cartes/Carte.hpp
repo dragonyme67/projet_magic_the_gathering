@@ -18,13 +18,12 @@ struct Carte {
     int endurance = 0;
     int loyaute = 0;
     Cout cout;
-    std::vector<Effet> effets;              // éphémère ou rituel
-    std::vector<ExigenceDeCible> cibles;    // cibles exigées par effets, dans l'ordre
-    std::vector<Mode> modes;                // sort modal : un seul mode choisi au lancement
+    std::vector<Effet> effets; // Effet de la capacité
+    std::vector<ExigenceDeCible> cibles;  // cibles exigées par effets
+    std::vector<Mode> modes; // Engineered Might
     std::vector<std::shared_ptr<const Capacite>> capacites;
-    std::vector<std::string> lignesNonLues; // texte oracle que le moteur ne sait pas lire
+    std::vector<std::string> lignesNonLues; // lignes mal parsees
 
-    // affichage seulement
     std::string nom;                       
     std::string nomAffiche, typeAffiche, texteAffiche, image;
 };

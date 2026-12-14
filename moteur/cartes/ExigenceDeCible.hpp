@@ -4,11 +4,11 @@
 
 #include "codes/Sujets.hpp"
 
-// « target creature you control », « any target »… ; conditions toutes exigées
+// conditions des cibles possibles
 struct ExigenceDeCible {
-    bool objet = true;                      // un permanent convient
-    bool joueur = false;                    // un joueur convient
-    std::vector<int> types;                 // un de ces types ; vide : tout permanent
+    bool objet = true;  
+    bool joueur = false;
+    std::vector<int> types;
     int controleur = controle_tous;
     bool attaquant = false;
     bool attaquantOuBloqueur = false;

@@ -1,7 +1,7 @@
 // 62_choix.chrpp
 <chr_constraint> demande_reponse(+int, +int), demande_choisir(+int), controler_reponses(+int), reponse_a_controler(+int)
 <chr_constraint> compte_reponse(), nombre_de_reponses(+int), juger_reponses(+int), appliquer_reponse(+int), oui(), fin_du_choix(+int)
-<chr_constraint> remettre_passes(), cible_retenue(+int, +int), fabrication_choisie(+int)
+<chr_constraint> remettre_passes(), cible_retenue(+int, +int), fabrication_choisie(+int), verifier_main(+int)
 
 reponse_double   @ demande_reponse(J, V) \ demande_reponse(J, V) <=> refus(refus_reponse_invalide, V);;
 choisir_attente  @ attente(A, D) \ demande_choisir(J) <=> A != J || D != decision_choix | refus(refus_pas_de_choix, 0);;
@@ -51,6 +51,14 @@ fc_reprise       @ element_pile(E, _, _, O, C, N, _, _)
 // capacité déclenchée posée avec sa cible, puis priorité rendue : les autres en attente suivent
 fc_cible         @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, choix_cible, S, N, _, _), attente(J, decision_choix), cible_retenue(EJ, I)
                    <=> demande_cible(J, 0, EJ, I), empiler(element_capacite_declenchee, S, J, N, 0, 0), remettre_passes(), attente(A, decision_priorite);;
+// 514.1 : main numérotée au nettoyage (20_tour) ; plus de 7 cartes : question, sinon numéros effacés
+main_trop        @ rang_d_option(K) \ verifier_main(J) <=> K > 7 | question(J, choix_defausse, -1, -1, K - 7, K - 7);;
+main_options     @ verifier_main(_) \ option(_, _) <=> true;;
+main_rang        @ verifier_main(_) \ rang_d_option(_) <=> true;;
+main_fin         @ verifier_main(_) <=> true;;
+// défausse du nettoyage faite : étape reprise depuis son début
+fc_nettoyage     @ etape(etape_nettoyage) \ fin_du_choix(J), choix_en_attente(J, choix_defausse, S, _, _, _), attente(J, decision_choix), passes(_)
+                   <=> S < 0 | debut_etape(etape_nettoyage, -1);;
 fc_priorite      @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, _, _, _, _, _), attente(J, decision_choix)
                    <=> remettre_passes(), attente(A, decision_priorite);;
 fc_fin           @ fin_du_choix(_) <=> true;;

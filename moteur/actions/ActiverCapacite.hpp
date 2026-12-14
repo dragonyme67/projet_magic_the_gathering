@@ -5,7 +5,7 @@
 #include "actions/Action.hpp"
 #include "etat/Cible.hpp"
 
-// capacité activée : numéro = rang dans Carte::capacites ; cibles dans l'ordre de ses exigences
+// capacité activée : numéro = rang dans Carte::capacites
 class ActiverCapacite : public Action {
 public:
     ActiverCapacite(int objet, int capacite, int x = 0, std::vector<Cible> cibles = {});

@@ -37,6 +37,10 @@ degats_etape    @ debut_etape(etape_degats, I) <=> degats_de_combat(I);;
 combat_en_cours @ attaque(_, _), joueur_actif(J) \ etape_de_combat(_) <=> attente(J, decision_priorite), passes(0);;
 combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
 
+// 514.1 : joueur actif défausse jusqu'à 7 cartes (62_choix) ; étape suspendue pendant la question
+main_compter    @ debut_etape(etape_nettoyage, _), joueur_actif(J) ==> numeroter_main(J), verifier_main(J);;
+main_suspendre  @ choix_en_attente(_, _, _, _, _, _) \ debut_etape(etape_nettoyage, _) <=> true;;
+
 // 514.2 : dégâts retirés au nettoyage
 nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
 nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;

@@ -6,7 +6,7 @@
 LancerSort::LancerSort(int objet, int x, int mode, std::vector<int> paiement, std::vector<Cible> cibles)
     : objet_(objet), x_(x), mode_(mode), paiement_(paiement), cibles_(cibles) {}
 
-// une ligne par couleur, 0 si absente : couleur oubliée ne passe pas pour payée
+
 void LancerSort::demander(int joueur, REGLES& store) const {
     if (!paiement_.empty()) {
         for (int couleur = 0; couleur < nombre_de_couleurs; couleur++) {

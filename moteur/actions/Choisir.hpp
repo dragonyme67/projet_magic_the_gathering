@@ -4,7 +4,7 @@
 
 #include "actions/Action.hpp"
 
-// réponse à ChoixEnAttente : valeurs prises parmi ses options
+
 class Choisir : public Action {
 public:
     explicit Choisir(std::vector<int> valeurs);

@@ -21,12 +21,12 @@ struct Etat {
     int joueurAttendu = 0;
     int decisionAttendue = decision_priorite;
     int passesDePriorite = 0;
-    std::vector<ElementPile> pile;          // sommet = dernier
+    std::vector<ElementPile> pile;   // sommet = dernier
     std::vector<Attaque> combat;
     std::vector<EffetContinu> effets;
     std::vector<DeclencheurEnAttente> declencheurs;
     ChoixEnAttente choix;
-    std::vector<std::shared_ptr<const Carte>> jetons;   // cartes de jetons créables, chargées au démarrage
+    std::vector<std::shared_ptr<const Carte>> jetons;  // cartes de jetons créables, chargées au démarrage
     bool partieTerminee = false;
     int vainqueur = -1;                     // -1 : pas de vainqueur (partie en cours ou nulle)
 

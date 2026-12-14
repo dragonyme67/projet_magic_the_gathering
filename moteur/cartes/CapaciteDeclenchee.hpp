@@ -8,7 +8,7 @@
 #include "cartes/Effet.hpp"
 #include "cartes/ExigenceDeCible.hpp"
 
-// « When this creature enters, … » ; genre et quoi : codes/Declencheurs.hpp ; au plus une cible
+
 class CapaciteDeclenchee : public Capacite {
 public:
     CapaciteDeclenchee(int genre, int quoi, std::vector<Effet> effets, std::vector<ExigenceDeCible> cibles, std::string texte, int ligne);
@@ -24,8 +24,7 @@ private:
     int ligne_;
 };
 
-// nullptr si la condition ou les effets ne sont pas lus
+
 std::shared_ptr<const CapaciteDeclenchee> lireCapaciteDeclenchee(const std::string& ligne, const std::string& nom, int rang);
 
-// 702.123a : « Fabricate 2 », capacité déclenchée d'arrivée ; nullptr sinon
 std::shared_ptr<const CapaciteDeclenchee> lireFabrication(const std::string& ligne, int rang);

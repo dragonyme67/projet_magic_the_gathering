@@ -1,9 +1,11 @@
 #include "ReglesREGLES.hh"
+#include "actions/Choisir.hpp"
 #include "actions/DeclarerAttaquants.hpp"
 #include "actions/PasserPriorite.hpp"
 #include "cartes/Chargement.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
+#include "codes/GenresDeChoix.hpp"
 #include "codes/Zones.hpp"
 #include "partie/MiseEnPlace.hpp"
 #include "partie/Partie.hpp"
@@ -170,6 +172,45 @@ static void sansInitiativePasDEtapeDeDegatsDInitiative() {
     verifier(partie.etat().etape == etape_degats, "bloqueurs puis dégâts, sans étape d'initiative");
 }
 
+// 514.1 : 9 cartes au nettoyage : défausse de 2 avant 514.2, puis tour suivant
+static void mainLimiteeASeptAuNettoyage() {
+    Etat etat = finDuTour1();
+    std::vector<int> main;
+    for (int i = 0; i < 9; i++) {
+        main.push_back(ajouterObjet(etat, fabriquerTerrain(), 0, zone_main));
+    }
+    int blesse = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
+    etat.objets[blesse].degatsMarques = 1;
+    Partie partie(etat);
+    passerDeuxFois(partie);
+    const ChoixEnAttente& choix = partie.etat().choix;
+    verifier(partie.etat().etape == etape_nettoyage && partie.etat().decisionAttendue == decision_choix && choix.joueur == 0, "question au nettoyage");
+    verifier(choix.genre == choix_defausse && choix.min == 2 && choix.max == 2 && choix.options.size() == 9, "défausser 2 cartes parmi 9");
+    verifier(partie.etat().objets[blesse].degatsMarques == 1, "dégâts encore là pendant la question");
+    verifier(!partie.appliquer(0, Choisir({main[0]})).accepte, "une seule carte : refusé");
+    verifier(partie.appliquer(0, Choisir({main[0], main[1]})).accepte, "deux cartes : accepté");
+    const Etat& apres = partie.etat();
+    verifier(apres.dans(0, zone_main).size() == 7 && apres.dans(0, zone_cimetiere).size() == 2, "7 en main, 2 au cimetière");
+    verifier(apres.objets[blesse].degatsMarques == 0, "dégâts retirés après la défausse");
+    verifier(apres.tour == 2 && apres.joueurActif == 1 && apres.etape == etape_entretien && apres.joueurAttendu == 1, "tour suivant");
+    verifier(apres.choix.joueur == -1 && apres.passesDePriorite == 0, "plus de question, passes à 0");
+}
+
+// 7 cartes au joueur actif, 9 à l'adversaire : aucune question
+static void septCartesSansQuestion() {
+    Etat etat = finDuTour1();
+    for (int i = 0; i < 7; i++) {
+        ajouterObjet(etat, fabriquerTerrain(), 0, zone_main);
+    }
+    for (int i = 0; i < 9; i++) {
+        ajouterObjet(etat, fabriquerTerrain(), 1, zone_main);
+    }
+    Partie partie(etat);
+    passerDeuxFois(partie);
+    verifier(partie.etat().tour == 2 && partie.etat().etape == etape_entretien && partie.etat().choix.joueur == -1, "pas de question");
+    verifier(partie.etat().dans(0, zone_main).size() == 7 && partie.etat().dans(1, zone_main).size() == 9, "mains intactes");
+}
+
 int main() {
     debutDePartie();
     premierJoueurNePiochePasAuTour1();
@@ -180,5 +221,7 @@ int main() {
     piocheLaCarteDuDessus();
     piocheDansBibliothequeVide();
     sansInitiativePasDEtapeDeDegatsDInitiative();
+    mainLimiteeASeptAuNettoyage();
+    septCartesSansQuestion();
     return 0;
 }

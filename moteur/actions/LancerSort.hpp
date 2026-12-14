@@ -7,8 +7,7 @@
 
 class LancerSort : public Action {
 public:
-    // paiement : mana dépensé par couleur (indice : code couleur) ; vide : paiement automatique
-    // cibles : dans l'ordre des exigences de la carte
+    // mana dépensé par couleur (indice : code couleur)
     LancerSort(int objet, int x, int mode, std::vector<int> paiement = {}, std::vector<Cible> cibles = {});
     void demander(int joueur, REGLES& store) const override;
 private:
