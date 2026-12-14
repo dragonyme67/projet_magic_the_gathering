@@ -1,5 +1,5 @@
 // 80_cartes_blanches.chrpp
-// cartes blanches non gérées (moteur/cartes_non_gerees.md, écrit par test_couverture)
+// cartes blanches de Kaladesh non gérées (editions/kaladesh/cartes_non_gerees.md, écrit par test_couverture)
 // « reste » : texte oracle non lu ; « piste » : lecture si phrase revient ailleurs, sinon règle ici
 
 // --- 3 Aetherstorm Roc
