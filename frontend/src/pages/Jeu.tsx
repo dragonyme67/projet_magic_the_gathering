@@ -180,10 +180,8 @@ function Jeu() {
 
   function gererClicTerrainEnJeu(carte: CarteEnJeu, proprietaire: number): boolean {
     if (proprietaire !== attendu) return true
-    if (carte.engage) {
-      void agir('degager', { objet: carte.id })
-      return true
-    }
+    // un terrain engagé le reste jusqu'à l'étape de dégagement (502.3) : rien à faire
+    if (carte.engage) return true
     const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
     const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
     if (capacitesMana.length === 1 && capacitesAutres.length === 0 && capacitesMana[0].energieManquante === 0) {

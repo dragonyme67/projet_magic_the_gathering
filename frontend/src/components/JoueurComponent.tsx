@@ -95,7 +95,7 @@ function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiqu
                     carte={carte}
                     selectionnee={selection.includes(carte.id)}
                     etiquette={etiquettes[carte.id]}
-                    onClick={() => onCarte(carte, 'champ', indice)}
+                    onClick={carte.engage ? undefined : () => onCarte(carte, 'champ', indice)}
                   />
                 </div>
               ))}
