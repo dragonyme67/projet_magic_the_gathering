@@ -238,6 +238,16 @@ static Json::Value joueurCible(const Etat& etat, int joueur) {
     return json;
 }
 
+// cible d'un élément de pile : joueur, ou objet avec son nom
+static Json::Value cibleJson(const Etat& etat, const Cible& cible) {
+    if (cible.joueur) return joueurCible(etat, cible.id);
+    Json::Value json;
+    json["joueur"] = false;
+    json["id"] = cible.id;
+    json["nom"] = etat.objets[cible.id].carte->nomAffiche;
+    return json;
+}
+
 static const char* declaration(int decision) {
     if (decision == decision_attaquants) return "attaquants";
     if (decision == decision_bloqueurs) return "bloqueurs";
@@ -335,8 +345,18 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         e["source"] = carteJson(partie, caracteristiques, element.source);
         e["x"] = element.x;
         e["capacite"] = element.capacite;
+        // mode choisi d'un sort modal ; -1 sinon
+        e["mode"] = element.capacite < 0 && !etat.objets[element.source].carte->modes.empty() ? element.mode : -1;
         e["cibles"] = Json::Value(Json::arrayValue);
+        for (const Cible& cible : element.cibles) e["cibles"].append(cibleJson(etat, cible));
         json["pile"].append(e);
+    }
+    // 615 : dégâts de combat aux joueurs prévenus jusqu'à la fin du tour ; nom de la carte qui l'a fait, null sinon
+    json["preventionCombat"] = Json::nullValue;
+    for (const EffetContinu& effet : etat.effets) {
+        if (effet.genre != effet_prevenir_combat) continue;
+        const bool connue = effet.source >= 0 && effet.source < etat.objets.size();
+        json["preventionCombat"] = connue ? etat.objets[effet.source].carte->nomAffiche : "";
     }
     json["joueurs"] = Json::Value(Json::arrayValue);
     for (int j = 0; j < etat.joueurs.size(); ++j) json["joueurs"].append(joueurJson(partie, caracteristiques, j));
