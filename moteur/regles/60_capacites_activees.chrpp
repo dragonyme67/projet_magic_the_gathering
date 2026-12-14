@@ -14,7 +14,7 @@ act_rituel_pile  @ capacite_activee(O, N, _, _, 1), element_pile(_, _, _, _, _, 
 act_engagee      @ capacite_activee(O, N, 1, _, _), engage(O) \ verifier_activation(_, O, N, _) <=> refus(refus_capacite_engagee, 0);;
 act_mal          @ capacite_activee(O, N, 1, _, _), type(O, type_creature), mal_d_invocation(O) \ verifier_activation(_, O, N, _)
                    <=> refus(refus_capacite_mal_d_invocation, 0);;
-// cibles vérifiées par cibles.chrpp, comme un sort
+// cibles par 41_cibles, comme un sort
 act_cibles       @ verifier_activation(J, O, N, X)
                    <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), activer(J, O, N, X);;
 

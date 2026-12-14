@@ -19,10 +19,10 @@ static const char* requeteDuSet =
     " ORDER BY CAST(numero_collection AS INTEGER)";
 
 static const char* fichiers[] = {
-    "cartes_blanches.chrpp — blanches",       "cartes_bleues.chrpp — bleues",
-    "cartes_noires.chrpp — noires",           "cartes_rouges.chrpp — rouges",
-    "cartes_vertes.chrpp — vertes",           "cartes_multicolores.chrpp — multicolores",
-    "cartes_artefacts.chrpp — artefacts incolores", "cartes_terrains.chrpp — terrains",
+    "80_cartes_blanches.chrpp — blanches",       "81_cartes_bleues.chrpp — bleues",
+    "82_cartes_noires.chrpp — noires",           "83_cartes_rouges.chrpp — rouges",
+    "84_cartes_vertes.chrpp — vertes",           "85_cartes_multicolores.chrpp — multicolores",
+    "86_cartes_artefacts.chrpp — artefacts incolores", "87_cartes_terrains.chrpp — terrains",
 };
 const int nombre_de_groupes = 8;
 

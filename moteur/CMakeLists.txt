@@ -8,27 +8,8 @@ set(DOSSIER_REGLES ${CMAKE_CURRENT_BINARY_DIR}/regles)
 set(DOSSIER_CHRPP /usr/local/include/chrpp)
 file(MAKE_DIRECTORY ${DOSSIER_REGLES})
 
-# ordre de la liste = priorité des règles
-set(REGLES
-    store caracteristiques effets_continus
-    tour priorite mise_en_place
-    terrains mana couts
-    sorts cibles resolution effets degats deplacements
-    attaque blocage degats_de_combat
-    capacites_activees declencheurs choix remplacements
-    energie fabrication vehicules equipements auras planeswalkers
-    cartes_blanches
-    actions_d_etat refus_par_defaut relire)
-set(FICHIERS_REGLES "")
-foreach(regle ${REGLES})
-    list(APPEND FICHIERS_REGLES ${CMAKE_CURRENT_SOURCE_DIR}/regles/${regle}.chrpp)
-endforeach()
-file(GLOB PRESENTS CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp)
-foreach(fichier ${PRESENTS})
-    if(NOT fichier IN_LIST FICHIERS_REGLES)
-        message(FATAL_ERROR "${fichier} absent de la liste REGLES")
-    endif()
-endforeach()
+file(GLOB FICHIERS_REGLES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp)
+list(SORT FICHIERS_REGLES)
 add_custom_command(
     OUTPUT ${DOSSIER_REGLES}/Regles.chrpp
     COMMAND ${CMAKE_COMMAND} -E cat ${FICHIERS_REGLES} > ${DOSSIER_REGLES}/Regles.chrpp
