@@ -3,6 +3,8 @@ build/
 node_modules/
 frontend/dist/
 data/*.db
+# Decks importés depuis le navigateur (propres à chaque poste)
+data/decks/
 projet_magic_the_gathering.code-workspace
 
 # Instructions locales pour Claude Code

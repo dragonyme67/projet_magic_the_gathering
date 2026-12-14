@@ -6,9 +6,13 @@
 #include "cartes/LectureCapacites.hpp"
 #include "cartes/Traduction.hpp"
 
+// image : celle de l'impression anglaise (scans français de Kaladesh en basse résolution chez Scryfall)
 static const std::string requeteCarte =
     "SELECT numero_collection, nom, nom_imprime, ligne_type, ligne_type_imprimee, texte_oracle, texte_imprime,"
-    " cout_mana, force, endurance, loyaute, mots_cles, image_png FROM Cartes WHERE id = ?";
+    " cout_mana, force, endurance, loyaute, mots_cles,"
+    " COALESCE((SELECT en.image_png FROM Cartes en WHERE en.code_set = c.code_set"
+    " AND en.numero_collection = c.numero_collection AND en.langue = 'en'), image_png)"
+    " FROM Cartes c WHERE c.id = ?";
 
 bool identifiantValide(const std::string &id)
 {

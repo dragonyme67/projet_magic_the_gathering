@@ -1,5 +1,8 @@
+import { useState } from "react"
+
 import type { Partie } from "../interfaces/Partie"
 import formaterDescription from "../utils/formaterDescription"
+import ChoixDecksComponent from "./ChoixDecksComponent"
 
 const ETAPES: Record<string, string> = {
   entretien: 'Entretien',
@@ -31,6 +34,12 @@ const bouton = 'rounded-full border border-[#d8c27c]/60 bg-[#2a4d3f]/80 px-3 py-
 
 function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPile, onPauseSurLaPile, onPasser, onAbandonner, onNouvelle }: InfoPartieProps) {
   const actif = partie.joueurs[partie.joueurActif]
+  const [choixDecks, setChoixDecks] = useState(false)
+
+  function lancer(decks: string[]) {
+    setChoixDecks(false)
+    onNouvelle('?' + decks.map((id, i) => `deck${i + 1}=${encodeURIComponent(id)}`).join('&'))
+  }
 
   const SYMBOLES = ['W', 'U', 'B', 'R', 'G', 'C']
   const COULEURS: Record<string, string> = { 
@@ -117,12 +126,16 @@ function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPil
               {partie.joueurs[partie.joueurAttendu].nom} passe la priorité
             </button>
             <button className={bouton} onClick={onAbandonner} disabled={partie.partieTerminee}>{partie.joueurs[partie.joueurAttendu].nom} abandonne</button>
-            <button className={bouton} onClick={() => onNouvelle('')}>Nouvelle partie</button>
+            <button className={bouton} onClick={() => setChoixDecks(true)}>Nouvelle partie</button>
             <button className={bouton} onClick={() => onNouvelle('?bac=1')}>Bac à sable</button>
             <div className="text-xs opacity-70">graine {partie.graine}{partie.modeBac ? ' · bac à sable' : ''}</div>
           </div>
         </details>
       </div>
+
+      {choixDecks && (
+        <ChoixDecksComponent joueurs={partie.joueurs.map((j) => j.nom)} onLancer={lancer} onFermer={() => setChoixDecks(false)} />
+      )}
 
       {/* Joueur du bas */}
       <div>

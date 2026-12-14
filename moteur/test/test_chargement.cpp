@@ -1,3 +1,5 @@
+#include <sqlite3.h>
+
 #include <stdexcept>
 
 #include "cartes/Chargement.hpp"
@@ -140,6 +142,27 @@ static void symboleInconnuRefuse() {
     verifier(refuse, "symbole inconnu refusé");
 }
 
+static std::string imageAnglaise(int numero) {
+    sqlite3* connexion = nullptr;
+    sqlite3_stmt* requete = nullptr;
+    sqlite3_open_v2(base.c_str(), &connexion, SQLITE_OPEN_READONLY, nullptr);
+    sqlite3_prepare_v2(connexion, "SELECT image_png FROM Cartes WHERE code_set = 'kld' AND langue = 'en' AND numero_collection = ?", -1,
+                       &requete, nullptr);
+    sqlite3_bind_text(requete, 1, std::to_string(numero).c_str(), -1, SQLITE_TRANSIENT);
+    std::string image = sqlite3_step(requete) == SQLITE_ROW ? colonne(requete, 0) : "";
+    sqlite3_finalize(requete);
+    sqlite3_close(connexion);
+    return image;
+}
+
+// deck_1 contient l'impression française ; l'image est celle de l'anglaise, plus nette
+static void imageAnglaise() {
+    Carte roc;
+    verifier(trouver(chargerDeck(base, dossierDecks, "deck_1", "Alice"), 3, roc), "Aetherstorm Roc dans deck_1");
+    verifier(roc.nomAffiche != roc.nom, "Aetherstorm Roc : nom affiché en français");
+    verifier(!roc.image.empty() && roc.image == imageAnglaise(3), "Aetherstorm Roc : image anglaise");
+}
+
 int main() {
     deuxDecksSeChargent();
     creatureVolante();
@@ -147,6 +170,7 @@ int main() {
     creatureAvecFabrication();
     terrainDeBase();
     textesDAffichage();
+    imageAnglaise();
     motsClesTraduits();
     identifiantRefuse();
     deckInconnu();

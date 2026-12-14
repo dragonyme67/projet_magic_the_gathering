@@ -17,7 +17,7 @@ Les joueurs gardent leur place (Alice en haut, Bob en bas, comme avant). Seule l
 
 ## Déroulé d'une partie
 
-1. « Nouvelle partie » : chaque joueur reçoit 7 cartes au hasard, Alice commence. Pas de mulligan (il existe dans le moteur et se demande avec `POST /api/jeu?complet=1`, mais l'interface ne l'offre pas).
+1. « Nouvelle partie » (Options) ouvre `ChoixDecksComponent` : un deck par joueur (le dernier choix est gardé dans le navigateur), et « Importer un deck » (liste collée ou fichier `.txt` / `.json`). Puis chaque joueur reçoit 7 cartes au hasard, Alice commence. Pas de mulligan (il existe dans le moteur et se demande avec `POST /api/jeu?complet=1`, mais l'interface ne l'offre pas).
 2. Les étapes où personne n'a de décision (entretien, pioche, début et fin du combat, dégâts, fin du tour) passent **toutes seules**. On s'arrête aux phases principales et quand une décision est demandée.
 3. En phase principale : cliquer une carte de la main (jouer un terrain, lancer un sort), cliquer ses terrains en jeu (mana). Le bandeau d'aide le dit.
 4. « Aller au combat » (phase principale 1) : on déclare ses attaquants s'il y en a ; l'adversaire déclare ses bloqueurs ; les dégâts se passent seuls.
