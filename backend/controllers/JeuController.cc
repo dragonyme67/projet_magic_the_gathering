@@ -32,7 +32,9 @@ void JeuController::creer(const drogon::HttpRequestPtr& req, std::function<void(
     try {
         int graine = 0;
         lireEntierRequete(req, "graine", graine);
-        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(graine));
+        // ?deck1=<id>&deck2=<id> : absents, les decks par défaut
+        const std::vector<std::string> decks = {req->getParameter("deck1"), req->getParameter("deck2")};
+        auto reponse = drogon::HttpResponse::newHttpJsonResponse(service_.creer(graine, decks));
         reponse->setStatusCode(drogon::k201Created);
         callback(reponse);
     } catch (const std::invalid_argument& e) {

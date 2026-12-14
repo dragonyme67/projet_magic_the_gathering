@@ -1,4 +1,5 @@
 import type { Cible, Evenement, Partie, ReponseAction } from "./interfaces/Partie"
+import type { DeckResume } from "./interfaces/Deck"
 
 async function lireJson<T>(reponse: Response): Promise<T> {
   const texte = await reponse.text()
@@ -44,4 +45,23 @@ export async function lireExplication(id: number): Promise<Evenement[]> {
 export async function lireCibles(joueur: number, objet: number, mode: number, capacite: number): Promise<Cible[][]> {
   const reponse = await fetch(`/api/jeu/cibles?joueur=${joueur}&objet=${objet}&mode=${mode}&capacite=${capacite}`)
   return lireJson<Cible[][]>(reponse)
+}
+
+export async function listerDecks(): Promise<DeckResume[]> {
+  const reponse = await fetch('/api/decks')
+  const json = await lireJson<DeckResume[] & { error?: string }>(reponse)
+  if (!reponse.ok) throw new Error(json.error ?? `Erreur HTTP : ${reponse.status}`)
+  return json
+}
+
+// contenu : liste « 4 Nom de carte » (Arena, Moxfield…) ou fichier JSON du projet
+export async function importerDeck(nom: string, contenu: string): Promise<DeckResume> {
+  const reponse = await fetch('/api/decks', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nom, contenu }),
+  })
+  const json = await lireJson<DeckResume & { error?: string }>(reponse)
+  if (!reponse.ok) throw new Error(json.error ?? `Erreur HTTP : ${reponse.status}`)
+  return json
 }

@@ -1,6 +1,5 @@
 #include "JeuService.h"
 
-#include <cstdlib>
 #include <ctime>
 
 #include "Coups.h"
@@ -10,33 +9,46 @@
 #include "textes/Explication.hpp"
 #include "textes/TextesDesRefus.hpp"
 
-struct Participant {
-    const char* nom;
-    const char* deck;
-};
+static const char* const kJoueurs[] = {"Alice", "Bob"};
+static const char* const kDecksParDefaut[] = {"deck_1", "deck_2"};
+static const int kNombreDeJoueurs = 2;
 
-static const Participant kParticipants[] = {{"Alice", "deck_1"}, {"Bob", "deck_2"}};
+JeuService::JeuService() = default;
 
-static std::string env(const char* nom, const char* defaut) {
-    const char* valeur = std::getenv(nom);
-    return valeur ? valeur : defaut;
-}
-
-JeuService::JeuService()
-    : base_(env("CARTES_DB", "../data/database.sqlite")), dossierDecks_(env("DECKS_DIR", "../resources")) {}
-
-std::vector<Deck> JeuService::chargerLesDecks() {
+std::vector<Deck> JeuService::chargerLesDecks(const std::vector<std::vector<LigneDeDeck>>& listes) const {
     std::vector<Deck> decks;
-    for (const Participant& participant : kParticipants) {
-        decks.push_back(chargerDeck(base_, dossierDecks_, participant.deck, participant.nom));
+    for (int joueur = 0; joueur < kNombreDeJoueurs; ++joueur) {
+        decks.push_back(Deck{kJoueurs[joueur], lireCartes(decks_.base(), listes[joueur])});
     }
     return decks;
 }
 
-Json::Value JeuService::creer(unsigned graine) {
+static Json::Value listesJson(const std::vector<std::vector<LigneDeDeck>>& listes) {
+    Json::Value json(Json::arrayValue);
+    for (const std::vector<LigneDeDeck>& liste : listes) {
+        Json::Value deck;
+        deck["cartes"] = Json::Value(Json::arrayValue);
+        for (const LigneDeDeck& ligne : liste) {
+            Json::Value carte;
+            carte["id"] = ligne.id;
+            carte["quantite"] = ligne.quantite;
+            deck["cartes"].append(carte);
+        }
+        json.append(deck);
+    }
+    return json;
+}
+
+Json::Value JeuService::creer(unsigned graine, const std::vector<std::string>& ids) {
+    std::vector<std::vector<LigneDeDeck>> listes;
+    for (int joueur = 0; joueur < kNombreDeJoueurs; ++joueur) {
+        const bool donne = joueur < static_cast<int>(ids.size()) && !ids[joueur].empty();
+        listes.push_back(decks_.lignes(donne ? ids[joueur] : kDecksParDefaut[joueur]));
+    }
     std::lock_guard<std::mutex> verrou(mutex_);
     graine_ = graine == 0 ? static_cast<unsigned>(std::time(nullptr)) : graine;
-    partie_ = std::make_unique<Partie>(chargerLesDecks(), graine_, lireJetons(base_));
+    partie_ = std::make_unique<Partie>(chargerLesDecks(listes), graine_, lireJetons(decks_.base()));
+    listes_ = listes;
     requetes_ = Json::Value(Json::arrayValue);
     return partieJson(*partie_, graine_);
 }
@@ -80,6 +92,7 @@ bool JeuService::sauvegarde(Json::Value& resultat) {
     if (!partie_) return false;
     resultat = Json::Value();
     resultat["graine"] = graine_;
+    resultat["decks"] = listesJson(listes_);
     resultat["requetes"] = requetes_;
     return true;
 }
@@ -91,7 +104,37 @@ bool JeuService::reprendre(const Json::Value& sauvegarde, Json::Value& resultat,
         return false;
     }
     const unsigned graine = sauvegarde["graine"].asUInt();
-    std::unique_ptr<Partie> partie = std::make_unique<Partie>(chargerLesDecks(), graine, lireJetons(base_));
+    // sans "decks" (sauvegarde d'avant le choix des decks) : decks par défaut
+    std::vector<std::vector<LigneDeDeck>> listes;
+    const Json::Value& decks = sauvegarde["decks"];
+    if (decks.isNull()) {
+        for (int joueur = 0; joueur < kNombreDeJoueurs; ++joueur) listes.push_back(decks_.lignes(kDecksParDefaut[joueur]));
+    } else if (!decks.isArray() || static_cast<int>(decks.size()) != kNombreDeJoueurs) {
+        erreur = "\"decks\" attendu : un deck par joueur, [{\"cartes\": [{\"id\": <texte>, \"quantite\": N}, ...]}, ...]";
+        return false;
+    } else {
+        for (const Json::Value& deck : decks) {
+            if (!deck.isObject() || !deck["cartes"].isArray() || deck["cartes"].empty()) {
+                erreur = "Chaque deck de la sauvegarde : {\"cartes\": [{\"id\": <texte>, \"quantite\": N}, ...]}";
+                return false;
+            }
+            std::vector<LigneDeDeck> liste;
+            try {
+                for (const Json::Value& carte : deck["cartes"]) liste.push_back(lireLigne(carte, "de la sauvegarde"));
+            } catch (const std::runtime_error& e) {
+                erreur = e.what();
+                return false;
+            }
+            listes.push_back(liste);
+        }
+    }
+    std::unique_ptr<Partie> partie;
+    try {
+        partie = std::make_unique<Partie>(chargerLesDecks(listes), graine, lireJetons(decks_.base()));
+    } catch (const std::runtime_error& e) {
+        erreur = e.what();
+        return false;
+    }
     for (const Json::Value& requete : sauvegarde["requetes"]) {
         if (!requete.isObject() || !requete["route"].isString()) {
             erreur = "Chaque requête : {\"route\": <texte>, \"corps\": {...}}";
@@ -104,6 +147,7 @@ bool JeuService::reprendre(const Json::Value& sauvegarde, Json::Value& resultat,
         }
     }
     partie_ = std::move(partie);
+    listes_ = listes;
     graine_ = graine;
     requetes_ = sauvegarde["requetes"];
     resultat = partieJson(*partie_, graine_);

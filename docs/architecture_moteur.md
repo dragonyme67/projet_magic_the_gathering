@@ -49,7 +49,7 @@ Projet_Magic/
 ├── backend/             Drogon : routes HTTP, conversion JSON ⇄ moteur, sauvegarde
 ├── frontend/            React + TypeScript : l'affichage, aucune règle
 ├── data/                database.sqlite : les cartes de Kaladesh (lecture seule)
-├── resources/           decks (deck_1.json, deck_2.json) et exports Scryfall (kld.json, tkld.json)
+├── resources/           decks fournis (deck_1.json, deck_2.json) et exports Scryfall (kld.json, tkld.json) ; decks importés : data/decks/
 ├── utils/               import Scryfall → SQLite
 └── docs/                modele_chr.md (le quoi), architecture_moteur.md (le comment), etapes_moteur.md (les prompts), tuto.md, composants_front.md
 ```

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "Decks.h"
 #include "cartes/Deck.hpp"
 #include "partie/Partie.hpp"
 
@@ -19,7 +20,8 @@ class JeuService {
 public:
     JeuService();
 
-    Json::Value creer(unsigned graine);
+    // decks : identifiants (Decks::lister), un par joueur ; std::invalid_argument si l'un est inconnu
+    Json::Value creer(unsigned graine, const std::vector<std::string>& decks);
 
     bool agir(const std::string& route, const Json::Value& corps, ReponseAction& reponse, std::string& erreur);
 
@@ -34,11 +36,12 @@ public:
     bool cibles(int joueur, int objet, int mode, int capacite, Json::Value& resultat);
 
 private:
-    std::vector<Deck> chargerLesDecks();
+    std::vector<Deck> chargerLesDecks(const std::vector<std::vector<LigneDeDeck>>& listes) const;
 
     std::mutex mutex_;
-    std::string base_;
-    std::string dossierDecks_;
+    Decks decks_;
+    // listes de la partie en cours, gardées dans la sauvegarde : la reprise ne dépend pas des fichiers
+    std::vector<std::vector<LigneDeDeck>> listes_;
     std::unique_ptr<Partie> partie_;
     unsigned graine_ = 0;
     Json::Value requetes_ = Json::Value(Json::arrayValue);
