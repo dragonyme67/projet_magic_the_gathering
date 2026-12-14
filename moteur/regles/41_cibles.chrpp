@@ -7,9 +7,7 @@
 <chr_constraint> verifier_type(+int, +int, +int, +int), verifier_cible_attaquante(+int, +int), verifier_combattant(+int, +int)
 <chr_constraint> verifier_engage(+int, +int), verifier_mot_cle(+int, +int, +int)
 
-// 601.2c : une cible par rang, une par exigence ; refus par motif au lancement
 cible_double     @ demande_cible(J, R, _, _) \ demande_cible(J, R, _, _) <=> refus(refus_nombre_de_cibles, 0);;
-// 601.2b : mode choisi au lancement ; ses cibles sont celles de la capacité -2 - M
 vc_mode_invalide @ modes(O, N) \ verifier_cibles(_, O, _, M) <=> M < 0 || M >= N | refus(refus_mode_invalide, M);;
 vc_modal         @ modes(O, _) \ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -2 - M, X, M);;
 vc_simple        @ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -1, X, M);;
@@ -33,7 +31,6 @@ tester_cible     @ tester(J, O, N, R, EJ, I) <=> verification_lancement(), contr
 attacher         @ attacher_cibles(E, J) \ demande_cible(J, R, EJ, I) <=> cible_element(E, R, EJ, I);;
 attacher_fin     @ attacher_cibles(_, _) <=> true;;
 
-// échec : refus au lancement, cible illégale à la résolution (608.2b)
 echec_lancement  @ verification_lancement() \ echec_cible(_, C) <=> refus(C, 0);;
 echec_resolution @ verification_de(E) \ echec_cible(R, _) <=> cible_illegale(E, R);;
 fin_lancement    @ fin_lancement(), verification_lancement() <=> true;;
@@ -65,7 +62,6 @@ co_mot_cle       @ controler_objet(_, O, C, R, I, _), exigence_mot_cle(O, C, R, 
 co_force         @ controler_objet(_, O, C, R, I, _), exigence_force_min(O, C, R, N), stats(I, F, _) ==> F < N | echec_cible(R, refus_cible_force);;
 co_valeur        @ controler_objet(_, O, C, R, I, _), exigence_valeur_max(O, C, R, N), valeur_de_mana(I, V) ==> V > N | echec_cible(R, refus_cible_valeur);;
 co_autre         @ controler_objet(_, O, C, R, I, _), exigence_autre(O, C, R) ==> I == O | echec_cible(R, refus_cible_invalide);;
-// 702.11b
 co_talisman      @ controler_objet(J, _, _, R, I, K), a_mot_cle(I, mot_cle_defense_talismanique) ==> K != J | echec_cible(R, refus_cible_defense_talismanique);;
 co_fin           @ controler_objet(_, _, _, _, _, _) <=> true;;
 

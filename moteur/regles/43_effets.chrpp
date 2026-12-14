@@ -8,7 +8,6 @@
 <chr_constraint> numeroter_main(+int), defausser(+int, +int, +int, +int), tout_defausser(+int, +int)
 <chr_constraint> regarder(+int, +int, +int), chercher_regard(+int), candidat_regard(+int, +int), prendre_regard(+int, +int, +int), fin_regard(+int, +int)
 
-// 608.2c : effets dans l'ordre du texte ; effets_de(Element, Objet, Capacite, Controleur, Rang, Cause)
 // question posée par un effet : résolution suspendue, reprise par 62_choix au rang noté
 suspendre        @ en_attente_de_choix(), effets_de(E, _, _, _, R, _) <=> choix_reprise(E, R);;
 // « you may » : oui ou non d'abord ; oui reprend par appliquer_effet
@@ -23,7 +22,6 @@ appliquer_rang   @ effet(O, N, R, G, Q, S, K, F, En, V) \ appliquer_effet(E, O, 
 v_controleur     @ viser(_, _, C, sujet_controleur, _) <=> vise_joueur(C);;
 v_adversaires    @ viser(_, _, C, sujet_adversaires, _) <=> vise_joueur(1 - C);;
 v_source         @ viser(_, O, _, sujet_source, _) <=> vise_objet(O);;
-// 608.2b : rien sur cible devenue illégale
 v_illegale       @ cible_illegale(E, K) \ viser(E, _, _, sujet_cible, K) <=> true;;
 v_cible_joueur   @ cible_element(E, K, 1, P) \ viser(E, _, _, sujet_cible, K) <=> vise_joueur(P);;
 v_cible_objet    @ cible_element(E, K, 0, X) \ viser(E, _, _, sujet_cible, K) <=> vise_objet(X);;
@@ -48,7 +46,6 @@ j_jeton          @ sur_joueur(effet_creer_jeton, Q, T, P, _, I) <=> creer_jetons
 j_prevenir       @ sur_joueur(effet_prevenir_combat, _, _, _, O, I) <=> prevention_combat(duree_fin_du_tour, O), journal.ajouter(evenement_prevention, I, O);;
 j_fin            @ sur_joueur(_, _, _, _, _, _) <=> true;;
 
-// 111.2 : jeton créé sur le champ de bataille sous le contrôle de qui le crée, avec les caractéristiques de sa carte
 jetons_suivant   @ creer_jetons(T, Q, P, I) <=> Q > 0 | creer_jeton(T, P, I), creer_jetons(T, Q - 1, P, I);;
 jetons_fin       @ creer_jetons(_, _, _, _) <=> true;;
 jeton_cree       @ modele_type(K, T) \ creer_jeton(T, P, I), prochain_objet(O)
@@ -71,7 +68,6 @@ q_poser          @ question_posee(P, G, S, N, Min, Max) <=> choix_en_attente(P, 
 proposer_suite   @ proposer(X), rang_d_option(K) <=> option(K, X), rang_d_option(K + 1);;
 proposer_premier @ proposer(X) <=> option(0, X), rang_d_option(1);;
 
-// 701.9 : défausse choisie par le joueur qui défausse ; toute la main sans question si elle n'a pas plus de cartes
 numeroter        @ numeroter_main(P), objet(X, P, zone_main) ==> proposer(X);;
 numeroter_fin    @ numeroter_main(_) <=> true;;
 defausse_toute   @ rang_d_option(K), defausser(P, Q, _, I) <=> K <= Q | tout_defausser(P, I);;
@@ -80,7 +76,6 @@ defausse_vide    @ defausser(_, _, _, _) <=> true;;
 tout_defausser   @ tout_defausser(P, I) \ option(_, X) <=> journal.ajouter(evenement_defausse, I, P, X), deplacer(X, zone_cimetiere);;
 tout_fin         @ tout_defausser(_, _) <=> true;;
 
-// 701.22 : surveillance N : N cartes du dessus proposées dans l'ordre, les choisies vont au fond
 regard_suivant   @ regarder(P, Q, O) <=> Q > 0 | chercher_regard(P), prendre_regard(P, Q, O);;
 regard_fin       @ regarder(P, _, O) <=> fin_regard(P, O);;
 regard_deja      @ option(_, X) \ candidat_regard(X, _) <=> true;;
@@ -95,7 +90,6 @@ pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
 
 // sur_objet(Genre, Quantite, Force, Endurance, Valeur, Objet, Source, Cause) : seulement en jeu
-// 702.123a : fabrication traitée même hors jeu (71_fabrication)
 o_fabriquer      @ sur_objet(effet_fabrication, Q, _, _, _, X, _, I) <=> fabriquer(X, Q, I);;
 o_hors_jeu       @ objet(X, _, Z) \ sur_objet(_, _, _, _, _, X, _, _) <=> Z != zone_champ_de_bataille | true;;
 o_attacher       @ sur_objet(effet_attacher, _, _, _, _, X, O, I) <=> attacher_a(O, X, I);;
@@ -106,7 +100,6 @@ o_renvoyer       @ sur_objet(effet_renvoyer_en_main, _, _, _, _, X, _, I) <=> jo
 o_deja_engage    @ engage(X) \ sur_objet(effet_engager, _, _, _, _, X, _, _) <=> true;;
 o_engager        @ sur_objet(effet_engager, _, _, _, _, X, _, I) <=> engage(X), journal.ajouter(evenement_engage, I, X);;
 o_degager        @ sur_objet(effet_degager, _, _, _, _, X, _, I), engage(X) <=> journal.ajouter(evenement_degage, I, X);;
-// 611.2a : jusqu'à la fin du tour, effacé au nettoyage (20_tour)
 o_bonus          @ sur_objet(effet_bonus, _, F, En, _, X, O, I)
                    <=> bonus(X, F, En, duree_fin_du_tour, O), recalculer(X), journal.ajouter(evenement_bonus, I, X, F, En);;
 o_mot_cle        @ sur_objet(effet_donner_mot_cle, _, _, _, M, X, O, I)
@@ -118,6 +111,5 @@ o_compteurs_plus @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I), compteur(X, 
 o_compteurs      @ sur_objet(effet_compteurs, Q, _, _, _, X, _, I) <=> compteur(X, 1, 1, Q), recalculer(X), journal.ajouter(evenement_compteurs, I, X, Q);;
 o_fin            @ sur_objet(_, _, _, _, _, _, _, _) <=> true;;
 
-// 701.8 : détruire ; 702.12b : indestructible
 d_indestructible @ a_mot_cle(X, mot_cle_indestructible) \ detruire(X, _) <=> true;;
 d_detruit        @ detruire(X, I) <=> journal.ajouter(evenement_detruit, I, X), deplacer(X, zone_cimetiere);;

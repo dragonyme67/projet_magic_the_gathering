@@ -56,7 +56,6 @@ static void thopterVolant() {
     verifier(c.motsCles.size() == 1 && c.motsCles[0] == mot_cle_vol, "Thopter volant");
 }
 
-// 704.5d : jeton détruit : va au cimetière puis n'existe plus
 static void jetonQuiQuitteLeJeu() {
     Etat etat = etatAvecJetons();
     int servo = ajouterObjet(etat, etat.jetons[1], 1, zone_champ_de_bataille);

@@ -52,7 +52,6 @@ static void refus() {
     refuse(etat, 0, Piloter(skiff, {ours}), refus_equipage_invalide, ours, "engagée");
 }
 
-// 702.122 : équipage engagé, capacité sur la pile ; créature jusqu'à la fin du tour, elle peut attaquer
 static void piloter() {
     Partie partie(depart());
     verifier(!estCreature(partie, skiff), "véhicule seul : pas une créature");

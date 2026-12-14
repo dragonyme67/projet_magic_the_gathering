@@ -57,7 +57,6 @@ static bool lireMana(const std::string& morceau, Cout& cout) {
     return true;
 }
 
-// 107.14 : « Pay {E}{E} », « Pay eight {E} » ; 0 sinon
 static int lireEnergie(const std::string& morceau) {
     const std::string paye = "pay ";
     std::string texte = minuscules(morceau);
@@ -95,7 +94,6 @@ std::shared_ptr<const CapaciteActivee> lireCapaciteActivee(const std::string& li
         }
     }
     std::string effet = normaliser(ligne.substr(deuxPoints + 2), nom);
-    // 602.5d
     const std::string rituel = " activate only as a sorcery.";
     bool commeUnRituel = finitPar(effet, rituel);
     if (commeUnRituel) {

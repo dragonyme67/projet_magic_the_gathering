@@ -43,7 +43,6 @@ static void lecture() {
     verifier(carte->lignesNonLues.empty() && carte->capacites.size() == 2, "statique et Equip lus");
 }
 
-// 701.3 : attaché, bonus donné ; rattaché ailleurs, le premier le perd
 static void attacher() {
     Partie partie(depart());
     equiper(partie, ours);

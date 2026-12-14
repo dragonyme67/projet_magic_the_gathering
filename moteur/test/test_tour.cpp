@@ -172,7 +172,6 @@ static void sansInitiativePasDEtapeDeDegatsDInitiative() {
     verifier(partie.etat().etape == etape_degats, "bloqueurs puis dégâts, sans étape d'initiative");
 }
 
-// 514.1 : 9 cartes au nettoyage : défausse de 2 avant 514.2, puis tour suivant
 static void mainLimiteeASeptAuNettoyage() {
     Etat etat = finDuTour1();
     std::vector<int> main;

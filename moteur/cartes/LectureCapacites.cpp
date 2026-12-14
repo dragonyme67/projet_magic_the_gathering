@@ -16,7 +16,6 @@
 #include "codes/Couleurs.hpp"
 #include "codes/Types.hpp"
 
-// 305.6 : type de terrain de base donne sa capacité, texte de rappel ignoré
 static const std::map<int, int> couleursDesTerrainsDeBase = {
     {type_plaine, couleur_blanc},
     {type_ile, couleur_bleu},
@@ -122,7 +121,6 @@ static bool contient(const std::vector<int>& codes, int code) {
     return false;
 }
 
-// 702.108a : prouesse, capacité déclenchée implicite
 static std::shared_ptr<const CapaciteDeclenchee> prouesse() {
     Effet bonus;
     bonus.genre = effet_bonus;
@@ -152,7 +150,6 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
             carte.capacites.push_back(declenchee);
             continue;
         }
-        // 702.6a : « Equip {2} », capacité activée au moment d'un rituel ; 303.4a : « Enchant creature », cible de l'aura
         if (commencePar(sansRappel(ligne), "Equip {")) {
             std::shared_ptr<const CapaciteActivee> equiper = lireCapaciteActivee(
                 sansRappel(ligne).substr(6) + ": Attach this to target creature you control. Activate only as a sorcery.", carte.nom, rang);

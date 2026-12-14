@@ -4,7 +4,6 @@
 
 #include "actions/Action.hpp"
 
-// 702.122 : Crew N, engager les créatures de l'équipage
 class Piloter : public Action {
 public:
     Piloter(int vehicule, std::vector<int> equipage);

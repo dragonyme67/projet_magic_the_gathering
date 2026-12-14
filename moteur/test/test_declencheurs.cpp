@@ -33,7 +33,6 @@ static Partie lancerEtResoudre(const Etat& etat, int sort, std::vector<Cible> ci
     return partie;
 }
 
-// 603.3 : arrive en jeu → sur la pile quand Alice reçoit la priorité ; résolu après deux passes
 static void arriveeEnJeu() {
     Etat etat = etatDeDepart();
     int lutin = ajouterObjet(etat, creature("When this creature enters, you get {E}{E}."), 0, zone_main);
@@ -83,7 +82,6 @@ static void entretien() {
     verifier(partie.etat().joueurs[0].vie == 21 && partie.etat().joueurs[1].vie == 20, "Alice gagne 1 PV");
 }
 
-// 603.3b : APNAP, celle du joueur actif en dessous
 static void apnap() {
     Etat etat = etatDeDepart();
     int deAlice = ajouterObjet(etat, creature("Whenever another creature dies, you gain 1 life."), 0, zone_champ_de_bataille);
@@ -106,7 +104,6 @@ static void lancerUnSort() {
     verifier(partie.etat().joueurs[0].energie == 1 && partie.etat().pile.size() == 1, "énergie d'abord, sort encore sur la pile");
 }
 
-// 603.3d : cible choisie par une question ; sans cible légale, rien
 static void cibleChoisie() {
     Etat etat = etatDeDepart();
     int adverse = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 1, zone_champ_de_bataille);

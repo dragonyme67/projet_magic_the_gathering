@@ -93,7 +93,6 @@ static void ciblesPossibles() {
     verifier(ours >= 0, "créature adverse posée");
 }
 
-// 608.2b
 static void cibleDisparueSansEffet() {
     Etat etat = etatDeDepart();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 1, zone_champ_de_bataille);

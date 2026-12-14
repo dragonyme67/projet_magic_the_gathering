@@ -11,7 +11,6 @@
 // étape des dégâts d'initiative ou des dégâts ; I : cause
 dc_debut         @ degats_de_combat(I) <=> choisir_frappeurs(I), regler_combat(I);;
 
-// 510.4, 702.4b, 702.7b : qui frappe dans cette étape
 cf_attaquant     @ choisir_frappeurs(_), attaque(A, _), objet(A, _, zone_champ_de_bataille) ==> combattant(A);;
 cf_bloqueur      @ choisir_frappeurs(_), bloque(B, A), attaque(A, _), objet(B, _, zone_champ_de_bataille) ==> combattant(B);;
 cf_fin           @ choisir_frappeurs(_) <=> true;;
@@ -21,12 +20,10 @@ cb_deja_frappe   @ a_mot_cle(O, mot_cle_initiative) \ combattant(O) <=> true;;
 cb_attend        @ etape(etape_degats_initiative) \ combattant(_) <=> true;;
 cb_normal        @ combattant(O) <=> frappe(O);;
 
-// 510.4 : sans initiative en combat, pas d'étape des dégâts d'initiative
 rc_frappe        @ frappe(_) \ regler_combat(I) <=> verifier_repartitions(I);;
 rc_saut          @ etape(etape_degats_initiative) \ regler_combat(I) <=> fin_etape(I);;
 rc_rien          @ regler_combat(I) <=> etape_de_combat(I);;
 
-// 510.1c : plusieurs bloqueurs en jeu, attaquant répartit ; dégâts attendent sa décision
 vr_besoin        @ verifier_repartitions(_), frappe(A), attaque(A, _), stats(A, F, _), bloque(B1, A), bloque(B2, A),
                    objet(B1, _, zone_champ_de_bataille), objet(B2, _, zone_champ_de_bataille) ==> B1 < B2 && F > 0 | a_repartir(A);;
 vr_deja          @ repartition(A, _, _) \ a_repartir(A) <=> true;;
@@ -34,9 +31,7 @@ vr_unique        @ a_repartir(A) \ a_repartir(A) <=> true;;
 vr_attendre      @ a_repartir(_), joueur_actif(J) \ verifier_repartitions(_) <=> attente(J, decision_repartition), passes(0);;
 vr_frapper       @ verifier_repartitions(I) <=> frapper(I), effacer_repartitions(), etape_de_combat(I);;
 
-// 510.2 : dégâts simultanés ; morts retirées ensuite par actions d'état
 fr_attaquant     @ frapper(I), frappe(A), attaque(A, P), stats(A, F, _) ==> frappe_attaquant(A, P, F, I);;
-// 510.1d : bloqueur frappe l'attaquant qu'il bloque
 fr_bloqueur      @ frapper(I), frappe(B), bloque(B, A), objet(A, _, zone_champ_de_bataille), stats(B, F, _) ==> infliger_objet(B, A, F, I);;
 fr_fin           @ frapper(_) <=> true;;
 effacer_rep      @ effacer_repartitions() \ repartition(_, _, _) <=> true;;
@@ -44,10 +39,8 @@ effacer_rep_fin  @ effacer_repartitions() <=> true;;
 
 fa_repartie      @ repartition(A, _, _) \ frappe_attaquant(A, P, F, I) <=> reste_a_frapper(A, P, F, I), frapper_bloqueurs(A, I), pietiner(A);;
 fa_seul          @ bloque(B, A), objet(B, _, zone_champ_de_bataille) \ frappe_attaquant(A, P, F, I) <=> calcul_letal(A, B), frappe_seul(A, B, P, F, I);;
-// 702.19e : bloqueurs partis, piétinement frappe le joueur ; sinon attaquant bloqué ne frappe pas
 fa_pietine_libre @ a_mot_cle(A, mot_cle_pietinement), bloque(_, A) \ frappe_attaquant(A, P, F, I) <=> frappe_joueur(A, P, F, I);;
 fa_bloque        @ bloque(_, A) \ frappe_attaquant(A, _, _, _) <=> true;;
-// 510.1a : non bloqué, frappe le joueur attaqué
 fa_libre         @ frappe_attaquant(A, P, F, I) <=> frappe_joueur(A, P, F, I);;
 
 fb_coup          @ frapper_bloqueurs(A, I), repartition(A, B, N), objet(B, _, zone_champ_de_bataille) ==> infliger_objet(A, B, N, I);;
@@ -57,12 +50,10 @@ fb_moins         @ moins(A, N), reste_a_frapper(A, P, R, I) <=> reste_a_frapper(
 // surplus validé à la répartition : seulement avec piétinement
 fb_pietiner      @ pietiner(A), reste_a_frapper(A, P, R, I) <=> frappe_joueur(A, P, R, I);;
 
-// 702.19c : un bloqueur, piétinement : dégâts mortels au bloqueur, surplus au joueur
 seul_pietine     @ a_mot_cle(A, mot_cle_pietinement) \ frappe_seul(A, B, P, F, I), letal(A, B, L) <=> F > L
                    | infliger_objet(A, B, L, I), frappe_joueur(A, P, F - L, I);;
 seul             @ frappe_seul(A, B, _, F, I), letal(A, B, _) <=> infliger_objet(A, B, F, I);;
 
-// 702.19b : dégâts mortels ; dégâts déjà marqués comptés, contact mortel : 1
 letal_contact    @ a_mot_cle(A, mot_cle_contact_mortel) \ calcul_letal(A, B) <=> letal(A, B, 1);;
 letal_blesse     @ stats(B, _, E), degats_marques(B, D) \ calcul_letal(A, B) <=> E > D | letal(A, B, E - D);;
 letal_deja       @ degats_marques(B, _) \ calcul_letal(A, B) <=> letal(A, B, 0);;
@@ -83,7 +74,6 @@ fin_rep_besoin   @ bloque(B1, A), bloque(B2, A), objet(B1, _, zone_champ_de_bata
                    \ fin_repartition(J, A) <=> B1 < B2 | verifier_total(J, A);;
 fin_rep_inutile  @ fin_repartition(_, _) <=> refus(refus_repartition_invalide, 0);;
 
-// 510.1c : toute la force répartie ; moins seulement avec piétinement
 vt_debut         @ verifier_total(J, A) <=> total_propose(A, 0), sommer(A), juger(J, A);;
 vt_sommer        @ sommer(A), proposee(A, _, N) ==> ajout_total(A, N);;
 vt_sommer_fin    @ sommer(_) <=> true;;
@@ -93,7 +83,6 @@ juger_juste      @ stats(A, F, _), total_propose(A, T) \ juger(J, A) <=> T == F 
 juger_pietine    @ a_mot_cle(A, mot_cle_pietinement) \ juger(J, A) <=> verifier_letal(J, A);;
 juger_manque     @ juger(_, _) <=> refus(refus_repartition_total, 0);;
 
-// 702.19c : surplus au joueur seulement si chaque bloqueur reçoit des dégâts mortels
 vl_bloqueurs     @ verifier_letal(_, A), bloque(B, A), objet(B, _, zone_champ_de_bataille) ==> calcul_letal(A, B), controler_letal(A, B);;
 vl_fin           @ verifier_letal(J, A) <=> accepter_repartition(J, A);;
 controle_ok      @ proposee(A, B, N) \ letal(A, B, L), controler_letal(A, B) <=> N >= L | true;;
@@ -106,7 +95,6 @@ acc_degats       @ accepter_repartition(J, A), attente(J, decision_repartition),
                    <=> degats_de_combat(journal.ajouter(evenement_repartition, -1, A));;
 
 // dégâts de combat à un joueur : déclencheurs « deals combat damage to a player » (61)
-// 510.1b : attaquant d'un planeswalker : dégâts au planeswalker, rien s'il a quitté le jeu
 frappe_pw_parti  @ attaque_planeswalker(A, W), objet(W, _, Z) \ frappe_joueur(A, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 frappe_pw        @ attaque_planeswalker(A, W) \ frappe_joueur(A, _, N, I) <=> infliger_objet(A, W, N, I);;
 // 615 : dégâts prévenus, rien ne se déclenche

@@ -27,7 +27,6 @@ static void lecture() {
     verifier(huit != nullptr && huit->energie() == 8, "huit énergie");
 }
 
-// 107.14 : énergie retirée en payant ; refus avec le manque, état inchangé
 static void payer() {
     Etat etat = etatDeDepart();
     etat.etape = etape_principale_1;

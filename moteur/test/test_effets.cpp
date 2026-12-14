@@ -94,7 +94,6 @@ static void exilerEtRenvoyer() {
              "deux permanents renvoyés chez leur propriétaire");
 }
 
-// 608.2b : une cible illégale sur deux, l'autre est quand même renvoyée
 static void uneCibleSurDeux() {
     Etat etat = etatAvecMana();
     int mien = ajouterObjet(etat, fabriquerCreature(1, 1, {}), 0, zone_champ_de_bataille);
@@ -166,7 +165,6 @@ static void compteurs() {
     verifier(caracteristiques(apres, ours).force == 5, "5/5");
 }
 
-// 400.7 : bonus perdu en quittant le champ de bataille
 static void bonusPerduEnQuittantLeJeu() {
     Etat etat = etatAvecMana();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);

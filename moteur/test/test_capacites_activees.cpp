@@ -102,7 +102,6 @@ static void refus() {
     verifierRefus(etat, 0, ActiverCapacite(plaine, 0), refus_capacite_inconnue, "refus : capacité de mana");
     int enMain = ajouterObjet(etat, permanent({type_artefact}, "{1}: You gain 1 life."), 0, zone_main);
     verifierRefus(etat, 0, ActiverCapacite(enMain, 0), refus_capacite_pas_en_jeu, "refus : pas en jeu");
-    // 602.5d : comme un rituel
     int rituel = ajouterObjet(etat, permanent({type_artefact}, "{1}: You gain 1 life. Activate only as a sorcery."), 0, zone_champ_de_bataille);
     Etat combat = etat;
     combat.etape = etape_debut_combat;

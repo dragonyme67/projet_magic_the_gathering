@@ -32,7 +32,6 @@ static void resoudre(Partie& partie) {
     partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
 }
 
-// lancé et résolu : en jeu avec sa loyauté (306.5b)
 static Partie enJeu() {
     Etat etat = etatDeDepart();
     etat.tour = 3;
@@ -52,7 +51,6 @@ static void lecture() {
     verifier(lireCapaciteLoyaute("{2}: Draw a card.", "X", 0) == nullptr, "pas une capacité de loyauté");
 }
 
-// 606.4 : loyauté payée tout de suite ; une seule par tour
 static void activer() {
     Partie partie = enJeu();
     verifier(partie.appliquer(0, ActiverCapacite(maitre, 0)).accepte && partie.etat().objets[maitre].loyaute == 4, "+1 : loyauté 4");
@@ -70,7 +68,6 @@ static void refus() {
     verifier(Partie(fin).essayer(0, ActiverCapacite(maitre, 0)).refus == refus_sort_hors_phase, "refus : pas au moment d'un rituel");
 }
 
-// −2 avec 3 : 1 restant ; 120.3c : dégâts retirent la loyauté ; 704.5i : 0, cimetière
 static void degatsEtEpuisement() {
     Partie partie = enJeu();
     verifier(partie.appliquer(0, ActiverCapacite(maitre, 1, 0, {Cible{false, ours}})).accepte, "−2 sur l'ours");
@@ -86,7 +83,6 @@ static void degatsEtEpuisement() {
     verifier(bob.etat().objets[maitre].zone == zone_cimetiere, "plus de loyauté : cimetière");
 }
 
-// 508.1b : Bob attaque le planeswalker, pas Alice
 static void attaquer() {
     Partie partie = enJeu();
     Etat etat = partie.etat();

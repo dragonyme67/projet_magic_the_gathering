@@ -23,10 +23,8 @@ ar_defausse      @ appliquer_reponse(J), choix_en_attente(J, choix_defausse, _, 
 ar_au_fond       @ appliquer_reponse(J), choix_en_attente(J, choix_surveillance, _, _, _, _) \ demande_reponse(J, X)
                    <=> journal.ajouter(evenement_au_fond, -1, J), deplacer(X, zone_bibliotheque);;
 ar_oui           @ appliquer_reponse(J), choix_en_attente(J, choix_oui_non, _, _, _, _) \ demande_reponse(J, V) <=> V == 1 | oui();;
-// 704.5j : légendes non gardées au cimetière
 ar_legende       @ appliquer_reponse(J), choix_en_attente(J, choix_legende, _, _, _, _), demande_reponse(J, G) \ option(_, X)
                    <=> X != G | journal.ajouter(evenement_legende, -1, J, X), deplacer(X, zone_cimetiere);;
-// 603.3d : joueur J codé -1 - J
 ar_cible_joueur  @ appliquer_reponse(J), choix_en_attente(J, choix_cible, _, _, _, _) \ demande_reponse(J, V) <=> V < 0 | cible_retenue(1, -1 - V);;
 ar_cible_objet   @ appliquer_reponse(J), choix_en_attente(J, choix_cible, _, _, _, _) \ demande_reponse(J, V) <=> cible_retenue(0, V);;
 ar_fabrication   @ appliquer_reponse(J), choix_en_attente(J, choix_fabrication, _, _, _, _) \ demande_reponse(J, V) <=> fabrication_choisie(V);;
@@ -41,7 +39,6 @@ fc_oui           @ element_pile(E, _, _, O, C, N, _, _)
 fc_non           @ element_pile(E, _, _, O, C, N, _, _)
                    \ fin_du_choix(J), choix_en_attente(J, choix_oui_non, _, _, _, _), attente(J, decision_choix), choix_reprise(E, R)
                    <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), effets_de(E, O, N, C, R + 1, -1);;
-// 702.123a : quantité relue sur l'effet de fabrication, juste avant le rang de reprise
 fc_fabrication   @ element_pile(E, _, _, O, C, N, _, _), effet(O, N, RF, effet_fabrication, Q, _, _, _, _, _)
                    \ fin_du_choix(J), choix_en_attente(J, choix_fabrication, X, _, _, _), attente(J, decision_choix), choix_reprise(E, R), fabrication_choisie(V)
                    <=> RF == R - 1 | verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), fabrication(V, X, Q, C), effets_de(E, O, N, C, R, -1);;
@@ -51,7 +48,6 @@ fc_reprise       @ element_pile(E, _, _, O, C, N, _, _)
 // capacité déclenchée posée avec sa cible, puis priorité rendue : les autres en attente suivent
 fc_cible         @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, choix_cible, S, N, _, _), attente(J, decision_choix), cible_retenue(EJ, I)
                    <=> demande_cible(J, 0, EJ, I), empiler(element_capacite_declenchee, S, J, N, 0, 0), remettre_passes(), attente(A, decision_priorite);;
-// 514.1 : main numérotée au nettoyage (20_tour) ; plus de 7 cartes : question, sinon numéros effacés
 main_trop        @ rang_d_option(K) \ verifier_main(J) <=> K > 7 | question(J, choix_defausse, -1, -1, K - 7, K - 7);;
 main_options     @ verifier_main(_) \ option(_, _) <=> true;;
 main_rang        @ verifier_main(_) \ rang_d_option(_) <=> true;;

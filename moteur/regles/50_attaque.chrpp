@@ -13,10 +13,8 @@ att_engage       @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaq
 att_defenseur    @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
 att_ok           @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_attaque(O);;
 
-// 508.1f : attaquant engagé, sauf vigilance
 att_vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
 att_engager      @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
 
-// 508.2 : joueur actif reçoit priorité
 att_fin          @ fin_attaquants(J), attente(J, decision_attaquants) <=> attente(J, decision_priorite);;
 att_fin_refus    @ fin_attaquants(_) <=> refus(refus_pas_ta_decision, 0);;

@@ -9,7 +9,6 @@ sort_pas_main   @ demande_lancer_sort(_, _, _, _) <=> refus(refus_sort_pas_en_ma
 
 sort_terrain    @ type(O, type_terrain) \ verifier_sort(_, O, _, _) <=> refus(refus_sort_est_un_terrain, 0);;
 sort_x          @ cout_x(O, NX) \ verifier_sort(_, O, X, _) <=> X < 0 || (X > 0 && NX == 0) | refus(refus_x_invalide, 0);;
-// 307.1 : éphémère et flash dès qu'on a priorité
 sort_ephemere   @ type(O, type_ephemere) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 sort_flash      @ a_mot_cle(O, mot_cle_flash) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 // rituel et permanent : phase principale de son tour, pile vide
@@ -19,7 +18,6 @@ sort_phase      @ etape(E) \ verifier_sort(_, _, _, _) <=> E != etape_principale
 sort_pile       @ element_pile(_, _, _, _, _, _, _, _) \ verifier_sort(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
 sort_permis     @ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 
-// 601.2 : sur pile, coût payé ; 117.3c : lanceur garde priorité, après actions d'état et déclencheurs (90)
 lancer_payer    @ lancer(J, O, X, _) ==> payer_cout(J, O, X);;
 // sort modal : élément de pile avec capacité -2 - M, celle du mode choisi
 lancer_modal    @ modes(O, _) \ lancer(J, O, X, M), passes(_)

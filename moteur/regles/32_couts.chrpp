@@ -5,7 +5,6 @@
 <chr_constraint> paiement_choisi(+int, +int, +int), payer_choisi(+int, +int, +int), comparer_paiement(+int, +int, +int)
 <chr_constraint> ecart(+int, +int), ecart_ajout(+int, +int), juger_paiement(+int), debiter(+int)
 
-// 601.2g : mana choisi par joueur s'il l'a indiqué, sinon paiement automatique
 cout_choisi        @ paiement_choisi(J, _, _) \ payer_cout(J, O, X) <=> payer_choisi(J, O, X);;
 
 // ───── paiement automatique : couleurs d'abord, générique avec ce qui reste ; refus donne manque total ─────
@@ -13,7 +12,6 @@ cout_debut         @ payer_cout(J, O, X) <=> manque(J, 0), payer(J, O, X), fin_p
 cout_couleurs      @ payer(J, O, _), cout(O, K, N) ==> payer_couleur(J, K, N);;
 cout_generique     @ payer(J, O, X), cout_generique(O, G), cout_x(O, NX) <=> payer_generique(J, G + NX * X);;
 
-// 602.2b : coût de mana d'une capacité activée, payé comme celui d'un sort
 capacite_debut     @ payer_capacite(J, O, N) <=> manque(J, 0), payer_de_capacite(J, O, N), fin_paiement(J);;
 capacite_couleurs  @ payer_de_capacite(J, O, N), cout_capacite(O, N, K, Q) ==> payer_couleur(J, K, Q);;
 capacite_generique @ payer_de_capacite(J, O, N), cout_generique_capacite(O, N, G) <=> payer_generique(J, G);;

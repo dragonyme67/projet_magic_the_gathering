@@ -2,9 +2,10 @@
 
 #include "etat/Etat.hpp"
 
-class REGLES;                               // store CHR++
+class REGLES;                
 
-// faits de base et faits de carte, puis deduire(O) pour chaque objet
+
+
 void projeter(const Etat& etat, REGLES& store);
 void projeterPartie(const Etat& etat, REGLES& store);
 void projeterJoueur(const Etat& etat, int joueur, REGLES& store);

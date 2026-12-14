@@ -6,3 +6,15 @@ Capacités :
     Loyauté --> Si loyauté = 0 --> Cimetière
     Equipage --> Kaladesh --> Voiture
 
+
+CHR :
+    store --> include, 1 seul refus
+    caracteristique --> deduire stats etc des cartes
+    statique --> Capacité statique
+    tour --> Gestion des étapes / main
+    priorité --> gère la priorité
+    mise_en_place --> init de la partie, piocher 7 fois.
+    terrains --> gestion des terrains posés
+    mana --> Capacité de mana, engager et ajouter du mana
+    couts --> payer le mana
+    sorts -->

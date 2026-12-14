@@ -1,14 +1,11 @@
 // 45_deplacements.chrpp
 <chr_constraint> deplacer(+int, +int), deplacer_chez(+int, +int, +int), fond_de_zone(+int, +int), placer(+int, +int, +int), entrer(+int, +int)
 
-// 400.3 : hors champ de bataille et pile, objet chez son propriétaire
 deplacer_proprio @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
 deplacer_ctrl    @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
 
-// 400.7 : objet qui change de zone redevient neuf
 quitter_engage   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
 quitter_compteur @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-// 506.4 : retiré du combat
 quitter_attaque  @ deplacer_chez(O, _, _) \ attaque(O, _) <=> true;;
 quitter_bloque   @ deplacer_chez(O, _, _) \ bloque(_, O) <=> true;;
 quitter_repartie @ deplacer_chez(O, _, _) \ repartition(O, _, _) <=> true;;
@@ -16,14 +13,12 @@ quitter_degats   @ deplacer_chez(O, _, _) \ degats_marques(O, _) <=> true;;
 quitter_contact  @ deplacer_chez(O, _, _) \ blesse_par_contact_mortel(O) <=> true;;
 quitter_bonus    @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ bonus(O, _, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 quitter_type     @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_type(O, T, _, _) <=> Z != zone_champ_de_bataille | retirer_type(O, T);;
-// 701.3 : ce qui part n'est plus attaché, ni attaché à rien
 quitter_attache  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ attache_a(O, X) <=> Z != zone_champ_de_bataille | recalculer(X);;
 quitter_porteur  @ objet(X, _, zone_champ_de_bataille), deplacer_chez(X, Z, _) \ attache_a(_, X) <=> Z != zone_champ_de_bataille | true;;
 quitter_loyaute  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ loyaute(O, _) <=> Z != zone_champ_de_bataille | true;;
 quitter_activee  @ deplacer_chez(O, _, _) \ loyaute_activee_au_tour(O, _) <=> true;;
 quitter_attaque_pw @ deplacer_chez(O, _, _) \ attaque_planeswalker(O, _) <=> true;;
 quitter_mot_cle  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-// 700.4 : meurt = du champ de bataille au cimetière
 quitter_meurt    @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;
 quitter_arrivee  @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 

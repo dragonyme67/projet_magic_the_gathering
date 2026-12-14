@@ -98,7 +98,6 @@ static void modes() {
     verifier(fin.etat().objets[ours].compteurs.size() == 1 && fin.etat().effets.empty(), "seul le mode 1 appliqué");
 }
 
-// 704.5j : Alice garde une de ses deux légendes
 static void regleDesLegendes() {
     Carte carte;
     carte.numero = 7;

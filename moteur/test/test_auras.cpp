@@ -27,7 +27,6 @@ static void resoudre(Partie& partie) {
     partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
 }
 
-// 303.4f : attachée à sa cible en arrivant ; 704.5m : au cimetière quand la créature part
 static void enchanter() {
     Etat etat = depart();
     int sort = ajouterObjet(etat, fabriquerSort(type_ephemere, "", "Destroy target creature."), 0, zone_main);
@@ -49,7 +48,6 @@ static void sansCible() {
     verifier(!resultat.accepte, "refus : aura sans cible");
 }
 
-// 608.3b : cible partie avant la résolution : l'aura va au cimetière
 static void cibleDisparue() {
     Etat etat = depart();
     int sort = ajouterObjet(etat, fabriquerSort(type_ephemere, "", "Destroy target creature."), 0, zone_main);

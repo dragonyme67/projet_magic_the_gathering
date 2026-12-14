@@ -12,7 +12,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// 614.1d : terrain rapide engagé avec trois autres terrains, dégagé avec deux
 static void terrainRapide() {
     Etat etat = etatDeDepart();
     int marais = ajouterObjet(etat, carteDuSet("Blooming Marsh"), 0, zone_main);

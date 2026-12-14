@@ -2,29 +2,21 @@
 <chr_constraint> demande_abandon(+int), actions_d_etat(), mourir(+int), detruit_par_etat(+int), perdre(+int), fin_de_partie()
 <chr_constraint> conflit_legende(+int, +int), proposer_legendes(+int, +int)
 
-// 704.3 : vérifiées chaque fois qu'un joueur va recevoir priorité
 ae_priorite      @ attente(_, decision_priorite) ==> actions_d_etat();;
-// 704.5a, 704.5b : 0 PV ou moins, pioche dans bibliothèque vide
 ae_vie           @ actions_d_etat(), vie(J, V) ==> V <= 0 | perdre(J);;
 ae_vide          @ actions_d_etat(), a_pioche_dans_le_vide(J) ==> perdre(J);;
-// 704.5f, 704.5g, 704.5h : endurance 0 ou moins, dégâts mortels, contact mortel
 ae_endurance     @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E) ==> E <= 0 | mourir(O);;
 ae_letal         @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E), degats_marques(O, D)
                    ==> D >= E | detruit_par_etat(O);;
 ae_contact       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> detruit_par_etat(O);;
-// 704.5j : deux légendes de même nom chez un joueur : il en garde une (62_choix)
 ae_legende       @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A, type_legendaire), carte(A, N),
                    objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
-// 704.5d : jeton hors du champ de bataille : n'existe plus
 ae_jeton         @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
-// 704.5i : planeswalker sans loyauté
 ae_loyaute       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), loyaute(O, L) ==> L <= 0 | loyaute_epuisee(O);;
-// 704.5m, 704.5n : auras et équipements (73, 74), après les morts de cette vérification
 ae_aura          @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_aura) ==> aura_attachee(O);;
 ae_equipement    @ actions_d_etat(), attache_a(O, X), type(O, type_equipement) ==> equipement_porte(O, X);;
 ae_fin           @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();;
 
-// 702.12b : indestructible n'est pas détruit, mais meurt d'endurance 0
 indestructible   @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
 detruit_meurt    @ detruit_par_etat(O) <=> mourir(O);;
 // une question à la fois ; les autres conflits reviennent à la priorité suivante
@@ -38,10 +30,8 @@ mourir_deja      @ mourir(_) <=> true;;
 perdre_deja      @ a_perdu(J) \ perdre(J) <=> true;;
 perdre           @ perdre(J) <=> a_perdu(J), journal.ajouter(evenement_defaite, -1, J);;
 
-// 104.3a : abandon à tout moment, sans priorité
 abandon          @ demande_abandon(J) <=> perdre(J), fin_de_partie();;
 
-// 104.2a, 104.4a : seul joueur restant gagne ; tous perdent ensemble : partie nulle
 fin_deja         @ partie_terminee() \ fin_de_partie() <=> true;;
 fin_nulle        @ a_perdu(0), a_perdu(1) \ fin_de_partie() <=> partie_terminee(), journal.ajouter(evenement_partie_nulle, -1);;
 fin_victoire     @ a_perdu(J) \ fin_de_partie() <=> partie_terminee(), vainqueur(1 - J), journal.ajouter(evenement_victoire, -1, 1 - J);;

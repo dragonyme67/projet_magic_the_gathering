@@ -77,7 +77,6 @@ static void condition() {
     verifier(de(etat, agent).force == 3 && aLeMotCle(de(etat, agent), mot_cle_contact_mortel), "avec artefact : +1/+0 et contact mortel");
 }
 
-// 702.108a
 static void prouesse() {
     Etat etat = etatDeDepart();
     int moine = ajouterObjet(etat, avecTexte({type_creature}, "Prowess", 1, 1, {mot_cle_prouesse}), 0, zone_champ_de_bataille);
