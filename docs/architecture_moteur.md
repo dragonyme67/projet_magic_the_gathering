@@ -76,8 +76,7 @@ moteur/
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
 │   ├── Refus.hpp                     refus_aucun, refus_bloqueur_vol…
 │   ├── ElementsDePile.hpp            element_sort : genre d'un élément de pile
-│   ├── Evenements.hpp                evenement_engage, evenement_degats_joueur…
-│   └── Cartes.hpp                    carte_animation_module = 194… : les cartes qui ont des règles propres
+│   └── Evenements.hpp                evenement_engage, evenement_degats_joueur…
 │
 ├── cartes/                           ce qui est imprimé : lu une fois au chargement, jamais modifié
 │   ├── Carte.hpp                     struct Carte : codes, capacités, textes d'affichage
@@ -147,15 +146,24 @@ moteur/
 │   ├── TextesDesEvenements.hpp/.cpp  événement → phrase : un gabarit par code
 │   └── Explication.hpp/.cpp          la chaîne des causes d'un événement, en phrases
 │
-├── regles/                           toutes les règles CHR++, une thématique par fichier (§9)
+├── regles/                           les règles CHR++ du jeu, une thématique par fichier (§9)
 │   ├── 00_store.chrpp … 99_relire.chrpp
+│
+├── editions/                         ce qui est propre à un set : un dossier par édition
+│   └── kaladesh/
+│       ├── Kaladesh.hpp              code du set ("kld"), de ses jetons ("tkld"), nombre de cartes (264)
+│       ├── Cartes.hpp                carte_animation_module = 194… et cartes_a_regles_propres : les cartes qui ont des règles propres
+│       ├── cartes_non_gerees.md      écrit par test_couverture : ce qui reste, par fichier de cartes
+│       ├── regles/                   80_cartes_blanches.chrpp … 87_cartes_terrains.chrpp
+│       └── test/                     test_cartes_<groupe>.cpp (un test par carte), test_couverture.cpp
 │
 └── test/
     ├── Test.hpp/.cpp                 verifier(), fabriquer une carte, un état de départ
     ├── test_aller_retour.cpp         chaque fait de base fait l'aller-retour sans perte
-    ├── test_<thème>.cpp              un fichier par fichier de règles : test_tour.cpp, test_blocage.cpp…
-    └── test_couverture.cpp           liste les cartes du set qui ne sont pas entièrement gérées
+    └── test_<thème>.cpp              un fichier par fichier de règles : test_tour.cpp, test_blocage.cpp…
 ```
+
+Les règles générales (`regles/`, y compris énergie, véhicules, planeswalkers…) valent pour tout set qui a ces mécaniques. Une édition n'ajoute que ses cartes : ses fichiers `8x` et ses tests sont trouvés par CMake (`editions/*/regles/*.chrpp`, `editions/*/test/test_*.cpp`). Pour un deuxième set, deux points restent à trancher : l'identité d'une carte n'est que son numéro de collection (`carte(O, N)`, aussi utilisé par la règle des légendes), et `cartes/Jetons.cpp` lit les constantes de Kaladesh.
 
 Qui utilise qui (jamais dans l'autre sens), sans compter le store généré :
 
@@ -187,7 +195,7 @@ Le backend utilise `partie/`, `actions/`, `etat/` et `textes/`.
 | le code d'un mot-clé, d'une zone, d'un refus | `codes/MotsCles.hpp`, `codes/Zones.hpp`, `codes/Refus.hpp` |
 | pourquoi un blocage est refusé | `regles/51_blocage.chrpp` |
 | ce que fait le lien de vie | `regles/44_degats.chrpp` |
-| les règles propres à Animation Module | `regles/86_cartes_artefacts.chrpp`, section « Animation Module » |
+| les règles propres à Animation Module | `editions/kaladesh/regles/86_cartes_artefacts.chrpp`, section « Animation Module » |
 | comment « draw two cards » devient un effet | `cartes/LectureEffets.cpp` |
 | quels faits décrivent un joueur dans le store | `store/Projection.cpp`, `projeterJoueur` (et §8 ci-dessous) |
 | ce que le joueur envoie pour attaquer | `actions/DeclarerAttaquants.hpp` |
@@ -232,7 +240,8 @@ Ce sont des `const int` : un argument de contrainte CHR++ est un entier, et la c
 | `Refus.hpp` | `refus_aucun` (= 0), `refus_pas_ta_priorite`, `refus_bloqueur_vol`…, `nombre_de_refus` | 0 veut dire « accepté » |
 | `Evenements.hpp` | `evenement_engage`, `evenement_degats_joueur`, `evenement_lien_de_vie`, `evenement_refus`…, `nombre_d_evenements` | le code d'une ligne du journal |
 | `ElementsDePile.hpp` | `element_sort` ; les genres de capacités viendront avec leur étape | genre d'un `element_pile` |
-| `Cartes.hpp` | `carte_animation_module = 194` | numéro de collection Kaladesh, seulement pour les cartes qui ont une règle propre |
+
+Les cartes qui ont des règles propres ne sont pas dans `codes/` mais dans leur édition : `editions/kaladesh/Cartes.hpp` (`carte_animation_module = 194`, numéro de collection Kaladesh), avec la liste `cartes_a_regles_propres` lue par `test_couverture`.
 
 Règle de nommage : une constante ne porte jamais le nom d'une contrainte CHR++. Et aucun nom ne commence par `not` : `chrppc` le lit comme une négation.
 
@@ -304,7 +313,7 @@ private:
 };
 ```
 
-La lecture du texte (`LectureCapacites`, `LectureEffets`, `LectureCibles`) fabrique ces objets **une fois**, au chargement. Une ligne que le moteur ne sait pas lire est signalée par `test_couverture.cpp`. La carte reste alors jouable, et ses règles propres vont dans `regles/8x_cartes_*.chrpp`.
+La lecture du texte (`LectureCapacites`, `LectureEffets`, `LectureCibles`) fabrique ces objets **une fois**, au chargement. Une ligne que le moteur ne sait pas lire est signalée par `test_couverture.cpp`, qui écrit `editions/kaladesh/cartes_non_gerees.md`. La carte reste alors jouable. Si sa phrase revient sur d'autres cartes, on l'apprend à la lecture ; sinon ses règles propres vont dans `editions/kaladesh/regles/8x_cartes_*.chrpp`, et son numéro dans `cartes_a_regles_propres` : `test_couverture` la compte alors comme gérée.
 
 ### etat/ : la partie entre deux décisions
 
@@ -583,7 +592,7 @@ Le **test d'aller-retour** projette un état complet, ajoute une demande qu'aucu
 
 ### Des fichiers par thème, recollés en un seul store
 
-Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `chrppc` ne lit qu'un fichier. CMake recolle donc les fichiers de `regles/` dans l'ordre de leur numéro, dans `build/regles/Regles.chrpp`, avant d'appeler `chrppc` (testé).
+Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `chrppc` ne lit qu'un fichier. CMake recolle donc les fichiers de `regles/` et de `editions/*/regles/` dans l'ordre de leur numéro (le nom du fichier, quel que soit son dossier), dans `build/regles/Regles.chrpp`, avant d'appeler `chrppc` (testé).
 
 - **Le numéro donne l'ordre**, et l'ordre est la priorité des règles. Chaque fichier déclare ses propres contraintes (`<chr_constraint>`) en tête, puis ses règles : tout ce qui concerne un thème est au même endroit (testé).
 - **Une erreur de `chrppc`** donne la ligne dans le fichier recollé, avec le texte de la ligne fautive. Chaque fichier commence par un commentaire à son nom, ce qui permet de s'y retrouver (`chrppc` ne comprend pas `#line`).
@@ -613,7 +622,7 @@ Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `c
 | `62_choix.chrpp` | poser une question au joueur, reprendre l'effet après `Choisir` |
 | `63_remplacements.chrpp` | « au lieu de… » |
 | `70_energie.chrpp` … `75_planeswalkers.chrpp` | énergie, fabrication, véhicules, équipements, auras, planeswalkers |
-| `80_cartes_blanches.chrpp` … `87_cartes_terrains.chrpp` | règles propres à une carte, une section par carte, seulement ce que les règles générales ne font pas |
+| `editions/kaladesh/regles/80_cartes_blanches.chrpp` … `87_cartes_terrains.chrpp` | règles propres à une carte, une section par carte, seulement ce que les règles générales ne font pas |
 | `90_actions_d_etat.chrpp` | 0 PV, pioche dans une bibliothèque vide, dégâts létaux, endurance 0, loyauté 0, légendes, auras sans cible, +1/+1 contre -1/-1 |
 | `95_refus_par_defaut.chrpp` | toute demande restante est refusée |
 | `99_relire.chrpp` | recopie les faits de base et le refus vers `relecture`, puis ferme le store |
@@ -675,7 +684,7 @@ relire_fin    @ relire() <=> true;;
 | `ArbitreBasique.cpp` (89 motifs de refus, réactions, actions d'état, résolution), `regles/Tools.cpp`, `regles/Regles.chrpp` | traduits règle par règle dans `regles/` ; le tableau « Qui fait quoi » du README de l'archive dit où chercher |
 | `Arbitre`, `ArbitreChr`, `Executeur`, `Operation`, `Script`, `Options`, `Game` | **non repris** : `Partie` et `regles/` les remplacent |
 | `io/SauvegardeJson.cpp` | non repris : le backend sauvegarde lui-même (§11) |
-| `Couverture.cpp`, `console/rapport.cpp` | `test/test_couverture.cpp` |
+| `Couverture.cpp`, `console/rapport.cpp` | `editions/kaladesh/test/test_couverture.cpp` |
 | `console/` | non repris : pas de console |
 
 ---
@@ -707,7 +716,7 @@ Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fi
 | 7. Capacités | activées, déclenchées, statiques, effets continus, remplacements | `11`, `60`, `61`, `63` | les déclencheurs « quand … arrive en jeu » et les seigneurs marchent |
 | 8. Kaladesh | énergie, fabrication, véhicules, équipements, auras, planeswalkers | `70` à `75` | un test par mécanique |
 | 9. Mise en place | premier joueur, mulligan de Londres | fin de `22` | mulligan jusqu'à une main gardée |
-| 10. Cartes | règles propres, couleur par couleur | `80` à `87` | `test_couverture` : 264 cartes sur 264 |
+| 10. Cartes | règles propres, couleur par couleur | `editions/kaladesh/regles/80` à `87` | `test_couverture` : 264 cartes sur 264 |
 
 ---
 
@@ -718,7 +727,7 @@ Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fi
 - une hiérarchie de dossiers et de fichiers par rôle ; l'héritage là où il simplifie (actions, capacités) ; des codes nommés `famille_nom` ; peu de commentaires, courts et sans articles (§1) ; pas de console ;
 - nouveau moteur dans `moteur/`, ancien dans `archive/moteur_v1/`, gardé en lecture jusqu'à la fin de l'étape 10 puis supprimé (§11) ;
 - compteurs en `compteur(O, force, endurance, nombre)`, loyauté et énergie à part (§5) ;
-- règles propres à une carte repérées par son numéro de collection (`carte_animation_module = 194`) et rangées par couleur (§9) ;
+- règles propres à une carte repérées par son numéro de collection (`carte_animation_module = 194`) et rangées par couleur (§9), dans le dossier de leur édition (`editions/kaladesh/`, décidé le 14 décembre) ;
 - journal et refus en codes entiers ; la clé texte pour l'API et la phrase ne sont que dans `textes/` ;
 - zone et position par objet dans l'`Etat` (§6) ;
 - relecture par `99_relire.chrpp`, qui appelle `Relecture` fait par fait (§7) ;
