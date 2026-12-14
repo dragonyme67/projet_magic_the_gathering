@@ -122,6 +122,21 @@ static void modesEtFacultatif() {
     verifier(effets.size() == 1 && effets[0].facultatif && effets[0].genre == effet_piocher, "you may");
 }
 
+// « then return that card » : même cible que l'exil, sujet suivi dans sa nouvelle zone
+static void exilPuisRetour() {
+    Carte carte;
+    carte.nom = "Acrobatic Maneuver";
+    carte.types = {type_ephemere};
+    lireTexte(carte, "Exile target creature you control, then return that card to the battlefield under its owner's control.\nDraw a card.");
+    verifier(carte.lignesNonLues.empty() && carte.cibles.size() == 1 && carte.effets.size() == 3, "lue en entier, une cible");
+    verifier(carte.effets[0].genre == effet_exiler && carte.effets[1].genre == effet_mettre_en_jeu, "exil puis mise en jeu");
+    verifier(carte.effets[1].sujet == sujet_cible && carte.effets[1].cible == carte.effets[0].cible, "même cible");
+    std::vector<Effet> effets;
+    std::vector<ExigenceDeCible> cibles;
+    verifier(!lireEffets(normaliser("Return that card to the battlefield under its owner's control.", ""), effets, cibles),
+             "« that card » sans cible avant : non lu");
+}
+
 int main() {
     piocheVieEnergieRegard();
     modesEtFacultatif();
@@ -131,5 +146,6 @@ int main() {
     autresActions();
     phrasesNonLues();
     lectureDUneCarte();
+    exilPuisRetour();
     return 0;
 }

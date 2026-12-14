@@ -38,6 +38,13 @@ static bool lireSujet(const std::string& texte, Lecture& lecture, Effet& effet) 
     } else if (texte == "it" || texte == "that creature") {
         effet.sujet = lecture.cibles.empty() ? sujet_source : sujet_cible;
         effet.cible = lecture.cibles.size() - 1;
+    } else if (texte == "that card") {
+        // carte ciblée juste avant, suivie dans sa nouvelle zone (« exile target creature, then return that card »)
+        if (lecture.cibles.empty()) {
+            return false;
+        }
+        effet.sujet = sujet_cible;
+        effet.cible = lecture.cibles.size() - 1;
     } else if (texte == "you") {
         effet.sujet = sujet_controleur;
     } else if (texte == "each opponent") {
@@ -247,6 +254,11 @@ static bool lireProposition(std::string texte, Lecture& lecture) {
         effet.quantite = lireNombre(texte.substr(4, sur - 10));
         int on = texte.find(" on ");
         return effet.quantite > 0 && on > 0 && lireSujet(texte.substr(on + 4), lecture, effet) && (lecture.effets.push_back(effet), true);
+    }
+    // 110.2 : sous le contrôle du propriétaire ; « under your control », « tapped » : pas encore lus
+    const std::string enJeu = " to the battlefield under its owner's control";
+    if (commencePar(texte, "return ") && finitPar(texte, enJeu)) {
+        return lireAction(texte.substr(0, texte.size() - enJeu.size()), "return ", effet_mettre_en_jeu, lecture);
     }
     const std::string retour = " to its owner's hand";
     if (commencePar(texte, "return ") && finitPar(texte, retour)) {

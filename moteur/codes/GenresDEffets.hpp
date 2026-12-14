@@ -20,4 +20,4 @@ const int effet_prevenir_combat = 16;
 const int effet_fabrication = 17;
 const int effet_devenir_creature = 18;      // jusqu'à la fin du tour (véhicule piloté)
 const int effet_attacher = 19;              // source attachée à la cible (équiper)
-const int nombre_de_genres_d_effets = 16;
+const int effet_mettre_en_jeu = 20;         // objet hors du champ de bataille mis sur le champ de bataille ; départ : zone de l'objet

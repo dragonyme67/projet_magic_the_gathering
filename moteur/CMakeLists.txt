@@ -67,7 +67,7 @@ target_include_directories(magic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} /usr/in
 target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
+foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques cartes_blanches chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)

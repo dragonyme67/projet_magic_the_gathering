@@ -2,10 +2,6 @@
 // cartes blanches non gérées (moteur/cartes_non_gerees.md, écrit par test_couverture)
 // « reste » : texte oracle non lu ; « piste » : lecture si phrase revient ailleurs, sinon règle ici
 
-// --- 1 Acrobatic Maneuver 
-// reste : Exile target creature you control, then return that card to the battlefield under its owner's control.
-// piste : lecture « exile …, then return that card to the battlefield » (aussi sur 35 Wispweaver Angel)
-
 // --- 3 Aetherstorm Roc
 // reste : Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls.
 // piste : lecture « pay {E} » + « If you do, » ; cible « up to one target creature defending player controls »
@@ -79,7 +75,3 @@
 // --- 33 Trusty Companion
 // reste : This creature can't attack alone.
 // piste : règle ici (refus d'attaque si seul attaquant)
-
-// --- 35 Wispweaver Angel
-// reste : When this creature enters, you may exile another target creature you control, then return that card to the battlefield under its owner's control.
-// piste : comme 1 Acrobatic Maneuver ; cible « another target creature you control »
