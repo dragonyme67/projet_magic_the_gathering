@@ -1,0 +1,377 @@
+# Cartes non gérées
+
+Écrit par test_couverture : ne pas modifier à la main.
+
+## 80_cartes_blanches.chrpp — blanches (20)
+
+- 1 Acrobatic Maneuver
+    - Exile target creature you control, then return that card to the battlefield under its owner's control.
+- 3 Aetherstorm Roc
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls.
+- 5 Authority of the Consuls
+    - Creatures your opponents control enter tapped.
+    - Whenever a creature an opponent controls enters, you gain 1 life.
+- 6 Aviary Mechanic
+    - When this creature enters, you may return another permanent you control to its owner's hand.
+- 7 Built to Last
+    - Target creature gets +2/+2 until end of turn. If it's an artifact creature, it gains indestructible until end of turn. (Damage and effects that say "destroy" don't destroy it.)
+- 8 Captured by the Consulate
+    - Enchanted creature can't attack.
+    - Whenever an opponent casts a spell, if it has a single target, change the target to enchanted creature if able.
+- 9 Cataclysmic Gearhulk
+    - When this creature enters, each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest.
+- 10 Consulate Surveillance
+    - Pay {E}{E}: Prevent all damage that would be dealt to you this turn by a source of your choice.
+- 11 Consul's Shieldguard
+    - Whenever this creature attacks, you may pay {E}. If you do, another target attacking creature gains indestructible until end of turn.
+- 12 Eddytrail Hawk
+    - Whenever this creature attacks, you may pay {E}. If you do, another target attacking creature gains flying until end of turn.
+- 13 Fairgrounds Warden
+    - When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield.
+- 15 Fumigate
+    - Destroy all creatures. You gain 1 life for each creature destroyed this way.
+- 16 Gearshift Ace
+    - Whenever this creature crews a Vehicle, that Vehicle gains first strike until end of turn.
+- 22 Ninth Bridge Patrol
+    - Whenever another creature you control leaves the battlefield, put a +1/+1 counter on this creature.
+- 25 Refurbish
+    - Return target artifact card from your graveyard to the battlefield.
+- 26 Revoke Privileges
+    - Enchanted creature can't attack, block, or crew Vehicles.
+- 31 Thriving Ibex
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+- 32 Toolcraft Exemplar
+    - At the beginning of combat on your turn, if you control an artifact, this creature gets +2/+1 until end of turn. If you control three or more artifacts, it also gains first strike until end of turn.
+- 33 Trusty Companion
+    - This creature can't attack alone.
+- 35 Wispweaver Angel
+    - When this creature enters, you may exile another target creature you control, then return that card to the battlefield under its owner's control.
+
+## 81_cartes_bleues.chrpp — bleues (25)
+
+- 36 Aether Meltdown
+    - Enchant creature or Vehicle
+    - When this Aura enters, you get {E}{E} (two energy counters).
+- 39 Aethersquall Ancient
+    - Pay eight {E}: Return all other creatures to their owners' hands. Activate only as a sorcery.
+- 40 Ceremonious Rejection
+    - Counter target colorless spell.
+- 41 Confiscation Coup
+    - Choose target artifact or creature. You get {E}{E}{E}{E} (four energy counters), then you may pay an amount of {E} equal to that permanent's mana value. If you do, gain control of it.
+- 43 Disappearing Act
+    - As an additional cost to cast this spell, return a permanent you control to its owner's hand.
+    - Counter target spell.
+- 44 Dramatic Reversal
+    - Untap all nonland permanents you control.
+- 45 Era of Innovation
+    - Whenever an artifact or Artificer you control enters, you may pay {1}. If you do, you get {E}{E} (two energy counters).
+- 47 Failed Inspection
+    - Counter target spell. Draw a card, then discard a card.
+- 48 Gearseeker Serpent
+    - Affinity for artifacts (This spell costs {1} less to cast for each artifact you control.)
+    - {5}{U}: This creature can't be blocked this turn.
+- 50 Glint-Nest Crane
+    - When this creature enters, look at the top four cards of your library. You may reveal an artifact card from among them and put it into your hand. Put the rest on the bottom of your library in any order.
+- 51 Hightide Hermit
+    - Pay {E}{E}: This creature can attack this turn as though it didn't have defender.
+- 52 Insidious Will
+    - • Counter target spell.
+    - • You may choose new targets for target spell.
+    - • Copy target instant or sorcery spell. You may choose new targets for the copy.
+- 53 Janjeet Sentry
+    - {T}, Pay {E}{E}: You may tap or untap target artifact or creature.
+- 54 Long-Finned Skywhale
+    - This creature can block only creatures with flying.
+- 55 Malfunction
+    - When this Aura enters, tap enchanted permanent.
+    - Enchanted permanent doesn't untap during its controller's untap step.
+- 56 Metallurgic Summonings
+    - Whenever you cast an instant or sorcery spell, create an X/X colorless Construct artifact creature token, where X is that spell's mana value.
+    - {3}{U}{U}, Exile this enchantment: Return all instant and sorcery cards from your graveyard to your hand. Activate only if you control six or more artifacts.
+- 57 Minister of Inquiries
+    - {T}, Pay {E}: Target player mills three cards.
+- 59 Padeem, Consul of Innovation
+    - At the beginning of your upkeep, if you control the artifact with the greatest mana value or tied for the greatest mana value, draw a card.
+- 60 Paradoxical Outcome
+    - Return any number of target nonland, nontoken permanents you control to their owners' hands. Draw a card for each card returned to your hand this way.
+- 61 Revolutionary Rebuff
+    - Counter target nonartifact spell unless its controller pays {2}.
+- 62 Saheeli's Artistry
+    - • Create a token that's a copy of target artifact.
+    - • Create a token that's a copy of target creature, except it's an artifact in addition to its other types.
+- 64 Shrewd Negotiation
+    - Exchange control of target artifact you control and target artifact or creature you don't control.
+- 65 Tezzeret's Ambition
+    - Draw three cards. If you control no artifacts, discard a card.
+- 66 Thriving Turtle
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+- 67 Torrential Gearhulk
+    - When this creature enters, you may cast target instant card from your graveyard without paying its mana cost. If that spell would be put into your graveyard, exile it instead.
+
+## 82_cartes_noires.chrpp — noires (21)
+
+- 71 Aetherborn Marauder
+    - When this creature enters, move any number of +1/+1 counters from other permanents you control onto this creature.
+- 73 Demon of Dark Schemes
+    - When this creature enters, all other creatures get -2/-2 until end of turn.
+    - {2}{B}, Pay {E}{E}{E}{E}: Put target creature card from a graveyard onto the battlefield tapped under your control.
+- 75 Diabolic Tutor
+    - Search your library for a card, put that card into your hand, then shuffle.
+- 76 Die Young
+    - Choose target creature. You get {E}{E} (two energy counters), then you may pay any amount of {E}. The creature gets -1/-1 until end of turn for each {E} paid this way.
+- 77 Dukhara Scavenger
+    - When this creature enters, you may put target artifact or creature card from your graveyard on top of your library.
+- 78 Eliminate the Competition
+    - As an additional cost to cast this spell, sacrifice X creatures.
+    - Destroy X target creatures.
+- 81 Fortuitous Find
+    - • Return target artifact card from your graveyard to your hand.
+    - • Return target creature card from your graveyard to your hand.
+- 83 Fretwork Colony
+    - This creature can't block.
+- 84 Gonti, Lord of Luxury
+    - When Gonti enters, look at the top four cards of target opponent's library, exile one of them face down, then put the rest on the bottom of that library in a random order. You may cast that card for as long as it remains exiled, and mana of any type can be spent to cast that spell.
+- 85 Harsh Scrutiny
+    - Target opponent reveals their hand. You choose a creature card from it. That player discards that card. Scry 1.
+- 88 Lost Legacy
+    - Choose a nonartifact, nonland card name. Search target player's graveyard, hand, and library for any number of cards with that name and exile them. That player shuffles, then draws a card for each card exiled from their hand this way.
+- 90 Marionette Master
+    - Whenever an artifact you control is put into a graveyard from the battlefield, target opponent loses life equal to this creature's power.
+- 92 Midnight Oil
+    - This enchantment enters with seven hour counters on it.
+    - At the beginning of your draw step, draw an additional card and remove two hour counters from this enchantment.
+    - Your maximum hand size is equal to the number of hour counters on this enchantment.
+    - Whenever you discard a card, you lose 1 life.
+- 94 Morbid Curiosity
+    - As an additional cost to cast this spell, sacrifice an artifact or creature.
+    - Draw cards equal to the mana value of the sacrificed permanent.
+- 95 Night Market Lookout
+    - Whenever this creature becomes tapped, each opponent loses 1 life and you gain 1 life.
+- 96 Noxious Gearhulk
+    - When this creature enters, you may destroy another target creature. If a creature is destroyed this way, you gain life equal to its toughness.
+- 97 Ovalchase Daredevil
+    - Whenever an artifact you control enters, you may return this card from your graveyard to your hand.
+- 101 Syndicate Trafficker
+    - {1}, Sacrifice an artifact: Put a +1/+1 counter on this creature. It gains indestructible until end of turn.
+- 102 Thriving Rats
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+- 103 Tidy Conclusion
+    - Destroy target creature. You gain 1 life for each artifact you control.
+- 104 Underhanded Designs
+    - Whenever an artifact you control enters, you may pay {1}. If you do, each opponent loses 1 life and you gain 1 life.
+    - {1}{B}, Sacrifice this enchantment: Destroy target creature. Activate only if you control two or more artifacts.
+
+## 83_cartes_rouges.chrpp — rouges (24)
+
+- 106 Aethertorch Renegade
+    - {T}, Pay eight {E}: This creature deals 6 damage to target player or planeswalker.
+- 108 Built to Smash
+    - Target attacking creature gets +3/+3 until end of turn. If it's an artifact creature, it gains trample until end of turn.
+- 109 Cathartic Reunion
+    - As an additional cost to cast this spell, discard two cards.
+- 110 Chandra, Torch of Defiance
+    - +1: Exile the top card of your library. You may cast that card. If you don't, Chandra deals 2 damage to each opponent.
+    - +1: Add {R}{R}.
+    - −7: You get an emblem with "Whenever you cast a spell, this emblem deals 5 damage to any target."
+- 111 Chandra's Pyrohelix
+    - Chandra's Pyrohelix deals 2 damage divided as you choose among one or two targets.
+- 112 Combustible Gearhulk
+    - When this creature enters, target opponent may have you draw three cards. If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards.
+- 114 Fateful Showdown
+    - Fateful Showdown deals damage to any target equal to the number of cards in your hand. Discard all the cards in your hand, then draw that many cards.
+- 115 Furious Reprisal
+    - Furious Reprisal deals 2 damage to each of two targets.
+- 117 Harnessed Lightning
+    - Choose target creature. You get {E}{E}{E} (three energy counters), then you may pay any amount of {E}. Harnessed Lightning deals that much damage to that creature.
+- 118 Hijack
+    - Gain control of target artifact or creature until end of turn. Untap it. It gains haste until end of turn.
+- 119 Incendiary Sabotage
+    - As an additional cost to cast this spell, sacrifice an artifact.
+- 121 Lathnu Hellion
+    - At the beginning of your end step, sacrifice this creature unless you pay {E}{E}.
+- 122 Madcap Experiment
+    - Reveal cards from the top of your library until you reveal an artifact card. Put that card onto the battlefield and the rest on the bottom of your library in a random order. Madcap Experiment deals damage to you equal to the number of cards revealed this way.
+- 123 Maulfist Doorbuster
+    - Whenever this creature attacks, you may pay {E}. If you do, target creature can't block this turn.
+- 124 Pia Nalaar
+    - {1}{R}: Target artifact creature gets +1/+0 until end of turn.
+    - {1}, Sacrifice an artifact: Target creature can't block this turn.
+- 125 Quicksmith Genius
+    - Whenever an artifact you control enters, you may discard a card. If you do, draw a card.
+- 127 Renegade Tactics
+    - Target creature can't block this turn.
+- 131 Spark of Creativity
+    - Choose target creature. Exile the top card of your library. You may have Spark of Creativity deal damage to that creature equal to the exiled card's mana value. If you don't, you may play that card until end of turn.
+- 132 Speedway Fanatic
+    - Whenever this creature crews a Vehicle, that Vehicle gains haste until end of turn.
+- 133 Spireside Infiltrator
+    - Whenever this creature becomes tapped, it deals 1 damage to each opponent.
+- 135 Start Your Engines
+    - Vehicles you control become artifact creatures until end of turn. Creatures you control get +2/+0 until end of turn.
+- 136 Territorial Gorger
+    - Whenever you get one or more {E} (energy counters), this creature gets +2/+2 until end of turn.
+- 138 Thriving Grubs
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+- 140 Welding Sparks
+    - Welding Sparks deals X damage to target creature, where X is 3 plus the number of artifacts you control.
+
+## 84_cartes_vertes.chrpp — vertes (20)
+
+- 143 Architect of the Untamed
+    - Pay eight {E}: Create a 6/6 colorless Beast artifact creature token.
+- 144 Armorcraft Judge
+    - When this creature enters, draw a card for each creature you control with a +1/+1 counter on it.
+- 145 Attune with Aether
+    - Search your library for a basic land card, reveal it, put it into your hand, then shuffle. You get {E}{E} (two energy counters).
+- 151 Cultivator of Blades
+    - Whenever this creature attacks, you may have other attacking creatures get +X/+X until end of turn, where X is this creature's power.
+- 152 Dubious Challenge
+    - Look at the top ten cards of your library, exile up to two creature cards from among them, then shuffle. Target opponent may choose one of the exiled cards and put it onto the battlefield under their control. Put the rest onto the battlefield under your control.
+- 153 Durable Handicraft
+    - Whenever a creature you control enters, you may pay {1}. If you do, put a +1/+1 counter on that creature.
+    - {5}{G}, Sacrifice this enchantment: Put a +1/+1 counter on each creature you control.
+- 154 Elegant Edgecrafters
+    - This creature can't be blocked by creatures with power 2 or less.
+- 155 Fairgrounds Trumpeter
+    - At the beginning of each end step, if a +1/+1 counter was put on a permanent under your control this turn, put a +1/+1 counter on this creature.
+- 156 Ghirapur Guide
+    - {2}{G}: Target creature you control can't be blocked by creatures with power 2 or less this turn.
+- 158 Hunt the Weak
+    - Put a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control. (Each deals damage equal to its power to the other.)
+- 162 Nature's Way
+    - Target creature you control gains vigilance and trample until end of turn. It deals damage equal to its power to target creature you don't control.
+- 163 Nissa, Vital Force
+    - +1: Untap target land you control. Until your next turn, it becomes a 5/5 Elemental creature with haste. It's still a land.
+    - −3: Return target permanent card from your graveyard to your hand.
+    - −6: You get an emblem with "Whenever a land you control enters, you may draw a card."
+- 165 Oviya Pashiri, Sage Lifecrafter
+    - {4}{G}, {T}: Create an X/X colorless Construct artifact creature token, where X is the number of creatures you control.
+- 167 Riparian Tiger
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, it gets +2/+2 until end of turn.
+- 169 Servant of the Conduit
+    - {T}, Pay {E}: Add one mana of any color.
+- 170 Take Down
+    - • Take Down deals 1 damage to each creature with flying.
+- 171 Thriving Rhino
+    - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+- 172 Verdurous Gearhulk
+    - When this creature enters, distribute four +1/+1 counters among any number of target creatures you control.
+- 173 Wild Wanderer
+    - When this creature enters, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.
+- 174 Wildest Dreams
+    - Return X target cards from your graveyard to your hand. Exile Wildest Dreams.
+
+## 85_cartes_multicolores.chrpp — multicolores (12)
+
+- 176 Cloudblazer
+    - When this creature enters, you gain 2 life and draw two cards.
+- 178 Depala, Pilot Exemplar
+    - Other Dwarves you control get +1/+1.
+    - Each Vehicle you control gets +1/+1 as long as it's a creature.
+    - Whenever Depala becomes tapped, you may pay {X}. If you do, reveal the top X cards of your library, put all Dwarf and Vehicle cards from among them into your hand, then put the rest on the bottom of your library in a random order.
+- 179 Dovin Baan
+    - +1: Until your next turn, up to one target creature gets -3/-0 and its activated abilities can't be activated.
+    - −1: You gain 2 life and draw a card.
+    - −7: You get an emblem with "Your opponents can't untap more than two permanents during their untap steps."
+- 180 Empyreal Voyager
+    - Whenever this creature deals combat damage to a player, you get that many {E} (energy counters).
+- 182 Hazardous Conditions
+    - Creatures with no counters on them get -2/-2 until end of turn.
+- 183 Kambal, Consul of Allocation
+    - Whenever an opponent casts a noncreature spell, that player loses 2 life and you gain 2 life.
+- 184 Rashmi, Eternities Crafter
+    - Whenever you cast your first spell each turn, reveal the top card of your library. You may cast it without paying its mana cost if it's a spell with lesser mana value. If you don't cast it, put it into your hand.
+- 185 Restoration Gearsmith
+    - When this creature enters, return target artifact or creature card from your graveyard to your hand.
+- 186 Saheeli Rai
+    - −2: Create a token that's a copy of target artifact or creature you control, except it's an artifact in addition to its other types. That token gains haste. Exile it at the beginning of the next end step.
+    - −7: Search your library for up to three artifact cards with different names, put them onto the battlefield, then shuffle.
+- 187 Unlicensed Disintegration
+    - Destroy target creature. If you control an artifact, Unlicensed Disintegration deals 3 damage to that creature's controller.
+- 188 Veteran Motorist
+    - Whenever this creature crews a Vehicle, that Vehicle gets +1/+1 until end of turn.
+- 189 Voltaic Brawler
+    - Whenever this creature attacks, you may pay {E}. If you do, it gets +1/+1 and gains trample until end of turn.
+
+## 86_cartes_artefacts.chrpp — artefacts incolores (28)
+
+- 192 Aetherflux Reservoir
+    - Whenever you cast a spell, you gain 1 life for each spell you've cast this turn.
+    - Pay 50 life: This artifact deals 50 damage to any target.
+- 193 Aetherworks Marvel
+    - Whenever a permanent you control is put into a graveyard, you get {E} (an energy counter).
+    - {T}, Pay six {E}: Look at the top six cards of your library. You may cast a spell from among them without paying its mana cost. Put the rest on the bottom of your library in a random order.
+- 194 Animation Module
+    - Whenever one or more +1/+1 counters are put on a permanent you control, you may pay {1}. If you do, create a 1/1 colorless Servo artifact creature token.
+    - {3}, {T}: Choose a counter on target permanent or player. Give that permanent or player another counter of that kind.
+- 196 Ballista Charger
+    - Whenever this Vehicle attacks, it deals 1 damage to any target.
+- 199 Bomat Courier
+    - Whenever this creature attacks, exile the top card of your library face down. (You can't look at it.)
+    - {R}, Discard your hand, Sacrifice this creature: Put all cards exiled with this creature into their owners' hands.
+- 200 Chief of the Foundry
+    - Other artifact creatures you control get +1/+1.
+- 204 Deadlock Trap
+    - {T}, Pay {E}: Tap target creature or planeswalker. Its activated abilities can't be activated this turn.
+- 206 Demolition Stomper
+    - This Vehicle can't be blocked by creatures with power 2 or less.
+- 209 Eager Construct
+    - When this creature enters, each player may scry 1. (To scry 1, look at the top card of your library, then you may put that card on the bottom.)
+- 210 Electrostatic Pummeler
+    - Pay {E}{E}{E}: This creature gets +X/+X until end of turn, where X is its power.
+- 211 Fabrication Module
+    - Whenever you get one or more {E} (energy counters), put a +1/+1 counter on target creature you control.
+- 213 Fireforger's Puzzleknot
+    - When this artifact enters, it deals 1 damage to any target.
+    - {2}{R}, Sacrifice this artifact: It deals 1 damage to any target.
+- 214 Fleetwheel Cruiser
+    - When this Vehicle enters, it becomes an artifact creature until end of turn.
+- 215 Foundry Inspector
+    - Artifact spells you cast cost {1} less to cast.
+- 216 Ghirapur Orrery
+    - Each player may play an additional land on each of their turns.
+    - At the beginning of each player's upkeep, if that player has no cards in hand, that player draws three cards.
+- 218 Inventor's Goggles
+    - Whenever an Artificer you control enters, you may attach this Equipment to it.
+- 220 Key to the City
+    - {T}, Discard a card: Up to one target creature can't be blocked this turn.
+    - Whenever this artifact becomes untapped, you may pay {2}. If you do, draw a card.
+- 222 Metalwork Colossus
+    - This spell costs {X} less to cast, where X is the total mana value of noncreature artifacts you control.
+    - Sacrifice two artifacts: Return this card from your graveyard to your hand.
+- 223 Multiform Wonder
+    - Pay {E}: This creature gains your choice of flying, vigilance, or lifelink until end of turn.
+    - Pay {E}: This creature gets +2/-2 or -2/+2 until end of turn.
+- 226 Panharmonicon
+    - If an artifact or creature entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.
+- 227 Perpetual Timepiece
+    - {T}: Mill two cards. (Put the top two cards of your library into your graveyard.)
+    - {2}, Exile this artifact: Shuffle any number of target cards from your graveyard into your library.
+- 229 Prophetic Prism
+    - {1}, {T}: Add one mana of any color.
+- 231 Scrapheap Scrounger
+    - This creature can't block.
+    - {1}{B}, Exile another creature card from your graveyard: Return this card from your graveyard to the battlefield.
+- 232 Self-Assembler
+    - When this creature enters, you may search your library for an Assembly-Worker creature card, reveal it, put it into your hand, then shuffle.
+- 234 Skysovereign, Consul Flagship
+    - Whenever Skysovereign enters or attacks, it deals 3 damage to target creature or planeswalker an opponent controls.
+- 235 Smuggler's Copter
+    - Whenever this Vehicle attacks or blocks, you may draw a card. If you do, discard a card.
+- 240 Woodweaver's Puzzleknot
+    - When this artifact enters, you gain 3 life and get {E}{E}{E} (three energy counters).
+    - {2}{G}, Sacrifice this artifact: You gain 3 life and get {E}{E}{E}.
+- 241 Workshop Assistant
+    - When this creature dies, return another target artifact card from your graveyard to your hand.
+
+## 87_cartes_terrains.chrpp — terrains (3)
+
+- 242 Aether Hub
+    - {T}, Pay {E}: Add one mana of any color.
+- 247 Inventors' Fair
+    - At the beginning of your upkeep, if you control three or more artifacts, you gain 1 life.
+    - {4}, {T}, Sacrifice Inventors' Fair: Search your library for an artifact card, reveal it, put it into your hand, then shuffle. Activate only if you control three or more artifacts.
+- 248 Sequestered Stash
+    - {4}, {T}, Sacrifice this land: Mill five cards. Then you may put an artifact card from your graveyard on top of your library.
+
+cartes gérées : 111 / 264
