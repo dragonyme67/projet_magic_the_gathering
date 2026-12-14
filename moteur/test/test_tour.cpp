@@ -195,7 +195,6 @@ static void mainLimiteeASeptAuNettoyage() {
     verifier(apres.choix.joueur == -1 && apres.passesDePriorite == 0, "plus de question, passes à 0");
 }
 
-// 7 cartes au joueur actif, 9 à l'adversaire : aucune question
 static void septCartesSansQuestion() {
     Etat etat = finDuTour1();
     for (int i = 0; i < 7; i++) {

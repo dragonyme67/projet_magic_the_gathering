@@ -23,7 +23,6 @@ static void chaqueRefusASonTexte() {
     verifier(phraseDuRefus(refus_mana_insuffisant, 2) == "Mana insuffisant : il manque 2 mana.", "valeur du refus dans phrase");
 }
 
-// tous objets et joueurs connus : un « ? » trahit un nom de valeur oublié
 static void chaqueEvenementASaPhrase() {
     Etat etat = etatDeDepart();
     ajouterObjet(etat, fabriquerTerrain(), 0, zone_main);

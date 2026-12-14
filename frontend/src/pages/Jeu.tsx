@@ -40,7 +40,6 @@ interface Suite {
   corps: object
 }
 
-// Prochaine action automatique, ou null si le joueur doit décider
 function automatique(partie: Partie, pause: boolean): Suite | null {
   if (partie.partieTerminee || partie.choixEnAttente || partie.etape === 'mise_en_place') return null
   if (partie.declaration !== 'aucune') return null
@@ -82,7 +81,6 @@ function Jeu() {
   const [demande, setDemande] = useState<DemandeDeCibles | null>(null)
   const [equipage, setEquipage] = useState<{ vehicule: CarteEnJeu; force: number; choisis: number[] } | null>(null)
   const [voirAdverse, setVoirAdverse] = useState(false)
-  // action en attente de confirmation : du mana non dépensé serait perdu
   const [avertissement, setAvertissement] = useState<{ mana: number; suite: () => void } | null>(null)
   const [pause, setPause] = useState(false)
   const [attaquants, setAttaquants] = useState<number[]>([])
@@ -138,7 +136,6 @@ function Jeu() {
     return false
   }
 
-  // les étapes où personne n'a de décision à prendre se passent toutes seules
   useEffect(() => {
     if (!partie) return
     const suite = automatique(partie, pause)
@@ -189,7 +186,6 @@ function Jeu() {
     }
     const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
     const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
-    // sans l'énergie nécessaire, le menu s'ouvre et montre le bouton grisé
     if (capacitesMana.length === 1 && capacitesAutres.length === 0 && capacitesMana[0].energieManquante === 0) {
       const couleurs = couleursDuTexte(capacitesMana[0].texte)
       if (couleurs.length <= 1) {
@@ -241,10 +237,8 @@ function Jeu() {
   }
   for (const b of blocages) etiquettes[b.bloqueur] = 'bloquera'
 
-  // le menu affiche la carte telle qu'elle est maintenant (réserve de mana, engagée…), pas telle qu'elle était à l'ouverture
   const carteDuMenu = menu ? carteActuelle(partie, menu.carte) : null
 
-  // la réserve se vide à chaque changement d'étape (règle 500.4) : prévenir avant
   function sansPerdreDeMana(suite: () => void) {
     const mana = Object.values(partie!.joueurs[attendu].reserve).reduce((total, n) => total + n, 0)
     if (mana > 0) setAvertissement({ mana, suite })

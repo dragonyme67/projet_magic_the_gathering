@@ -20,7 +20,6 @@ static drogon::HttpResponsePtr aucunePartie() {
     return erreur(drogon::k404NotFound, "Aucune partie en cours.");
 }
 
-// false si le paramètre d'URL est absent ou n'est pas un entier
 static bool lireEntierRequete(const drogon::HttpRequestPtr& req, const char* cle, int& valeur) {
     const std::string texte = req->getParameter(cle);
     if (texte.empty()) return false;

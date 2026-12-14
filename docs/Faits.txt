@@ -1,0 +1,128 @@
+Faits de base (projetés depuis l'Etat, recopiés par relire) :
+    Partie :
+        tour(T) --> numéro du tour, commun aux 2 joueurs
+        joueur_actif(J) --> joueur dont c'est le tour
+        etape(E) --> étape en cours
+        attente(J, D) --> joueur attendu + décision attendue (priorité, attaquants, bloqueurs, répartition, choix)
+        passes(N) --> passes de suite, 0 ou 1
+        partie_terminee() --> seulement si partie finie
+        vainqueur(J) --> seulement s'il y a un gagnant
+    Joueur :
+        vie(J, V) --> points de vie
+        energie(J, N) --> marqueurs d'énergie
+        terrains_joues(J, N) --> terrains joués ce tour
+        mana(J, Couleur, N) --> réserve, 1 fait par couleur même à 0
+        a_pioche_dans_le_vide(J) --> pioche dans bibliothèque vide --> perd aux actions d'état
+        a_perdu(J) --> a perdu
+    Objet :
+        objet(O, Controleur, Zone) --> l'objet existe, qui le contrôle, où il est
+        proprietaire(O, J) --> propriétaire, où il revient
+        position(O, P) --> rang dans sa zone, 0 = dessus de bibliothèque
+        engage(O) --> engagé (absent sinon)
+        arrive_au_tour(O, T) --> tour d'arrivée en jeu --> mal d'invocation
+        degats_marques(O, N) --> dégâts reçus ce tour
+        blesse_par_contact_mortel(O) --> touché par contact mortel --> meurt aux actions d'état
+        compteur(O, F, E, N) --> N marqueurs +F/+E
+        jeton(O, K) --> jeton créé d'après le modèle K
+        attache_a(O, X) --> équipement / aura O attaché à X
+        loyaute(O, N) --> loyauté actuelle d'un planeswalker
+        loyaute_activee_au_tour(O, T) --> capacité de loyauté déjà utilisée ce tour
+    Pile :
+        element_pile(E, Position, Genre, Source, Controleur, Capacite, X, Mode) --> sort ou capacité en attente, plus grande position = sommet
+        cible_element(E, Rang, EstJoueur, Id) --> cible n° Rang de l'élément E
+    Combat :
+        attaque(A, J) --> A attaque le joueur J
+        attaque_planeswalker(A, P) --> A attaque le planeswalker P
+        bloque(B, A) --> B bloque A
+        repartition(A, B, N) --> A donne N dégâts au bloqueur B
+    Effets qui durent :
+        bonus(O, F, E, Duree, Source) --> +F/+E jusqu'à fin du tour ou tant que la source est là
+        effet_mot_cle(O, M, Duree, Source) --> mot-clé donné
+        effet_type(O, T, Duree, Source) --> type donné (véhicule --> créature)
+        prevention_combat(Duree, Source) --> dégâts de combat aux joueurs prévenus
+    Questions :
+        choix_en_attente(J, Genre, Source, Capacite, Min, Max) --> question posée à J, Min à Max réponses
+        option(Rang, Valeur) --> réponse possible n° Rang
+        choix_reprise(E, Rang) --> résolution de E à reprendre à l'effet Rang
+        declencheur_en_attente(S, N, C) --> capacité N de S déclenchée, pas encore sur la pile
+    refus(Code, Valeur) --> action refusée, 1 seul gardé (refus_unique)
+
+
+Faits de carte (projetés depuis la Carte, jamais relus) :
+    Carte :
+        type(O, T) --> 1 fait par type, sous-types compris
+        stats_imprimees(O, F, E) --> force / endurance imprimées
+        mot_cle_imprime(O, M) --> mot-clé imprimé
+        cout(O, Couleur, N) --> symboles de couleur du coût, couleurs présentes seulement
+        cout_generique(O, N) --> partie générique du coût
+        cout_x(O, N) --> nombre de X
+        valeur_de_mana(O, N) --> somme du coût
+        carte(O, Numero) --> numéro de collection --> 2 légendes de même nom
+        loyaute_imprimee(O, N) --> loyauté de départ
+        modes(O, N) --> sort modal à N modes
+    Capacités (N = numéro de capacité, -1 = sort, -2 - M = mode M) :
+        capacite_mana(O, N, Couleur) --> mana, 1 fait par couleur possible
+        capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel) --> active, coût sans mana (1 ou 0)
+        cout_capacite(O, N, Couleur, Q) --> mana de couleur du coût
+        cout_generique_capacite(O, N, G) --> mana générique du coût
+        cout_energie_capacite(O, N, E) --> énergie à payer
+        declencheur(O, N, Genre, Quoi) --> déclenchée : quel événement, qui
+        statique(O, N, Qui, Condition) --> statique : à qui, sous quelle condition
+        statique_type(O, N, T) --> types concernés par la statique
+        statique_bonus(O, N, F, E) --> +F/+E donné par la statique
+        statique_mot_cle(O, N, M) --> mot-clé donné par la statique
+        capacite_loyaute(O, N, Cout) --> loyauté : + ou - loyauté
+        equipage(O, N, Force) --> équipage (Crew N), véhicule
+        remplacement(O, Genre, Sauf) --> arrive engagé, sauf ...
+    Effets :
+        effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur) --> 1 effet, dans l'ordre du texte
+        effet_facultatif(O, Capacite, Rang) --> « you may » --> question oui / non
+    Cibles :
+        exigence(O, Capacite, Rang) --> une cible demandée au rang Rang
+        exigence_objet / exigence_joueur --> la cible peut être un permanent / un joueur
+        exigence_type(..., T) --> type accepté, plusieurs = l'un ou l'autre
+        exigence_controleur(..., Controle) --> à toi / à un adversaire
+        exigence_attaquant / exigence_attaquant_ou_bloqueur --> créature qui attaque / qui combat
+        exigence_engage --> créature engagée
+        exigence_mot_cle(..., M) --> avec ce mot-clé
+        exigence_force_min(..., F) --> force F ou plus
+        exigence_valeur_max(..., N) --> valeur de mana N ou moins
+        exigence_autre --> autre que la source
+    Jetons :
+        prochain_objet(N) --> id du prochain objet créé
+        modele_type(K, T) / modele_stats(K, F, E) / modele_mot_cle(K, M) --> modèle de jeton K (Servo, Thopter...)
+
+
+Faits déduits (calculés par deduire(O), relus à part pour l'affichage) :
+    stats(O, F, E) --> force / endurance actuelles : imprimées + marqueurs + bonus + statiques
+    a_mot_cle(O, M) --> mot-clé possédé, imprimé ou donné
+    mal_d_invocation(O) --> arrivé ce tour, sans célérité
+
+
+Demandes (posées par l'action, consommées par les règles) :
+    demandeur(J) --> posé pour toute action --> refus si partie terminée
+    demande_debut_de_partie() --> DebutDePartie
+    demande_passer(J) --> PasserPriorite
+    demande_jouer_terrain(J, O) --> JouerTerrain
+    demande_activer_mana(J, O, Couleur) --> ActiverMana
+    demande_lancer_sort(J, O, X, Mode) --> LancerSort
+    paiement_choisi(J, Couleur, N) --> LancerSort, mana choisi par le joueur (sinon paiement auto)
+    demande_cible(J, Rang, EstJoueur, Id) --> LancerSort / ActiverCapacite, cible choisie
+    demande_activer(J, O, N, X) --> ActiverCapacite
+    demande_attaque(J, A, Defenseur) / demande_attaque_planeswalker(J, A, P) --> DeclarerAttaquants, puis fin_attaquants(J)
+    demande_blocage(J, B, A) --> DeclarerBloqueurs, puis fin_bloqueurs(J)
+    demande_repartition(J, A, B, N) --> RepartirDegats, puis fin_repartition(J, A)
+    demande_reponse(J, V) + demande_choisir(J) --> Choisir, 1 réponse par valeur
+    demande_piloter(J, V) + membre_equipage(J, C) --> Piloter
+    demande_tester_cible(J, O, Mode, N, Rang, EstJoueur, Id) --> TesterCible, simulation des cibles
+    demande_abandon(J) --> Abandonner
+
+
+Événements (réveillent les capacités déclenchées, puis retirés) :
+    evt_arrivee(O) --> O arrive en jeu
+    evt_meurt(O, K) --> O meurt, K = contrôleur d'avant
+    evt_attaque(A) --> A attaque
+    evt_entretien() --> début de l'entretien
+    evt_lancer(J, O) --> J lance O
+    evt_degats_combat(A) --> A blesse un joueur en combat
+    evt_degats(E, S, N) --> S inflige N dégâts, E = événement du journal --> lien de vie

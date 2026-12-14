@@ -10,7 +10,6 @@
 static const int refus_de_test = 99;
 static int dernierTirage = -1;
 
-// imite une règle : engage objet et note événement, puis refuse si demandé
 class Engager : public Action {
 public:
     Engager(int objet, bool refuser) : objet_(objet), refuser_(refuser) {}

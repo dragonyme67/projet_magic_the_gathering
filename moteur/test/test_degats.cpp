@@ -5,7 +5,6 @@
 #include "store/Projection.hpp"
 #include "test/Test.hpp"
 
-// une source inflige N dégâts à un joueur ou à un objet, hors combat
 static Relecture infliger(const Etat& etat, int source, bool aUnJoueur, int cible, int quantite, Journal& journal) {
     Hasard hasard(1);
     Relecture relecture(etat);

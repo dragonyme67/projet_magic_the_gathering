@@ -4,7 +4,6 @@
 
 #include "cartes/Capacite.hpp"
 
-// « {T}: Add {R} or {G}. » : coût {T}, un mana d'une des couleurs
 class CapaciteMana : public Capacite {
 public:
     explicit CapaciteMana(std::vector<int> couleurs);

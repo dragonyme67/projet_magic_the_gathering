@@ -107,7 +107,6 @@ static void lectureDUneCarte() {
     verifier(roc.lignesNonLues.empty() && roc.effets.empty() && roc.capacites.size() == 1, "mots-clés et déclencheur lus");
 }
 
-// « choose one — » : un mode par « • », cibles propres à chaque mode ; « you may » : facultatif
 static void modesEtFacultatif() {
     Carte carte;
     carte.nom = "Subtle Strike";

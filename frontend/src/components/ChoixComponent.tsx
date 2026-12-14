@@ -22,7 +22,6 @@ const TITRES: Record<ChoixEnAttente['genre'], string> = {
   fabrication: 'Fabrication : marqueurs +1/+1 ou Servos ?',
 }
 
-// genre 'cible' : un joueur J est codé -1 - J dans les options
 const joueurDeLOption = (option: number) => -1 - option
 
 const bouton = 'rounded-lg border border-[#d8c27c]/60 bg-[#41705b] px-4 py-1 font-bold hover:bg-[#53876f] disabled:opacity-40'

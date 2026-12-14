@@ -1,4 +1,3 @@
-// 43_effets.chrpp
 <chr_constraint> effets_de(+int, +int, +int, +int, +int, +int), viser(+int, +int, +int, +int, +int)
 <chr_constraint> vise_joueur(+int), vise_objet(+int), appliquer(+int, +int, +int, +int, +int, +int, +int, +int)
 <chr_constraint> sur_joueur(+int, +int, +int, +int, +int, +int), sur_objet(+int, +int, +int, +int, +int, +int, +int, +int)
@@ -8,9 +7,7 @@
 <chr_constraint> numeroter_main(+int), defausser(+int, +int, +int, +int), tout_defausser(+int, +int)
 <chr_constraint> regarder(+int, +int, +int), chercher_regard(+int), candidat_regard(+int, +int), prendre_regard(+int, +int, +int), fin_regard(+int, +int)
 
-// question posée par un effet : résolution suspendue, reprise par 62_choix au rang noté
 suspendre        @ en_attente_de_choix(), effets_de(E, _, _, _, R, _) <=> choix_reprise(E, R);;
-// « you may » : oui ou non d'abord ; oui reprend par appliquer_effet
 facultatif       @ effet_facultatif(O, N, R) \ effets_de(E, O, N, C, R, _)
                    <=> choix_reprise(E, R), option(0, 0), option(1, 1), question(C, choix_oui_non, O, -1, 1, 1);;
 effet_suivant    @ effet(O, N, R, _, _, _, _, _, _, _) \ effets_de(E, O, N, C, R, I) <=> appliquer_effet(E, O, N, C, R, I);;
@@ -18,7 +15,6 @@ effets_fin       @ effets_de(E, O, _, _, _, I) <=> terminer_sort(E, O, I);;
 appliquer_rang   @ effet(O, N, R, G, Q, S, K, F, En, V) \ appliquer_effet(E, O, N, C, R, I)
                    <=> viser(E, O, C, S, K), appliquer(G, Q, F, En, V, O, C, I), effets_de(E, O, N, C, R + 1, I);;
 
-// sujets visés d'abord, effet appliqué ensuite à chacun : rien ne bouge pendant qu'on parcourt le champ de bataille
 v_controleur     @ viser(_, _, C, sujet_controleur, _) <=> vise_joueur(C);;
 v_adversaires    @ viser(_, _, C, sujet_adversaires, _) <=> vise_joueur(1 - C);;
 v_source         @ viser(_, O, _, sujet_source, _) <=> vise_objet(O);;
@@ -57,8 +53,6 @@ copier_stats     @ copier_modele(O, K), modele_stats(K, F, E) ==> stats_imprimee
 copier_mot_cle   @ copier_modele(O, K), modele_mot_cle(K, M) ==> mot_cle_imprime(O, M);;
 copier_fin       @ copier_modele(_, _) <=> true;;
 
-// question(Joueur, Genre, Source, Capacite, Min, Max) : options déjà proposées ; plus de priorité tant qu'elle attend
-// cible de capacité déclenchée sans option : rien à demander
 q_avec_option    @ rang_d_option(_) \ question(P, choix_cible, S, N, Min, Max) <=> question_posee(P, choix_cible, S, N, Min, Max);;
 q_sans_option    @ question(_, choix_cible, _, _, _, _) <=> true;;
 q_autre          @ question(P, G, S, N, Min, Max) <=> question_posee(P, G, S, N, Min, Max);;
@@ -89,7 +83,6 @@ regard_rien      @ fin_regard(_, _) <=> true;;
 pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher_plusieurs(P, N - 1, I);;
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
 
-// sur_objet(Genre, Quantite, Force, Endurance, Valeur, Objet, Source, Cause) : seulement en jeu
 o_fabriquer      @ sur_objet(effet_fabrication, Q, _, _, _, X, _, I) <=> fabriquer(X, Q, I);;
 o_hors_jeu       @ objet(X, _, Z) \ sur_objet(_, _, _, _, _, X, _, _) <=> Z != zone_champ_de_bataille | true;;
 o_attacher       @ sur_objet(effet_attacher, _, _, _, _, X, O, I) <=> attacher_a(O, X, I);;

@@ -2,7 +2,6 @@
 
 #include <string>
 
-// cle : pour l'API ("principale1") ; nom : pour le joueur ("phase principale 1")
 std::string cleDeZone(int zone);
 std::string cleDEtape(int etape);
 std::string cleDePhase(int etape);

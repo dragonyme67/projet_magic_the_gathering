@@ -41,7 +41,6 @@ int CapaciteActivee::ligne() const {
     return ligne_;
 }
 
-// « {2}{G} » seul : symboles de mana, sans {X} ni {E} (lireEnergie)
 static bool lireMana(const std::string& morceau, Cout& cout) {
     if (morceau.empty() || morceau[0] != '{' || morceau.back() != '}' || morceau.find("{X}") != std::string::npos
         || morceau.find("{E}") != std::string::npos || morceau.find("{T}") != std::string::npos) {

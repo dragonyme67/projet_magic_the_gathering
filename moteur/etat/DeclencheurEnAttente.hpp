@@ -2,6 +2,6 @@
 
 struct DeclencheurEnAttente {
     int source = 0;
-    int capacite = 0;                       // rang dans Carte::capacites
+    int capacite = 0;
     int controleur = 0;
 };

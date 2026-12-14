@@ -6,8 +6,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, phase principale 1, priorité au joueur 0
-
 static void passerDonneLaPrioriteALAdversaire() {
     Partie partie(etatDeDepart());
     Resultat resultat = partie.appliquer(0, PasserPriorite());

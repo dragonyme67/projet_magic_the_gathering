@@ -48,7 +48,6 @@ std::shared_ptr<const CapaciteMana> capaciteImplicite(int type) {
     return std::make_shared<const CapaciteMana>(std::vector<int>{couleursDesTerrainsDeBase.at(type)});
 }
 
-// « {G} », « {R} or {G} », « {W}, {U}, or {B} », « one mana of any color » ; « {R}{R} » refusé
 bool lireCouleurs(const std::string& produit, std::vector<int>& couleurs) {
     if (produit == "one mana of any color") {
         couleurs = {couleur_blanc, couleur_bleu, couleur_noir, couleur_rouge, couleur_vert};
@@ -99,7 +98,6 @@ std::vector<std::shared_ptr<const Capacite>> lireCapacites(const std::string& te
     return capacites;
 }
 
-// « Flying », « Flying, vigilance » ; mots-clés déjà lus par Scryfall (mots_cles)
 bool estUneLigneDeMotsCles(const std::string& ligne) {
     std::string texte = minuscules(sansRappel(ligne));
     for (const std::string& nom : decouper(texte, ", ")) {
@@ -189,12 +187,10 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
             continue;
         }
         std::string lue = normaliser(ligne, carte.nom);
-        // « choose one or both » : un seul mode à la fois (choix_moteur.md)
         if (sort && (lue == "choose one \xe2\x80\x94" || lue == "choose one or both \xe2\x80\x94")) {
             modal = true;
             continue;
         }
-        // mode illisible gardé vide : indices alignés sur les « • » du texte
         if (sort && modal && commencePar(lue, "\xe2\x80\xa2 ")) {
             Mode mode;
             if (!lireEffets(lue.substr(4), mode.effets, mode.cibles)) {

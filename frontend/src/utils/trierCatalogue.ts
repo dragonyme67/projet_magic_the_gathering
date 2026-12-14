@@ -4,7 +4,7 @@ export type Langue = 'fr' | 'en'
 export type Tri = 'az' | 'za' | 'type' | 'cout' | 'couleur' | 'set' | 'id'
 
 export interface Groupe {
-  titre: string  // vide : pas d'en-tête (tri alphabétique)
+  titre: string
   cartes: CarteCatalogue[]
 }
 
@@ -14,7 +14,6 @@ export const nomDe = (carte: CarteCatalogue, langue: Langue) =>
 const comparerNoms = (langue: Langue) => (a: CarteCatalogue, b: CarteCatalogue) =>
   nomDe(a, langue).localeCompare(nomDe(b, langue), langue, { sensitivity: 'base' })
 
-// lu dans la ligne de type anglaise ; « Artifact Creature » est une créature
 const TYPES: { motif: string, titre: string }[] = [
   { motif: 'Creature', titre: 'Créatures' },
   { motif: 'Planeswalker', titre: 'Planeswalkers' },
@@ -47,7 +46,6 @@ function titreDeCouleur(carte: CarteCatalogue) {
 // « 12a » → 12
 const numero = (carte: CarteCatalogue) => parseInt(carte.numero, 10) || 0
 
-// cartes déjà triées : les voisines qui ont le même titre forment un groupe
 function grouper(triees: CarteCatalogue[], titre: (c: CarteCatalogue) => string): Groupe[] {
   const groupes: Groupe[] = []
   for (const carte of triees) {
@@ -85,7 +83,6 @@ export function trierCatalogue(cartes: CarteCatalogue[], tri: Tri, langue: Langu
   }
 }
 
-// minuscules, sans accents : « Éther » et « ether » se trouvent l'un l'autre
 const normaliser = (texte: string) => texte.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 // cartes dont le nom français ou anglais contient la recherche

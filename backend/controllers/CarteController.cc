@@ -2,7 +2,6 @@
 
 #include <sstream>
 
-// colonne JSON (couleurs : ["W","U"]) ; tableau vide si elle est invalide
 static Json::Value tableauJson(const std::string& texte) {
     Json::Value valeur;
     std::istringstream flux(texte);
@@ -11,7 +10,6 @@ static Json::Value tableauJson(const std::string& texte) {
     return valeur;
 }
 
-// Une carte par impression française, avec son impression anglaise (même set, même numéro) pour l'affichage en anglais
 void CarteController::test(
     const drogon::HttpRequestPtr&,
     std::function<void(const drogon::HttpResponsePtr&)>&& callback

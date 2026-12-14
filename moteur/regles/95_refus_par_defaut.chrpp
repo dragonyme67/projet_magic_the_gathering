@@ -1,7 +1,5 @@
-// 95_refus_par_defaut.chrpp
 <chr_constraint> demandeur(+int)
 
-// partie finie : plus aucune demande
 demandeur_fini   @ partie_terminee() \ demandeur(_) <=> refus(refus_partie_terminee, 0);;
 demandeur_fin    @ demandeur(_) <=> true;;
 

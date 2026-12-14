@@ -11,7 +11,6 @@
 #include "store/Projection.hpp"
 #include "test/Test.hpp"
 
-// tour 3 d'Alice (0), étape des attaquants, Alice doit déclarer
 static int ours = 0;
 static int volant = 1;
 static int oursDeBob = 2;

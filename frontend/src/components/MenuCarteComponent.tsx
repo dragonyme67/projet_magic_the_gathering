@@ -41,7 +41,6 @@ function MenuCarteComponent({
 
   const capacitesMana = carte.capacites.filter((c) => c.genre === 'mana')
   const capacitesAutres = carte.capacites.filter((c) => c.genre === 'activee' || c.genre === 'loyaute')
-  // la réserve de mana suffit-elle ? (recalculé à chaque ouverture : produire du mana puis revenir active le bouton)
   const aUnX = carte.mana.includes('{X}')
   const manqueAuLancement = carte.manaManquant > 0 ? carte.manaManquant : (aUnX && x > carte.xMaximum ? x - carte.xMaximum : 0)
 
@@ -53,7 +52,6 @@ function MenuCarteComponent({
         <img src={carte.image} alt={carte.nom} className="w-56 rounded-xl shrink-0" />
         
         <div className="flex flex-1 flex-col gap-3">
-          {/* En-tête : Type & Mana */}
           <div className="flex items-center gap-2 text-sm opacity-80">
             <span>{carte.typeAffiche}</span>
             {carte.mana && <span>• {formaterDescription(carte.mana)}</span>}
@@ -136,7 +134,6 @@ function MenuCarteComponent({
                         </button>
                       ))
                     ) : (
-                      /* Si aucune couleur spécifique n'est tirée, affiche l'icône Engager {T} */
                       <button className={boutonStyle} disabled={capacite.energieManquante > 0} onClick={() => onMana(rang, null)}>
                         {formaterDescription('{T}')}
                       </button>

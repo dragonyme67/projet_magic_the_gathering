@@ -5,7 +5,6 @@ set(CMAKE_CXX_STANDARD 17)
 
 find_package(Drogon CONFIG REQUIRED)
 
-# nouveau moteur (docs/architecture_moteur.md §11) ; dossier de build distinct de celui du v1
 add_subdirectory(../moteur magic_core EXCLUDE_FROM_ALL)
 
 aux_source_directory(controllers CTL_SRC)

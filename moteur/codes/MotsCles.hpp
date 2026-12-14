@@ -1,4 +1,3 @@
-// mots-clés lus dans données Scryfall ; Fabricate, Crew, Equip : capacités
 #pragma once
 
 const int mot_cle_vol = 0;

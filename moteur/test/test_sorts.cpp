@@ -9,7 +9,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0 ; sorts sans coût
 static int ours = 0;
 static int rituel = 1;
 static int ephemereDeBob = 2;

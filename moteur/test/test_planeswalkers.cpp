@@ -16,7 +16,6 @@
 static int maitre = 0;
 static int ours = 0;
 
-// loyauté 3 ; « Testeur » : nom court du légendaire
 static std::shared_ptr<const Carte> planeswalker() {
     Carte carte;
     carte.nom = "Testeur, Maître des tests";

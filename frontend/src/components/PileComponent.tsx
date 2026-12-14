@@ -2,7 +2,6 @@ import type { Partie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
 import formaterDescription from "../utils/formaterDescription"
 
-// ligne « • … » du mode choisi, dans le texte affiché de la carte
 function texteDuMode(description: string, mode: number): string | undefined {
   return description.split('\n').filter((ligne) => ligne.trim().startsWith('•'))[mode]
 }

@@ -12,7 +12,6 @@
 static int spectacle = 0;
 static int ours = 0;
 
-// Giant Spectacle : « Enchant creature », « Enchanted creature gets +2/+1 and has menace. »
 static Etat depart() {
     Etat etat = etatDeDepart();
     etat.etape = etape_principale_1;

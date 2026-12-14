@@ -7,8 +7,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0
-
 static void passerDeuxFois(Partie& partie) {
     partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());
     partie.appliquer(partie.etat().joueurAttendu, PasserPriorite());

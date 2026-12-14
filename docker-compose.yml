@@ -1,22 +1,10 @@
 name: projet-magic
 
-# Aucun build d'image, aucune installation : les conteneurs utilisent la toolchain
-# de la machine hôte (g++, cmake, node, Drogon et chrppc dans /usr/local, ainsi que
-# frontend/node_modules). Le /usr de l'hôte est monté en lecture seule par-dessus
-# celui de l'image, qui ne sert que de squelette (/etc, /bin -> usr/bin...).
-# Le projet est monté au MÊME chemin que sur l'hôte : le cache CMake de backend/build
-# (qui contient des chemins absolus) est donc réutilisé tel quel.
-#
-# Prérequis : hôte Debian 13 comme l'image, et `docker compose` lancé depuis la
-# racine du projet (le chemin vient de $PWD).
 x-host-toolchain: &host-toolchain
   image: debian:trixie-slim
-  # UID du premier utilisateur Linux : les fichiers créés (backend/build/...)
-  # vous appartiennent.
   user: "1000:1000"
 
 services:
-  # Compile (cmake, incrémental) le backend et le moteur CHR++, puis exécute le backend Drogon sur le port 8080.
   backend:
     <<: *host-toolchain
     working_dir: ${PWD}/backend
@@ -36,8 +24,6 @@ services:
       - ./data:${PWD}/data
       - ./resources:${PWD}/resources:ro
 
-  # Lance `npm run dev` (Vite) sur le port 5173 ; /api est relayé vers le backend.
-  # Utilise le node_modules déjà présent dans frontend/ (npm install sur l'hôte).
   frontend:
     <<: *host-toolchain
     working_dir: ${PWD}/frontend

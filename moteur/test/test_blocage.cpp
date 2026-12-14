@@ -10,7 +10,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// tour 3 d'Alice (0) : ours et volant attaquent Bob (1), étape des bloqueurs, Bob doit déclarer
 static int ours = 0;
 static int volant = 1;
 static int menace = 2;

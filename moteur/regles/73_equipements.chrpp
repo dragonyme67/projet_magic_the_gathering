@@ -1,4 +1,3 @@
-// 73_equipements.chrpp
 <chr_constraint> attacher_a(+int, +int, +int), equipement_porte(+int, +int)
 
 att_partie       @ objet(O, _, Z) \ attacher_a(O, _, _) <=> Z != zone_champ_de_bataille | true;;

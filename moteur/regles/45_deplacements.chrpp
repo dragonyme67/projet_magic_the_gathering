@@ -1,4 +1,3 @@
-// 45_deplacements.chrpp
 <chr_constraint> deplacer(+int, +int), deplacer_chez(+int, +int, +int), fond_de_zone(+int, +int), placer(+int, +int, +int), entrer(+int, +int)
 
 deplacer_proprio @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
@@ -22,7 +21,6 @@ quitter_mot_cle  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \
 quitter_meurt    @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;
 quitter_arrivee  @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
-// bout de zone d'arrivée : plus grande position, prise après tous candidats comparés
 deplacer_fond    @ deplacer_chez(O, Z, J), objet(A, J, Z), position(A, P) ==> fond_de_zone(O, P);;
 fond_max         @ fond_de_zone(O, P1) \ fond_de_zone(O, P2) <=> P1 >= P2 | true;;
 deplacer_placer  @ deplacer_chez(O, Z, J) <=> placer(O, Z, J);;

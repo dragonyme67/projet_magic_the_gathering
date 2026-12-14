@@ -44,7 +44,6 @@ static void arriveEngagee() {
     verifier(partie.etat().objets[brute].zone == zone_champ_de_bataille && partie.etat().objets[brute].engage, "arrive engagée");
 }
 
-// 615 : Commencement of Festivities pendant les attaquants ; prévention finie au nettoyage
 static void prevention() {
     Etat etat = etatDeDepart();
     etat.joueurActif = 1;

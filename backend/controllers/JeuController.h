@@ -4,7 +4,7 @@
 
 #include "services/JeuService.h"
 
-// routes : openapi.yaml ; une route d'action = une requête jouée par JeuService::agir
+
 class JeuController : public drogon::HttpController<JeuController>
 {
 public:

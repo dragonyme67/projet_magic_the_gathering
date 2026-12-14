@@ -1,4 +1,3 @@
-// une partie jouée action par action jusqu'à la victoire d'Alice
 #include "actions/ActiverMana.hpp"
 #include "actions/DeclarerAttaquants.hpp"
 #include "actions/DeclarerBloqueurs.hpp"
@@ -31,7 +30,6 @@ static std::shared_ptr<const Carte> montagneDeBase() {
     return std::make_shared<const Carte>(carte);
 }
 
-// Alice : une montagne et un géant 6/6 à {R} en main ; Bob : un ours 2/2 en main, rien pour le lancer ; bibliothèques de 10 terrains
 static Etat depart() {
     Etat etat = etatDeDepart();
     montagne = ajouterObjet(etat, montagneDeBase(), 0, zone_main);
@@ -49,7 +47,6 @@ static void accepte(Partie& partie, int joueur, const Action& action, const std:
     verifier(resultat.accepte, message + " (refus " + std::to_string(resultat.refus) + ")");
 }
 
-// Alice attaque avec le géant dès qu'il le peut ; Bob ne bloque jamais ; sinon on passe
 static void jouerUneDecision(Partie& partie) {
     const Etat& etat = partie.etat();
     int joueur = etat.joueurAttendu;

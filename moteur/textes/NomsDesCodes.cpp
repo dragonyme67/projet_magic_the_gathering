@@ -7,7 +7,6 @@
 #include "codes/MotsCles.hpp"
 #include "codes/Zones.hpp"
 
-// indice : code
 static const char* const zones[] = {"bibliotheque", "main", "champ_de_bataille", "cimetiere", "exil", "pile", "nulle_part"};
 static const char* const etapes[] = {"degagement", "entretien", "pioche", "principale1", "debut_combat", "attaquants", "bloqueurs",
                                      "degats_initiative", "degats", "fin_combat", "principale2", "fin", "nettoyage"};

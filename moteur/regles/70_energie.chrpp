@@ -1,4 +1,3 @@
-// 70_energie.chrpp
 <chr_constraint> payer_energie(+int, +int, +int)
 
 energie_payee    @ cout_energie_capacite(O, N, Q) \ payer_energie(J, O, N), energie(J, E) <=> E >= Q | energie(J, E - Q);;

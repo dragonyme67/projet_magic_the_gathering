@@ -38,7 +38,6 @@ static std::string coutTexte(const Cout& cout) {
     return texte;
 }
 
-// texte anglais lu par le front pour proposer les couleurs ; texte français pour l'affichage
 static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
     std::string symboles;
     std::string symbolesAffiches;
@@ -62,15 +61,12 @@ static Json::Value capaciteManaJson(int indice, const CapaciteMana& capacite) {
     return json;
 }
 
-// mana qui manque pour lancer avec ce X, réserve et terrains libres comptés ; 0 si refusé pour une autre raison
-// sort à cibles : essayé avec la première cible légale de chaque rang
 static int manaManquant(const Partie& partie, const Objet& objet, int x, const std::vector<Cible>& cibles) {
     int manque = 0;
     terrainsAEngager(partie, objet.controleur, LancerSort(objet.id, x, 0, {}, cibles), manque);
     return manque;
 }
 
-// capacite : -1 pour le sort, sinon capacité activée
 static std::vector<Cible> premieresCibles(const Partie& partie, const Objet& objet, int capacite = -1) {
     std::vector<Cible> cibles;
     if (objet.controleur != partie.etat().joueurAttendu) return cibles;
@@ -80,8 +76,6 @@ static std::vector<Cible> premieresCibles(const Partie& partie, const Objet& obj
     return cibles;
 }
 
-// plafond de X : réserve et terrains libres
-// texte imprimé de même rang que la ligne oracle, sinon le texte anglais
 static Json::Value capaciteActiveeJson(const Partie& partie, const Objet& objet, int indice, const CapaciteActivee& capacite) {
     std::vector<std::string> imprimees = lignes(objet.carte->texteAffiche);
     Json::Value json;
@@ -114,7 +108,6 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     const Etat& etat = partie.etat();
     const Objet& objet = etat.objets[id];
     const Carte& carte = *objet.carte;
-    // en jeu : types et stats déduits (véhicule piloté, seigneurs) ; ailleurs : la carte
     const bool enJeu = objet.zone == zone_champ_de_bataille && id < caracteristiques.size();
     bool creature = aLeType(carte, type_creature);
     for (int type : enJeu ? caracteristiques[id].types : std::vector<int>()) creature = creature || type == type_creature;
@@ -129,7 +122,6 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     json["typeAffiche"] = carte.typeAffiche;
     json["estTerrain"] = aLeType(carte, type_terrain);
     json["estCreature"] = creature;
-    // 302.6 : créature arrivée ce tour, sans célérité : ne peut ni attaquer ni utiliser {T}
     json["malDInvocation"] = creature && enJeu && caracteristiques[id].malDInvocation;
     json["degats"] = objet.degatsMarques;
     json["jeton"] = objet.jeton >= 0;
@@ -144,7 +136,6 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     }
     if (objet.zone == zone_champ_de_bataille && carte.loyaute > 0) compteurs["loyaute"] = objet.loyaute;
     json["compteurs"] = compteurs;
-    // mot-clé donné « jusqu'à la fin du tour » cité dans description
     for (const EffetContinu& effet : etat.effets) {
         if (effet.objet != id) continue;
         if (effet.genre == effet_donner_mot_cle) json["description"] = json["description"].asString() + "\n(" + nomDeMotCle(effet.motCle) + " jusqu'à la fin du tour)";
@@ -216,8 +207,6 @@ static bool aLeMotCle(const Caracteristiques& caracteristiques, int motCle) {
     return false;
 }
 
-// 510.1c : attaquant qui frappe dans cette étape, bloqué par au moins deux créatures en jeu, sans répartition encore
-// (mêmes conditions que les règles cb_* et vr_besoin de 52_degats_de_combat.chrpp)
 static bool aRepartir(const Etat& etat, const std::vector<Caracteristiques>& caracteristiques, const Attaque& attaque) {
     if (etat.decisionAttendue != decision_repartition || !attaque.repartition.empty() || attaque.attaquant >= caracteristiques.size()) return false;
     const Caracteristiques& attaquant = caracteristiques[attaque.attaquant];
@@ -238,7 +227,6 @@ static Json::Value joueurCible(const Etat& etat, int joueur) {
     return json;
 }
 
-// cible d'un élément de pile : joueur, ou objet avec son nom
 static Json::Value cibleJson(const Etat& etat, const Cible& cible) {
     if (cible.joueur) return joueurCible(etat, cible.id);
     Json::Value json;
@@ -312,7 +300,6 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
     }
     json["choixEnAttente"] = Json::nullValue;
     if (etat.choix.joueur >= 0) {
-        // options objets (défausse, surveillance, légende) : cartes montrées ; oui ou non : aucune
         Json::Value choix;
         choix["joueur"] = etat.choix.joueur;
         choix["genre"] = cleDuGenreDeChoix(etat.choix.genre);
@@ -323,7 +310,6 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         choix["cartes"] = Json::Value(Json::arrayValue);
         for (int option : etat.choix.options) {
             choix["options"].append(option);
-            // cible : joueur codé -1 - J, sans carte
             if (etat.choix.genre != choix_oui_non && etat.choix.genre != choix_fabrication && option >= 0) choix["cartes"].append(carteJson(partie, caracteristiques, option));
         }
         json["choixEnAttente"] = choix;
@@ -351,7 +337,6 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         for (const Cible& cible : element.cibles) e["cibles"].append(cibleJson(etat, cible));
         json["pile"].append(e);
     }
-    // 615 : dégâts de combat aux joueurs prévenus jusqu'à la fin du tour ; nom de la carte qui l'a fait, null sinon
     json["preventionCombat"] = Json::nullValue;
     for (const EffetContinu& effet : etat.effets) {
         if (effet.genre != effet_prevenir_combat) continue;

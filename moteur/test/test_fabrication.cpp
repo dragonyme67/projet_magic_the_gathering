@@ -12,7 +12,6 @@
 
 static int fabricant = 0;
 
-// Fabricate 2 lancée et résolue, capacité résolue : question à Alice
 static Partie aFabriquer() {
     Etat etat = etatDeDepart();
     etat.jetons = lireJetons("data/database.sqlite");

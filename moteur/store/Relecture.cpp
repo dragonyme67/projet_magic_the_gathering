@@ -2,7 +2,6 @@
 
 #include <stdexcept>
 
-// seuls ids, cartes et noms repris d'avant : fait absent = valeur par défaut
 Relecture::Relecture(const Etat& avant) {
     for (const Joueur& joueur : avant.joueurs) {
         Joueur relu;
@@ -141,7 +140,6 @@ void Relecture::compteur(int id, int force, int endurance, int nombre) {
     objetRelu(id).compteurs.push_back(Compteur{force, endurance, nombre});
 }
 
-// relu dans n'importe quel ordre : rangé à sa position
 void Relecture::elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode) {
     if (etat_.pile.size() <= position) {
         etat_.pile.resize(position + 1);
@@ -204,7 +202,6 @@ void Relecture::bonus(int objet, int force, int endurance, int duree, int source
     etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
 }
 
-// seul type donné : créature (EffetContinu sans champ de type)
 void Relecture::effetType(int objet, int, int duree, int source) {
     etat_.effets.push_back(EffetContinu{effet_devenir_creature, objet, 0, 0, -1, duree, source});
 }
@@ -230,7 +227,6 @@ void Relecture::choixEnAttente(int joueur, int genre, int source, int capacite, 
     etat_.choix.max = max;
 }
 
-// options relues dans n'importe quel ordre : placées à leur rang
 void Relecture::option(int rang, int valeur) {
     if (etat_.choix.options.size() <= rang) {
         etat_.choix.options.resize(rang + 1, -1);

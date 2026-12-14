@@ -10,7 +10,6 @@
 static const std::string base = "data/database.sqlite";
 static const std::string rapport = "moteur/cartes_non_gerees.md";
 
-// rang du groupe = rang dans fichiers ; terrain d'abord, puis nombre de couleurs
 static const char* requeteDuSet =
     "SELECT id, CAST(numero_collection AS INTEGER),"
     " CASE WHEN ligne_type LIKE '%Land%' THEN 7 WHEN couleurs = '[]' THEN 6 WHEN couleurs LIKE '%,%' THEN 5"
@@ -27,7 +26,6 @@ static const char* fichiers[] = {
 };
 const int nombre_de_groupes = 8;
 
-// lignes qui portent du texte ; « Choose one — » seule ne fait rien
 static int lignesPorteuses(const std::string& texteOracle) {
     int nombre = 0;
     for (const std::string& ligne : lignes(texteOracle)) {
@@ -38,8 +36,6 @@ static int lignesPorteuses(const std::string& texteOracle) {
     return nombre;
 }
 
-// cartes de Kaladesh (1 à 264), en anglais : texte oracle
-// groupes : numéro -> rang dans fichiers ; porteuses : numéro -> lignes porteuses
 static std::vector<LigneDeDeck> cartesDuSet(std::map<int, int>& groupes, std::map<int, int>& porteuses) {
     sqlite3* connexion = nullptr;
     sqlite3_stmt* requete = nullptr;
@@ -64,7 +60,6 @@ static void ecrireCarte(std::ofstream& sortie, const Carte& carte, int porteuses
     }
 }
 
-// n'échoue pas avant l'étape Fin : écrit ce qui reste dans rapport
 int main() {
     std::map<int, int> groupes;
     std::map<int, int> porteuses;

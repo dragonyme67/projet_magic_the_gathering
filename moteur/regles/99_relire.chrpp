@@ -1,4 +1,3 @@
-// 99_relire.chrpp
 <chr_constraint> relire()
 
 relire_tour         @ relire(), tour(T) ==> relecture.tour(T);;
@@ -42,7 +41,6 @@ relire_jeton        @ relire(), jeton(O, K) ==> relecture.jeton(O, K);;
 relire_declencheur  @ relire(), declencheur_en_attente(S, N, C) ==> relecture.declencheurEnAttente(S, N, C);;
 relire_refus        @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
-// faits déduits : relus à part, jamais remis dans Etat
 relire_stats        @ relire(), stats(O, F, E) ==> relecture.stats(O, F, E);;
 relire_mot_cle      @ relire(), a_mot_cle(O, M) ==> relecture.aMotCle(O, M);;
 relire_mal          @ relire(), mal_d_invocation(O) ==> relecture.malDInvocation(O);;

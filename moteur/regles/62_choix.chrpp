@@ -1,4 +1,3 @@
-// 62_choix.chrpp
 <chr_constraint> demande_reponse(+int, +int), demande_choisir(+int), controler_reponses(+int), reponse_a_controler(+int)
 <chr_constraint> compte_reponse(), nombre_de_reponses(+int), juger_reponses(+int), appliquer_reponse(+int), oui(), fin_du_choix(+int)
 <chr_constraint> remettre_passes(), cible_retenue(+int, +int), fabrication_choisie(+int), verifier_main(+int)
@@ -30,7 +29,6 @@ ar_cible_objet   @ appliquer_reponse(J), choix_en_attente(J, choix_cible, _, _, 
 ar_fabrication   @ appliquer_reponse(J), choix_en_attente(J, choix_fabrication, _, _, _, _) \ demande_reponse(J, V) <=> fabrication_choisie(V);;
 ar_fin           @ appliquer_reponse(_) <=> true;;
 
-// question effacée, puis résolution reprise ou priorité rendue au joueur actif
 fc_reponses      @ fin_du_choix(J) \ demande_reponse(J, _) <=> true;;
 fc_options       @ fin_du_choix(_) \ option(_, _) <=> true;;
 fc_oui           @ element_pile(E, _, _, O, C, N, _, _)
@@ -45,14 +43,12 @@ fc_fabrication   @ element_pile(E, _, _, O, C, N, _, _), effet(O, N, RF, effet_f
 fc_reprise       @ element_pile(E, _, _, O, C, N, _, _)
                    \ fin_du_choix(J), choix_en_attente(J, _, _, _, _, _), attente(J, decision_choix), choix_reprise(E, R)
                    <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), effets_de(E, O, N, C, R, -1);;
-// capacité déclenchée posée avec sa cible, puis priorité rendue : les autres en attente suivent
 fc_cible         @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, choix_cible, S, N, _, _), attente(J, decision_choix), cible_retenue(EJ, I)
                    <=> demande_cible(J, 0, EJ, I), empiler(element_capacite_declenchee, S, J, N, 0, 0), remettre_passes(), attente(A, decision_priorite);;
 main_trop        @ rang_d_option(K) \ verifier_main(J) <=> K > 7 | question(J, choix_defausse, -1, -1, K - 7, K - 7);;
 main_options     @ verifier_main(_) \ option(_, _) <=> true;;
 main_rang        @ verifier_main(_) \ rang_d_option(_) <=> true;;
 main_fin         @ verifier_main(_) <=> true;;
-// défausse du nettoyage faite : étape reprise depuis son début
 fc_nettoyage     @ etape(etape_nettoyage) \ fin_du_choix(J), choix_en_attente(J, choix_defausse, S, _, _, _), attente(J, decision_choix), passes(_)
                    <=> S < 0 | debut_etape(etape_nettoyage, -1);;
 fc_priorite      @ joueur_actif(A) \ fin_du_choix(J), choix_en_attente(J, _, _, _, _, _), attente(J, decision_choix)

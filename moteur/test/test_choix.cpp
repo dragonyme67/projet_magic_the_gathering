@@ -11,7 +11,6 @@ static int sortEn(Etat& etat, const std::string& texte) {
     return ajouterObjet(etat, fabriquerSort(type_ephemere, "", texte), 0, zone_main);
 }
 
-// lancé par Alice, les deux passent : résolution commencée
 static Partie lancerPuisResoudre(const Etat& etat, int sort, std::vector<Cible> cibles, int mode = 0) {
     Partie partie(etat);
     verifier(partie.appliquer(0, LancerSort(sort, 0, mode, {}, cibles)).accepte, "sort lancé");
@@ -25,7 +24,6 @@ static void verifierRefus(Partie& partie, int joueur, std::vector<int> valeurs, 
     verifier(!resultat.accepte && resultat.refus == refus, message);
 }
 
-// Mind Rot : Bob choisit ses deux cartes ; puis la résolution finit
 static void defausseChoisie() {
     Etat etat = etatDeDepart();
     int cartes[3];
@@ -56,7 +54,6 @@ static void defausseSansQuestion() {
     verifier(partie.etat().choix.joueur == -1 && partie.etat().objets[seule].zone == zone_cimetiere, "main entière défaussée");
 }
 
-// surveillance 2 puis pioche : l'effet suivant attend la réponse
 static void surveillancePuisPioche() {
     Etat etat = etatDeDepart();
     int dessus = ajouterObjet(etat, fabriquerTerrain(), 0, zone_bibliotheque);
@@ -72,7 +69,6 @@ static void surveillancePuisPioche() {
     verifier(partie.etat().objets[second].zone == zone_main && bibliotheque.back() == dessus, "seconde piochée, première au fond");
 }
 
-// « you may » : non, puis oui
 static void ouiNon() {
     Etat etat = etatDeDepart();
     for (int i = 0; i < 2; i++) ajouterObjet(etat, fabriquerTerrain(), 0, zone_bibliotheque);
@@ -85,7 +81,6 @@ static void ouiNon() {
     verifier(oui.appliquer(0, Choisir({1})).accepte && oui.etat().dans(0, zone_main).size() == 2, "oui : une carte piochée");
 }
 
-// Subtle Strike : mode 1, sa propre cible ; mode inexistant refusé
 static void modes() {
     Etat etat = etatDeDepart();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);

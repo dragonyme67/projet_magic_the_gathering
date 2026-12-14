@@ -6,7 +6,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0 ; réserve : blanc, bleu, noir, rouge, vert, incolore
 static Etat avecSort(const std::string& cout, const std::vector<int>& reserve, int& sort) {
     Etat etat = etatDeDepart();
     sort = ajouterObjet(etat, fabriquerCarte({type_creature}, cout), 0, zone_main);

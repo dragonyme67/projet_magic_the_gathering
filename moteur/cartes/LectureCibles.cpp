@@ -36,7 +36,6 @@ static bool enleverFin(std::string& texte, const std::string& fin) {
     return true;
 }
 
-// « with power 3 or greater », « with mana value 4 or less », « with flying »
 static bool lireCondition(std::string& texte, ExigenceDeCible& exigence) {
     int position = texte.find(" with ");
     if (position < 0) {
@@ -56,7 +55,6 @@ static bool lireCondition(std::string& texte, ExigenceDeCible& exigence) {
     return codeDuMotCle(condition, exigence.motCle);
 }
 
-// « creature », « artifact or enchantment », « artifact, enchantment, or land », « permanent »
 static bool lireTypes(const std::string& texte, ExigenceDeCible& exigence) {
     if (texte == "permanent") {
         return true;

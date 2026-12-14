@@ -45,7 +45,6 @@ void bindText(sqlite3* db,
     }
 }
 
-// Lie un champ nullable : SQL NULL si absent.
 void bindNullableText(sqlite3* db,
                       sqlite3_stmt* stmt,
                       const char* parameter,
@@ -287,7 +286,6 @@ int main(int argc, char* argv[]) {
             nullable(":uri_scryfall", "scryfall_uri");
             nullable(":uri_rulings", "rulings_uri");
 
-            // Classement EDHREC : NULL s'il est absent
             if (card.isMember("edhrec_rank") &&
                 !card["edhrec_rank"].isNull())
             {

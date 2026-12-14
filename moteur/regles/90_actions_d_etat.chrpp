@@ -1,4 +1,3 @@
-// 90_actions_d_etat.chrpp
 <chr_constraint> demande_abandon(+int), actions_d_etat(), mourir(+int), detruit_par_etat(+int), perdre(+int), fin_de_partie()
 <chr_constraint> conflit_legende(+int, +int), proposer_legendes(+int, +int)
 
@@ -19,7 +18,6 @@ ae_fin           @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();
 
 indestructible   @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
 detruit_meurt    @ detruit_par_etat(O) <=> mourir(O);;
-// une question à la fois ; les autres conflits reviennent à la priorité suivante
 legende_attend   @ choix_en_attente(_, _, _, _, _, _) \ conflit_legende(_, _) <=> true;;
 legende_poser    @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, -1, 1, 1);;
 legende_options  @ proposer_legendes(J, N), objet(X, J, zone_champ_de_bataille), type(X, type_legendaire), carte(X, N) ==> proposer(X);;

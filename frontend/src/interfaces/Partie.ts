@@ -7,8 +7,8 @@ export interface Capacite {
   texteAffiche: string  // la même ligne dans le texte imprimé (français)
   supportee: boolean
   raison: string  // pourquoi elle n'est pas gérée ; vide si elle l'est
-  manaManquant: number  // mana qu'il manque dans la réserve pour l'activer ; 0 si payable
-  energieManquante: number  // énergie qu'il manque pour l'activer ; 0 si le joueur en a assez
+  manaManquant: number
+  energieManquante: number
 }
 
 export interface CarteEnJeu extends Carte {
@@ -22,15 +22,15 @@ export interface CarteEnJeu extends Carte {
   attacheA: number
   controleur: number
   compteurs: Record<string, number>
-  manaManquant: number  // mana qu'il manque dans la réserve pour lancer la carte (X = 0) ; 0 si payable
-  energieManquante: number  // énergie qu'il manque pour lancer la carte ; 0 si le joueur en a assez
+  manaManquant: number
+  energieManquante: number
   xMaximum: number  // plus grand X payable ; -1 si la carte n'est pas payable
   capacites: Capacite[]
   ligneType: string
   typeAffiche: string
   estTerrain: boolean
   estCreature: boolean
-  malDInvocation: boolean  // arrivée ce tour, sans célérité : ne peut ni attaquer ni utiliser {T} ; peut bloquer
+  malDInvocation: boolean
 }
 
 export interface JoueurPartie {
@@ -67,7 +67,7 @@ export interface Attaque {
   attaquant: number
   cible: Cible
   bloqueurs: number[]
-  aRepartir: boolean  // l'attaquant doit répartir ses dégâts entre ses bloqueurs maintenant
+  aRepartir: boolean
   pietinement: boolean
 }
 
@@ -77,7 +77,7 @@ export interface ChoixEnAttente {
   min: number
   max: number
   source: number
-  options: number[]  // genre 'cible' : objet, ou joueur J codé -1 - J
+  options: number[]
   cartes: CarteEnJeu[]
 }
 
@@ -104,7 +104,7 @@ export interface Partie {
   choixEnAttente: ChoixEnAttente | null
   miseEnPlace: { decideur: number; mulligans: number[] } | null
   declencheursEnAttente: DeclencheurEnAttente[]
-  preventionCombat: string | null  // carte qui prévient les dégâts de combat aux joueurs ce tour ; null sinon
+  preventionCombat: string | null
   pile: ElementPile[]
   joueurs: JoueurPartie[]
 }

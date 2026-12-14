@@ -55,7 +55,6 @@ static void malDInvocation() {
     verifier(!relues[pioche].malDInvocation, "bibliothèque : pas de mal d'invocation");
 }
 
-// compteur ajouté après deduire, comme par règle en cours d'enchaînement
 static void recalculerApresCompteur() {
     Etat etat = etatDeDepart();
     etat.tour = 2;

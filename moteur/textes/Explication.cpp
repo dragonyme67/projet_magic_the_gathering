@@ -4,7 +4,6 @@
 
 std::vector<int> chaineDesCauses(const Journal& journal, int numero) {
     std::vector<int> remontee;
-    // cause toujours antérieure : remontée finit
     while (numero >= 0 && numero < journal.evenements.size()) {
         remontee.push_back(numero);
         int cause = journal.evenements[numero].cause;

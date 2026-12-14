@@ -1,4 +1,3 @@
-// 75_planeswalkers.chrpp
 <chr_constraint> entrer_loyaute(+int), verifier_loyaute(+int, +int, +int, +int), activer_loyaute(+int, +int, +int, +int)
 <chr_constraint> demande_attaque_planeswalker(+int, +int, +int), vise_planeswalker(+int, +int), loyaute_epuisee(+int)
 

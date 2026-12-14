@@ -11,12 +11,10 @@ interface RepartitionProps {
 
 const bouton = 'rounded-lg border border-[#d8c27c]/60 bg-[#41705b] px-3 py-1 font-bold hover:bg-[#53876f] disabled:opacity-40'
 
-// dégâts qui suffisent à tuer le bloqueur (endurance moins dégâts déjà marqués)
 function letal(carte: CarteEnJeu): number {
   return Math.max(0, Number(carte.endurance) - carte.degats)
 }
 
-// proposition de départ : dégâts mortels à chaque bloqueur dans l'ordre, le reste au dernier (au joueur avec piétinement)
 function proposition(bloqueurs: CarteEnJeu[], force: number, pietinement: boolean): number[] {
   let reste = force
   const quantites = bloqueurs.map((b) => {
@@ -28,7 +26,6 @@ function proposition(bloqueurs: CarteEnJeu[], force: number, pietinement: boolea
   return quantites
 }
 
-// 510.1c : l'attaquant bloqué par plusieurs créatures répartit toute sa force entre elles
 function RepartitionComponent({ partie, attaque, onValider }: RepartitionProps) {
   const champ = partie.joueurs.flatMap((j) => j.champ_de_bataille)
   const attaquant = champ.find((c) => c.id === attaque.attaquant)
@@ -46,7 +43,6 @@ function RepartitionComponent({ partie, attaque, onValider }: RepartitionProps) 
     setQuantites(quantites.map((n, i) => (i === rang ? Math.max(0, n + delta) : n)))
   }
 
-  // une quantité par bloqueur d'origine, 0 pour ceux qui ont quitté le jeu
   function valider() {
     onValider(attaque.bloqueurs.map((id) => {
       const rang = bloqueurs.findIndex((b) => b.id === id)

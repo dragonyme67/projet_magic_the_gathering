@@ -6,7 +6,6 @@
 
 class TesterCible : public Action {
 public:
-    // capacite : -1 pour le sort lui-même
     TesterCible(int objet, int mode, int rang, Cible cible, int capacite = -1);
     void demander(int joueur, REGLES& store) const override;
 private:

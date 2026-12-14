@@ -16,7 +16,6 @@ static int nombreDe(const std::vector<Compteur>& compteurs, const Compteur& cher
     return nombre;
 }
 
-// ordre de relecture non garanti : comparés comme ensembles
 static bool memesCompteurs(const std::vector<Compteur>& attendus, const std::vector<Compteur>& relus) {
     if (attendus.size() != relus.size()) {
         return false;
@@ -119,7 +118,6 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
     }
 }
 
-// chaque champ loin de sa valeur par défaut, valeurs différentes d'un objet à l'autre
 static Etat etatComplet() {
     Etat etat = etatDeDepart();
     etat.tour = 6;

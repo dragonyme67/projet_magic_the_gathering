@@ -3,9 +3,6 @@ import json
 import sys
 import os
 
-# Télécharge un set en français et en anglais, puis son set de jetons (« t » + code, ex. tkld).
-# Les jetons n'existent souvent qu'en anglais : on prend alors la version anglaise.
-
 if len(sys.argv) != 2:
     print(f"Usage : python3 {sys.argv[0]} <code_set>")
     sys.exit(1)
@@ -18,7 +15,6 @@ headers = {
 }
 
 
-# Toutes les cartes de la recherche ; liste vide si elle ne trouve rien (404 chez Scryfall)
 def rechercher(requete):
     url = "https://api.scryfall.com/cards/search"
     params = {
@@ -51,7 +47,6 @@ def enregistrer(cards, code):
 
 os.makedirs("resources", exist_ok=True)
 
-# français pour le jeu, anglais pour l'affichage du catalogue en anglais
 cards_fr = rechercher(f"e:{set_code} lang:fr")
 cards_en = rechercher(f"e:{set_code} lang:en")
 filename = enregistrer(cards_fr + cards_en, set_code)

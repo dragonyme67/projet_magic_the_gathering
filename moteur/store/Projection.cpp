@@ -72,7 +72,6 @@ int valeurDeMana(const Cout& cout) {
     return total;
 }
 
-// une condition, un fait : règles de 41_cibles n'en vérifient que la présence
 void projeterExigences(int objet, int capacite, const std::vector<ExigenceDeCible>& exigences, REGLES& store) {
     for (int rang = 0; rang < exigences.size(); rang++) {
         const ExigenceDeCible& exigence = exigences[rang];
@@ -132,7 +131,6 @@ void projeterPile(const Etat& etat, REGLES& store) {
     }
 }
 
-// cartes de jetons : modèles copiés sur l'objet créé
 void projeterJetons(const Etat& etat, REGLES& store) {
     store.prochain_objet(etat.objets.size());
     for (int modele = 0; modele < etat.jetons.size(); modele++) {

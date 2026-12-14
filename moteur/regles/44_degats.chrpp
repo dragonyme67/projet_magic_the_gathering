@@ -1,4 +1,3 @@
-// 44_degats.chrpp
 <chr_constraint> infliger_joueur(+int, +int, +int, +int), infliger_objet(+int, +int, +int, +int), evt_degats(+int, +int, +int)
 <chr_constraint> gain_vie(+int, +int, +int, +int)
 

@@ -67,7 +67,7 @@ public:
 
 private:
     Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
-    Objet& objetRelu(int id);            // objet créé pendant la transaction : ajouté
+    Objet& objetRelu(int id);
     Caracteristiques& caracteristiquesRelues(int id);
     void placerCible(ElementPile& element, int rang, const Cible& cible);
 

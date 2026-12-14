@@ -6,12 +6,11 @@
 
 struct GabaritDEvenement {
     const char* cle;
-    const char* phrase;                     // {nom:genre} : valeur nommée, lue selon genre ; sans genre, nombre
+    const char* phrase;
     const char* regle;
     std::vector<std::string> noms;          // noms de a, b, c, d
 };
 
-// indice : code ; clés de l'ancien moteur gardées
 static const GabaritDEvenement gabarits[nombre_d_evenements] = {
     {"refus", "Refusé : {refus:refus}", "", {"refus", "valeur"}},
     {"engager", "{objet:objet} est engagé.", "", {"objet"}},

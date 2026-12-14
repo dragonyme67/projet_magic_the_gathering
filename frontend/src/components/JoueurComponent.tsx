@@ -15,16 +15,14 @@ interface JoueurProps {
   mainVisible: boolean
   selection: number[]
   etiquettes: Record<number, string>
-  attaches: CarteEnJeu[]  // équipements et auras de toute la partie, attachés à un permanent non-terrain
+  attaches: CarteEnJeu[]
   onCarte: (carte: CarteEnJeu, zone: ZoneClic, proprietaire: number) => void
 }
 
 function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiquettes, attaches, onCarte }: JoueurProps) {
   const [ouverte, setOuverte] = useState<ZoneClic | null>(null)
 
-  // Séparation des terrains et des non-terrains sur le champ de bataille
   const terrains = joueur.champ_de_bataille.filter((carte) => carte.estTerrain)
-  // une carte attachée est montrée sous son hôte, même si l'hôte est de l'autre côté
   const autresPermanents = joueur.champ_de_bataille.filter((carte) => !carte.estTerrain && !attaches.some((a) => a.id === carte.id))
 
   // Regroupement des terrains par nom
@@ -55,7 +53,6 @@ function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiqu
             )
             const dessous = attaches.filter((a) => a.attacheA === hote.id)
             if (dessous.length === 0) return carteHote
-            // équipements et auras derrière leur hôte, décalés vers le haut à gauche ; l'hôte garde sa taille
             return (
               <div key={hote.id} className="relative h-full min-h-0 min-w-0">
                 {dessous.map((carte, rang) => (

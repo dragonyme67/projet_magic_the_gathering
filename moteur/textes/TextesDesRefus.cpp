@@ -4,11 +4,10 @@
 
 struct TexteDeRefus {
     const char* cle;
-    const char* phrase;                     // {valeur} : valeur du refus
+    const char* phrase;
     const char* regle;
 };
 
-// indice : code ; clés de l'ancien moteur gardées
 static const TexteDeRefus textes[nombre_de_refus] = {
     {"aucun", "Action acceptée.", ""},
     {"pas_la_priorite", "Vous n'avez pas la priorité.", "117.1"},

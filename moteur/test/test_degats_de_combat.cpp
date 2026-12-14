@@ -9,7 +9,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// tour 3 d'Alice (0), fin de l'étape des bloqueurs, priorité à Alice ; deux passes mènent aux dégâts
 static Etat finDesBloqueurs() {
     Etat etat = etatDeDepart();
     etat.tour = 3;
@@ -21,7 +20,6 @@ static int creature(Etat& etat, int joueur, int force, int endurance, const std:
     return ajouterObjet(etat, fabriquerCreature(force, endurance, motsCles), joueur, zone_champ_de_bataille);
 }
 
-// somme des dégâts reçus au journal : comptés même si la créature est morte depuis
 static int degatsRecus(const Partie& partie, int objet) {
     int total = 0;
     for (const Evenement& evenement : partie.journal().evenements) {

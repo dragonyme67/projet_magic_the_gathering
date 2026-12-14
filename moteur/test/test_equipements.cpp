@@ -14,7 +14,6 @@ static int ours = 0;
 static int loup = 0;
 static int oursDeBob = 0;
 
-// Torch Gauntlet : « Equipped creature gets +2/+0. » et « Equip {2} »
 static Etat depart() {
     Etat etat = etatDeDepart();
     etat.tour = 3;
@@ -60,7 +59,6 @@ static void refus() {
     verifier(!rapide.accepte && rapide.refus == refus_sort_hors_phase, "refus : pas au moment d'un rituel");
 }
 
-// créature équipée qui meurt : équipement en jeu, détaché
 static void porteurMort() {
     Etat etat = depart();
     int sort = ajouterObjet(etat, fabriquerSort(type_ephemere, "", "Destroy target creature."), 0, zone_main);

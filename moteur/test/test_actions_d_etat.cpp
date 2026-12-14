@@ -10,8 +10,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0 ; une passe donne priorité à Bob
-
 static bool aEvenement(const Partie& partie, int code, int a) {
     for (const Evenement& evenement : partie.journal().evenements) {
         if (evenement.code == code && evenement.a == a) {

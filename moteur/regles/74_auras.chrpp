@@ -1,4 +1,3 @@
-// 74_auras.chrpp
 <chr_constraint> aura_attachee(+int)
 
 aura_ok          @ attache_a(O, X), objet(X, _, zone_champ_de_bataille) \ aura_attachee(O) <=> true;;

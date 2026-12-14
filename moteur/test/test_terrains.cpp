@@ -7,7 +7,6 @@
 #include "partie/Partie.hpp"
 #include "test/Test.hpp"
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0
 static int terrainDAlice = 0;
 static int terrainDeBob = 1;
 static int creatureDAlice = 2;

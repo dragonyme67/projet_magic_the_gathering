@@ -6,7 +6,6 @@ const DOS = "https://media.wizards.com/2022/images/daily/en_7C0yERSDK6.png"
 // Style unifié pour le badge de comptage des deux composants
 const badgeStyle = "absolute inset-x-0 bottom-2 mx-auto w-fit min-w-8 rounded-full bg-[#2a4d3f]/90 px-2 py-0.5 text-center font-titre text-xs font-bold text-[#e4d194] ring-1 ring-[#d8c27c]/50 shadow-md"
 
-// 1. Zone face visible (Cimetière / Exil) : Cliquable pour inspecter
 function PaquetVisibleComponent({ cartes, onOuvrir }: { cartes: CarteEnJeu[]; onOuvrir: () => void }) {
   const dessus = cartes[cartes.length - 1]
   const nombre = cartes.length
@@ -27,7 +26,6 @@ function PaquetVisibleComponent({ cartes, onOuvrir }: { cartes: CarteEnJeu[]; on
   )
 }
 
-// 2. Zone face cachée (Pioche / Bibliothèque) : Affichage passif
 function PiocheComponent({ nombre }: { nombre: number }) {
   return (
     <div className="flex h-full min-h-0 w-full flex-col items-center gap-1 overflow-hidden">

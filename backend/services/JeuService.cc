@@ -49,7 +49,6 @@ bool JeuService::agir(const std::string& route, const Json::Value& corps, Repons
     const Resultat resultat = jouerRequete(*partie_, route, corps, erreur);
     if (!erreur.empty()) return true;
 
-    // refus pas_encore_gere : donné avant le moteur, rien à rejouer
     if (resultat.accepte || resultat.refus != refus_pas_encore_gere) {
         Json::Value requete;
         requete["route"] = route;
@@ -70,7 +69,6 @@ bool JeuService::agir(const std::string& route, const Json::Value& corps, Repons
         parametres["valeur"] = resultat.valeurDuRefus;
         reponse.json["parametres"] = parametres;
     }
-    // après des passes acceptées, un refus final laisse une partie changée : elle est renvoyée aussi
     if (resultat.accepte || partie_->journal().evenements.size() > debut + 1) {
         reponse.json["partie"] = partieJson(*partie_, graine_);
     }

@@ -1,4 +1,3 @@
-// 61_declencheurs.chrpp
 <chr_constraint> evt_arrivee(+int), evt_meurt(+int, +int), evt_attaque(+int), evt_entretien(), evt_lancer(+int, +int), evt_degats_combat(+int)
 <chr_constraint> empiler_declencheurs(), empiler_de(+int), mettre_sur_pile(+int, +int, +int), si_non_creature(+int, +int, +int, +int)
 <chr_constraint> proposer_cibles(+int, +int, +int), tester_option(+int, +int, +int, +int, +int), verification_option(), option_echouee(), juger_option(+int, +int)
@@ -37,7 +36,6 @@ ed_fin           @ empiler_de(_) <=> true;;
 msp_cible        @ exigence(S, N, 0) \ mettre_sur_pile(S, N, J) <=> proposer_cibles(J, S, N), question(J, choix_cible, S, N, 1, 1);;
 msp_simple       @ mettre_sur_pile(S, N, J), passes(_)
                    <=> passes(0), empiler(element_capacite_declenchee, S, J, N, 0, 0);;
-// sans cible légale : rang_d_option absent, question annulée (62_choix)
 pc_joueurs       @ proposer_cibles(J, S, N) ==> tester_option(J, S, N, 1, 0), tester_option(J, S, N, 1, 1);;
 pc_objets        @ proposer_cibles(J, S, N), objet(X, _, zone_champ_de_bataille) ==> tester_option(J, S, N, 0, X);;
 pc_fin           @ proposer_cibles(_, _, _) <=> true;;

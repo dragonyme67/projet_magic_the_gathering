@@ -29,7 +29,6 @@ Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& jo
 
     projeter(etat, *store);
     store->demandeur(joueur);
-    // en dernier : règles se déclenchent à son arrivée
     action.demander(joueur, *store);
     store->relire();
 

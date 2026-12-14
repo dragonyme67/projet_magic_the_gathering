@@ -1,4 +1,3 @@
-// 72_vehicules.chrpp
 <chr_constraint> demande_piloter(+int, +int), membre_equipage(+int, +int), verifier_equipage(+int, +int, +int, +int), controler_membre(+int, +int, +int)
 <chr_constraint> force_equipage(+int), total_equipage(+int), juger_equipage(+int, +int, +int, +int), piloter(+int, +int, +int)
 
@@ -7,7 +6,6 @@ pil_en_jeu       @ objet(V, C, Z) \ demande_piloter(J, V) <=> C != J || Z != zon
 pil_vehicule     @ equipage(V, N, Q) \ demande_piloter(J, V) <=> total_equipage(0), verifier_equipage(J, V, N, Q), juger_equipage(J, V, N, Q);;
 pil_pas_vehicule @ demande_piloter(_, _) <=> refus(refus_pas_un_vehicule, 0);;
 
-// équipage : autres créatures dégagées qu'on contrôle, chacune une fois
 membre_double    @ membre_equipage(J, C) \ membre_equipage(J, C) <=> refus(refus_equipage_invalide, C);;
 ve_membres       @ verifier_equipage(J, V, _, _), membre_equipage(J, C) ==> controler_membre(J, V, C);;
 ve_fin           @ verifier_equipage(_, _, _, _) <=> true;;

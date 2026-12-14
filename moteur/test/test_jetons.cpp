@@ -34,7 +34,6 @@ static void catalogue() {
     verifier(thopterVolant, "le Thopter vole");
 }
 
-// Servo Exhibition : deux Servos 1/1, nouveaux objets à la suite, mal d'invocation
 static void creerDesServos() {
     Etat etat = etatAvecJetons();
     int sort = ajouterObjet(etat, carteDuSet("Servo Exhibition"), 0, zone_main);

@@ -7,7 +7,6 @@
 #include "codes/Types.hpp"
 #include "codes/Zones.hpp"
 
-// -1 : refusé pour une autre raison que le mana
 static int manqueDe(const Partie& partie, int joueur, const Action& action) {
     Resultat essai = partie.essayer(joueur, action);
     if (essai.accepte) return 0;
@@ -42,7 +41,6 @@ std::vector<Engagement> terrainsAEngager(const Partie& partie, int joueur, const
         Engagement meilleur;
         int meilleurManque = manque;
         int meilleurNombreDeCouleurs = 0;
-        // terrains aux mêmes couleurs : un seul essai
         std::set<std::vector<int>> dejaEssayes;
         for (int id : simulation.etat().dans(joueur, zone_champ_de_bataille)) {
             const Objet& terrain = simulation.etat().objets[id];

@@ -7,10 +7,8 @@ terrain_phase     @ etape(E) \ demande_jouer_terrain(_, _) <=> E != etape_princi
 terrain_pile      @ element_pile(_, _, _, _, _, _, _, _) \ demande_jouer_terrain(_, _) <=> refus(refus_terrain_pile_non_vide, 0);;
 terrain_main      @ objet(O, C, Z) \ demande_jouer_terrain(J, O) <=> C != J || Z != zone_main | refus(refus_terrain_pas_en_main, 0);;
 terrain_type      @ type(O, type_terrain) \ demande_jouer_terrain(J, O) <=> jouer_terrain(J, O);;
-// autres motifs vérifiés plus haut : reste « pas un terrain »
 terrain_pas_type  @ demande_jouer_terrain(_, _) <=> refus(refus_terrain_pas_un_terrain, 0);;
 terrain_deja_joue @ terrains_joues(J, N) \ jouer_terrain(J, _) <=> N >= 1 | refus(refus_terrain_deja_joue, 0);;
-// action spéciale : joueur garde priorité, passes repartent à 0
 terrain_joue      @ jouer_terrain(J, O), terrains_joues(J, N), passes(_)
                     <=> terrains_joues(J, N + 1), passes(0), journal.ajouter(evenement_terrain_joue, -1, J, O),
                         deplacer(O, zone_champ_de_bataille);;

@@ -8,7 +8,6 @@ set(DOSSIER_REGLES ${CMAKE_CURRENT_BINARY_DIR}/regles)
 set(DOSSIER_CHRPP /usr/local/include/chrpp)
 file(MAKE_DIRECTORY ${DOSSIER_REGLES})
 
-# chrppc ne lit qu'un fichier : regles/NN_theme.chrpp recollés dans ordre de numéro
 file(GLOB FICHIERS_REGLES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp)
 list(SORT FICHIERS_REGLES)
 add_custom_command(
@@ -67,7 +66,6 @@ add_library(magic_core STATIC
 target_include_directories(magic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} /usr/include/jsoncpp PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
 target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
-# tests lancés depuis racine du projet : data/ et resources/
 enable_testing()
 foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)

@@ -11,7 +11,6 @@ function formaterDescription(texte: string) {
           // Extraire la valeur brute entre accolades
           const brut = partie.slice(1, -1).toUpperCase()
 
-          // Dictionnaire de traduction pour les symboles spéciaux Mana Font
           let codeSymbole = brut.toLowerCase().replace('/', '')
 
           if (brut === 'T') {
@@ -37,7 +36,6 @@ function formaterDescription(texte: string) {
   )
 }
 
-// « (il manque 2 mana et 1 {E}) » avec les symboles ; null si rien ne manque
 export function formaterManque(mana: number, energie: number) {
   const manques = [
     ...(mana > 0 ? [`${mana} mana`] : []),

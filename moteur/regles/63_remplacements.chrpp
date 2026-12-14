@@ -1,4 +1,3 @@
-// 63_remplacements.chrpp
 <chr_constraint> arriver(+int), compter_terrains(+int, +int), autres_terrains(+int, +int), terrain_de_plus(+int), juger_terrains(+int)
 
 arr_engage       @ remplacement(O, remplacement_arrive_engage, sauf_rien) \ arriver(O) <=> engage(O);;

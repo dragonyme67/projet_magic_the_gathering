@@ -1,4 +1,3 @@
-// 51_blocage.chrpp
 <chr_constraint> demande_blocage(+int, +int, +int), demande_bloqueur(+int, +int, +int), verifier_blocage(+int, +int), bloquer(+int, +int)
 <chr_constraint> fin_bloqueurs(+int), verifier_menace(+int)
 

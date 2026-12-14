@@ -19,9 +19,8 @@
 #include "codes/Etapes.hpp"
 #include "textes/NomsDesCodes.hpp"
 
-static const int kPassesMaximum = 200;  // garde-fou : un tour complet en demande une trentaine
+static const int kPassesMaximum = 200;
 
-// false si le champ est absent ou n'est pas un entier ; facultatif : absent accepté
 static bool lireEntier(const Json::Value& corps, const char* cle, int& valeur, bool facultatif = false) {
     if (!corps.isObject() || !corps.isMember(cle)) return facultatif;
     if (!corps[cle].isInt()) return false;
@@ -42,7 +41,6 @@ static Resultat refuser(int refus) {
     return resultat;
 }
 
-// passe la priorité jusqu'à l'étape voulue ; s'arrête avant : décision autre que la priorité, pile non vide, fin de partie
 static Resultat avancer(Partie& partie, int cible) {
     Resultat resultat;
     int passes = 0;
@@ -54,7 +52,6 @@ static Resultat avancer(Partie& partie, int cible) {
     return resultat;
 }
 
-// passe la priorité jusqu'à ce que le sommet de la pile se résolve
 static Resultat resoudre(Partie& partie) {
     const int taille = partie.etat().pile.size();
     Resultat resultat;
@@ -67,7 +64,6 @@ static Resultat resoudre(Partie& partie) {
     return resultat;
 }
 
-// sans couleur demandée : la première que les règles acceptent
 static Resultat activerMana(Partie& partie, int joueur, int objet, int couleur) {
     if (couleur >= 0 || objet < 0 || objet >= partie.etat().objets.size()) {
         return partie.appliquer(joueur, ActiverMana(objet, couleur < 0 ? couleur_incolore : couleur));
@@ -83,8 +79,6 @@ static Resultat activerMana(Partie& partie, int joueur, int objet, int couleur) 
     return partie.appliquer(joueur, ActiverMana(objet, couleurs.empty() ? couleur_incolore : couleurs[0]));
 }
 
-// [{"de": <objet>, "joueur": <booléen>, "vers": <entier>}] ; planeswalker attaqué : pas encore géré
-// "joueur": false : vers un objet (planeswalker attaqué), rangé dans versDesObjets
 static bool lireLiens(const Json::Value& corps, std::vector<Lien>& liens, std::vector<Lien>& versDesObjets) {
     if (!corps["liens"].isArray()) return false;
     for (const Json::Value& json : corps["liens"]) {
@@ -95,8 +89,6 @@ static bool lireLiens(const Json::Value& corps, std::vector<Lien>& liens, std::v
     return true;
 }
 
-// paiement automatique : engage d'abord les terrains qu'il faut, seulement si l'action devient payable ;
-// même terrains engagés, pas assez : refus sans passer par le moteur, mana manquant compté avec les terrains libres
 static bool engagerLesTerrains(Partie& partie, int joueur, const Action& action, Resultat& refus) {
     int manque = 0;
     std::vector<Engagement> engagements = terrainsAEngager(partie, joueur, action, manque);
@@ -162,8 +154,6 @@ static Resultat repartir(Partie& partie, int joueur, int attaquant, const Json::
         erreur = "Corps attendu : {\"joueur\": <entier>, \"objet\": <attaquant>, \"quantites\": [<entier>, ...]}";
         return Resultat();
     }
-    // quantités dans l'ordre des bloqueurs ; surplus piétiné calculé par les règles
-    // 0 omis : un bloqueur qui a quitté le jeu ne peut rien recevoir, le nommer serait refusé
     std::vector<int> bloqueurs;
     for (const Attaque& attaque : partie.etat().combat) {
         if (attaque.attaquant == attaquant) bloqueurs = attaque.bloqueurs;
@@ -256,6 +246,5 @@ Resultat jouerRequete(Partie& partie, const std::string& route, const Json::Valu
         }
         return activerMana(partie, joueur, objet, couleur);
     }
-    // bac à sable, mise en place, capacités, choix, équipage : actions à venir
     return refuser(refus_pas_encore_gere);
 }

@@ -23,7 +23,6 @@ static std::string remplacer(std::string texte, const std::string& ancien, const
 
 std::string normaliser(const std::string& texte, const std::string& nom) {
     std::string resultat = remplacer(minuscules(sansRappel(texte)), minuscules(nom), "this");
-    // légendaire : « Chandra » pour « Chandra, Torch of Defiance »
     int virgule = nom.find(", ");
     if (virgule > 0) resultat = remplacer(resultat, minuscules(nom.substr(0, virgule)), "this");
     const std::vector<std::string> designations = {"this creature", "this artifact", "this enchantment", "this vehicle", "this land"};
@@ -33,7 +32,6 @@ std::string normaliser(const std::string& texte, const std::string& nom) {
     return remplacer(resultat, "\xe2\x88\x92", "-");     // signe moins typographique
 }
 
-// « it », « that creature » : dernière cible lue, sinon la source
 static bool lireSujet(const std::string& texte, Lecture& lecture, Effet& effet) {
     if (texte == "this") {
         effet.sujet = sujet_source;
@@ -94,7 +92,6 @@ static bool lireMotsClesDonnes(const std::string& texte, Effet modele, Lecture& 
     return true;
 }
 
-// « S gets +2/+2 [and gains K] until end of turn », « S gains K until end of turn »
 static bool lireModification(const std::string& texte, Lecture& lecture) {
     const std::string fin = " until end of turn";
     if (!finitPar(texte, fin)) {
@@ -126,7 +123,6 @@ static bool lireModification(const std::string& texte, Lecture& lecture) {
     return false;
 }
 
-// « a 1/1 colorless servo artifact creature token », « two 1/1 … tokens »
 static bool lireJeton(const std::string& texte, Lecture& lecture) {
     std::vector<std::string> morceaux = mots(texte);
     if (morceaux.size() < 7 || morceaux[1] != "1/1" || morceaux[2] != "colorless" || morceaux[4] != "artifact" || morceaux[5] != "creature") {
@@ -160,7 +156,6 @@ static bool lireDegats(const std::string& texte, Lecture& lecture) {
     return effet.quantite >= 0 && lireSujet(texte.substr(position + 11), lecture, effet) && (lecture.effets.push_back(effet), true);
 }
 
-// verbe suivi d'un sujet : « destroy target creature »
 static bool lireAction(const std::string& texte, const std::string& verbe, int genre, Lecture& lecture) {
     if (!commencePar(texte, verbe)) {
         return false;
@@ -174,7 +169,6 @@ static bool lireAction(const std::string& texte, const std::string& verbe, int g
     return true;
 }
 
-// verbe suivi d'un nombre : « draw two cards », « gain 3 life », « scry 1 »
 static bool lireQuantite(const std::string& texte, const std::string& verbe, const std::string& fin, int genre, Lecture& lecture) {
     if (!commencePar(texte, verbe) || !finitPar(texte, fin) || texte.size() <= verbe.size() + fin.size()) {
         return false;
@@ -276,7 +270,6 @@ static bool lireProposition(std::string texte, Lecture& lecture) {
         || lireModification(texte, lecture);
 }
 
-// « you draw two cards, lose 2 life, and get {e}{e} » : « you » vaut pour chaque morceau
 static std::vector<std::string> propositions(const std::string& phrase) {
     std::vector<std::string> resultat;
     for (const std::string& partie : decouper(remplacer(phrase, " and you ", ", then you "), ", then ")) {

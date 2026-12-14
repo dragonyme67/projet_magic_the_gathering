@@ -9,7 +9,6 @@
 #include "store/Relecture.hpp"
 #include "test/Test.hpp"
 
-// Alice a de quoi payer : 5 mana de chaque couleur
 static Etat etatAvecMana() {
     Etat etat = etatDeDepart();
     etat.etape = etape_principale_1;
@@ -40,7 +39,6 @@ static bool aLeMotCle(const Caracteristiques& c, int motCle) {
     return false;
 }
 
-// Live Fast : pioche, perte de vie, énergie
 static void piocherPerdreEnergie() {
     Etat etat = etatAvecMana();
     for (int i = 0; i < 3; i++) ajouterObjet(etat, fabriquerTerrain(), 0, zone_bibliotheque);
@@ -50,7 +48,6 @@ static void piocherPerdreEnergie() {
     verifier(fin.joueurs[0].vie == 18 && fin.joueurs[0].energie == 2, "2 PV perdus, 2 énergie");
 }
 
-// Essence Extraction : dégâts à une créature (morte aux actions d'état), gain de vie
 static void degatsEtGain() {
     Etat etat = etatAvecMana();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 3, {}), 1, zone_champ_de_bataille);
@@ -84,7 +81,6 @@ static void exilerEtRenvoyer() {
     int exil = ajouterObjet(etat, fabriquerSort(type_ephemere, "", "Exile target creature."), 0, zone_main);
     verifier(resoudre(etat, exil, {Cible{false, ours}}).objets[ours].zone == zone_exil, "créature exilée");
 
-    // Aether Tradewinds : deux cibles, chacune chez son propriétaire
     Etat autre = etatAvecMana();
     int mien = ajouterObjet(autre, fabriquerCreature(1, 1, {}), 0, zone_champ_de_bataille);
     int sien = ajouterObjet(autre, fabriquerCreature(2, 2, {}), 1, zone_champ_de_bataille);
@@ -109,7 +105,6 @@ static void uneCibleSurDeux() {
     verifier(apres.etat().objets[mien].zone == zone_main && apres.etat().objets[sien].zone == zone_cimetiere, "seule la cible légale renvoyée");
 }
 
-// Pressure Point : engager ; Ornamental Courage : dégager et bonus
 static void engagerDegager() {
     Etat etat = etatAvecMana();
     for (int i = 0; i < 2; i++) ajouterObjet(etat, fabriquerTerrain(), 0, zone_bibliotheque);
@@ -124,7 +119,6 @@ static void engagerDegager() {
     verifier(!apres.objets[ours].engage && c.force == 3 && c.endurance == 5, "dégagée, +1/+3");
 }
 
-// Rush of Vitality : bonus et mots-clés jusqu'au nettoyage
 static void bonusJusquAuNettoyage() {
     Etat etat = etatAvecMana();
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_champ_de_bataille);
@@ -142,7 +136,6 @@ static void bonusJusquAuNettoyage() {
     verifier(partie.etat().effets.empty() && caracteristiques(partie.etat(), ours).force == 2, "effets finis au nettoyage");
 }
 
-// Make Obsolete : seulement les créatures adverses ; endurance 0 : mort
 static void creaturesAdverses() {
     Etat etat = etatAvecMana();
     int mienne = ajouterObjet(etat, fabriquerCreature(1, 1, {}), 0, zone_champ_de_bataille);

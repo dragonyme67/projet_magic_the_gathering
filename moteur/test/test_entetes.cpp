@@ -1,4 +1,3 @@
-// compilé sans chemin d'inclusion CHR++ : backend ne doit jamais voir store
 #include "actions/Action.hpp"
 #include "etat/Caracteristiques.hpp"
 #include "etat/Etat.hpp"

@@ -56,7 +56,6 @@ static void terrainsDeBaseDuDeckOntLeurCapacite() {
     verifier(terrains > 0, "deck_1 contient des terrains de base");
 }
 
-// etatDeDepart : tour 1, joueur 0 actif, phase principale 1, priorité au joueur 0
 static int plaineDAlice = 0;
 static int plaineDeBob = 1;
 static int bicolore = 2;

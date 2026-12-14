@@ -3,7 +3,7 @@
 
 const int sujet_controleur = 0;             // joueur qui contrôle sort ou capacité
 const int sujet_source = 1;                 // objet du sort ou de la capacité
-const int sujet_cible = 2;                  // cible de rang Effet::cible
+const int sujet_cible = 2;
 const int sujet_adversaires = 3;
 const int sujet_chaque_creature = 4;
 const int sujet_tes_creatures = 5;

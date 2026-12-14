@@ -30,7 +30,6 @@ static bool aLeMotCle(const Caracteristiques& c, int motCle) {
     return false;
 }
 
-// Master Trinketeer : Servos et Thopters à soi ; plus rien quand il quitte le jeu
 static void seigneurDesServos() {
     Etat etat = etatDeDepart();
     etat.jetons = lireJetons("data/database.sqlite");
@@ -56,7 +55,6 @@ static void autresCreatures() {
     verifier(de(etat, seigneur).force == 2 && de(etat, mienne).endurance == 2 && de(etat, sienne).endurance == 1, "autres créatures à soi seulement");
 }
 
-// mot-clé donné : un adversaire ne peut plus cibler
 static void defenseTalismaniqueDonnee() {
     Etat etat = etatDeDepart();
     ajouterObjet(etat, avecTexte({type_creature}, "Artifacts you control have hexproof.", 1, 3), 1, zone_champ_de_bataille);

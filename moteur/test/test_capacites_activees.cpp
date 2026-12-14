@@ -36,7 +36,6 @@ static void verifierRefus(const Etat& etat, int joueur, const ActiverCapacite& a
     verifier(!resultat.accepte && resultat.refus == refus, message + " (refus " + std::to_string(resultat.refus) + ")");
 }
 
-// Skyship Stalker : {R} payé, capacité sur la pile, bonus à la résolution
 static void bonusPayeEnMana() {
     Etat etat = etatAvecMana(1);
     int stalker = ajouterObjet(etat, carteDuSet("Skyship Stalker"), 0, zone_champ_de_bataille);
@@ -53,7 +52,6 @@ static void bonusPayeEnMana() {
     verifier(partie.etat().pile.empty() && partie.etat().objets[stalker].zone == zone_champ_de_bataille && c.force == 4, "+1/+0, source restée en jeu");
 }
 
-// Whirlermaker : {4}, {T} ; deux fois de suite impossible
 static void engagerEtCreerUnJeton() {
     Etat etat = etatAvecMana(1);
     etat.jetons = lireJetons("data/database.sqlite");
@@ -66,7 +64,6 @@ static void engagerEtCreerUnJeton() {
     verifier(partie.etat().objets.size() == etat.objets.size() + 1, "Thopter créé");
 }
 
-// capacité de Decoction Module : cible et ciblesPossibles
 static void capaciteACible() {
     Etat etat = etatAvecMana(1);
     int module = ajouterObjet(etat, permanent({type_artefact}, "{4}, {T}: Return target creature you control to its owner's hand."), 0, zone_champ_de_bataille);
