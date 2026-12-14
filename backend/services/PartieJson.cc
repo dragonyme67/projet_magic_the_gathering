@@ -12,7 +12,9 @@
 #include "cartes/LectureCapacites.hpp"
 #include "codes/Couleurs.hpp"
 #include "codes/Decisions.hpp"
+#include "codes/Etapes.hpp"
 #include "codes/Evenements.hpp"
+#include "codes/MotsCles.hpp"
 #include "codes/Types.hpp"
 #include "codes/Zones.hpp"
 #include "textes/NomsDesCodes.hpp"
@@ -127,6 +129,8 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     json["typeAffiche"] = carte.typeAffiche;
     json["estTerrain"] = aLeType(carte, type_terrain);
     json["estCreature"] = creature;
+    // 302.6 : créature arrivée ce tour, sans célérité : ne peut ni attaquer ni utiliser {T}
+    json["malDInvocation"] = creature && enJeu && caracteristiques[id].malDInvocation;
     json["degats"] = objet.degatsMarques;
     json["jeton"] = objet.jeton >= 0;
     json["attacheA"] = objet.attacheA;
@@ -205,6 +209,27 @@ static Json::Value carteJson(const Partie& partie, const std::vector<Caracterist
     return json;
 }
 
+static bool aLeMotCle(const Caracteristiques& caracteristiques, int motCle) {
+    for (int m : caracteristiques.motsCles) {
+        if (m == motCle) return true;
+    }
+    return false;
+}
+
+// 510.1c : attaquant qui frappe dans cette étape, bloqué par au moins deux créatures en jeu, sans répartition encore
+// (mêmes conditions que les règles cb_* et vr_besoin de 52_degats_de_combat.chrpp)
+static bool aRepartir(const Etat& etat, const std::vector<Caracteristiques>& caracteristiques, const Attaque& attaque) {
+    if (etat.decisionAttendue != decision_repartition || !attaque.repartition.empty() || attaque.attaquant >= caracteristiques.size()) return false;
+    const Caracteristiques& attaquant = caracteristiques[attaque.attaquant];
+    int bloqueursEnJeu = 0;
+    for (int bloqueur : attaque.bloqueurs) {
+        if (etat.objets[bloqueur].zone == zone_champ_de_bataille) bloqueursEnJeu++;
+    }
+    const bool initiative = aLeMotCle(attaquant, mot_cle_initiative);
+    const bool frappe = aLeMotCle(attaquant, mot_cle_double_initiative) || (etat.etape == etape_degats_initiative) == initiative;
+    return frappe && bloqueursEnJeu >= 2 && attaquant.force > 0;
+}
+
 static Json::Value joueurCible(const Etat& etat, int joueur) {
     Json::Value json;
     json["joueur"] = true;
@@ -271,6 +296,8 @@ Json::Value partieJson(const Partie& partie, unsigned graine) {
         }
         a["bloqueurs"] = Json::Value(Json::arrayValue);
         for (int bloqueur : attaque.bloqueurs) a["bloqueurs"].append(bloqueur);
+        a["aRepartir"] = aRepartir(etat, caracteristiques, attaque);
+        a["pietinement"] = attaque.attaquant < caracteristiques.size() && aLeMotCle(caracteristiques[attaque.attaquant], mot_cle_pietinement);
         json["combat"].append(a);
     }
     json["choixEnAttente"] = Json::nullValue;

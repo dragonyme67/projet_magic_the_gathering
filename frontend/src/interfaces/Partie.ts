@@ -30,6 +30,7 @@ export interface CarteEnJeu extends Carte {
   typeAffiche: string
   estTerrain: boolean
   estCreature: boolean
+  malDInvocation: boolean  // arrivée ce tour, sans célérité : ne peut ni attaquer ni utiliser {T} ; peut bloquer
 }
 
 export interface JoueurPartie {
@@ -65,15 +66,17 @@ export interface Attaque {
   attaquant: number
   cible: Cible
   bloqueurs: number[]
+  aRepartir: boolean  // l'attaquant doit répartir ses dégâts entre ses bloqueurs maintenant
+  pietinement: boolean
 }
 
 export interface ChoixEnAttente {
   joueur: number
-  genre: 'defausse' | 'surveillance' | 'oui_non' | 'mode' | 'ordre' | 'legende' | 'fond'
+  genre: 'defausse' | 'surveillance' | 'oui_non' | 'mode' | 'ordre' | 'legende' | 'fond' | 'cible' | 'fabrication'
   min: number
   max: number
   source: number
-  options: number[]
+  options: number[]  // genre 'cible' : objet, ou joueur J codé -1 - J
   cartes: CarteEnJeu[]
 }
 
@@ -95,7 +98,7 @@ export interface Partie {
   modeBac: boolean
   partieTerminee: boolean
   vainqueur: number
-  declaration: 'aucune' | 'attaquants' | 'bloqueurs'
+  declaration: 'aucune' | 'attaquants' | 'bloqueurs' | 'repartition'
   combat: Attaque[]
   choixEnAttente: ChoixEnAttente | null
   miseEnPlace: { decideur: number; mulligans: number[] } | null
