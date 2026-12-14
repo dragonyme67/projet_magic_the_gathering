@@ -43,25 +43,39 @@ function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiqu
           Champ de bataille
         </span>
         <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1 pt-4">
-          {/* Équipements et auras superposés derrière leur hôte, comme les terrains d'un même nom */}
-          {autresPermanents.map((hote) => (
-            <div key={hote.id} className="flex h-full min-w-0 items-center justify-center">
-              {[...attaches.filter((a) => a.attacheA === hote.id), hote].map((carte, index) => (
-                <div
-                  key={carte.id}
-                  className={`h-full min-w-0 aspect-[5/7] transition-all ${index > 0 ? '-ml-10' : ''}`}
-                  style={{ zIndex: index + 1 }}
-                >
-                  <CarteJeuComponent
-                    carte={carte}
-                    selectionnee={selection.includes(carte.id)}
-                    etiquette={etiquettes[carte.id]}
-                    onClick={() => onCarte(carte, 'champ', carte.controleur)}
-                  />
-                </div>
-              ))}
-            </div>
-          ))}
+          {autresPermanents.map((hote) => {
+            const carteHote = (
+              <CarteJeuComponent
+                key={hote.id}
+                carte={hote}
+                selectionnee={selection.includes(hote.id)}
+                etiquette={etiquettes[hote.id]}
+                onClick={() => onCarte(hote, 'champ', indice)}
+              />
+            )
+            const dessous = attaches.filter((a) => a.attacheA === hote.id)
+            if (dessous.length === 0) return carteHote
+            // équipements et auras derrière leur hôte, décalés vers le haut à gauche ; l'hôte garde sa taille
+            return (
+              <div key={hote.id} className="relative h-full min-h-0 min-w-0">
+                {dessous.map((carte, rang) => (
+                  <div
+                    key={carte.id}
+                    className="absolute inset-0"
+                    style={{ zIndex: rang, transform: `translate(${-(dessous.length - rang) * 14}px, ${-(dessous.length - rang) * 10}px)` }}
+                  >
+                    <CarteJeuComponent
+                      carte={carte}
+                      selectionnee={selection.includes(carte.id)}
+                      etiquette={etiquettes[carte.id]}
+                      onClick={() => onCarte(carte, 'champ', carte.controleur)}
+                    />
+                  </div>
+                ))}
+                <div className="relative h-full" style={{ zIndex: dessous.length }}>{carteHote}</div>
+              </div>
+            )
+          })}
         </div>
       </div>
       {/* Zone Terrains */}
