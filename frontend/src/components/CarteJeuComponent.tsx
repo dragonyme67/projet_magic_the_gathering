@@ -60,6 +60,11 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
             <p className="mb-1 border-b-2 border-dashed border-[#6b4b32]/50 pb-1 font-titre text-lg font-bold text-[#4a2f18]">{carte.nom}</p>
             <p className="mb-2 text-xs italic">{formaterDescription(carte.typeAffiche)} {formaterDescription(carte.mana)}</p>
             <p className="whitespace-pre-line">{formaterDescription(carte.description)}</p>
+            {carte.estTerrain && carte.engage && (
+              <p className="mt-2 border-t-2 border-dashed border-[#6b4b32]/50 pt-1 text-xs italic">
+                Terrain engagé : il se dégagera à la prochaine étape de dégagement de son contrôleur.
+              </p>
+            )}
           </div>
         </div>,
         document.body
