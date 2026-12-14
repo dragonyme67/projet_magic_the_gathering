@@ -2,10 +2,8 @@
 
 Écrit par test_couverture : ne pas modifier à la main.
 
-## 80_cartes_blanches.chrpp — blanches (20)
+## 80_cartes_blanches.chrpp — blanches (18)
 
-- 1 Acrobatic Maneuver — partielle
-    - Exile target creature you control, then return that card to the battlefield under its owner's control.
 - 3 Aetherstorm Roc — partielle
     - Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls.
 - 5 Authority of the Consuls — rien de lu
@@ -44,8 +42,6 @@
     - At the beginning of combat on your turn, if you control an artifact, this creature gets +2/+1 until end of turn. If you control three or more artifacts, it also gains first strike until end of turn.
 - 33 Trusty Companion — partielle
     - This creature can't attack alone.
-- 35 Wispweaver Angel — partielle
-    - When this creature enters, you may exile another target creature you control, then return that card to the battlefield under its owner's control.
 
 ## 81_cartes_bleues.chrpp — bleues (25)
 
@@ -374,4 +370,4 @@
 - 248 Sequestered Stash — partielle
     - {4}, {T}, Sacrifice this land: Mill five cards. Then you may put an artifact card from your graveyard on top of your library.
 
-cartes gérées : 111 / 264
+cartes gérées : 113 / 264

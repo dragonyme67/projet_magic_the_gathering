@@ -45,4 +45,5 @@ const int evenement_attache = 41;          // objet, cible
 const int evenement_aura_seule = 42;       // aura
 const int evenement_detache = 43;          // équipement
 const int evenement_loyaute_epuisee = 44;  // planeswalker
-const int nombre_d_evenements = 45;
+const int evenement_mis_en_jeu = 45;       // objet
+const int nombre_d_evenements = 46;

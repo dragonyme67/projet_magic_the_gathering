@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -5,17 +6,19 @@
 #include "cartes/Chargement.hpp"
 #include "cartes/LectureCapacites.hpp"
 #include "cartes/Traduction.hpp"
+#include "editions/kaladesh/Cartes.hpp"
+#include "editions/kaladesh/Kaladesh.hpp"
 #include "test/Test.hpp"
 
 static const std::string base = "data/database.sqlite";
-static const std::string rapport = "moteur/cartes_non_gerees.md";
+static const std::string rapport = "moteur/editions/kaladesh/cartes_non_gerees.md";
 
 static const char* requeteDuSet =
     "SELECT id, CAST(numero_collection AS INTEGER),"
     " CASE WHEN ligne_type LIKE '%Land%' THEN 7 WHEN couleurs = '[]' THEN 6 WHEN couleurs LIKE '%,%' THEN 5"
     " WHEN couleurs = '[\"W\"]' THEN 0 WHEN couleurs = '[\"U\"]' THEN 1 WHEN couleurs = '[\"B\"]' THEN 2"
     " WHEN couleurs = '[\"R\"]' THEN 3 ELSE 4 END, texte_oracle"
-    " FROM Cartes WHERE code_set = 'kld' AND langue = 'en' AND CAST(numero_collection AS INTEGER) <= 264"
+    " FROM Cartes WHERE code_set = ? AND langue = 'en' AND CAST(numero_collection AS INTEGER) <= ?"
     " ORDER BY CAST(numero_collection AS INTEGER)";
 
 static const char* fichiers[] = {
@@ -42,6 +45,8 @@ static std::vector<LigneDeDeck> cartesDuSet(std::map<int, int>& groupes, std::ma
     std::vector<LigneDeDeck> lignes;
     sqlite3_open_v2(base.c_str(), &connexion, SQLITE_OPEN_READONLY, nullptr);
     sqlite3_prepare_v2(connexion, requeteDuSet, -1, &requete, nullptr);
+    sqlite3_bind_text(requete, 1, kaladesh_code, -1, SQLITE_STATIC);
+    sqlite3_bind_int(requete, 2, kaladesh_nombre_de_cartes);
     while (sqlite3_step(requete) == SQLITE_ROW) {
         lignes.push_back(LigneDeDeck{colonne(requete, 0), 1});
         groupes[sqlite3_column_int(requete, 1)] = sqlite3_column_int(requete, 2);
@@ -60,11 +65,17 @@ static void ecrireCarte(std::ofstream& sortie, const Carte& carte, int porteuses
     }
 }
 
+// lignes non lues traitées par des règles propres (Cartes.hpp) : carte gérée
+static bool reste(const Carte& carte) {
+    const bool reglesPropres = std::find(cartes_a_regles_propres.begin(), cartes_a_regles_propres.end(), carte.numero) != cartes_a_regles_propres.end();
+    return !carte.lignesNonLues.empty() && !reglesPropres;
+}
+
 int main() {
     std::map<int, int> groupes;
     std::map<int, int> porteuses;
     std::vector<std::shared_ptr<const Carte>> cartes = lireCartes(base, cartesDuSet(groupes, porteuses));
-    verifier(cartes.size() == 264, "264 cartes dans le set");
+    verifier(cartes.size() == kaladesh_nombre_de_cartes, "toutes les cartes du set");
     std::ofstream sortie(rapport);
     verifier(sortie.good(), "rapport ouvert en écriture");
     sortie << "# Cartes non gérées\n\nÉcrit par test_couverture : ne pas modifier à la main.\n";
@@ -72,7 +83,7 @@ int main() {
     for (int groupe = 0; groupe < nombre_de_groupes; groupe++) {
         std::vector<std::shared_ptr<const Carte>> restantes;
         for (const std::shared_ptr<const Carte>& carte : cartes) {
-            if (groupes[carte->numero] == groupe && !carte->lignesNonLues.empty()) {
+            if (groupes[carte->numero] == groupe && reste(*carte)) {
                 restantes.push_back(carte);
             }
         }

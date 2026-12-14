@@ -540,7 +540,7 @@ Fini quand : on peut faire des mulligans jusqu'à garder une main ; scénario na
 
 ### 10.1 à 10.8 Cartes, fichier par fichier
 
-Un même prompt pour chaque fichier, dans cet ordre :
+Un même prompt pour chaque fichier, dans cet ordre. Les fichiers sont dans `moteur/editions/kaladesh/regles/` :
 
 | Étape | Fichier | Cartes |
 |---|---|---|
@@ -554,13 +554,14 @@ Un même prompt pour chaque fichier, dans cet ordre :
 | 10.8 | `87_cartes_terrains.chrpp` | terrains |
 
 ```text
-Étape 10.<N> du nouveau moteur : les cartes <blanches>, fichier regles/<80_cartes_blanches.chrpp>. Lis d'abord la section « Consignes » de docs/etapes_moteur.md et respecte-la, puis docs/architecture_moteur.md (§6 cartes/, §9).
+Étape 10.<N> du nouveau moteur : les cartes <blanches>, fichier editions/kaladesh/regles/<80_cartes_blanches.chrpp>. Lis d'abord la section « Consignes » de docs/etapes_moteur.md et respecte-la, puis docs/architecture_moteur.md (§3 editions/, §6 cartes/, §9).
 
-1. Lance test_couverture et prends les cartes de ce groupe qui ne sont pas entièrement gérées. Donne-moi la liste avant de commencer.
+1. Lance les tests : test_couverture écrit editions/kaladesh/cartes_non_gerees.md. Prends les cartes de ce groupe qui y figurent. Donne-moi la liste avant de commencer.
 2. Pour chaque carte, dans cet ordre de préférence :
-   - si la phrase qui manque se retrouve sur d'autres cartes, apprends-la à la lecture (LectureEffets, LectureCibles ou LectureCapacites) ;
-   - sinon, écris ses règles propres dans regles/<80_cartes_blanches.chrpp>, dans une section à son nom, avec sa constante dans codes/Cartes.hpp (numéro de collection).
-3. Un test par carte traitée, avec la vraie carte.
+   - si la phrase qui manque se retrouve sur d'autres cartes, apprends-la à la lecture (LectureEffets, LectureCibles ou LectureCapacites), avec la règle de son effet si elle n'existe pas encore ;
+   - sinon, écris ses règles propres dans editions/kaladesh/regles/<80_cartes_blanches.chrpp>, dans une section à son nom, avec sa constante dans editions/kaladesh/Cartes.hpp (numéro de collection) et son numéro dans cartes_a_regles_propres.
+   Retire sa section de commentaires « reste / piste » du fichier de cartes.
+3. Un test par carte traitée, avec la vraie carte, dans editions/kaladesh/test/<test_cartes_blanches.cpp>.
 Si tout ne tient pas dans la session, arrête-toi après une carte terminée et donne la liste de celles qui restent.
 
 Fini quand : test_couverture n'affiche plus aucune carte de ce groupe ; scénario navigateur avec deux ou trois de ces cartes.

@@ -8,8 +8,20 @@ set(DOSSIER_REGLES ${CMAKE_CURRENT_BINARY_DIR}/regles)
 set(DOSSIER_CHRPP /usr/local/include/chrpp)
 file(MAKE_DIRECTORY ${DOSSIER_REGLES})
 
-file(GLOB FICHIERS_REGLES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp)
-list(SORT FICHIERS_REGLES)
+# règles générales (regles/) et règles d'édition (editions/<édition>/regles/), recollées dans l'ordre
+# de leur numéro de fichier, où qu'elles soient : l'ordre est la priorité des règles
+file(GLOB FICHIERS_TROUVES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/regles/*.chrpp ${CMAKE_CURRENT_SOURCE_DIR}/editions/*/regles/*.chrpp)
+set(CLES_REGLES)
+foreach(fichier ${FICHIERS_TROUVES})
+    get_filename_component(nom ${fichier} NAME)
+    list(APPEND CLES_REGLES "${nom}|${fichier}")
+endforeach()
+list(SORT CLES_REGLES)
+set(FICHIERS_REGLES)
+foreach(cle ${CLES_REGLES})
+    string(REGEX REPLACE "^[^|]*\\|" "" fichier "${cle}")
+    list(APPEND FICHIERS_REGLES ${fichier})
+endforeach()
 add_custom_command(
     OUTPUT ${DOSSIER_REGLES}/Regles.chrpp
     COMMAND ${CMAKE_COMMAND} -E cat ${FICHIERS_REGLES} > ${DOSSIER_REGLES}/Regles.chrpp
@@ -67,11 +79,22 @@ target_include_directories(magic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} /usr/in
 target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
 
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts couverture declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
+foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)
     add_test(NAME ${theme} COMMAND test_${theme} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
+endforeach()
+
+# tests d'une édition : editions/<édition>/test/test_<thème>.cpp
+file(GLOB TESTS_D_EDITION CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/editions/*/test/test_*.cpp)
+foreach(fichier ${TESTS_D_EDITION})
+    get_filename_component(nom ${fichier} NAME_WE)
+    add_executable(${nom} ${fichier} test/Test.cpp)
+    target_include_directories(${nom} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
+    target_link_libraries(${nom} PRIVATE magic_core)
+    string(REGEX REPLACE "^test_" "" theme ${nom})
+    add_test(NAME ${theme} COMMAND ${nom} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/..)
 endforeach()
 
 # sans chemin d'inclusion CHR++

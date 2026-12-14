@@ -84,6 +84,8 @@ pioches          @ piocher_plusieurs(P, N, I) <=> N > 0 | piocher(P, I), piocher
 pioches_fin      @ piocher_plusieurs(_, _, _) <=> true;;
 
 o_fabriquer      @ sur_objet(effet_fabrication, Q, _, _, _, X, _, I) <=> fabriquer(X, Q, I);;
+o_mettre_en_jeu  @ objet(X, _, Z) \ sur_objet(effet_mettre_en_jeu, _, _, _, _, X, _, I) <=> Z != zone_champ_de_bataille
+                   | journal.ajouter(evenement_mis_en_jeu, I, X), deplacer(X, zone_champ_de_bataille);;
 o_hors_jeu       @ objet(X, _, Z) \ sur_objet(_, _, _, _, _, X, _, _) <=> Z != zone_champ_de_bataille | true;;
 o_attacher       @ sur_objet(effet_attacher, _, _, _, _, X, O, I) <=> attacher_a(O, X, I);;
 o_degats         @ sur_objet(effet_infliger_degats, Q, _, _, _, X, O, I) <=> infliger_objet(O, X, Q, I);;
