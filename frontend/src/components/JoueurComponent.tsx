@@ -86,9 +86,11 @@ function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiqu
               {cartes.map((carte, index) => (
                 <div
                   key={carte.id}
-                  className={`h-full shrink-0 aspect-[5/7] transition-all bg-yellow-900 rounded-xl ${index > 0 ? '-ml-10' : ''}`}
+                  className={`relative h-full shrink-0 aspect-[5/7] transition-all ${index > 0 ? '-ml-10' : ''}`}
                   style={{ zIndex: index + 1 }}
                 >
+                  {/* fond opaque sous la carte : cache le terrain du dessous, tourne avec la carte engagée */}
+                  <div className={`absolute inset-0 rounded-xl bg-yellow-900 transition-all duration-150 ${carte.engage ? 'rotate-6' : ''}`} />
                   <CarteJeuComponent
                     carte={carte}
                     selectionnee={selection.includes(carte.id)}

@@ -1,0 +1,85 @@
+// 80_cartes_blanches.chrpp
+// cartes blanches non gérées (moteur/cartes_non_gerees.md, écrit par test_couverture)
+// « reste » : texte oracle non lu ; « piste » : lecture si phrase revient ailleurs, sinon règle ici
+
+// --- 1 Acrobatic Maneuver 
+// reste : Exile target creature you control, then return that card to the battlefield under its owner's control.
+// piste : lecture « exile …, then return that card to the battlefield » (aussi sur 35 Wispweaver Angel)
+
+// --- 3 Aetherstorm Roc
+// reste : Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it and tap up to one target creature defending player controls.
+// piste : lecture « pay {E} » + « If you do, » ; cible « up to one target creature defending player controls »
+
+// --- 5 Authority of the Consuls
+// reste : Creatures your opponents control enter tapped.
+// reste : Whenever a creature an opponent controls enters, you gain 1 life.
+// piste : règle ici pour arrivée engagée ; déclencheur « a creature an opponent controls enters »
+
+// --- 6 Aviary Mechanic
+// reste : When this creature enters, you may return another permanent you control to its owner's hand.
+// piste : lecture sujet « another permanent you control »
+
+// --- 7 Built to Last
+// reste : Target creature gets +2/+2 until end of turn. If it's an artifact creature, it gains indestructible until end of turn.
+// piste : lecture condition « If it's an artifact creature, »
+
+// --- 8 Captured by the Consulate
+// reste : Enchanted creature can't attack.
+// reste : Whenever an opponent casts a spell, if it has a single target, change the target to enchanted creature if able.
+// piste : statique « can't attack » (aussi 26 Revoke Privileges) ; changement de cible : règle ici
+
+// --- 9 Cataclysmic Gearhulk
+// reste : When this creature enters, each player chooses an artifact, a creature, an enchantment, and a planeswalker from among the nonland permanents they control, then sacrifices the rest.
+// piste : règle ici
+
+// --- 10 Consulate Surveillance
+// reste : Pay {E}{E}: Prevent all damage that would be dealt to you this turn by a source of your choice.
+// piste : règle ici (prévention, source choisie)
+
+// --- 11 Consul's Shieldguard
+// reste : Whenever this creature attacks, you may pay {E}. If you do, another target attacking creature gains indestructible until end of turn.
+// piste : lecture « pay {E} » + « If you do, » ; cible « another target attacking creature »
+
+// --- 12 Eddytrail Hawk
+// reste : Whenever this creature attacks, you may pay {E}. If you do, another target attacking creature gains flying until end of turn.
+// piste : comme 11 Consul's Shieldguard
+
+// --- 13 Fairgrounds Warden
+// reste : When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield.
+// piste : règle ici (exil lié à présence de source)
+
+// --- 15 Fumigate
+// reste : Destroy all creatures. You gain 1 life for each creature destroyed this way.
+// piste : règle ici
+
+// --- 16 Gearshift Ace
+// reste : Whenever this creature crews a Vehicle, that Vehicle gains first strike until end of turn.
+// piste : déclencheur « crews a Vehicle » (3 cartes dans set)
+
+// --- 22 Ninth Bridge Patrol
+// reste : Whenever another creature you control leaves the battlefield, put a +1/+1 counter on this creature.
+// piste : déclencheur « another creature you control leaves the battlefield »
+
+// --- 25 Refurbish
+// reste : Return target artifact card from your graveyard to the battlefield.
+// piste : lecture « return … from your graveyard to the battlefield » (2 cartes dans set)
+
+// --- 26 Revoke Privileges
+// reste : Enchanted creature can't attack, block, or crew Vehicles.
+// piste : statique « can't attack / block / crew »
+
+// --- 31 Thriving Ibex
+// reste : Whenever this creature attacks, you may pay {E}{E}. If you do, put a +1/+1 counter on it.
+// piste : lecture « pay {E} » + « If you do, » seulement ; carte la plus simple de famille
+
+// --- 32 Toolcraft Exemplar
+// reste : At the beginning of combat on your turn, if you control an artifact, this creature gets +2/+1 until end of turn. If you control three or more artifacts, it also gains first strike until end of turn.
+// piste : règle ici (déclencheur début de combat, conditions sur nombre d'artefacts)
+
+// --- 33 Trusty Companion
+// reste : This creature can't attack alone.
+// piste : règle ici (refus d'attaque si seul attaquant)
+
+// --- 35 Wispweaver Angel
+// reste : When this creature enters, you may exile another target creature you control, then return that card to the battlefield under its owner's control.
+// piste : comme 1 Acrobatic Maneuver ; cible « another target creature you control »
