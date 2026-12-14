@@ -45,6 +45,7 @@ function CarteJeuComponent({ carte, onClick, selectionnee, dos, etiquette }: Car
             {compteurs.map(([nom, quantite]) => (
               <span key={nom} className="rounded bg-[#e4d194] px-1 text-[#35281a]">{nom === 'loyaute' ? `loyauté ${quantite}` : `${quantite} ${nom}`}</span>
             ))}
+            {carte.malDInvocation && <span className="rounded bg-[#4a6fa5] px-1 text-white" title="Mal d'invocation : ne peut ni attaquer ni utiliser {T} ce tour, mais peut bloquer">arrivée ce tour</span>}
             {carte.jeton && <span className="rounded bg-[#41705b] px-1 text-white">jeton</span>}
             {carte.attacheA >= 0 && <span className="rounded bg-[#6b4b32] px-1 text-white">attaché</span>}
             {etiquette && <span className="rounded bg-[#d8c27c] px-1 text-[#35281a]">{etiquette}</span>}

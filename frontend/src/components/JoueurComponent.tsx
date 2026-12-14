@@ -15,15 +15,17 @@ interface JoueurProps {
   mainVisible: boolean
   selection: number[]
   etiquettes: Record<number, string>
+  attaches: CarteEnJeu[]  // équipements et auras de toute la partie, attachés à un permanent non-terrain
   onCarte: (carte: CarteEnJeu, zone: ZoneClic, proprietaire: number) => void
 }
 
-function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiquettes, onCarte }: JoueurProps) {
+function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiquettes, attaches, onCarte }: JoueurProps) {
   const [ouverte, setOuverte] = useState<ZoneClic | null>(null)
 
   // Séparation des terrains et des non-terrains sur le champ de bataille
   const terrains = joueur.champ_de_bataille.filter((carte) => carte.estTerrain)
-  const autresPermanents = joueur.champ_de_bataille.filter((carte) => !carte.estTerrain)
+  // une carte attachée est montrée sous son hôte, même si l'hôte est de l'autre côté
+  const autresPermanents = joueur.champ_de_bataille.filter((carte) => !carte.estTerrain && !attaches.some((a) => a.id === carte.id))
 
   // Regroupement des terrains par nom
   const groupesTerrains = terrains.reduce<Record<string, CarteEnJeu[]>>((acc, carte) => {
@@ -41,15 +43,39 @@ function JoueurComponent({ joueur, indice, enHaut, mainVisible, selection, etiqu
           Champ de bataille
         </span>
         <div className="grid h-full grid-flow-col auto-cols-[minmax(0,1fr)] gap-1 pt-4">
-          {autresPermanents.map((carte) => (
-            <CarteJeuComponent
-              key={carte.id}
-              carte={carte}
-              selectionnee={selection.includes(carte.id)}
-              etiquette={etiquettes[carte.id]}
-              onClick={() => onCarte(carte, 'champ', indice)}
-            />
-          ))}
+          {autresPermanents.map((hote) => {
+            const carteHote = (
+              <CarteJeuComponent
+                key={hote.id}
+                carte={hote}
+                selectionnee={selection.includes(hote.id)}
+                etiquette={etiquettes[hote.id]}
+                onClick={() => onCarte(hote, 'champ', indice)}
+              />
+            )
+            const dessous = attaches.filter((a) => a.attacheA === hote.id)
+            if (dessous.length === 0) return carteHote
+            // équipements et auras derrière leur hôte, décalés vers le haut à gauche ; l'hôte garde sa taille
+            return (
+              <div key={hote.id} className="relative h-full min-h-0 min-w-0">
+                {dessous.map((carte, rang) => (
+                  <div
+                    key={carte.id}
+                    className="absolute inset-0"
+                    style={{ zIndex: rang, transform: `translate(${-(dessous.length - rang) * 14}px, ${-(dessous.length - rang) * 10}px)` }}
+                  >
+                    <CarteJeuComponent
+                      carte={carte}
+                      selectionnee={selection.includes(carte.id)}
+                      etiquette={etiquettes[carte.id]}
+                      onClick={() => onCarte(carte, 'champ', carte.controleur)}
+                    />
+                  </div>
+                ))}
+                <div className="relative h-full" style={{ zIndex: dessous.length }}>{carteHote}</div>
+              </div>
+            )
+          })}
         </div>
       </div>
       {/* Zone Terrains */}

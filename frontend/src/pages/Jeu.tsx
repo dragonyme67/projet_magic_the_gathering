@@ -9,6 +9,7 @@ import MenuCarteComponent from '../components/MenuCarteComponent'
 import CiblesComponent from '../components/CiblesComponent'
 import ChoixComponent from '../components/ChoixComponent'
 import RefusComponent from '../components/RefusComponent'
+import RepartitionComponent from '../components/RepartitionComponent'
 import type { Refus } from '../components/RefusComponent'
 import PileComponent from '../components/PileComponent'
 import JournalComponent from '../components/JournalComponent'
@@ -251,6 +252,9 @@ function Jeu() {
   }
 
   const selection = [...attaquants, ...(bloqueur !== null ? [bloqueur] : []), ...blocages.map((b) => b.bloqueur)]
+  const champs = partie.joueurs.flatMap((j) => j.champ_de_bataille)
+  const attaches = champs.filter((c) => c.attacheA >= 0 && champs.some((h) => h.id === c.attacheA && !h.estTerrain))
+  const repartition = declaration === 'repartition' && !partie.choixEnAttente ? partie.combat.find((a) => a.aRepartir) : undefined
   const planeswalkersAdverses = partie.joueurs[autre].champ_de_bataille.filter((c) => c.ligneType.includes('Planeswalker'))
 
   return (
@@ -280,6 +284,7 @@ function Jeu() {
             mainVisible={attendu === i || voirAdverse}
             selection={selection}
             etiquettes={etiquettes}
+            attaches={attaches}
             onCarte={surClicCarte}
           />
         ))}
@@ -351,6 +356,14 @@ function Jeu() {
           partie={partie}
           choix={partie.choixEnAttente}
           onChoisir={(ids) => void agir('choisir', { choix: ids })}
+        />
+      )}
+      {repartition && (
+        <RepartitionComponent
+          key={repartition.attaquant}
+          partie={partie}
+          attaque={repartition}
+          onValider={(quantites) => void agir('repartir-degats', { objet: repartition.attaquant, quantites })}
         />
       )}
       {refus && <RefusComponent refus={refus} onFermer={() => setRefus(null)} />}

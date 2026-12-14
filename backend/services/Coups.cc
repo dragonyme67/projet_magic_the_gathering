@@ -163,13 +163,15 @@ static Resultat repartir(Partie& partie, int joueur, int attaquant, const Json::
         return Resultat();
     }
     // quantités dans l'ordre des bloqueurs ; surplus piétiné calculé par les règles
+    // 0 omis : un bloqueur qui a quitté le jeu ne peut rien recevoir, le nommer serait refusé
     std::vector<int> bloqueurs;
     for (const Attaque& attaque : partie.etat().combat) {
         if (attaque.attaquant == attaquant) bloqueurs = attaque.bloqueurs;
     }
     std::map<int, int> parBloqueur;
     for (int rang = 0; rang < bloqueurs.size() && rang < corps["quantites"].size(); ++rang) {
-        parBloqueur[bloqueurs[rang]] = corps["quantites"][rang].asInt();
+        int quantite = corps["quantites"][rang].asInt();
+        if (quantite != 0) parBloqueur[bloqueurs[rang]] = quantite;
     }
     return partie.appliquer(joueur, RepartirDegats(attaquant, parBloqueur));
 }

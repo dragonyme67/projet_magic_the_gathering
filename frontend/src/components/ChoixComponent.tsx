@@ -18,7 +18,12 @@ const TITRES: Record<ChoixEnAttente['genre'], string> = {
   ordre: "Choisir l'ordre de mise sur la pile (le premier choisi se résoudra en dernier)",
   legende: 'Règle des légendes : choisir la légende à garder',
   fond: 'Mulligan : choisir les cartes à remettre sous la bibliothèque',
+  cible: 'Choisir la cible',
+  fabrication: 'Fabrication : marqueurs +1/+1 ou Servos ?',
 }
+
+// genre 'cible' : un joueur J est codé -1 - J dans les options
+const joueurDeLOption = (option: number) => -1 - option
 
 const bouton = 'rounded-lg border border-[#d8c27c]/60 bg-[#41705b] px-4 py-1 font-bold hover:bg-[#53876f] disabled:opacity-40'
 
@@ -32,6 +37,9 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
   }
 
   const cartes = choix.cartes.length > 0
+  const joueursCibles = choix.genre === 'cible' ? choix.options.filter((option) => option < 0) : []
+  const aBoutons = choix.genre === 'oui_non' || choix.genre === 'mode' || choix.genre === 'fabrication'
+  const avecTexte = aBoutons || choix.genre === 'cible'
   const nombreOk = choisis.length >= choix.min && choisis.length <= choix.max
 
   return (
@@ -39,7 +47,7 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
       {source && (
         <div className="mb-3 text-sm">
           <div className="font-bold">{source.nom}</div>
-          {(choix.genre === 'oui_non' || choix.genre === 'mode') && <div className="whitespace-pre-line opacity-80">{formaterDescription(source.description)}</div>}
+          {avecTexte && <div className="whitespace-pre-line opacity-80">{formaterDescription(source.description)}</div>}
         </div>
       )}
       {choix.genre === 'oui_non' && (
@@ -50,19 +58,35 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
       )}
       {choix.genre === 'mode' && (
         <div className="flex gap-3">
-          {source?.description.includes('Fabricate') ? (
-            <>
-              <button className={bouton} onClick={() => onChoisir([0])}>Mettre des compteurs +1/+1</button>
-              <button className={bouton} onClick={() => onChoisir([1])}>Créer des jetons Servo</button>
-            </>
-          ) : choix.options.map((option) => (
+          {choix.options.map((option) => (
             <button key={option} className={bouton} onClick={() => onChoisir([option])}>Option {option + 1}</button>
+          ))}
+        </div>
+      )}
+      {choix.genre === 'fabrication' && (
+        <div className="flex gap-3">
+          <button className={bouton} onClick={() => onChoisir([0])}>Mettre les marqueurs +1/+1 sur la créature</button>
+          <button className={bouton} onClick={() => onChoisir([1])}>Créer les jetons Servo</button>
+        </div>
+      )}
+      {joueursCibles.length > 0 && (
+        <div className="mb-3 flex gap-3">
+          {joueursCibles.map((option) => (
+            <button
+              key={option}
+              className={`rounded-lg border px-4 py-1 font-bold ${choisis.includes(option) ? 'border-[#e4d194] bg-[#d8c27c] text-[#10241c]' : 'border-[#cfe0d0]/40 bg-[#41705b] hover:bg-[#53876f]'}`}
+              onClick={() => basculer(option)}
+            >
+              Joueur : {partie.joueurs[joueurDeLOption(option)]?.nom}
+            </button>
           ))}
         </div>
       )}
       {cartes && (
         <>
-          <div className="mb-2 text-sm">Choisissez de {choix.min} à {choix.max} carte(s) : {choisis.length} choisie(s).</div>
+          <div className="mb-2 text-sm">
+            {choix.genre === 'cible' ? (joueursCibles.length > 0 ? 'Ou choisissez une carte :' : 'Choisissez une carte :') : `Choisissez de ${choix.min} à ${choix.max} carte(s) : ${choisis.length} choisie(s).`}
+          </div>
           <div className="mb-3 grid grid-cols-6 gap-2">
             {choix.cartes.map((carte) => (
               <div key={carte.id} className="h-48">
@@ -89,7 +113,7 @@ function ChoixComponent({ partie, choix, onChoisir }: ChoixProps) {
           </ol>
         </>
       )}
-      {choix.genre !== 'oui_non' && choix.genre !== 'mode' && (
+      {!aBoutons && (
         <button className={bouton} disabled={!nombreOk} onClick={() => onChoisir(choisis)}>Confirmer</button>
       )}
     </ModalComponent>
