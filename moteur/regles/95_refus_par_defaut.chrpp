@@ -6,12 +6,4 @@ action_recevable               @ demandeur(_) <=> true;;
 // demande qu'aucune règle n'a traitée
 demande_debut_impossible       @ demande_debut_de_partie() <=> refus(refus_demande_impossible, 0);;
 demande_passer_impossible      @ demande_passer(_) <=> refus(refus_demande_impossible, 0);;
-demande_terrain_impossible     @ demande_jouer_terrain(_, _) <=> refus(refus_demande_impossible, 0);;
-demande_mana_impossible        @ demande_activer_mana(_, _, _) <=> refus(refus_demande_impossible, 0);;
-demande_test_impossible        @ demande_tester_cible(_, _, _, _, _, _, _) <=> refus(refus_demande_impossible, 0);;
-demande_capacite_impossible    @ demande_activer(_, _, _, _) <=> refus(refus_demande_impossible, 0);;
 demande_choix_impossible       @ demande_choisir(_) <=> refus(refus_pas_de_choix, 0);;
-demande_sort_impossible        @ demande_lancer_sort(_, _, _, _) <=> refus(refus_demande_impossible, 0);;
-demande_attaque_impossible     @ demande_attaque(_, _, _) <=> refus(refus_demande_impossible, 0);;
-demande_blocage_impossible     @ demande_blocage(_, _, _) <=> refus(refus_demande_impossible, 0);;
-demande_repartition_impossible @ demande_repartition(_, _, _, _) <=> refus(refus_demande_impossible, 0);;

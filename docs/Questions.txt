@@ -1,0 +1,8 @@
+Y a-t-il besoin de pouvoir recréer à l'identique une partie ?
+
+Est-ce qu'on a besoin de recréer la règle du mulligan ?
+
+Comment se passe le rendu, date, modalité ?
+
+A ajouter :
+    Forcer une graine dans le front.
