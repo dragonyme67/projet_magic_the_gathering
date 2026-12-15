@@ -1,29 +1,32 @@
-<chr_constraint> retirer_type(+int, +int)
-<chr_constraint> deduire_statiques(+int), appliquer_statique(+int, +int, +int, +int, +int), donner_statique(+int, +int, +int), recalculer_tout()
+<chr_constraint> retirer_type(+int, +int)                          // objet, type
+<chr_constraint> deduire_statiques(+int)                           // objet
+<chr_constraint> appliquer_statique(+int, +int, +int, +int, +int)  // source, capacité, objet concerné, contrôleur, condition
+<chr_constraint> donner_statique(+int, +int, +int)                 // source, capacité, objet concerné
+<chr_constraint> recalculer_tout()
 
-st_soi           @ deduire_statiques(X), statique(X, N, qui_soi, Cond), objet(X, C, zone_champ_de_bataille) ==> appliquer_statique(X, N, X, C, Cond);;
-st_creatures     @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), type(X, type_creature), statique(S, N, Q, Cond),
-                   objet(S, C, zone_champ_de_bataille)
-                   ==> Q == qui_creatures_a_toi || (Q == qui_autres_creatures_a_toi && S != X) | appliquer_statique(S, N, X, C, Cond);;
-st_types         @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), statique(S, N, qui_types_a_toi, Cond), objet(S, C, zone_champ_de_bataille),
-                   statique_type(S, N, T), type(X, T) ==> appliquer_statique(S, N, X, C, Cond);;
-st_attache       @ deduire_statiques(X), attache_a(S, X), statique(S, N, qui_attache, Cond), objet(S, C, zone_champ_de_bataille)
-                   ==> appliquer_statique(S, N, X, C, Cond);;
-st_fin           @ deduire_statiques(_) <=> true;;
+statique_sur_soi          @ deduire_statiques(X), statique(X, N, qui_soi, Cond), objet(X, C, zone_champ_de_bataille) ==> appliquer_statique(X, N, X, C, Cond);;
+statique_sur_creatures    @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), type(X, type_creature), statique(S, N, Q, Cond),
+                            objet(S, C, zone_champ_de_bataille)
+                            ==> Q == qui_creatures_a_toi || (Q == qui_autres_creatures_a_toi && S != X) | appliquer_statique(S, N, X, C, Cond);;
+statique_sur_types        @ deduire_statiques(X), objet(X, C, zone_champ_de_bataille), statique(S, N, qui_types_a_toi, Cond), objet(S, C, zone_champ_de_bataille),
+                            statique_type(S, N, T), type(X, T) ==> appliquer_statique(S, N, X, C, Cond);;
+statique_sur_porteur      @ deduire_statiques(X), attache_a(S, X), statique(S, N, qui_attache, Cond), objet(S, C, zone_champ_de_bataille)
+                            ==> appliquer_statique(S, N, X, C, Cond);;
+statiques_finies          @ deduire_statiques(_) <=> true;;
 
-st_toujours      @ appliquer_statique(S, N, X, _, condition_toujours) <=> donner_statique(S, N, X);;
-st_artefact      @ objet(A, C, zone_champ_de_bataille), type(A, type_artefact) \ appliquer_statique(S, N, X, C, condition_artefact)
-                   <=> donner_statique(S, N, X);;
-st_sans          @ appliquer_statique(_, _, _, _, _) <=> true;;
-st_bonus         @ donner_statique(S, N, X), statique_bonus(S, N, F, E) ==> ajout_stats(X, F, E);;
-st_mot_cle       @ donner_statique(S, N, X), statique_mot_cle(S, N, M) ==> a_mot_cle(X, M);;
-st_donne         @ donner_statique(_, _, _) <=> true;;
+statique_sans_condition   @ appliquer_statique(S, N, X, _, condition_toujours) <=> donner_statique(S, N, X);;
+statique_si_artefact      @ objet(A, C, zone_champ_de_bataille), type(A, type_artefact) \ appliquer_statique(S, N, X, C, condition_artefact)
+                            <=> donner_statique(S, N, X);;
+statique_condition_fausse @ appliquer_statique(_, _, _, _, _) <=> true;;
+statique_donne_stats      @ donner_statique(S, N, X), statique_bonus(S, N, F, E) ==> ajout_stats(X, F, E);;
+statique_donne_mot_cle    @ donner_statique(S, N, X), statique_mot_cle(S, N, M) ==> a_mot_cle(X, M);;
+statique_donnee           @ donner_statique(_, _, _) <=> true;;
 
-tout_recalculer  @ recalculer_tout(), objet(X, _, zone_champ_de_bataille) ==> recalculer(X);;
-recalcul_fin     @ recalculer_tout() <=> true;;
+recalculer_chaque_objet   @ recalculer_tout(), objet(X, _, zone_champ_de_bataille) ==> recalculer(X);;
+recalcul_fini             @ recalculer_tout() <=> true;;
 
-type_unique      @ type(O, T) \ type(O, T) <=> true;;
-type_donne       @ effet_type(O, T, _, _) ==> type(O, T);;
-rt_reste         @ effet_type(O, T, _, _) \ retirer_type(O, T) <=> recalculer(O);;
-rt_retirer       @ retirer_type(O, T), type(O, T) <=> recalculer(O);;
-rt_fin           @ retirer_type(_, _) <=> true;;
+type_unique               @ type(O, T) \ type(O, T) <=> true;;
+type_donne                @ effet_type(O, T, _, _) ==> type(O, T);;
+type_encore_donne         @ effet_type(O, T, _, _) \ retirer_type(O, T) <=> recalculer(O);;
+type_retire               @ retirer_type(O, T), type(O, T) <=> recalculer(O);;
+type_deja_retire          @ retirer_type(_, _) <=> true;;

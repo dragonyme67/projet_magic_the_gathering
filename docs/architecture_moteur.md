@@ -71,6 +71,7 @@ moteur/
 │   ├── Couleurs.hpp                  couleur_blanc … couleur_incolore, nombre_de_couleurs
 │   ├── Durees.hpp                    duree_fin_du_tour, duree_tant_que_source…
 │   ├── Decisions.hpp                 decision_priorite, decision_attaquants… : ce que le jeu attend
+│   ├── GenresDeTrace.hpp             trace_coup, trace_regle, trace_fait_ajoute, trace_fait_retire
 │   ├── GenresDeChoix.hpp             choix_defausse, choix_surveillance, choix_oui_non, choix_mode…
 │   ├── GenresDEffets.hpp             effet_piocher, effet_gagner_vie, effet_infliger_degats…
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
@@ -127,6 +128,8 @@ moteur/
 │   └── DebutDePartie.hpp/.cpp        lancée par Partie à la création, jamais par un joueur
 │
 ├── store/                            le passage entre l'Etat et le store CHR++
+│   ├── TraceActive.hpp               TRACE de CHR++ derrière un booléen
+│   ├── Enregistreur.hpp/.cpp         reçoit les traces CHR++ d'un appliquer → LigneDeTrace
 │   ├── Projection.hpp/.cpp           Etat → faits : une fonction par partie de l'état
 │   └── Relecture.hpp/.cpp            faits → Etat : une fonction par fait de base, appelée par regles/99_relire.chrpp
 │
@@ -138,12 +141,14 @@ moteur/
 │
 ├── journal/                          ce qui s'est passé
 │   ├── Evenement.hpp
-│   └── Journal.hpp/.cpp              ajouter (appelée depuis les règles), annulerDepuis
+│   ├── Journal.hpp/.cpp              ajouter (appelée depuis les règles), annulerDepuis
+│   └── LigneDeTrace.hpp              une règle exécutée, un fait ajouté ou retiré, et l'événement qui suit
 │
 ├── textes/                           l'interface : codes → mots et phrases ; le seul dossier qui contient du texte
 │   ├── NomsDesCodes.hpp/.cpp         nom d'un mot-clé, d'une zone, d'une étape… ; compteur (1, 1) → "+1/+1"
 │   ├── TextesDesRefus.hpp/.cpp       refus → clé pour l'API ("bloqueur_vol") et phrase pour le joueur
 │   ├── TextesDesEvenements.hpp/.cpp  événement → phrase : un gabarit par code
+│   ├── TextesDesFaits.hpp/.cpp       fait d'une trace → noms à la place des numéros : une ligne par contrainte décrite
 │   └── Explication.hpp/.cpp          la chaîne des causes d'un événement, en phrases
 │
 ├── regles/                           les règles CHR++ du jeu, une thématique par fichier (§9)
@@ -595,6 +600,8 @@ Le **test d'aller-retour** projette un état complet, ajoute une demande qu'aucu
 Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `chrppc` ne lit qu'un fichier. CMake recolle donc les fichiers de `regles/` et de `editions/*/regles/` dans l'ordre de leur numéro (le nom du fichier, quel que soit son dossier), dans `build/regles/Regles.chrpp`, avant d'appeler `chrppc` (testé).
 
 - **Le numéro donne l'ordre**, et l'ordre est la priorité des règles. Chaque fichier déclare ses propres contraintes (`<chr_constraint>`) en tête, puis ses règles : tout ce qui concerne un thème est au même endroit (testé).
+- **Une contrainte par ligne, son sens en commentaire** : après `//`, un mot par argument, dans l'ordre (`objet(+int, +int, +int)  // objet, contrôleur, zone`). Vocabulaire commun (cause, capacité, élément) en tête de `00_store.chrpp`.
+- **Le nom d'une règle dit ce qui se passe quand elle s'exécute** (`carte_piochee`, `terrain_deja_joue`, `verifications_finies`), sans abréviation : il s'affiche dans les traces du journal.
 - **Une erreur de `chrppc`** donne la ligne dans le fichier recollé, avec le texte de la ligne fautive. Chaque fichier commence par un commentaire à son nom, ce qui permet de s'y retrouver (`chrppc` ne comprend pas `#line`).
 
 | Fichier | Contenu |
@@ -640,32 +647,32 @@ Les faits déduits ne se calculent qu'à partir de `deduire(O)`. Une règle qui 
 
 ```
 % 10_caracteristiques.chrpp
-d_stats   @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
-d_cpt     @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
-d_mc      @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
-d_fin     @ deduire(O) <=> true;;
-mc_unique @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
-ajouter   @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+stats_de_base        @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+stats_compteurs      @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
+mot_cle_de_base      @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
+passer_aux_statiques @ deduire(O) <=> true;;
+mot_cle_unique       @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
+stats_ajoutees       @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
 
-r_stats   @ recalculer(O) \ stats(O, _, _) <=> true;;
-r_mc      @ recalculer(O) \ a_mot_cle(O, _) <=> true;;
-r_fin     @ recalculer(O) <=> deduire(O);;
+oublier_stats        @ recalculer(O) \ stats(O, _, _) <=> true;;
+oublier_mots_cles    @ recalculer(O) \ a_mot_cle(O, _) <=> true;;
+refaire_le_calcul    @ recalculer(O) <=> deduire(O);;
 ```
 
 ### Exemples
 
 ```
 % 51_blocage.chrpp
-blq_vol_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_portee_ok @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_vol_refus @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
-blq_ok        @ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_par_vol    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_par_portee @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_impossible @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
+blocage_accepte        @ demande_blocage(B, A) <=> bloque(B, A);;
 
 % 99_relire.chrpp
-relire_vie    @ relire(), vie(J, V) ==> relecture.vie(J, V);;
-relire_bloque @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
-relire_refus  @ relire(), refus(R, V) ==> relecture.refus(R, V);;
-relire_fin    @ relire() <=> true;;
+relire_vie             @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+relire_bloque          @ relire(), bloque(B, A) ==> relecture.bloque(B, A);;
+relire_refus           @ relire(), refus(R, V) ==> relecture.refus(R, V);;
+relecture_finie        @ relire() <=> true;;
 ```
 
 ---

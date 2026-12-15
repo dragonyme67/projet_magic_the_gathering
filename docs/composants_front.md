@@ -38,7 +38,8 @@ Les joueurs gardent leur place (Alice en haut, Bob en bas, comme avant). Seule l
 | `ChoixComponent` | **nouveau** | les décisions du moteur : défausse, surveillance, oui/non, fabrication, ordre des déclencheurs, règle des légendes |
 | `RefusComponent` | **nouveau** | la fenêtre « Action refusée » : la raison, la règle, le numéro de règle officielle |
 | `PileComponent` | **nouveau** | colonne de droite : la pile (sort ou capacité, cibles, X) et les capacités qui attendent |
-| `JournalComponent` | **nouveau** | colonne de droite : le journal ; un clic montre la chaîne de causes de l'événement |
+| `PanneauComponent` | **nouveau** | cadre commun des trois blocs de la colonne de droite (pile, journal, tour du joueur) : bandeau de titre et contenu |
+| `JournalComponent` | **nouveau** | colonne de droite : le journal ; un clic montre la chaîne de causes de l'événement ; « dépiler les traces » déroule les règles CHR++ exécutées depuis l'événement précédent (`TracesComponent`) |
 | `ModalComponent` | **nouveau** | le cadre commun des fenêtres ci-dessus |
 | `CarteComponent` | inchangé | utilisé par le catalogue |
 | `api.ts` | **nouveau** | les appels au serveur (une fonction par type d'appel) |

@@ -119,6 +119,26 @@ paths:
                 type: array
                 items: {$ref: '#/components/schemas/Evenement'}
 
+  /api/jeu/traces:
+    get:
+      tags: [jeu]
+      summary: "Règles CHR++ exécutées et faits ajoutés ou retirés entre deux événements"
+      parameters:
+        - {name: id, in: query, required: true, schema: {type: integer}, description: "Entre les événements id - 1 et id ; id = nombre d'événements : depuis le dernier."}
+      responses:
+        '200':
+          description: "Les lignes de trace, dans l'ordre d'exécution ; vide si l'événement n'existe pas"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    genre: {type: string, enum: [coup, regle, ajoute, retire]}
+                    regle: {type: string, description: "Nom de la règle (genre « regle »)"}
+                    faits: {type: string, description: "Tête de la règle, ou fait ajouté ou retiré ; noms à la place des numéros pour les contraintes de textes/TextesDesFaits.cpp"}
+
   /api/jeu/cibles:
     get:
       tags: [jeu]

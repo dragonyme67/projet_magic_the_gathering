@@ -1,4 +1,4 @@
-<chr_constraint> aura_attachee(+int)
+<chr_constraint> aura_attachee(+int)  // aura
 
-aura_ok          @ attache_a(O, X), objet(X, _, zone_champ_de_bataille) \ aura_attachee(O) <=> true;;
-aura_seule       @ aura_attachee(O) <=> journal.ajouter(evenement_aura_seule, -1, O), deplacer(O, zone_cimetiere);;
+aura_bien_attachee @ attache_a(O, X), objet(X, _, zone_champ_de_bataille) \ aura_attachee(O) <=> true;;
+aura_seule         @ aura_attachee(O) <=> journal.ajouter(evenement_aura_seule, -1, O), deplacer(O, zone_cimetiere);;

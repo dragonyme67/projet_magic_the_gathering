@@ -120,6 +120,13 @@ export interface Evenement {
   parametres: Record<string, number>
 }
 
+// trace CHR++ : début d'une action, règle exécutée (faits : sa tête), fait ajouté ou retiré
+export interface LigneDeTrace {
+  genre: 'coup' | 'regle' | 'ajoute' | 'retire'
+  regle: string
+  faits: string
+}
+
 export interface ReponseAction {
   accepte?: boolean
   refus?: string

@@ -1,5 +1,6 @@
 import type { Partie } from "../interfaces/Partie"
 import CarteJeuComponent from "./CarteJeuComponent"
+import PanneauComponent from "./PanneauComponent"
 import formaterDescription from "../utils/formaterDescription"
 
 function texteDuMode(description: string, mode: number): string | undefined {
@@ -9,9 +10,8 @@ function texteDuMode(description: string, mode: number): string | undefined {
 function PileComponent({ partie }: { partie: Partie }) {
   const elements = [...partie.pile].reverse()
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-1">
-      <h3 className="font-titre text-base font-bold text-[#e4d194]">Pile ({elements.length}) — le sommet en premier</h3>
-      <div className="min-h-0 flex-1 overflow-y-auto">
+    <PanneauComponent titre={`Pile (${elements.length})`} className="min-h-0 flex-1">
+      <div className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#6b9b7c_transparent] [scrollbar-width:thin]">
         {elements.length === 0 && <div className="text-xs italic opacity-60">vide</div>}
         {elements.map((element, i) => (
           <div key={i} className="mb-1 flex gap-2 rounded border border-[#cfe0d0]/30 bg-[#2a4d3f]/60 p-1 text-xs">
@@ -34,7 +34,7 @@ function PileComponent({ partie }: { partie: Partie }) {
           </div>
         ))}
       </div>
-    </div>
+    </PanneauComponent>
   )
 }
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <memory>
 #include <vector>
 
 #include "actions/Action.hpp"
@@ -7,6 +8,7 @@
 #include "etat/Caracteristiques.hpp"
 #include "etat/Etat.hpp"
 #include "journal/Journal.hpp"
+#include "journal/LigneDeTrace.hpp"
 #include "partie/Hasard.hpp"
 #include "partie/Resultat.hpp"
 
@@ -22,11 +24,15 @@ public:
     const Etat& etat() const;
     std::vector<Caracteristiques> caracteristiques() const;
     const Journal& journal() const;
+    // règles et faits entre événements numero - 1 et numero ; taille du journal : depuis dernier événement
+    std::vector<LigneDeTrace> tracesAvant(int numero) const;
 
 private:
-    Resultat jouer(int joueur, const Action& action, Etat& etat, Journal& journal, Hasard& hasard) const;
+    Resultat jouer(int joueur, const Action& action, Etat& etat, Journal& journal, Hasard& hasard, std::vector<LigneDeTrace>* traces) const;
 
     Etat etat_;
     Journal journal_;
     Hasard hasard_;
+    // un bloc par appliquer, partagé entre copies de la partie
+    std::vector<std::shared_ptr<const std::vector<LigneDeTrace>>> traces_;
 };

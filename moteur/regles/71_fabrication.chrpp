@@ -1,8 +1,9 @@
-<chr_constraint> fabriquer(+int, +int, +int), fabrication(+int, +int, +int, +int)
+<chr_constraint> fabriquer(+int, +int, +int)          // créature, quantité, cause
+<chr_constraint> fabrication(+int, +int, +int, +int)  // 0 = marqueurs / 1 = Servos, créature, quantité, contrôleur
 
-fab_hors_jeu     @ objet(X, C, Z) \ fabriquer(X, Q, I) <=> Z != zone_champ_de_bataille | creer_jetons(type_servo, Q, C, I);;
-fab_question     @ objet(X, C, _) \ fabriquer(X, _, _) <=> option(0, 0), option(1, 1), question(C, choix_fabrication, X, -1, 1, 1), en_attente_de_choix();;
-fab_rien         @ fabriquer(_, _, _) <=> true;;
+fabrication_hors_jeu   @ objet(X, C, Z) \ fabriquer(X, Q, I) <=> Z != zone_champ_de_bataille | creer_jetons(type_servo, Q, C, I);;
+fabrication_demander   @ objet(X, C, _) \ fabriquer(X, _, _) <=> option(0, 0), option(1, 1), question(C, choix_fabrication, X, -1, 1, 1), en_attente_de_choix();;
+fabrication_impossible @ fabriquer(_, _, _) <=> true;;
 
-fab_compteurs    @ fabrication(0, X, Q, _) <=> sur_objet(effet_compteurs, Q, 0, 0, 0, X, X, -1);;
-fab_servos       @ fabrication(_, _, Q, C) <=> creer_jetons(type_servo, Q, C, -1);;
+fabrication_compteurs  @ fabrication(0, X, Q, _) <=> sur_objet(effet_compteurs, Q, 0, 0, 0, X, X, -1);;
+fabrication_servos     @ fabrication(_, _, Q, C) <=> creer_jetons(type_servo, Q, C, -1);;

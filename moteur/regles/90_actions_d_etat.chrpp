@@ -1,36 +1,42 @@
-<chr_constraint> demande_abandon(+int), actions_d_etat(), mourir(+int), detruit_par_etat(+int), perdre(+int), fin_de_partie()
-<chr_constraint> conflit_legende(+int, +int), proposer_legendes(+int, +int)
+<chr_constraint> demande_abandon(+int)          // joueur
+<chr_constraint> actions_d_etat()
+<chr_constraint> mourir(+int)                   // créature
+<chr_constraint> detruit_par_etat(+int)         // créature
+<chr_constraint> perdre(+int)                   // joueur
+<chr_constraint> fin_de_partie()
+<chr_constraint> conflit_legende(+int, +int)    // joueur, numéro de collection
+<chr_constraint> proposer_legendes(+int, +int)  // joueur, numéro de collection
 
-ae_priorite      @ attente(_, decision_priorite) ==> actions_d_etat();;
-ae_vie           @ actions_d_etat(), vie(J, V) ==> V <= 0 | perdre(J);;
-ae_vide          @ actions_d_etat(), a_pioche_dans_le_vide(J) ==> perdre(J);;
-ae_endurance     @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E) ==> E <= 0 | mourir(O);;
-ae_letal         @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E), degats_marques(O, D)
-                   ==> D >= E | detruit_par_etat(O);;
-ae_contact       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> detruit_par_etat(O);;
-ae_legende       @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A, type_legendaire), carte(A, N),
-                   objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
-ae_jeton         @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
-ae_loyaute       @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), loyaute(O, L) ==> L <= 0 | loyaute_epuisee(O);;
-ae_aura          @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_aura) ==> aura_attachee(O);;
-ae_equipement    @ actions_d_etat(), attache_a(O, X), type(O, type_equipement) ==> equipement_porte(O, X);;
-ae_fin           @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();;
+verifier_avant_priorite   @ attente(_, decision_priorite) ==> actions_d_etat();;
+plus_de_vie               @ actions_d_etat(), vie(J, V) ==> V <= 0 | perdre(J);;
+pioche_impossible         @ actions_d_etat(), a_pioche_dans_le_vide(J) ==> perdre(J);;
+endurance_nulle           @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E) ==> E <= 0 | mourir(O);;
+degats_mortels            @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), stats(O, _, E), degats_marques(O, D)
+                            ==> D >= E | detruit_par_etat(O);;
+touche_par_contact_mortel @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> detruit_par_etat(O);;
+legendes_en_double        @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A, type_legendaire), carte(A, N),
+                            objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
+jeton_hors_jeu            @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
+loyaute_a_zero            @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), loyaute(O, L) ==> L <= 0 | loyaute_epuisee(O);;
+aura_a_verifier           @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_aura) ==> aura_attachee(O);;
+equipement_a_verifier     @ actions_d_etat(), attache_a(O, X), type(O, type_equipement) ==> equipement_porte(O, X);;
+verifications_finies      @ actions_d_etat() <=> fin_de_partie(), empiler_declencheurs();;
 
-indestructible   @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
-detruit_meurt    @ detruit_par_etat(O) <=> mourir(O);;
-legende_attend   @ choix_en_attente(_, _, _, _, _, _) \ conflit_legende(_, _) <=> true;;
-legende_poser    @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, -1, 1, 1);;
-legende_options  @ proposer_legendes(J, N), objet(X, J, zone_champ_de_bataille), type(X, type_legendaire), carte(X, N) ==> proposer(X);;
-legende_proposee @ proposer_legendes(_, _) <=> true;;
-mourir_en_jeu    @ objet(O, _, zone_champ_de_bataille) \ mourir(O) <=> journal.ajouter(evenement_meurt, -1, O), deplacer(O, zone_cimetiere);;
-mourir_deja      @ mourir(_) <=> true;;
+indestructible_survit     @ a_mot_cle(O, mot_cle_indestructible) \ detruit_par_etat(O) <=> true;;
+creature_detruite         @ detruit_par_etat(O) <=> mourir(O);;
+legende_attend_le_choix   @ choix_en_attente(_, _, _, _, _, _) \ conflit_legende(_, _) <=> true;;
+legende_demander          @ conflit_legende(J, N) <=> proposer_legendes(J, N), question(J, choix_legende, -1, -1, 1, 1);;
+legende_proposee_au_choix @ proposer_legendes(J, N), objet(X, J, zone_champ_de_bataille), type(X, type_legendaire), carte(X, N) ==> proposer(X);;
+legendes_proposees        @ proposer_legendes(_, _) <=> true;;
+creature_au_cimetiere     @ objet(O, _, zone_champ_de_bataille) \ mourir(O) <=> journal.ajouter(evenement_meurt, -1, O), deplacer(O, zone_cimetiere);;
+creature_deja_partie      @ mourir(_) <=> true;;
 
-perdre_deja      @ a_perdu(J) \ perdre(J) <=> true;;
-perdre           @ perdre(J) <=> a_perdu(J), journal.ajouter(evenement_defaite, -1, J);;
+joueur_deja_perdu         @ a_perdu(J) \ perdre(J) <=> true;;
+joueur_perd               @ perdre(J) <=> a_perdu(J), journal.ajouter(evenement_defaite, -1, J);;
 
-abandon          @ demande_abandon(J) <=> perdre(J), fin_de_partie();;
+abandon                   @ demande_abandon(J) <=> perdre(J), fin_de_partie();;
 
-fin_deja         @ partie_terminee() \ fin_de_partie() <=> true;;
-fin_nulle        @ a_perdu(0), a_perdu(1) \ fin_de_partie() <=> partie_terminee(), journal.ajouter(evenement_partie_nulle, -1);;
-fin_victoire     @ a_perdu(J) \ fin_de_partie() <=> partie_terminee(), vainqueur(1 - J), journal.ajouter(evenement_victoire, -1, 1 - J);;
-fin_continue     @ fin_de_partie() <=> true;;
+partie_deja_finie         @ partie_terminee() \ fin_de_partie() <=> true;;
+partie_nulle              @ a_perdu(0), a_perdu(1) \ fin_de_partie() <=> partie_terminee(), journal.ajouter(evenement_partie_nulle, -1);;
+partie_gagnee             @ a_perdu(J) \ fin_de_partie() <=> partie_terminee(), vainqueur(1 - J), journal.ajouter(evenement_victoire, -1, 1 - J);;
+partie_continue           @ fin_de_partie() <=> true;;

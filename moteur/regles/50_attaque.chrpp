@@ -1,18 +1,21 @@
-<chr_constraint> demande_attaque(+int, +int, +int), verifier_attaquant(+int, +int, +int), fin_attaquants(+int), a_engager(+int)
+<chr_constraint> demande_attaque(+int, +int, +int)     // joueur, attaquant, joueur attaqué
+<chr_constraint> verifier_attaquant(+int, +int, +int)  // joueur, attaquant, joueur attaqué
+<chr_constraint> fin_attaquants(+int)                  // joueur
+<chr_constraint> a_engager(+int)                       // attaquant
 
-att_decision     @ attente(A, D) \ demande_attaque(J, _, _) <=> A != J || D != decision_attaquants | refus(refus_pas_ta_decision, 0);;
-att_double       @ attaque(O, _) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_deja_declare, 0);;
-att_cible        @ demande_attaque(J, _, C) <=> C != 1 - J | refus(refus_attaque_cible_invalide, 0);;
-att_creature     @ objet(O, J, zone_champ_de_bataille), type(O, type_creature) \ demande_attaque(J, O, C) <=> verifier_attaquant(J, O, C);;
-att_invalide     @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
+attaque_pas_ta_decision    @ attente(A, D) \ demande_attaque(J, _, _) <=> A != J || D != decision_attaquants | refus(refus_pas_ta_decision, 0);;
+attaquant_deja_declare     @ attaque(O, _) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_deja_declare, 0);;
+attaque_cible_invalide     @ demande_attaque(J, _, C) <=> C != 1 - J | refus(refus_attaque_cible_invalide, 0);;
+attaquant_est_creature     @ objet(O, J, zone_champ_de_bataille), type(O, type_creature) \ demande_attaque(J, O, C) <=> verifier_attaquant(J, O, C);;
+attaquant_invalide         @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
 
-att_mal          @ mal_d_invocation(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_mal_d_invocation, 0);;
-att_engage       @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_engage, 0);;
-att_defenseur    @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
-att_ok           @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_attaque(O);;
+attaquant_mal_d_invocation @ mal_d_invocation(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_mal_d_invocation, 0);;
+attaquant_deja_engage      @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_engage, 0);;
+attaquant_defenseur        @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
+attaquant_accepte          @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_attaque(O);;
 
-att_vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
-att_engager      @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
+vigilance_reste_degage     @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
+attaquant_s_engage         @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
 
-att_fin          @ fin_attaquants(J), attente(J, decision_attaquants) <=> attente(J, decision_priorite);;
-att_fin_refus    @ fin_attaquants(_) <=> refus(refus_pas_ta_decision, 0);;
+attaquants_declares        @ fin_attaquants(J), attente(J, decision_attaquants) <=> attente(J, decision_priorite);;
+fin_attaquants_refusee     @ fin_attaquants(_) <=> refus(refus_pas_ta_decision, 0);;

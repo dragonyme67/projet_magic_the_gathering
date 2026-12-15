@@ -29,7 +29,7 @@ add_custom_command(
 )
 add_custom_command(
     OUTPUT ${DOSSIER_REGLES}/ReglesREGLES.hh ${DOSSIER_REGLES}/ReglesREGLES.cpp ${DOSSIER_REGLES}/Regles_chr.cpp
-    COMMAND chrppc --output_dir ${DOSSIER_REGLES} ${DOSSIER_REGLES}/Regles.chrpp
+    COMMAND chrppc --trace --output_dir ${DOSSIER_REGLES} ${DOSSIER_REGLES}/Regles.chrpp
     DEPENDS ${DOSSIER_REGLES}/Regles.chrpp
 )
 
@@ -66,20 +66,24 @@ add_library(magic_core STATIC
     partie/Hasard.cpp
     partie/MiseEnPlace.cpp
     partie/Partie.cpp
+    store/Enregistreur.cpp
     store/Projection.cpp
     store/Relecture.cpp
     textes/Explication.cpp
     textes/NomsDesCodes.cpp
     textes/TextesDesEvenements.cpp
+    textes/TextesDesFaits.cpp
     textes/TextesDesRefus.cpp
     ${DOSSIER_REGLES}/ReglesREGLES.cpp
     ${DOSSIER_REGLES}/Regles_chr.cpp
 )
 target_include_directories(magic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} /usr/include/jsoncpp PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
 target_link_libraries(magic_core PUBLIC sqlite3 jsoncpp)
+# sans lui, les instructions ajoutées par chrppc --trace sont vides
+target_compile_definitions(magic_core PUBLIC ENABLE_TRACE)
 
 enable_testing()
-foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour vehicules)
+foreach(theme actions_d_etat aller_retour attaque capacites_activees blocage caracteristiques chargement choix cibles couts declencheurs degats degats_de_combat deplacements auras effets effets_continus energie equipements fabrication hasard jetons journal lecture mana partie partie_complete planeswalkers priorite remplacements resolution secoureur_aerien sorts store terrains textes tour traces vehicules)
     add_executable(test_${theme} test/test_${theme}.cpp test/Test.cpp)
     target_include_directories(test_${theme} PRIVATE ${DOSSIER_REGLES} ${DOSSIER_CHRPP})
     target_link_libraries(test_${theme} PRIVATE magic_core)

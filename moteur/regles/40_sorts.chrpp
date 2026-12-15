@@ -1,32 +1,37 @@
-<chr_constraint> demande_lancer_sort(+int, +int, +int, +int), verifier_sort(+int, +int, +int, +int), lancer(+int, +int, +int, +int)
-<chr_constraint> empiler(+int, +int, +int, +int, +int, +int), chercher_hauteur(), hauteur_pile(+int), poser(+int, +int, +int, +int, +int, +int)
-<chr_constraint> attacher_cibles(+int, +int)
+<chr_constraint> demande_lancer_sort(+int, +int, +int, +int)  // joueur, sort, valeur de X, mode
+<chr_constraint> verifier_sort(+int, +int, +int, +int)        // joueur, sort, valeur de X, mode
+<chr_constraint> lancer(+int, +int, +int, +int)               // joueur, sort, valeur de X, mode
+<chr_constraint> empiler(+int, +int, +int, +int, +int, +int)  // genre, source, contrôleur, capacité, valeur de X, mode
+<chr_constraint> chercher_hauteur()
+<chr_constraint> hauteur_pile(+int)                           // position libre
+<chr_constraint> poser(+int, +int, +int, +int, +int, +int)    // genre, source, contrôleur, capacité, valeur de X, mode
+<chr_constraint> attacher_cibles(+int, +int)                  // élément, joueur
 
-sort_priorite   @ attente(A, D) \ demande_lancer_sort(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
-sort_en_main    @ objet(O, J, zone_main) \ demande_lancer_sort(J, O, X, M) <=> verifier_sort(J, O, X, M);;
-sort_pas_main   @ demande_lancer_sort(_, _, _, _) <=> refus(refus_sort_pas_en_main, 0);;
+sort_pas_ta_priorite      @ attente(A, D) \ demande_lancer_sort(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+sort_en_main              @ objet(O, J, zone_main) \ demande_lancer_sort(J, O, X, M) <=> verifier_sort(J, O, X, M);;
+sort_pas_en_main          @ demande_lancer_sort(_, _, _, _) <=> refus(refus_sort_pas_en_main, 0);;
 
-sort_terrain    @ type(O, type_terrain) \ verifier_sort(_, O, _, _) <=> refus(refus_sort_est_un_terrain, 0);;
-sort_x          @ cout_x(O, NX) \ verifier_sort(_, O, X, _) <=> X < 0 || (X > 0 && NX == 0) | refus(refus_x_invalide, 0);;
-sort_ephemere   @ type(O, type_ephemere) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
-sort_flash      @ a_mot_cle(O, mot_cle_flash) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
-sort_tour       @ joueur_actif(A) \ verifier_sort(J, _, _, _) <=> A != J | refus(refus_sort_pas_ton_tour, 0);;
-sort_phase      @ etape(E) \ verifier_sort(_, _, _, _) <=> E != etape_principale_1 && E != etape_principale_2
-                  | refus(refus_sort_hors_phase, 0);;
-sort_pile       @ element_pile(_, _, _, _, _, _, _, _) \ verifier_sort(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
-sort_permis     @ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
+sort_est_un_terrain       @ type(O, type_terrain) \ verifier_sort(_, O, _, _) <=> refus(refus_sort_est_un_terrain, 0);;
+sort_x_invalide           @ cout_x(O, NX) \ verifier_sort(_, O, X, _) <=> X < 0 || (X > 0 && NX == 0) | refus(refus_x_invalide, 0);;
+sort_ephemere_permis      @ type(O, type_ephemere) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
+sort_flash_permis         @ a_mot_cle(O, mot_cle_flash) \ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
+sort_pas_ton_tour         @ joueur_actif(A) \ verifier_sort(J, _, _, _) <=> A != J | refus(refus_sort_pas_ton_tour, 0);;
+sort_hors_phase           @ etape(E) \ verifier_sort(_, _, _, _) <=> E != etape_principale_1 && E != etape_principale_2
+                            | refus(refus_sort_hors_phase, 0);;
+sort_pile_non_vide        @ element_pile(_, _, _, _, _, _, _, _) \ verifier_sort(_, _, _, _) <=> refus(refus_sort_pile_non_vide, 0);;
+sort_permis               @ verifier_sort(J, O, X, M) <=> verifier_cibles(J, O, X, M);;
 
-lancer_payer    @ lancer(J, O, X, _) ==> payer_cout(J, O, X);;
-lancer_modal    @ modes(O, _) \ lancer(J, O, X, M), passes(_)
-                  <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
-                      empiler(element_sort, O, J, -2 - M, X, M), evt_lancer(J, O), actions_d_etat();;
-lancer_empiler  @ lancer(J, O, X, M), passes(_)
-                  <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
-                      empiler(element_sort, O, J, -1, X, M), evt_lancer(J, O), actions_d_etat();;
+payer_le_sort             @ lancer(J, O, X, _) ==> payer_cout(J, O, X);;
+sort_modal_lance          @ modes(O, _) \ lancer(J, O, X, M), passes(_)
+                            <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
+                                empiler(element_sort, O, J, -2 - M, X, M), evt_lancer(J, O), actions_d_etat();;
+sort_lance                @ lancer(J, O, X, M), passes(_)
+                            <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
+                                empiler(element_sort, O, J, -1, X, M), evt_lancer(J, O), actions_d_etat();;
 
-empiler_debut   @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M);;
-hauteur_candidat @ chercher_hauteur(), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
-hauteur_cherchee @ chercher_hauteur() <=> true;;
-hauteur_max     @ hauteur_pile(P1) \ hauteur_pile(P2) <=> P1 >= P2 | true;;
-poser_dessus    @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M), attacher_cibles(P, C);;
-poser_vide      @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M), attacher_cibles(0, C);;
+empiler_element           @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M);;
+hauteur_de_chaque_element @ chercher_hauteur(), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
+hauteurs_comparees        @ chercher_hauteur() <=> true;;
+garder_la_plus_haute      @ hauteur_pile(P1) \ hauteur_pile(P2) <=> P1 >= P2 | true;;
+poser_sur_la_pile         @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M), attacher_cibles(P, C);;
+poser_sur_pile_vide       @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M), attacher_cibles(0, C);;

@@ -1,8 +1,10 @@
 #include "textes/NomsDesCodes.hpp"
 
 #include "codes/GenresDeChoix.hpp"
+#include "codes/GenresDeTrace.hpp"
 
 #include "codes/Couleurs.hpp"
+#include "codes/Decisions.hpp"
 #include "codes/Etapes.hpp"
 #include "codes/MotsCles.hpp"
 #include "codes/Zones.hpp"
@@ -21,6 +23,8 @@ static const char* const motsCles[] = {"vol", "portée", "vigilance", "lien de v
                                        "initiative", "double initiative", "piétinement", "menace", "flash", "prouesse", "enchanter",
                                        "affinité", "toucher terre", "combattre", "meuler", "regard", "indestructible",
                                        "défense talismanique"};
+
+static const char* const decisions[] = {"priorité", "attaquants", "bloqueurs", "répartition", "choix"};
 
 static std::string lire(const char* const noms[], int taille, int code) {
     if (code < 0 || code >= taille) {
@@ -57,6 +61,10 @@ std::string nomDeMotCle(int motCle) {
     return lire(motsCles, mot_cle_defense_talismanique + 1, motCle);
 }
 
+std::string nomDeDecision(int decision) {
+    return lire(decisions, decision_choix + 1, decision);
+}
+
 static std::string signe(int n) {
     return (n < 0 ? "" : "+") + std::to_string(n);
 }
@@ -68,4 +76,9 @@ std::string nomDeCompteur(int force, int endurance) {
 std::string cleDuGenreDeChoix(int genre) {
     const char* cles[] = {"defausse", "surveillance", "oui_non", "legende", "cible", "fabrication"};
     return genre >= 0 && genre <= choix_fabrication ? cles[genre] : "?";
+}
+
+std::string cleDuGenreDeTrace(int genre) {
+    const char* cles[] = {"coup", "regle", "ajoute", "retire"};
+    return genre >= 0 && genre < nombre_de_genres_de_trace ? cles[genre] : "?";
 }

@@ -1,10 +1,11 @@
-<chr_constraint> attacher_a(+int, +int, +int), equipement_porte(+int, +int)
+<chr_constraint> attacher_a(+int, +int, +int)  // équipement ou aura, porteur, cause
+<chr_constraint> equipement_porte(+int, +int)  // équipement, porteur
 
-att_partie       @ objet(O, _, Z) \ attacher_a(O, _, _) <=> Z != zone_champ_de_bataille | true;;
-att_deja         @ attache_a(O, X) \ attacher_a(O, X, _) <=> true;;
-att_ancien       @ attacher_a(O, _, _) \ attache_a(O, Y) <=> recalculer(Y);;
-att_poser        @ attacher_a(O, X, I) <=> attache_a(O, X), recalculer(X), journal.ajouter(evenement_attache, I, O, X);;
+source_plus_en_jeu     @ objet(O, _, Z) \ attacher_a(O, _, _) <=> Z != zone_champ_de_bataille | true;;
+deja_attache           @ attache_a(O, X) \ attacher_a(O, X, _) <=> true;;
+quitter_ancien_porteur @ attacher_a(O, _, _) \ attache_a(O, Y) <=> recalculer(Y);;
+attache_posee          @ attacher_a(O, X, I) <=> attache_a(O, X), recalculer(X), journal.ajouter(evenement_attache, I, O, X);;
 
-ep_creature      @ type(X, type_creature) \ equipement_porte(_, X) <=> true;;
-ep_detacher      @ equipement_porte(O, X), attache_a(O, X) <=> recalculer(X), journal.ajouter(evenement_detache, -1, O);;
-ep_fin           @ equipement_porte(_, _) <=> true;;
+porteur_est_creature   @ type(X, type_creature) \ equipement_porte(_, X) <=> true;;
+equipement_detache     @ equipement_porte(O, X), attache_a(O, X) <=> recalculer(X), journal.ajouter(evenement_detache, -1, O);;
+porteur_verifie        @ equipement_porte(_, _) <=> true;;

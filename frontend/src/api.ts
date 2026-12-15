@@ -1,4 +1,4 @@
-import type { Cible, Evenement, Partie, ReponseAction } from "./interfaces/Partie"
+import type { Cible, Evenement, LigneDeTrace, Partie, ReponseAction } from "./interfaces/Partie"
 import type { DeckResume } from "./interfaces/Deck"
 
 async function lireJson<T>(reponse: Response): Promise<T> {
@@ -40,6 +40,14 @@ export async function lireJournal(): Promise<Evenement[]> {
 export async function lireExplication(id: number): Promise<Evenement[]> {
   const reponse = await fetch(`/api/jeu/explication?id=${id}`)
   return lireJson<Evenement[]>(reponse)
+}
+
+// entre l'événement id - 1 et l'événement id ; id = nombre d'événements : depuis le dernier
+export async function lireTraces(id: number): Promise<LigneDeTrace[]> {
+  const reponse = await fetch(`/api/jeu/traces?id=${id}`)
+  const json = await lireJson<LigneDeTrace[] & { error?: string }>(reponse)
+  if (!reponse.ok) throw new Error(json.error ?? `Erreur HTTP : ${reponse.status}`)
+  return json
 }
 
 export async function lireCibles(joueur: number, objet: number, mode: number, capacite: number): Promise<Cible[][]> {

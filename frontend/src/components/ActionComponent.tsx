@@ -1,4 +1,5 @@
 import type { Cible, Evenement, Partie } from "../interfaces/Partie"
+import PanneauComponent from "./PanneauComponent"
 
 interface ActionProps {
   partie: Partie
@@ -15,7 +16,7 @@ interface ActionProps {
   onValiderBlocages: () => void
 }
 
-const bouton = 'cursor-pointer rounded-full border border-[#d8c27c] bg-[#d8c27c] px-4 py-1 font-bold text-[#10241c] hover:bg-[#e4d194]'
+const bouton = 'cursor-pointer self-center rounded-full border border-[#d8c27c] bg-[#d8c27c] px-4 py-1 font-bold text-[#10241c] hover:bg-[#e4d194]'
 
 function conseil(partie: Partie, journal: Evenement[]): string {
   const attendu = partie.joueurs[partie.joueurAttendu]
@@ -36,17 +37,21 @@ function conseil(partie: Partie, journal: Evenement[]): string {
   return phrases.join(' ')
 }
 
+function tourDe(nom: string): string {
+  return /^[aeiouyàâéèêëîïôùû]/i.test(nom) ? `Tour d'${nom}` : `Tour de ${nom}`
+}
+
 function ActionComponent(props: ActionProps) {
   const { partie } = props
   const principale = (partie.etape === 'principale1' || partie.etape === 'principale2') && partie.pile.length === 0
   const libre = !partie.partieTerminee && partie.choixEnAttente === null
 
   return (
-    <div className="flex flex-col items-center gap-2">
+    <PanneauComponent titre={partie.partieTerminee ? 'Partie terminée' : tourDe(partie.joueurs[partie.joueurActif].nom)} accent className="min-h-28 shrink-0">
       <p className="w-full text-sm">{conseil(partie, props.journal)}</p>
       {libre && partie.declaration === 'attaquants' && (
         <>
-          {props.adversaires.length > 0 && <select className="rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1 text-sm" value={props.cibleAttaque} onChange={(e) => props.onCibleAttaque(e.target.value)}>
+          {props.adversaires.length > 0 && <select className="max-w-full self-center rounded border border-[#cfe0d0]/40 bg-[#10241c] px-1 text-sm" value={props.cibleAttaque} onChange={(e) => props.onCibleAttaque(e.target.value)}>
             <option value="joueur">Attaquer le joueur</option>
             {props.adversaires.map((c) => <option key={c.id} value={`objet:${c.id}`}>Attaquer {c.nom}</option>)}
           </select>}
@@ -58,7 +63,7 @@ function ActionComponent(props: ActionProps) {
       )}
       {libre && partie.declaration === 'aucune' && partie.pile.length > 0 && props.pause && <button className={bouton} onClick={props.onResoudre}>Résoudre</button>}
       {libre && principale && <button className={bouton} onClick={props.onPhaseSuivante}>Terminer la phase</button>}
-    </div>
+    </PanneauComponent>
   )
 }
 

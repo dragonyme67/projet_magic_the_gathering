@@ -7,7 +7,9 @@
 #include "cartes/CapaciteLoyaute.hpp"
 #include "codes/Zones.hpp"
 #include "codes/Evenements.hpp"
+#include "codes/GenresDeTrace.hpp"
 #include "partie/MiseEnPlace.hpp"
+#include "store/Enregistreur.hpp"
 #include "store/Projection.hpp"
 #include "store/Relecture.hpp"
 
@@ -20,7 +22,8 @@ Partie::Partie(const std::vector<Deck>& decks, unsigned graine, const std::vecto
 
 Partie::Partie(const Etat& depart) : etat_(depart), hasard_(1) {}
 
-Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& journal, Hasard& hasard) const {
+Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& journal, Hasard& hasard,
+                       std::vector<LigneDeTrace>* traces) const {
     Resultat resultat;
     resultat.premierEvenement = journal.evenements.size();
     Hasard hasardAvant = hasard;
@@ -28,12 +31,23 @@ Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& jo
     chr::Shared_obj<REGLES> store = REGLES::create(journal, hasard, relecture);
 
     projeter(etat, *store);
+    std::unique_ptr<Enregistreur> enregistreur;
+    if (traces != nullptr) {
+        traces->push_back(LigneDeTrace{resultat.premierEvenement, trace_coup, "", ""});
+        enregistreur = std::make_unique<Enregistreur>(journal, *traces);
+    }
     store->demandeur(joueur);
     action.demander(joueur, *store);
+    enregistreur.reset();
     store->relire();
 
     if (relecture.aRefuse()) {
         journal.annulerDepuis(resultat.premierEvenement);
+        if (traces != nullptr) {
+            for (LigneDeTrace& ligne : *traces) {
+                ligne.evenement = resultat.premierEvenement;    // événement du refus
+            }
+        }
         hasard = hasardAvant;
         resultat.refus = relecture.codeDuRefus();
         resultat.valeurDuRefus = relecture.valeurDuRefus();
@@ -56,14 +70,17 @@ std::vector<Caracteristiques> Partie::caracteristiques() const {
 }
 
 Resultat Partie::appliquer(int joueur, const Action& action) {
-    return jouer(joueur, action, etat_, journal_, hasard_);
+    std::shared_ptr<std::vector<LigneDeTrace>> lignes = std::make_shared<std::vector<LigneDeTrace>>();
+    Resultat resultat = jouer(joueur, action, etat_, journal_, hasard_, lignes.get());
+    traces_.push_back(lignes);
+    return resultat;
 }
 
 Resultat Partie::essayer(int joueur, const Action& action) const {
     Etat etat = etat_;
     Journal journal = journal_;
     Hasard hasard = hasard_;
-    return jouer(joueur, action, etat, journal, hasard);
+    return jouer(joueur, action, etat, journal, hasard, nullptr);
 }
 
 std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet, int mode, int capacite) const {
@@ -112,4 +129,16 @@ const Etat& Partie::etat() const {
 
 const Journal& Partie::journal() const {
     return journal_;
+}
+
+std::vector<LigneDeTrace> Partie::tracesAvant(int numero) const {
+    std::vector<LigneDeTrace> lignes;
+    for (const std::shared_ptr<const std::vector<LigneDeTrace>>& coup : traces_) {
+        for (const LigneDeTrace& ligne : *coup) {
+            if (ligne.evenement == numero) {
+                lignes.push_back(ligne);
+            }
+        }
+    }
+    return lignes;
 }

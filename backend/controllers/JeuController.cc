@@ -76,6 +76,20 @@ void JeuController::explication(const drogon::HttpRequestPtr& req, std::function
     }
 }
 
+void JeuController::traces(const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
+    try {
+        int id = 0;
+        if (!lireEntierRequete(req, "id", id)) {
+            callback(erreur(drogon::k400BadRequest, "Paramètre attendu : ?id=<entier>"));
+            return;
+        }
+        Json::Value json;
+        callback(service_.traces(id, json) ? drogon::HttpResponse::newHttpJsonResponse(json) : aucunePartie());
+    } catch (const std::exception& e) {
+        callback(erreurInterne(e));
+    }
+}
+
 void JeuController::cibles(const drogon::HttpRequestPtr& req, std::function<void(const drogon::HttpResponsePtr&)>&& callback) {
     int joueur = 0;
     int objet = 0;

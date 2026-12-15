@@ -7,6 +7,8 @@
 #include "cartes/Chargement.hpp"
 #include "cartes/Jetons.hpp"
 #include "textes/Explication.hpp"
+#include "textes/NomsDesCodes.hpp"
+#include "textes/TextesDesFaits.hpp"
 #include "textes/TextesDesRefus.hpp"
 
 static const char* const kJoueurs[] = {"Alice", "Bob"};
@@ -173,6 +175,20 @@ bool JeuService::explication(int id, Json::Value& resultat) {
     if (!partie_) return false;
     resultat = Json::Value(Json::arrayValue);
     for (int cause : chaineDesCauses(partie_->journal(), id)) resultat.append(evenementJson(*partie_, cause));
+    return true;
+}
+
+bool JeuService::traces(int id, Json::Value& resultat) {
+    std::lock_guard<std::mutex> verrou(mutex_);
+    if (!partie_) return false;
+    resultat = Json::Value(Json::arrayValue);
+    for (const LigneDeTrace& ligne : partie_->tracesAvant(id)) {
+        Json::Value json;
+        json["genre"] = cleDuGenreDeTrace(ligne.genre);
+        json["regle"] = ligne.regle;
+        json["faits"] = faitsLisibles(partie_->etat(), ligne.faits);
+        resultat.append(json);
+    }
     return true;
 }
 
