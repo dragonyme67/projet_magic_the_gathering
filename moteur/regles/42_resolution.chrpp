@@ -1,46 +1,59 @@
-<chr_constraint> resoudre_sommet(+int), chercher_sommet(), sommet(+int, +int), prendre_sommet(+int), resoudre(+int, +int), resolu(+int, +int, +int)
-<chr_constraint> verifier_resolution(+int, +int, +int, +int), controler_les_cibles(+int, +int, +int, +int), juger_cibles(+int), conclure(+int)
-<chr_constraint> compte_cible(+int), compte_illegale(+int), avait_cibles(+int), sans_effet(+int), oublier_cibles(+int), terminer_sort(+int, +int, +int)
-<chr_constraint> capacite_resolue(+int, +int)
+<chr_constraint> resoudre_sommet(+int)                         // cause
+<chr_constraint> chercher_sommet()
+<chr_constraint> sommet(+int, +int)                            // élément, position
+<chr_constraint> prendre_sommet(+int)                          // cause
+<chr_constraint> resoudre(+int, +int)                          // élément, cause
+<chr_constraint> resolu(+int, +int, +int)                      // sort, zone d'arrivée, cause
+<chr_constraint> verifier_resolution(+int, +int, +int, +int)   // élément, contrôleur, source, capacité
+<chr_constraint> controler_les_cibles(+int, +int, +int, +int)  // élément, contrôleur, source, capacité
+<chr_constraint> juger_cibles(+int)                            // élément
+<chr_constraint> conclure(+int)                                // élément
+<chr_constraint> compte_cible(+int)                            // élément
+<chr_constraint> compte_illegale(+int)                         // élément
+<chr_constraint> avait_cibles(+int)                            // élément
+<chr_constraint> sans_effet(+int)                              // élément
+<chr_constraint> oublier_cibles(+int)                          // élément
+<chr_constraint> terminer_sort(+int, +int, +int)               // élément, source, cause
+<chr_constraint> capacite_resolue(+int, +int)                  // source, cause
 
-sommet_debut    @ resoudre_sommet(I) <=> chercher_sommet(), prendre_sommet(I);;
-sommet_candidat @ chercher_sommet(), element_pile(E, P, _, _, _, _, _, _) ==> sommet(E, P);;
-sommet_cherche  @ chercher_sommet() <=> true;;
-sommet_max      @ sommet(_, P1) \ sommet(_, P2) <=> P1 >= P2 | true;;
-sommet_resoudre @ prendre_sommet(I), sommet(E, _) <=> resoudre(E, I);;
+chercher_sommet_pile      @ resoudre_sommet(I) <=> chercher_sommet(), prendre_sommet(I);;
+sommet_candidat           @ chercher_sommet(), element_pile(E, P, _, _, _, _, _, _) ==> sommet(E, P);;
+sommets_compares          @ chercher_sommet() <=> true;;
+garder_le_sommet          @ sommet(_, P1) \ sommet(_, P2) <=> P1 >= P2 | true;;
+resoudre_le_sommet        @ prendre_sommet(I), sommet(E, _) <=> resoudre(E, I);;
 
-r_verifier      @ resoudre(E, _), element_pile(E, _, _, O, C, N, _, _) ==> verifier_resolution(E, C, O, N);;
-vr_debut        @ verifier_resolution(E, C, O, N) <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), juger_cibles(E), conclure(E);;
-vr_cibles       @ controler_les_cibles(E, C, O, N), cible_element(E, R, EJ, I) ==> controler_cible(C, O, N, R, EJ, I);;
-vr_cibles_fin   @ controler_les_cibles(_, _, _, _) <=> true;;
-jc_compte       @ juger_cibles(E), cible_element(E, _, _, _) ==> compte_cible(E);;
-jc_avait        @ juger_cibles(E), cible_element(E, _, _, _) ==> avait_cibles(E);;
-jc_illegale     @ juger_cibles(E), cible_illegale(E, _) ==> compte_illegale(E);;
-jc_paire        @ compte_cible(E), compte_illegale(E) <=> true;;
-avait_unique    @ avait_cibles(E) \ avait_cibles(E) <=> true;;
-jc_fin          @ juger_cibles(_) <=> true;;
-conclure_legale @ compte_cible(E) \ conclure(E) <=> true;;
-conclure_sans   @ avait_cibles(E) \ conclure(E) <=> sans_effet(E);;
-conclure_fin    @ conclure(_) <=> true;;
+reverifier_les_cibles     @ resoudre(E, _), element_pile(E, _, _, O, C, N, _, _) ==> verifier_resolution(E, C, O, N);;
+verifier_avant_resolution @ verifier_resolution(E, C, O, N) <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), juger_cibles(E), conclure(E);;
+recontroler_cible         @ controler_les_cibles(E, C, O, N), cible_element(E, R, EJ, I) ==> controler_cible(C, O, N, R, EJ, I);;
+cibles_recontrolees       @ controler_les_cibles(_, _, _, _) <=> true;;
+compter_cible             @ juger_cibles(E), cible_element(E, _, _, _) ==> compte_cible(E);;
+noter_cible               @ juger_cibles(E), cible_element(E, _, _, _) ==> avait_cibles(E);;
+compter_cible_illegale    @ juger_cibles(E), cible_illegale(E, _) ==> compte_illegale(E);;
+decompter_cible_illegale  @ compte_cible(E), compte_illegale(E) <=> true;;
+avait_cibles_unique       @ avait_cibles(E) \ avait_cibles(E) <=> true;;
+cibles_jugees             @ juger_cibles(_) <=> true;;
+reste_une_cible_legale    @ compte_cible(E) \ conclure(E) <=> true;;
+plus_de_cible_legale      @ avait_cibles(E) \ conclure(E) <=> sans_effet(E);;
+aucune_cible_requise      @ conclure(_) <=> true;;
 
-res_sans_effet  @ sans_effet(E), resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _)
-                  <=> oublier_cibles(E), resolu(O, zone_cimetiere, journal.ajouter(evenement_sans_effet, I, O));;
-sans_effet_cap  @ sans_effet(E), resoudre(E, I), element_pile(E, _, _, O, _, _, _, _)
-                  <=> oublier_cibles(E), capacite_resolue(O, journal.ajouter(evenement_sans_effet, I, O));;
-oublier         @ oublier_cibles(E) \ cible_element(E, _, _, _) <=> true;;
-oublier_illeg   @ oublier_cibles(E) \ cible_illegale(E, _) <=> true;;
-oublier_compte  @ oublier_cibles(E) \ compte_cible(E) <=> true;;
-oublier_avait   @ oublier_cibles(E) \ avait_cibles(E) <=> true;;
-oublier_fin     @ oublier_cibles(_) <=> true;;
+sort_sans_effet           @ sans_effet(E), resoudre(E, I), element_pile(E, _, element_sort, O, _, _, _, _)
+                            <=> oublier_cibles(E), resolu(O, zone_cimetiere, journal.ajouter(evenement_sans_effet, I, O));;
+capacite_sans_effet       @ sans_effet(E), resoudre(E, I), element_pile(E, _, _, O, _, _, _, _)
+                            <=> oublier_cibles(E), capacite_resolue(O, journal.ajouter(evenement_sans_effet, I, O));;
+oublier_cible             @ oublier_cibles(E) \ cible_element(E, _, _, _) <=> true;;
+oublier_cible_illegale    @ oublier_cibles(E) \ cible_illegale(E, _) <=> true;;
+oublier_compte_cible      @ oublier_cibles(E) \ compte_cible(E) <=> true;;
+oublier_avait_cibles      @ oublier_cibles(E) \ avait_cibles(E) <=> true;;
+cibles_oubliees           @ oublier_cibles(_) <=> true;;
 
-res_sort        @ element_pile(E, _, _, O, C, N, _, _) \ resoudre(E, I) <=> effets_de(E, O, N, C, 0, I);;
-fin_capacite    @ terminer_sort(E, O, I), element_pile(E, _, G, _, _, _, _, _) <=> G != element_sort | oublier_cibles(E), capacite_resolue(O, I);;
-fin_ephemere    @ type(O, type_ephemere) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
-fin_rituel      @ type(O, type_rituel) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
-fin_aura        @ type(O, type_aura), cible_element(E, 0, 0, X) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _)
-                  <=> attache_a(O, X), journal.ajouter(evenement_attache, I, O, X), oublier_cibles(E), resolu(O, zone_champ_de_bataille, I), recalculer(X);;
-fin_permanent   @ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
+appliquer_les_effets      @ element_pile(E, _, _, O, C, N, _, _) \ resoudre(E, I) <=> effets_de(E, O, N, C, 0, I);;
+capacite_terminee         @ terminer_sort(E, O, I), element_pile(E, _, G, _, _, _, _, _) <=> G != element_sort | oublier_cibles(E), capacite_resolue(O, I);;
+ephemere_au_cimetiere     @ type(O, type_ephemere) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
+rituel_au_cimetiere       @ type(O, type_rituel) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_cimetiere, I);;
+aura_arrive_attachee      @ type(O, type_aura), cible_element(E, 0, 0, X) \ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _)
+                            <=> attache_a(O, X), journal.ajouter(evenement_attache, I, O, X), oublier_cibles(E), resolu(O, zone_champ_de_bataille, I), recalculer(X);;
+permanent_arrive          @ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
 
-cap_priorite    @ joueur_actif(A) \ capacite_resolue(O, I) <=> journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;
-res_priorite    @ joueur_actif(A) \ resolu(O, Z, I)
-                  <=> deplacer(O, Z), journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;
+priorite_apres_capacite   @ joueur_actif(A) \ capacite_resolue(O, I) <=> journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;
+priorite_apres_sort       @ joueur_actif(A) \ resolu(O, Z, I)
+                            <=> deplacer(O, Z), journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;

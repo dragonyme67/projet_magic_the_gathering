@@ -206,7 +206,7 @@ CHR n'a pas de négation simple : on ne peut pas écrire « si B n'a **pas** le 
 2. les cas **autorisés** ;
 3. en dernier, un **refus par défaut** pour tout ce qui reste.
 
-Une demande consommée par une règle n'est plus vue par les suivantes. Chaque refus porte un **code** (`blq_vol_refus` produit `refus(refus_bloqueur_vol, 0)`), que l'interface traduit en phrase pour expliquer le refus au joueur.
+Une demande consommée par une règle n'est plus vue par les suivantes. Chaque refus porte un **code** (`blocage_vol_impossible` produit `refus(refus_bloqueur_vol, 0)`), que l'interface traduit en phrase pour expliquer le refus au joueur.
 
 La demande doit arriver **après** tous les faits : une règle ne se déclenche que lorsque sa contrainte active arrive. C'est vérifié : une demande ajoutée avant les mots-clés est acceptée à tort.
 
@@ -229,12 +229,12 @@ Le joueur demande `demande_blocage(B, A)` : « B bloque A ».
 
 ```
 % le bloqueur a le vol ou la portée : il peut bloquer une créature volante
-blq_vol_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_portee_ok @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_par_vol    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_par_portee @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
 % A vole et aucune des deux règles au-dessus n'a accepté B : refus
-blq_vol_refus @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
+blocage_vol_impossible @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
 % A ne vole pas : cas général
-blq_ok        @ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_accepte        @ demande_blocage(B, A) <=> bloque(B, A);;
 ```
 
 Dans la version complète, les vérifications communes passent **avant** ces règles : le bloqueur est-il engagé, est-ce une créature en jeu du défenseur… (voir l'exemple suivant).
@@ -287,49 +287,49 @@ Le Secoureur n'a **aucune règle propre**. Tout ce qui suit vient de ses mots-cl
 
 ```
 % ───── Caractéristiques courantes (faits déduits, voir architecture_moteur.md §9) ─────
-d_stats      @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
-d_cpt        @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
-d_bonus      @ deduire(O), bonus(O, F, E, _) ==> ajout_stats(O, F, E);;
-d_mc         @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
-d_mc_effet   @ deduire(O), effet_mot_cle(O, M) ==> a_mot_cle(O, M);;
-d_mal        @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
-d_fin        @ deduire(O) <=> true;;
-mc_unique    @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;                          % pas de doublon
-ajouter      @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
-celerite     @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
+stats_de_base              @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+stats_compteurs            @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
+stats_bonus                @ deduire(O), bonus(O, F, E, _) ==> ajout_stats(O, F, E);;
+mot_cle_de_base            @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
+mot_cle_donne              @ deduire(O), effet_mot_cle(O, M) ==> a_mot_cle(O, M);;
+arrive_ce_tour             @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
+passer_aux_statiques       @ deduire(O) <=> true;;
+mot_cle_unique             @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;                          % pas de doublon
+stats_ajoutees             @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+celerite                   @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
 
 % ───── Déclarer un attaquant ─────
-att_mal      @ mal_d_invocation(O) \ demande_attaque(_, O, _) <=> refus(refus_mal_d_invocation, 0);;
-att_engage   @ engage(O) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_engage, 0);;
-att_def      @ a_mot_cle(O, mot_cle_defenseur) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
-att_ok       @ objet(O, J, zone_champ_de_bataille), type(O, type_creature), joueur_actif(J) \ demande_attaque(J, O, C)
-                 <=> attaque(O, C), a_engager(O);;
-att_defaut   @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
+attaquant_mal_d_invocation @ mal_d_invocation(O) \ demande_attaque(_, O, _) <=> refus(refus_mal_d_invocation, 0);;
+attaquant_deja_engage      @ engage(O) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_engage, 0);;
+attaquant_defenseur        @ a_mot_cle(O, mot_cle_defenseur) \ demande_attaque(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
+attaquant_accepte          @ objet(O, J, zone_champ_de_bataille), type(O, type_creature), joueur_actif(J) \ demande_attaque(J, O, C)
+                               <=> attaque(O, C), a_engager(O);;
+attaquant_invalide         @ demande_attaque(_, _, _) <=> refus(refus_attaquant_invalide, 0);;
 
 % vigilance : l'attaquant ne s'engage pas
-vigilance    @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
-engager      @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
+vigilance                  @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
+engager                    @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
 
 % ───── Déclarer un bloqueur ─────
-blq_engage    @ engage(B) \ demande_blocage(B, _) <=> refus(refus_bloqueur_engage, 0);;
-blq_pas_crea  @ ...                                                   % bloqueur = créature en jeu du défenseur
-blq_vol_ok    @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_portee_ok @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
-blq_vol_refus @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
-blq_ok        @ demande_blocage(B, A) <=> bloque(B, A);;
+bloqueur_deja_engage       @ engage(B) \ demande_blocage(B, _) <=> refus(refus_bloqueur_engage, 0);;
+bloqueur_invalide          @ ...                                                   % bloqueur = créature en jeu du défenseur
+blocage_vol_par_vol        @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol)    \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_par_portee     @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ demande_blocage(B, A) <=> bloque(B, A);;
+blocage_vol_impossible     @ a_mot_cle(A, mot_cle_vol) \ demande_blocage(B, A) <=> refus(refus_bloqueur_vol, 0);;
+blocage_accepte            @ demande_blocage(B, A) <=> bloque(B, A);;
 
 % fin des blocages : un attaquant sans bloqueur est « non bloqué »
-non_bloque_1 @ fin_bloqueurs, attaque(A, _) ==> non_bloque(A);;
-non_bloque_2 @ bloque(_, A) \ non_bloque(A) <=> true;;
+non_bloque_1               @ fin_bloqueurs, attaque(A, _) ==> non_bloque(A);;
+non_bloque_2               @ bloque(_, A) \ non_bloque(A) <=> true;;
 
 % ───── Dégâts de combat ─────
-degats_nb    @ etape(etape_degats), non_bloque(A), attaque(A, P), stats(A, F, _) ==> degats(A, P, F);;
-degats_j     @ degats(S, P, N), vie(P, V) <=> vie(P, V - N),
-                 evt_degats(journal.ajouter(evenement_degats_joueur, -1, S, P, N), S, P, N);;
+degats_nb                  @ etape(etape_degats), non_bloque(A), attaque(A, P), stats(A, F, _) ==> degats(A, P, F);;
+degats_j                   @ degats(S, P, N), vie(P, V) <=> vie(P, V - N),
+                               evt_degats(journal.ajouter(evenement_degats_joueur, -1, S, P, N), S, P, N);;
 
 % lien de vie : le contrôleur de la source gagne autant de points de vie ; I (numéro de l'événement) devient la cause
-lien_de_vie  @ a_mot_cle(S, mot_cle_lien_de_vie), objet(S, J, _) \ evt_degats(I, S, _, N) <=> gain_vie(I, J, N, S);;
-gain         @ gain_vie(I, J, N, S), vie(J, V) <=> vie(J, V + N), journal.ajouter(evenement_lien_de_vie, I, S, J, N);;
+lien_de_vie                @ a_mot_cle(S, mot_cle_lien_de_vie), objet(S, J, _) \ evt_degats(I, S, _, N) <=> gain_vie(I, J, N, S);;
+lien_de_vie_gagne          @ gain_vie(I, J, N, S), vie(J, V) <=> vie(J, V + N), journal.ajouter(evenement_lien_de_vie, I, S, J, N);;
 ```
 
 ### Ce qui se passe, étape par étape
@@ -338,26 +338,26 @@ gain         @ gain_vie(I, J, N, S), vie(J, V) <=> vie(J, V + N), journal.ajoute
 
 | Règle | Pourquoi | Résultat |
 |---|---|---|
-| `att_mal` | pas de `mal_d_invocation(12)` : il est arrivé au tour 4 | ne s'applique pas |
-| `att_engage` | pas de `engage(12)` | ne s'applique pas |
-| `att_ok` | objet en jeu, créature, joueur actif | `attaque(12, 1)` et `a_engager(12)` |
+| `attaquant_mal_d_invocation` | pas de `mal_d_invocation(12)` : il est arrivé au tour 4 | ne s'applique pas |
+| `attaquant_deja_engage` | pas de `engage(12)` | ne s'applique pas |
+| `attaquant_accepte` | objet en jeu, créature, joueur actif | `attaque(12, 1)` et `a_engager(12)` |
 | `vigilance` | `a_mot_cle(12, mot_cle_vigilance)` | `a_engager(12)` est retiré : **le Secoureur reste dégagé** |
 
 **Bob bloque avec l'Ours** → `demande_blocage(30, 12)`.
 
 | Règle | Pourquoi | Résultat |
 |---|---|---|
-| `blq_vol_ok`, `blq_portee_ok` | l'Ours n'a ni le vol ni la portée | ne s'appliquent pas |
-| `blq_vol_refus` | le Secoureur a le vol | **`refus(refus_bloqueur_vol, 0)`** : le store est jeté, l'`Etat` ne change pas |
+| `blocage_vol_par_vol`, `blocage_vol_par_portee` | l'Ours n'a ni le vol ni la portée | ne s'appliquent pas |
+| `blocage_vol_impossible` | le Secoureur a le vol | **`refus(refus_bloqueur_vol, 0)`** : le store est jeté, l'`Etat` ne change pas |
 
-**Bob bloque plutôt avec l'Araignée** → `demande_blocage(31, 12)` → `blq_portee_ok` → `bloque(31, 12)`.
+**Bob bloque plutôt avec l'Araignée** → `demande_blocage(31, 12)` → `blocage_vol_par_portee` → `bloque(31, 12)`.
 
 **S'il n'y a pas de blocage, à l'étape des dégâts :**
 
 1. `non_bloque_1` → `non_bloque(12)` (aucun `bloque(_, 12)` ne le retire).
 2. `degats_nb` → `degats(12, 1, 2)`.
 3. `degats_j` → `vie(1, 18)`, l'événement n° 0 du journal, et `evt_degats(0, 12, 1, 2)`.
-4. `lien_de_vie` → `gain_vie(0, 0, 2, 12)`, puis `gain` → `vie(0, 22)` et l'événement n° 1, dont la cause est l'événement n° 0.
+4. `lien_de_vie` → `gain_vie(0, 0, 2, 12)`, puis `lien_de_vie_gagne` → `vie(0, 22)` et l'événement n° 1, dont la cause est l'événement n° 0.
 
 À la fin, l'extraction relit les faits de base (`vie`, `engage`, `attaque`, `bloque`…) dans l'`Etat`.
 
@@ -396,9 +396,9 @@ Le modèle retenu garde les avantages du dernier pendant l'enchaînement, et se 
 1. **Relire le store depuis le C++ : résolu.** À la fin de l'enchaînement, le C++ ajoute une contrainte `relire()`. Les règles du dernier fichier (`99_relire.chrpp`) recopient chaque fait de base vers un objet C++ en appelant des fonctions simples :
 
    ```
-   relire_vie    @ relire(), vie(J, V) ==> relecture.vie(J, V);;
-   relire_objet  @ relire(), objet(O, J, Z) ==> relecture.objet(O, J, Z);;
-   relire_fin    @ relire() <=> true;;
+   relire_vie      @ relire(), vie(J, V) ==> relecture.vie(J, V);;
+   relire_objet    @ relire(), objet(O, J, Z) ==> relecture.objet(O, J, Z);;
+   relecture_finie @ relire() <=> true;;
    ```
 
    C'est testé, en C++17. Cette solution évite de parcourir le store depuis le C++, ce qui demanderait des itérateurs et `std::get` sur les contraintes (notions que le projet n'utilise pas) et le C++20. À savoir : l'**ordre** dans lequel les faits sont recopiés n'est pas garanti, et l'ordre doit donc être porté par des numéros de position (point 3).

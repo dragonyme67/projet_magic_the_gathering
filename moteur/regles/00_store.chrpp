@@ -19,43 +19,100 @@
 #include "journal/Journal.hpp"
 #include "partie/Hasard.hpp"
 #include "store/Relecture.hpp"
+#include "store/TraceActive.hpp"
 
 <CHR name="REGLES" parameters="Journal& journal, Hasard& hasard, Relecture& relecture">
+// Lire les déclarations : après //, le sens de chaque argument, dans l'ordre.
+//   joueur, objet (attaquant, source, créature…) : leur numéro dans l'Etat
+//   cause     : numéro de l'événement du journal qui provoque la suite ; -1 = aucun
+//   capacité  : numéro de la capacité sur la carte ; -1 = le sort lui-même, -2 - M = son mode M
+//   élément   : numéro d'un élément de la pile
+//   genre, zone, étape, type, mot-clé, couleur… : un code de codes/
+
 // faits de base
-<chr_constraint> tour(+int), joueur_actif(+int), etape(+int), attente(+int, +int), passes(+int), partie_terminee(), vainqueur(+int)
-<chr_constraint> vie(+int, +int), energie(+int, +int), terrains_joues(+int, +int), mana(+int, +int, +int), a_pioche_dans_le_vide(+int), a_perdu(+int)
-<chr_constraint> objet(+int, +int, +int), proprietaire(+int, +int), position(+int, +int)
-<chr_constraint> engage(+int), arrive_au_tour(+int, +int), compteur(+int, +int, +int, +int)
-<chr_constraint> degats_marques(+int, +int), blesse_par_contact_mortel(+int)
-<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int), cible_element(+int, +int, +int, +int)
-<chr_constraint> attaque(+int, +int), bloque(+int, +int), repartition(+int, +int, +int)
-<chr_constraint> bonus(+int, +int, +int, +int, +int), effet_mot_cle(+int, +int, +int, +int)
-<chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int), option(+int, +int), choix_reprise(+int, +int)
-<chr_constraint> declencheur_en_attente(+int, +int, +int)
-<chr_constraint> refus(+int, +int)
+<chr_constraint> tour(+int)                                                    // numéro du tour
+<chr_constraint> joueur_actif(+int)                                            // joueur dont c'est le tour
+<chr_constraint> etape(+int)                                                   // étape en cours
+<chr_constraint> attente(+int, +int)                                           // joueur attendu, décision attendue
+<chr_constraint> passes(+int)                                                  // passes de priorité de suite
+<chr_constraint> partie_terminee()
+<chr_constraint> vainqueur(+int)                                               // joueur
+<chr_constraint> vie(+int, +int)                                               // joueur, points de vie
+<chr_constraint> energie(+int, +int)                                           // joueur, marqueurs énergie
+<chr_constraint> terrains_joues(+int, +int)                                    // joueur, terrains joués ce tour
+<chr_constraint> mana(+int, +int, +int)                                        // joueur, couleur, quantité en réserve
+<chr_constraint> a_pioche_dans_le_vide(+int)                                   // joueur
+<chr_constraint> a_perdu(+int)                                                 // joueur
+<chr_constraint> objet(+int, +int, +int)                                       // objet, contrôleur, zone
+<chr_constraint> proprietaire(+int, +int)                                      // objet, joueur
+<chr_constraint> position(+int, +int)                                          // objet, rang dans sa zone (0 = dessus)
+<chr_constraint> engage(+int)                                                  // objet
+<chr_constraint> arrive_au_tour(+int, +int)                                    // objet, tour d'arrivée en jeu
+<chr_constraint> compteur(+int, +int, +int, +int)                              // objet, force, endurance, nombre de marqueurs
+<chr_constraint> degats_marques(+int, +int)                                    // objet, dégâts reçus ce tour
+<chr_constraint> blesse_par_contact_mortel(+int)                               // objet
+<chr_constraint> element_pile(+int, +int, +int, +int, +int, +int, +int, +int)  // élément, position (la plus grande = sommet), genre, source, contrôleur, capacité, valeur de X, mode
+<chr_constraint> cible_element(+int, +int, +int, +int)                         // élément, rang de la cible, 1 = joueur / 0 = objet, joueur ou objet visé
+<chr_constraint> attaque(+int, +int)                                           // attaquant, joueur attaqué
+<chr_constraint> bloque(+int, +int)                                            // bloqueur, attaquant
+<chr_constraint> repartition(+int, +int, +int)                                 // attaquant, bloqueur, dégâts
+<chr_constraint> bonus(+int, +int, +int, +int, +int)                           // objet, force, endurance, durée, source
+<chr_constraint> effet_mot_cle(+int, +int, +int, +int)                         // objet, mot-clé, durée, source
+<chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int)          // joueur, genre de choix, source, capacité, minimum de réponses, maximum de réponses
+<chr_constraint> option(+int, +int)                                            // rang, valeur proposée
+<chr_constraint> choix_reprise(+int, +int)                                     // élément, rang de l'effet où reprendre
+<chr_constraint> declencheur_en_attente(+int, +int, +int)                      // source, capacité, contrôleur
+<chr_constraint> refus(+int, +int)                                             // code du refus, valeur affichée dans la phrase
 
 // faits de carte
-<chr_constraint> type(+int, +int), stats_imprimees(+int, +int, +int), mot_cle_imprime(+int, +int)
-<chr_constraint> cout(+int, +int, +int), cout_generique(+int, +int), cout_x(+int, +int)
-<chr_constraint> capacite_mana(+int, +int, +int), valeur_de_mana(+int, +int)
-<chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int), effet_facultatif(+int, +int, +int)
-<chr_constraint> modes(+int, +int), carte(+int, +int)
-<chr_constraint> remplacement(+int, +int, +int)
-<chr_constraint> loyaute(+int, +int), loyaute_activee_au_tour(+int, +int), attaque_planeswalker(+int, +int)
-<chr_constraint> loyaute_imprimee(+int, +int), capacite_loyaute(+int, +int, +int)
-<chr_constraint> attache_a(+int, +int)
-<chr_constraint> effet_type(+int, +int, +int, +int), equipage(+int, +int, +int)
-<chr_constraint> prevention_combat(+int, +int)
-<chr_constraint> statique(+int, +int, +int, +int), statique_type(+int, +int, +int), statique_bonus(+int, +int, +int, +int), statique_mot_cle(+int, +int, +int)
-<chr_constraint> declencheur(+int, +int, +int, +int)
-<chr_constraint> cout_energie_capacite(+int, +int, +int)
-<chr_constraint> capacite_activee(+int, +int, +int, +int, +int), cout_capacite(+int, +int, +int, +int), cout_generique_capacite(+int, +int, +int)
-<chr_constraint> jeton(+int, +int), modele_type(+int, +int), modele_stats(+int, +int, +int), modele_mot_cle(+int, +int), prochain_objet(+int)
-<chr_constraint> exigence(+int, +int, +int), exigence_objet(+int, +int, +int), exigence_joueur(+int, +int, +int)
-<chr_constraint> exigence_type(+int, +int, +int, +int), exigence_controleur(+int, +int, +int, +int)
-<chr_constraint> exigence_attaquant(+int, +int, +int), exigence_attaquant_ou_bloqueur(+int, +int, +int), exigence_engage(+int, +int, +int)
-<chr_constraint> exigence_mot_cle(+int, +int, +int, +int), exigence_force_min(+int, +int, +int, +int), exigence_valeur_max(+int, +int, +int, +int)
-<chr_constraint> exigence_autre(+int, +int, +int)
+<chr_constraint> type(+int, +int)                                                   // objet, type
+<chr_constraint> stats_imprimees(+int, +int, +int)                                  // objet, force, endurance
+<chr_constraint> mot_cle_imprime(+int, +int)                                        // objet, mot-clé
+<chr_constraint> cout(+int, +int, +int)                                             // objet, couleur, quantité
+<chr_constraint> cout_generique(+int, +int)                                         // objet, quantité
+<chr_constraint> cout_x(+int, +int)                                                 // objet, nombre de X
+<chr_constraint> capacite_mana(+int, +int, +int)                                    // objet, capacité, couleur produite
+<chr_constraint> valeur_de_mana(+int, +int)                                         // objet, valeur
+<chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int)  // source, capacité, rang de l'effet, genre d'effet, quantité, sujet, rang de la cible, force, endurance, valeur (mot-clé ou type de jeton)
+<chr_constraint> effet_facultatif(+int, +int, +int)                                 // source, capacité, rang de l'effet
+<chr_constraint> modes(+int, +int)                                                  // sort, nombre de modes
+<chr_constraint> carte(+int, +int)                                                  // objet, numéro de collection
+<chr_constraint> remplacement(+int, +int, +int)                                     // objet, genre de remplacement, exception
+<chr_constraint> loyaute(+int, +int)                                                // planeswalker, loyauté actuelle
+<chr_constraint> loyaute_activee_au_tour(+int, +int)                                // planeswalker, tour
+<chr_constraint> attaque_planeswalker(+int, +int)                                   // attaquant, planeswalker attaqué
+<chr_constraint> loyaute_imprimee(+int, +int)                                       // planeswalker, loyauté de départ
+<chr_constraint> capacite_loyaute(+int, +int, +int)                                 // planeswalker, capacité, loyauté en plus ou en moins
+<chr_constraint> attache_a(+int, +int)                                              // équipement ou aura, porteur
+<chr_constraint> effet_type(+int, +int, +int, +int)                                 // objet, type donné, durée, source
+<chr_constraint> equipage(+int, +int, +int)                                         // véhicule, capacité, force demandée
+<chr_constraint> prevention_combat(+int, +int)                                      // durée, source
+<chr_constraint> statique(+int, +int, +int, +int)                                   // source, capacité, qui la reçoit, condition
+<chr_constraint> statique_type(+int, +int, +int)                                    // source, capacité, type concerné
+<chr_constraint> statique_bonus(+int, +int, +int, +int)                             // source, capacité, force, endurance
+<chr_constraint> statique_mot_cle(+int, +int, +int)                                 // source, capacité, mot-clé
+<chr_constraint> declencheur(+int, +int, +int, +int)                                // source, capacité, genre d'événement, qui le déclenche
+<chr_constraint> cout_energie_capacite(+int, +int, +int)                            // source, capacité, énergie
+<chr_constraint> capacite_activee(+int, +int, +int, +int, +int)                     // source, capacité, 1 = s'engage, 1 = se sacrifie, 1 = comme un rituel
+<chr_constraint> cout_capacite(+int, +int, +int, +int)                              // source, capacité, couleur, quantité
+<chr_constraint> cout_generique_capacite(+int, +int, +int)                          // source, capacité, quantité
+<chr_constraint> jeton(+int, +int)                                                  // objet, modèle de jeton
+<chr_constraint> modele_type(+int, +int)                                            // modèle, type
+<chr_constraint> modele_stats(+int, +int, +int)                                     // modèle, force, endurance
+<chr_constraint> modele_mot_cle(+int, +int)                                         // modèle, mot-clé
+<chr_constraint> prochain_objet(+int)                                               // numéro du prochain objet créé
+<chr_constraint> exigence(+int, +int, +int)                                         // source, capacité, rang de la cible
+<chr_constraint> exigence_objet(+int, +int, +int)                                   // source, capacité, rang de la cible
+<chr_constraint> exigence_joueur(+int, +int, +int)                                  // source, capacité, rang de la cible
+<chr_constraint> exigence_type(+int, +int, +int, +int)                              // source, capacité, rang de la cible, type accepté
+<chr_constraint> exigence_controleur(+int, +int, +int, +int)                        // source, capacité, rang de la cible, à toi / adverse
+<chr_constraint> exigence_attaquant(+int, +int, +int)                               // source, capacité, rang de la cible
+<chr_constraint> exigence_attaquant_ou_bloqueur(+int, +int, +int)                   // source, capacité, rang de la cible
+<chr_constraint> exigence_engage(+int, +int, +int)                                  // source, capacité, rang de la cible
+<chr_constraint> exigence_mot_cle(+int, +int, +int, +int)                           // source, capacité, rang de la cible, mot-clé
+<chr_constraint> exigence_force_min(+int, +int, +int, +int)                         // source, capacité, rang de la cible, force minimum
+<chr_constraint> exigence_valeur_max(+int, +int, +int, +int)                        // source, capacité, rang de la cible, valeur de mana maximum
+<chr_constraint> exigence_autre(+int, +int, +int)                                   // source, capacité, rang de la cible
 
 
 refus_unique @ refus(_, _) \ refus(_, _) <=> true;;

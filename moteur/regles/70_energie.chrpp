@@ -1,5 +1,5 @@
-<chr_constraint> payer_energie(+int, +int, +int)
+<chr_constraint> payer_energie(+int, +int, +int)  // joueur, source, capacité
 
-energie_payee    @ cout_energie_capacite(O, N, Q) \ payer_energie(J, O, N), energie(J, E) <=> E >= Q | energie(J, E - Q);;
-energie_manque   @ cout_energie_capacite(O, N, Q), energie(J, E) \ payer_energie(J, O, N) <=> refus(refus_energie_manquante, Q - E);;
-energie_sans     @ payer_energie(_, _, _) <=> true;;
+energie_payee        @ cout_energie_capacite(O, N, Q) \ payer_energie(J, O, N), energie(J, E) <=> E >= Q | energie(J, E - Q);;
+energie_manquante    @ cout_energie_capacite(O, N, Q), energie(J, E) \ payer_energie(J, O, N) <=> refus(refus_energie_manquante, Q - E);;
+sans_cout_en_energie @ payer_energie(_, _, _) <=> true;;

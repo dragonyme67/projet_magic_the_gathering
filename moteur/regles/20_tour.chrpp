@@ -1,48 +1,52 @@
-<chr_constraint> fin_etape(+int), debut_etape(+int, +int), etape_de_combat(+int)
-<chr_constraint> piocher(+int, +int), dessus(+int, +int, +int), prendre_dessus(+int, +int)
+<chr_constraint> fin_etape(+int)             // cause
+<chr_constraint> debut_etape(+int, +int)     // étape, cause
+<chr_constraint> etape_de_combat(+int)       // cause
+<chr_constraint> piocher(+int, +int)         // joueur, cause
+<chr_constraint> dessus(+int, +int, +int)    // joueur, carte, position
+<chr_constraint> prendre_dessus(+int, +int)  // joueur, cause
 
-tour_suivant    @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
-                  <=> tour(T + 1), joueur_actif(1 - J), etape(etape_degagement),
-                      debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
-fin_combat      @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
-fin_combat_pw   @ etape(etape_fin_combat), fin_etape(_) \ attaque_planeswalker(_, _) <=> true;;
-fin_blocages    @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
-fin_repartition @ etape(etape_fin_combat), fin_etape(_) \ repartition(_, _, _) <=> true;;
-etape_suivante  @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
-                  | etape(E + 1), debut_etape(E + 1, journal.ajouter(evenement_etape, I, E + 1, T));;
+tour_suivant                  @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
+                                <=> tour(T + 1), joueur_actif(1 - J), etape(etape_degagement),
+                                    debut_etape(etape_degagement, journal.ajouter(evenement_etape, I, etape_degagement, T + 1));;
+oublier_attaquants            @ etape(etape_fin_combat), fin_etape(_) \ attaque(_, _) <=> true;;
+oublier_attaques_planeswalker @ etape(etape_fin_combat), fin_etape(_) \ attaque_planeswalker(_, _) <=> true;;
+oublier_blocages              @ etape(etape_fin_combat), fin_etape(_) \ bloque(_, _) <=> true;;
+oublier_repartitions          @ etape(etape_fin_combat), fin_etape(_) \ repartition(_, _, _) <=> true;;
+etape_suivante                @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_nettoyage
+                                | etape(E + 1), debut_etape(E + 1, journal.ajouter(evenement_etape, I, E + 1, T));;
 
-vider_reserve   @ debut_etape(_, _) \ mana(J, K, N) <=> N > 0 | mana(J, K, 0);;
+vider_reserve                 @ debut_etape(_, _) \ mana(J, K, N) <=> N > 0 | mana(J, K, 0);;
 
-degager         @ debut_etape(etape_degagement, _), joueur_actif(J), objet(O, J, zone_champ_de_bataille) \ engage(O) <=> true;;
-degager_mal     @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> recalculer(O);;
-degager_terrain @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
-degager_fin     @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
+degager_permanents            @ debut_etape(etape_degagement, _), joueur_actif(J), objet(O, J, zone_champ_de_bataille) \ engage(O) <=> true;;
+fin_mal_d_invocation          @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> recalculer(O);;
+terrains_joues_a_zero         @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
+degagement_fini               @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 
-entretien_evt   @ debut_etape(etape_entretien, _) ==> evt_entretien();;
+entretien_commence            @ debut_etape(etape_entretien, _) ==> evt_entretien();;
 // premier joueur ne pioche pas au tour 1
-pioche_etape    @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
+pioche_du_tour                @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
 
-attaquants      @ joueur_actif(J) \ debut_etape(etape_attaquants, _) <=> attente(J, decision_attaquants), passes(0);;
-bloqueurs       @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, _) <=> attente(1 - J, decision_bloqueurs), passes(0);;
-bloqueurs_saut  @ debut_etape(etape_bloqueurs, I) <=> fin_etape(I);;
-initiative      @ debut_etape(etape_degats_initiative, I) <=> degats_de_combat(I);;
-degats_etape    @ debut_etape(etape_degats, I) <=> degats_de_combat(I);;
-combat_en_cours @ attaque(_, _), joueur_actif(J) \ etape_de_combat(_) <=> attente(J, decision_priorite), passes(0);;
-combat_saute    @ etape_de_combat(I) <=> fin_etape(I);;
+attendre_attaquants           @ joueur_actif(J) \ debut_etape(etape_attaquants, _) <=> attente(J, decision_attaquants), passes(0);;
+attendre_bloqueurs            @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, _) <=> attente(1 - J, decision_bloqueurs), passes(0);;
+blocage_saute                 @ debut_etape(etape_bloqueurs, I) <=> fin_etape(I);;
+degats_d_initiative           @ debut_etape(etape_degats_initiative, I) <=> degats_de_combat(I);;
+degats_normaux                @ debut_etape(etape_degats, I) <=> degats_de_combat(I);;
+priorite_en_combat            @ attaque(_, _), joueur_actif(J) \ etape_de_combat(_) <=> attente(J, decision_priorite), passes(0);;
+combat_saute                  @ etape_de_combat(I) <=> fin_etape(I);;
 
-main_compter    @ debut_etape(etape_nettoyage, _), joueur_actif(J) ==> numeroter_main(J), verifier_main(J);;
-main_suspendre  @ choix_en_attente(_, _, _, _, _, _) \ debut_etape(etape_nettoyage, _) <=> true;;
+compter_la_main               @ debut_etape(etape_nettoyage, _), joueur_actif(J) ==> numeroter_main(J), verifier_main(J);;
+attendre_la_defausse          @ choix_en_attente(_, _, _, _, _, _) \ debut_etape(etape_nettoyage, _) <=> true;;
 
-nettoyer_degats @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
-nettoyer_contact @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
-nettoyer_bonus  @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _, duree_fin_du_tour, _) <=> recalculer(O);;
-nettoyer_type   @ debut_etape(etape_nettoyage, _) \ effet_type(O, T, duree_fin_du_tour, _) <=> retirer_type(O, T);;
-nettoyer_prev   @ debut_etape(etape_nettoyage, _) \ prevention_combat(duree_fin_du_tour, _) <=> true;;
-nettoyer_mc     @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
-nettoyage_fin   @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
+nettoyer_degats               @ debut_etape(etape_nettoyage, _) \ degats_marques(_, _) <=> true;;
+nettoyer_contact_mortel       @ debut_etape(etape_nettoyage, _) \ blesse_par_contact_mortel(_) <=> true;;
+nettoyer_bonus                @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyer_type                 @ debut_etape(etape_nettoyage, _) \ effet_type(O, T, duree_fin_du_tour, _) <=> retirer_type(O, T);;
+nettoyer_prevention           @ debut_etape(etape_nettoyage, _) \ prevention_combat(duree_fin_du_tour, _) <=> true;;
+nettoyer_mot_cle              @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyage_fini                @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
-pioche_dessus   @ piocher(J, _), objet(O, J, zone_bibliotheque), position(O, P) ==> dessus(J, O, P);;
-dessus_min      @ dessus(J, _, P1) \ dessus(J, _, P2) <=> P1 <= P2 | true;;
-pioche_prendre  @ piocher(J, I) <=> prendre_dessus(J, I);;
-pioche_carte    @ prendre_dessus(J, I), dessus(J, O, _) <=> journal.ajouter(evenement_pioche, I, J, O), deplacer(O, zone_main);;
-pioche_vide     @ prendre_dessus(J, I) <=> a_pioche_dans_le_vide(J), journal.ajouter(evenement_pioche_dans_le_vide, I, J);;
+chercher_le_dessus            @ piocher(J, _), objet(O, J, zone_bibliotheque), position(O, P) ==> dessus(J, O, P);;
+garder_le_dessus              @ dessus(J, _, P1) \ dessus(J, _, P2) <=> P1 <= P2 | true;;
+piocher_le_dessus             @ piocher(J, I) <=> prendre_dessus(J, I);;
+carte_piochee                 @ prendre_dessus(J, I), dessus(J, O, _) <=> journal.ajouter(evenement_pioche, I, J, O), deplacer(O, zone_main);;
+bibliotheque_vide             @ prendre_dessus(J, I) <=> a_pioche_dans_le_vide(J), journal.ajouter(evenement_pioche_dans_le_vide, I, J);;

@@ -282,9 +282,9 @@ function Jeu() {
         ))}
       </div>
 
-      <div className="flex w-72 shrink-0 flex-col gap-2 border-l border-[#cfe0d0]/25 bg-[#2a4d3f]/55 p-2">
+      <div className="flex w-72 shrink-0 flex-col gap-3 border-l border-[#cfe0d0]/25 bg-[#2a4d3f]/55 p-2">
         <PileComponent partie={partie} />
-        <JournalComponent evenements={journal} />
+        <JournalComponent key={partie.graine} evenements={journal} />
         <ActionComponent
           partie={partie}
           journal={journal}
