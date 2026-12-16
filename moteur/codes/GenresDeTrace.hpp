@@ -1,7 +1,7 @@
 // lignes de trace CHR++
 #pragma once
 
-const int trace_coup = 0;           // début d'un appliquer
+const int trace_fait_du_joueur = 0; // fait demandé par l'action du joueur
 const int trace_regle = 1;          // règle exécutée ; faits : sa tête
 const int trace_fait_ajoute = 2;
 const int trace_fait_retire = 3;

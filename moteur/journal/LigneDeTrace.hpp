@@ -3,8 +3,8 @@
 #include <string>
 
 struct LigneDeTrace {
-    int evenement = 0;      // premier événement ajouté après cette ligne
+    int evenement = 0;      // événement auquel cette ligne mène ou dont elle découle
     int genre = 0;
-    std::string regle;      // vide hors trace_regle
+    std::string regle;
     std::string faits;
 };

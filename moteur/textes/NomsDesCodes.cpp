@@ -79,6 +79,6 @@ std::string cleDuGenreDeChoix(int genre) {
 }
 
 std::string cleDuGenreDeTrace(int genre) {
-    const char* cles[] = {"coup", "regle", "ajoute", "retire"};
+    const char* cles[] = {"joueur", "regle", "ajoute", "retire"};
     return genre >= 0 && genre < nombre_de_genres_de_trace ? cles[genre] : "?";
 }

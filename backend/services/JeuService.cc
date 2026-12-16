@@ -182,7 +182,7 @@ bool JeuService::traces(int id, Json::Value& resultat) {
     std::lock_guard<std::mutex> verrou(mutex_);
     if (!partie_) return false;
     resultat = Json::Value(Json::arrayValue);
-    for (const LigneDeTrace& ligne : partie_->tracesAvant(id)) {
+    for (const LigneDeTrace& ligne : partie_->tracesDe(id)) {
         Json::Value json;
         json["genre"] = cleDuGenreDeTrace(ligne.genre);
         json["regle"] = ligne.regle;

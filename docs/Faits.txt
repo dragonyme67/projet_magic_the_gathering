@@ -67,10 +67,10 @@ Faits de carte (projetés depuis la Carte, jamais relus) :
         cout_generique_capacite(O, N, G) --> mana générique du coût
         cout_energie_capacite(O, N, E) --> énergie à payer
         declencheur(O, N, Genre, Quoi) --> déclenchée : quel événement, qui
-        statique(O, N, Qui, Condition) --> statique : à qui, sous quelle condition
-        statique_type(O, N, T) --> types concernés par la statique
-        statique_bonus(O, N, F, E) --> +F/+E donné par la statique
-        statique_mot_cle(O, N, M) --> mot-clé donné par la statique
+        capacite_passive(O, N, Qui, Condition) --> passive (« statique » dans Magic) : à qui, sous quelle condition
+        capacite_passive_type(O, N, T) --> types concernés par la capacité passive
+        capacite_passive_bonus(O, N, F, E) --> +F/+E donné par la capacité passive
+        capacite_passive_mot_cle(O, N, M) --> mot-clé donné par la capacité passive
         capacite_loyaute(O, N, Cout) --> loyauté : + ou - loyauté
         equipage(O, N, Force) --> équipage (Crew N), véhicule
         remplacement(O, Genre, Sauf) --> arrive engagé, sauf ...

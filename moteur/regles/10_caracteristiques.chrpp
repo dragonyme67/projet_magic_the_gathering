@@ -5,18 +5,18 @@
 <chr_constraint> a_mot_cle(+int, +int)          // objet, mot-clé
 <chr_constraint> mal_d_invocation(+int)         // objet
 
-stats_de_base            @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
-stats_compteurs          @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
-mot_cle_de_base          @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
-arrive_ce_tour           @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
-stats_bonus              @ deduire(O), bonus(O, F, E, _, _) ==> ajout_stats(O, F, E);;
-mot_cle_donne            @ deduire(O), effet_mot_cle(O, M, _, _) ==> a_mot_cle(O, M);;
-passer_aux_statiques     @ deduire(O) <=> deduire_statiques(O);;
-mot_cle_unique           @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
-stats_ajoutees           @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
-celerite                 @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
+stats_de_base                 @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+stats_compteurs               @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
+mot_cle_de_base               @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
+arrive_ce_tour                @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
+stats_bonus                   @ deduire(O), bonus(O, F, E, _, _) ==> ajout_stats(O, F, E);;
+mot_cle_donne                 @ deduire(O), effet_mot_cle(O, M, _, _) ==> a_mot_cle(O, M);;
+passer_aux_capacites_passives @ deduire(O) <=> deduire_capacites_passives(O);;
+mot_cle_unique                @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
+stats_ajoutees                @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+celerite                      @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
 
-oublier_stats            @ recalculer(O) \ stats(O, _, _) <=> true;;
-oublier_mots_cles        @ recalculer(O) \ a_mot_cle(O, _) <=> true;;
-oublier_mal_d_invocation @ recalculer(O) \ mal_d_invocation(O) <=> true;;
-refaire_le_calcul        @ recalculer(O) <=> deduire(O);;
+oublier_stats                 @ recalculer(O) \ stats(O, _, _) <=> true;;
+oublier_mots_cles             @ recalculer(O) \ a_mot_cle(O, _) <=> true;;
+oublier_mal_d_invocation      @ recalculer(O) \ mal_d_invocation(O) <=> true;;
+refaire_le_calcul             @ recalculer(O) <=> deduire(O);;

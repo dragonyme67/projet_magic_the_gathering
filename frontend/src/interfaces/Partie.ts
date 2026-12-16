@@ -120,9 +120,9 @@ export interface Evenement {
   parametres: Record<string, number>
 }
 
-// trace CHR++ : début d'une action, règle exécutée (faits : sa tête), fait ajouté ou retiré
+// trace CHR++ : fait demandé par le joueur, règle exécutée (faits : sa tête), fait ajouté ou retiré
 export interface LigneDeTrace {
-  genre: 'coup' | 'regle' | 'ajoute' | 'retire'
+  genre: 'joueur' | 'regle' | 'ajoute' | 'retire'
   regle: string
   faits: string
 }

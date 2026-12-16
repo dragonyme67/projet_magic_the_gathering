@@ -293,7 +293,7 @@ stats_bonus                @ deduire(O), bonus(O, F, E, _) ==> ajout_stats(O, F,
 mot_cle_de_base            @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
 mot_cle_donne              @ deduire(O), effet_mot_cle(O, M) ==> a_mot_cle(O, M);;
 arrive_ce_tour             @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
-passer_aux_statiques       @ deduire(O) <=> true;;
+passer_aux_capacites_passives @ deduire(O) <=> true;;
 mot_cle_unique             @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;                          % pas de doublon
 stats_ajoutees             @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
 celerite                   @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;

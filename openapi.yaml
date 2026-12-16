@@ -122,9 +122,9 @@ paths:
   /api/jeu/traces:
     get:
       tags: [jeu]
-      summary: "Règles CHR++ exécutées et faits ajoutés ou retirés entre deux événements"
+      summary: "Faits du joueur, règles CHR++ et faits ajoutés ou retirés, liés à un événement"
       parameters:
-        - {name: id, in: query, required: true, schema: {type: integer}, description: "Entre les événements id - 1 et id ; id = nombre d'événements : depuis le dernier."}
+        - {name: id, in: query, required: true, schema: {type: integer}, description: "Numéro de l'événement ; nombre d'événements : actions qui n'en ont produit aucun."}
       responses:
         '200':
           description: "Les lignes de trace, dans l'ordre d'exécution ; vide si l'événement n'existe pas"
@@ -135,9 +135,9 @@ paths:
                 items:
                   type: object
                   properties:
-                    genre: {type: string, enum: [coup, regle, ajoute, retire]}
+                    genre: {type: string, enum: [joueur, regle, ajoute, retire]}
                     regle: {type: string, description: "Nom de la règle (genre « regle »)"}
-                    faits: {type: string, description: "Tête de la règle, ou fait ajouté ou retiré ; noms à la place des numéros pour les contraintes de textes/TextesDesFaits.cpp"}
+                    faits: {type: string, description: "Fait demandé par le joueur, tête de la règle, ou fait ajouté ou retiré ; noms à la place des numéros pour les contraintes de textes/TextesDesFaits.cpp"}
 
   /api/jeu/cibles:
     get:

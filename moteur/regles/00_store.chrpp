@@ -87,10 +87,10 @@
 <chr_constraint> effet_type(+int, +int, +int, +int)                                 // objet, type donné, durée, source
 <chr_constraint> equipage(+int, +int, +int)                                         // véhicule, capacité, force demandée
 <chr_constraint> prevention_combat(+int, +int)                                      // durée, source
-<chr_constraint> statique(+int, +int, +int, +int)                                   // source, capacité, qui la reçoit, condition
-<chr_constraint> statique_type(+int, +int, +int)                                    // source, capacité, type concerné
-<chr_constraint> statique_bonus(+int, +int, +int, +int)                             // source, capacité, force, endurance
-<chr_constraint> statique_mot_cle(+int, +int, +int)                                 // source, capacité, mot-clé
+<chr_constraint> capacite_passive(+int, +int, +int, +int)                           // source, capacité, qui la reçoit, condition
+<chr_constraint> capacite_passive_type(+int, +int, +int)                            // source, capacité, type concerné
+<chr_constraint> capacite_passive_bonus(+int, +int, +int, +int)                     // source, capacité, force, endurance
+<chr_constraint> capacite_passive_mot_cle(+int, +int, +int)                         // source, capacité, mot-clé
 <chr_constraint> declencheur(+int, +int, +int, +int)                                // source, capacité, genre d'événement, qui le déclenche
 <chr_constraint> cout_energie_capacite(+int, +int, +int)                            // source, capacité, énergie
 <chr_constraint> capacite_activee(+int, +int, +int, +int, +int)                     // source, capacité, 1 = s'engage, 1 = se sacrifie, 1 = comme un rituel
