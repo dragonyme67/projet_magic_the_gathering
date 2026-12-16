@@ -24,8 +24,8 @@ public:
     const Etat& etat() const;
     std::vector<Caracteristiques> caracteristiques() const;
     const Journal& journal() const;
-    // règles et faits entre événements numero - 1 et numero ; taille du journal : depuis dernier événement
-    std::vector<LigneDeTrace> tracesAvant(int numero) const;
+    // faits du joueur, règles et faits qui mènent à l'événement ou en découlent ; taille du journal : actions sans événement
+    std::vector<LigneDeTrace> tracesDe(int numero) const;
 
 private:
     Resultat jouer(int joueur, const Action& action, Etat& etat, Journal& journal, Hasard& hasard, std::vector<LigneDeTrace>* traces) const;

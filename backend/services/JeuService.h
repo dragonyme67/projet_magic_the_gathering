@@ -32,7 +32,7 @@ public:
     bool etat(Json::Value& resultat);
     bool journal(Json::Value& resultat);
     bool explication(int id, Json::Value& resultat);
-    // règles CHR++ et faits entre les événements id - 1 et id ; id = taille du journal : depuis le dernier
+    // faits du joueur, règles CHR++ et faits liés à l'événement ; id = taille du journal : actions sans événement
     bool traces(int id, Json::Value& resultat);
     // pour chaque rang de cible du sort, les cibles légales
     bool cibles(int joueur, int objet, int mode, int capacite, Json::Value& resultat);

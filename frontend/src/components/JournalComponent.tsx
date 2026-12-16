@@ -20,7 +20,7 @@ function JournalComponent({ evenements }: JournalProps) {
     setDepiles((ids) => ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id])
   }
 
-  // règles exécutées entre l'événement précédent et celui-ci
+  // règles qui mènent à cet événement ou en découlent
   function traces(id: number) {
     const ouvert = depiles.includes(id)
     return (
@@ -50,7 +50,7 @@ function JournalComponent({ evenements }: JournalProps) {
       <ul className="min-h-0 flex-1 overflow-y-auto [scrollbar-color:#6b9b7c_transparent] [scrollbar-width:thin] text-xs">
         {evenements.length > 0 && (
           <li key={evenements.length}>
-            <span className="px-1 italic opacity-60">Depuis le dernier événement</span>
+            <span className="px-1 italic opacity-60">Actions sans événement</span>
             {traces(evenements.length)}
           </li>
         )}

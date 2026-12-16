@@ -7,7 +7,25 @@
 // sens possibles : joueur, objet, zone, etape, couleur, mot_cle, decision, refus,
 // evenement (numéro du journal), cible (joueur si l'argument précédent vaut 1, sinon objet), nombre
 static const std::map<std::string, std::vector<std::string>> contraintes = {
+    // actions du joueur
+    {"demandeur", {"joueur"}},
+    {"demande_passer", {"joueur"}},
+    {"demande_abandon", {"joueur"}},
+    {"demande_activer", {"joueur", "objet", "nombre", "nombre"}},
+    {"demande_activer_mana", {"joueur", "objet", "couleur"}},
+    {"demande_lancer_sort", {"joueur", "objet", "nombre", "nombre"}},
+    {"demande_attaque", {"joueur", "objet", "joueur"}},
+    {"demande_attaque_planeswalker", {"joueur", "objet", "objet"}},
+    {"demande_blocage", {"joueur", "objet", "objet"}},
+    {"demande_repartition", {"joueur", "objet", "objet", "nombre"}},
+    {"demande_cible", {"joueur", "nombre", "nombre", "cible"}},
+    {"demande_choisir", {"joueur"}},
+    {"fin_attaquants", {"joueur"}},
+    {"fin_bloqueurs", {"joueur"}},
+    {"fin_repartition", {"joueur", "objet"}},
     // partie et joueurs
+    {"commencer", {"evenement"}},
+    {"main_de_depart", {"joueur", "nombre", "evenement"}},
     {"joueur_actif", {"joueur"}},
     {"etape", {"etape"}},
     {"debut_etape", {"etape", "evenement"}},
@@ -31,13 +49,16 @@ static const std::map<std::string, std::vector<std::string>> contraintes = {
     {"a_mot_cle", {"objet", "mot_cle"}},
     {"recalculer", {"objet"}},
     {"deduire", {"objet"}},
+    {"deduire_capacites_passives", {"objet"}},
+    {"stats_imprimees", {"objet", "nombre", "nombre"}},
+    {"empiler_de", {"joueur"}},
     // pioche et déplacements
     {"piocher", {"joueur", "evenement"}},
     {"dessus", {"joueur", "objet", "nombre"}},
     {"prendre_dessus", {"joueur", "evenement"}},
     {"deplacer", {"objet", "zone"}},
     {"deplacer_chez", {"objet", "zone", "joueur"}},
-    {"fond_de_zone", {"objet", "nombre"}},
+    {"derniere_position", {"objet", "nombre"}},
     {"placer", {"objet", "zone", "joueur"}},
     {"entrer", {"objet", "zone"}},
     // terrains, sorts et pile

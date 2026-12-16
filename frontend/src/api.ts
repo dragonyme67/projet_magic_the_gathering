@@ -42,7 +42,7 @@ export async function lireExplication(id: number): Promise<Evenement[]> {
   return lireJson<Evenement[]>(reponse)
 }
 
-// entre l'événement id - 1 et l'événement id ; id = nombre d'événements : depuis le dernier
+// ce qui mène à l'événement et ce qui en découle ; id = nombre d'événements : actions sans événement
 export async function lireTraces(id: number): Promise<LigneDeTrace[]> {
   const reponse = await fetch(`/api/jeu/traces?id=${id}`)
   const json = await lireJson<LigneDeTrace[] & { error?: string }>(reponse)

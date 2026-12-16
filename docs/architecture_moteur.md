@@ -71,7 +71,7 @@ moteur/
 │   ├── Couleurs.hpp                  couleur_blanc … couleur_incolore, nombre_de_couleurs
 │   ├── Durees.hpp                    duree_fin_du_tour, duree_tant_que_source…
 │   ├── Decisions.hpp                 decision_priorite, decision_attaquants… : ce que le jeu attend
-│   ├── GenresDeTrace.hpp             trace_coup, trace_regle, trace_fait_ajoute, trace_fait_retire
+│   ├── GenresDeTrace.hpp             trace_fait_du_joueur, trace_regle, trace_fait_ajoute, trace_fait_retire
 │   ├── GenresDeChoix.hpp             choix_defausse, choix_surveillance, choix_oui_non, choix_mode…
 │   ├── GenresDEffets.hpp             effet_piocher, effet_gagner_vie, effet_infliger_degats…
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
@@ -142,7 +142,7 @@ moteur/
 ├── journal/                          ce qui s'est passé
 │   ├── Evenement.hpp
 │   ├── Journal.hpp/.cpp              ajouter (appelée depuis les règles), annulerDepuis
-│   └── LigneDeTrace.hpp              une règle exécutée, un fait ajouté ou retiré, et l'événement qui suit
+│   └── LigneDeTrace.hpp              un fait du joueur, une règle exécutée, un fait ajouté ou retiré, et l'événement lié
 │
 ├── textes/                           l'interface : codes → mots et phrases ; le seul dossier qui contient du texte
 │   ├── NomsDesCodes.hpp/.cpp         nom d'un mot-clé, d'une zone, d'une étape… ; compteur (1, 1) → "+1/+1"
@@ -585,7 +585,7 @@ Resultat Partie::essayer(int joueur, const Action& action) const {
 | déclencheurs | `declencheur_en_attente(Source, Capacite, Controleur)` | 7 |
 | choix | `choix_en_attente(J, Genre, Source, Capacite, Min, Max)`, `option(Rang, Valeur)`, `choix_reprise(E, RangDEffet)` (résolution suspendue) | 6, 7 |
 
-**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…). Un remplacement donne `remplacement(O, Genre, Sauf)` (codes/Remplacements.hpp). Une capacité statique donne `statique(O, N, Qui, Condition)`, `statique_type`, `statique_bonus`, `statique_mot_cle` (codes/Statiques.hpp). Une capacité déclenchée donne `declencheur(O, N, Genre, Quoi)` (codes/Declencheurs.hpp). « Equip {N} » est une capacité activée d'effet `effet_attacher` ; « Enchant … » donne l'exigence de cible du sort d'aura. Une capacité de loyauté donne `capacite_loyaute(O, N, Cout)` ; un planeswalker, `loyaute_imprimee(O, N)`. Un Crew donne `equipage(O, N, Force)`. Un coût en énergie donne `cout_energie_capacite(O, N, Q)`. Une capacité activée donne `capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel)`, `cout_capacite(O, N, Couleur, Q)` et `cout_generique_capacite(O, N, G)`. Les sorts (capacité -1) et capacités donnent aussi `effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur)`, `exigence(O, Capacite, Rang)` avec ses conditions `exigence_…(O, Capacite, Rang, …)`, et `valeur_de_mana(O, N)` ; `effet_facultatif(O, Capacite, Rang)` (« you may »), `modes(O, N)` (le mode M d'un sort modal est projeté comme capacité -2 - M) et `carte(O, Numero)` (règle des légendes) ; pour les jetons, `modele_type(K, T)`, `modele_stats(K, F, E)`, `modele_mot_cle(K, M)` (carte `Etat::jetons[K]`) et `prochain_objet(N)`.
+**Faits de carte** : projetés, jamais relus, puisqu'une carte ne change pas. Ce sont `carte(O, Numero)`, `type(O, T)`, `mot_cle_imprime(O, M)`, `stats_imprimees(O, F, E)`, `loyaute_imprimee(O, N)`, `cout(O, Couleur, N)`, `cout_generique(O, N)`, `cout_x(O, N)` (nombre de {X}) et les faits écrits par chaque `Capacite::projeter` (`capacite_mana(O, N, Couleur)`, `capacite_activee(O, N, …)`, `declencheur(O, N, D)`, `effet_capacite(O, N, Genre, Quantite)`…). Un remplacement donne `remplacement(O, Genre, Sauf)` (codes/Remplacements.hpp). Une capacité statique donne `capacite_passive(O, N, Qui, Condition)`, `capacite_passive_type`, `capacite_passive_bonus`, `capacite_passive_mot_cle` (codes/Statiques.hpp). Une capacité déclenchée donne `declencheur(O, N, Genre, Quoi)` (codes/Declencheurs.hpp). « Equip {N} » est une capacité activée d'effet `effet_attacher` ; « Enchant … » donne l'exigence de cible du sort d'aura. Une capacité de loyauté donne `capacite_loyaute(O, N, Cout)` ; un planeswalker, `loyaute_imprimee(O, N)`. Un Crew donne `equipage(O, N, Force)`. Un coût en énergie donne `cout_energie_capacite(O, N, Q)`. Une capacité activée donne `capacite_activee(O, N, Engager, Sacrifier, CommeUnRituel)`, `cout_capacite(O, N, Couleur, Q)` et `cout_generique_capacite(O, N, G)`. Les sorts (capacité -1) et capacités donnent aussi `effet(O, Capacite, Rang, Genre, Quantite, Sujet, Cible, Force, Endurance, Valeur)`, `exigence(O, Capacite, Rang)` avec ses conditions `exigence_…(O, Capacite, Rang, …)`, et `valeur_de_mana(O, N)` ; `effet_facultatif(O, Capacite, Rang)` (« you may »), `modes(O, N)` (le mode M d'un sort modal est projeté comme capacité -2 - M) et `carte(O, Numero)` (règle des légendes) ; pour les jetons, `modele_type(K, T)`, `modele_stats(K, F, E)`, `modele_mot_cle(K, M)` (carte `Etat::jetons[K]`) et `prochain_objet(N)`.
 
 **Faits déduits** (`a_mot_cle`, `stats`, `mal_d_invocation`…), **demandes** (`demande_…`, précédées de `demandeur(J)`, qui refuse tout une fois la partie finie ; `paiement_choisi(J, Couleur, N)` accompagne `demande_lancer_sort` quand le joueur choisit son paiement), **questions** (`question_…`) et **événements** (`evt_…`) : jamais relus. Seuls les faits de base et `refus(R, V)` le sont.
 
@@ -650,7 +650,7 @@ Les faits déduits ne se calculent qu'à partir de `deduire(O)`. Une règle qui 
 stats_de_base        @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
 stats_compteurs      @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
 mot_cle_de_base      @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
-passer_aux_statiques @ deduire(O) <=> true;;
+passer_aux_capacites_passives @ deduire(O) <=> true;;
 mot_cle_unique       @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
 stats_ajoutees       @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
 

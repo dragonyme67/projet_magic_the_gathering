@@ -10,10 +10,10 @@ CapaciteStatique::CapaciteStatique(int qui, std::vector<int> types, int conditio
     : qui_(qui), types_(types), condition_(condition), force_(force), endurance_(endurance), motsCles_(motsCles) {}
 
 void CapaciteStatique::projeter(int objet, int numero, REGLES& store) const {
-    store.statique(objet, numero, qui_, condition_);
-    for (int type : types_) store.statique_type(objet, numero, type);
-    if (force_ != 0 || endurance_ != 0) store.statique_bonus(objet, numero, force_, endurance_);
-    for (int motCle : motsCles_) store.statique_mot_cle(objet, numero, motCle);
+    store.capacite_passive(objet, numero, qui_, condition_);
+    for (int type : types_) store.capacite_passive_type(objet, numero, type);
+    if (force_ != 0 || endurance_ != 0) store.capacite_passive_bonus(objet, numero, force_, endurance_);
+    for (int motCle : motsCles_) store.capacite_passive_mot_cle(objet, numero, motCle);
 }
 
 // « servos and thopters », « artifacts »

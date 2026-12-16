@@ -1,36 +1,36 @@
 <chr_constraint> deplacer(+int, +int)             // objet, zone d'arrivée
 <chr_constraint> deplacer_chez(+int, +int, +int)  // objet, zone d'arrivée, joueur
-<chr_constraint> fond_de_zone(+int, +int)         // objet déplacé, dernière position occupée
+<chr_constraint> derniere_position(+int, +int)    // objet déplacé, dernière position occupée
 <chr_constraint> placer(+int, +int, +int)         // objet, zone d'arrivée, joueur
 <chr_constraint> entrer(+int, +int)               // objet, zone d'arrivée
 
-deplacer_chez_proprietaire   @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
-deplacer_chez_controleur     @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
+deplacer_chez_proprietaire        @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
+deplacer_chez_controleur          @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
 
-quitter_engage               @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
-quitter_compteur             @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-quitter_attaque              @ deplacer_chez(O, _, _) \ attaque(O, _) <=> true;;
-quitter_bloque               @ deplacer_chez(O, _, _) \ bloque(_, O) <=> true;;
-quitter_repartition          @ deplacer_chez(O, _, _) \ repartition(O, _, _) <=> true;;
-quitter_degats               @ deplacer_chez(O, _, _) \ degats_marques(O, _) <=> true;;
-quitter_contact              @ deplacer_chez(O, _, _) \ blesse_par_contact_mortel(O) <=> true;;
-quitter_bonus                @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ bonus(O, _, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-quitter_type                 @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_type(O, T, _, _) <=> Z != zone_champ_de_bataille | retirer_type(O, T);;
-quitter_attache              @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ attache_a(O, X) <=> Z != zone_champ_de_bataille | recalculer(X);;
-quitter_porteur              @ objet(X, _, zone_champ_de_bataille), deplacer_chez(X, Z, _) \ attache_a(_, X) <=> Z != zone_champ_de_bataille | true;;
-quitter_loyaute              @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ loyaute(O, _) <=> Z != zone_champ_de_bataille | true;;
-quitter_loyaute_activee      @ deplacer_chez(O, _, _) \ loyaute_activee_au_tour(O, _) <=> true;;
-quitter_attaque_planeswalker @ deplacer_chez(O, _, _) \ attaque_planeswalker(O, _) <=> true;;
-quitter_mot_cle              @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-creature_meurt               @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;
-quitter_arrivee              @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
+quitter_engage                    @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
+quitter_compteur                  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+quitter_attaque                   @ deplacer_chez(O, _, _) \ attaque(O, _) <=> true;;
+quitter_bloque                    @ deplacer_chez(O, _, _) \ bloque(_, O) <=> true;;
+quitter_repartition               @ deplacer_chez(O, _, _) \ repartition(O, _, _) <=> true;;
+quitter_degats                    @ deplacer_chez(O, _, _) \ degats_marques(O, _) <=> true;;
+quitter_contact                   @ deplacer_chez(O, _, _) \ blesse_par_contact_mortel(O) <=> true;;
+quitter_bonus                     @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ bonus(O, _, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+quitter_type                      @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_type(O, T, _, _) <=> Z != zone_champ_de_bataille | retirer_type(O, T);;
+quitter_attache                   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ attache_a(O, X) <=> Z != zone_champ_de_bataille | recalculer(X);;
+quitter_porteur                   @ objet(X, _, zone_champ_de_bataille), deplacer_chez(X, Z, _) \ attache_a(_, X) <=> Z != zone_champ_de_bataille | true;;
+quitter_loyaute                   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ loyaute(O, _) <=> Z != zone_champ_de_bataille | true;;
+quitter_loyaute_activee           @ deplacer_chez(O, _, _) \ loyaute_activee_au_tour(O, _) <=> true;;
+quitter_attaque_planeswalker      @ deplacer_chez(O, _, _) \ attaque_planeswalker(O, _) <=> true;;
+quitter_mot_cle                   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
+creature_meurt                    @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;
+quitter_arrivee                   @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
-chercher_le_fond             @ deplacer_chez(O, Z, J), objet(A, J, Z), position(A, P) ==> fond_de_zone(O, P);;
-garder_le_fond               @ fond_de_zone(O, P1) \ fond_de_zone(O, P2) <=> P1 >= P2 | true;;
-placer_dans_la_zone          @ deplacer_chez(O, Z, J) <=> placer(O, Z, J);;
-placer_au_fond               @ placer(O, Z, J), fond_de_zone(O, P), objet(O, _, _), position(O, _)
-                               <=> objet(O, J, Z), position(O, P + 1), entrer(O, Z), recalculer(O);;
-placer_zone_vide             @ placer(O, Z, J), objet(O, _, _), position(O, _) <=> objet(O, J, Z), position(O, 0), entrer(O, Z), recalculer(O);;
-entrer_recalculer            @ entrer(_, _) ==> recalculer_tout();;
-entrer_en_jeu                @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), arriver(O), entrer_loyaute(O), evt_arrivee(O);;
-entrer_ailleurs              @ entrer(_, _) <=> true;;
+chercher_la_derniere_position     @ deplacer_chez(O, Z, J), objet(A, J, Z), position(A, P) ==> derniere_position(O, P);;
+garder_la_derniere_position       @ derniere_position(O, P1) \ derniere_position(O, P2) <=> P1 >= P2 | true;;
+placer_dans_la_zone               @ deplacer_chez(O, Z, J) <=> placer(O, Z, J);;
+placer_apres_la_derniere_carte    @ placer(O, Z, J), derniere_position(O, P), objet(O, _, _), position(O, _)
+                                    <=> objet(O, J, Z), position(O, P + 1), entrer(O, Z), recalculer(O);;
+placer_en_premiere_carte          @ placer(O, Z, J), objet(O, _, _), position(O, _) <=> objet(O, J, Z), position(O, 0), entrer(O, Z), recalculer(O);;
+entrer_recalculer                 @ entrer(_, _) ==> recalculer_tout();;
+entrer_en_jeu                     @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), arriver(O), entrer_loyaute(O), evt_arrivee(O);;
+arrivee_hors_du_champ_de_bataille @ entrer(_, _) <=> true;;

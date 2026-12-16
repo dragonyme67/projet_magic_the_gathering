@@ -4,6 +4,7 @@
 #include <map>
 #include <regex>
 
+#include "actions/DebutDePartie.hpp"
 #include "actions/JouerTerrain.hpp"
 #include "codes/Evenements.hpp"
 #include "codes/GenresDeTrace.hpp"
@@ -50,19 +51,58 @@ static void lignesDeFaitsLues() {
     verifier(!lireTrace("TRACE [TRY][a][1][r]Try occurrence 1", autre), "autre ligne ignorée");
 }
 
-static void reglesAvantEtApresEvenement() {
+static void reglesDeLEvenement() {
     Partie partie(avecTerrains());
-    verifier(partie.tracesAvant(0).empty(), "aucune trace avant premier coup");
+    verifier(partie.tracesDe(0).empty(), "aucune trace avant premier coup");
     verifier(partie.appliquer(0, JouerTerrain(premierTerrain)).accepte, "terrain joué");
-    const std::vector<LigneDeTrace> avant = partie.tracesAvant(0);
-    const std::vector<LigneDeTrace> apres = partie.tracesAvant(1);
+    verifier(partie.journal().evenements[0].code == evenement_terrain_joue, "terrain joué : événement 0");
+    const std::vector<LigneDeTrace> traces = partie.tracesDe(0);
     const std::string terrain = std::to_string(premierTerrain);
-    verifier(avant[0].genre == trace_coup, "début de coup noté");
-    verifier(contient(avant, trace_regle, "terrain_valide", "demande_jouer_terrain(0, " + terrain + ")"), "terrain_valide avant événement");
-    verifier(contient(avant, trace_regle, "terrain_joue", ""), "règle qui ajoute événement : avant lui");
-    verifier(contient(apres, trace_fait_ajoute, "", "objet(" + terrain + ", 0, " + std::to_string(zone_champ_de_bataille) + ")"),
-             "arrivée en jeu après événement");
-    verifier(!contient(avant, trace_regle, "relire_tour", "") && !contient(apres, trace_regle, "relire_tour", ""), "relecture pas tracée");
+    verifier(contient(traces, trace_fait_du_joueur, "", "demande_jouer_terrain(0, " + terrain + ")"), "demande du joueur");
+    verifier(contient(traces, trace_regle, "terrain_valide", "demande_jouer_terrain(0, " + terrain + ")"), "règle qui mène à l'événement");
+    verifier(contient(traces, trace_regle, "terrain_joue", ""), "règle qui ajoute l'événement");
+    verifier(contient(traces, trace_fait_ajoute, "", "objet(" + terrain + ", 0, " + std::to_string(zone_champ_de_bataille) + ")"),
+             "conséquence de l'événement, ajoutée après lui");
+    verifier(!contient(traces, trace_regle, "relire_tour", ""), "relecture pas tracée");
+}
+
+// chaque pioche garde le déplacement de sa carte, et elle seule
+static void piochesSeparees() {
+    Etat etat = etatDeDepart();
+    for (int i = 0; i < 20; i++) {
+        etat.objets[ajouterObjet(etat, fabriquerTerrain(), i % 2, zone_bibliotheque)].position = i / 2;
+    }
+    Partie partie(etat);
+    partie.appliquer(0, DebutDePartie());
+    int pioches = 0;
+    const std::vector<Evenement>& evenements = partie.journal().evenements;
+    for (int numero = 0; numero < evenements.size(); numero++) {
+        if (evenements[numero].code != evenement_pioche) {
+            continue;
+        }
+        pioches++;
+        const std::string joueur = std::to_string(evenements[numero].a);
+        const std::string carte = std::to_string(evenements[numero].b);
+        const std::string zone = std::to_string(zone_main);
+        int cartesEnMain = 0;
+        int reglesDePioche = 0;
+        int finDePioche = 0;
+        for (const LigneDeTrace& ligne : partie.tracesDe(numero)) {
+            if (ligne.genre == trace_fait_ajoute && ligne.faits.rfind("objet(", 0) == 0) {
+                cartesEnMain++;
+                verifier(ligne.faits == "objet(" + carte + ", " + joueur + ", " + zone + ")", "la carte piochée par cet événement");
+            }
+            reglesDePioche += ligne.regle == "carte_piochee";
+            finDePioche += ligne.regle == "main_de_depart_piochee";
+        }
+        verifier(cartesEnMain == 1 && reglesDePioche == 1, "une seule carte par pioche");
+        verifier(finDePioche == (pioches % 7 == 0 ? 1 : 0), "main complète : avec la septième carte");
+    }
+    verifier(pioches == 14, "deux mains de sept cartes");
+    // main_de_depart(J, N - 1, I) en fin de règle est une boucle dans le code généré
+    verifier(evenements[15].code == evenement_etape, "dégagement après les pioches");
+    verifier(contient(partie.tracesDe(15), trace_regle, "premier_tour", ""), "dégagement : sa règle");
+    verifier(!contient(partie.tracesDe(15), trace_regle, "chercher_le_dessus", ""), "dégagement : aucune pioche");
 }
 
 static void refusGardeSesRegles() {
@@ -71,21 +111,21 @@ static void refusGardeSesRegles() {
     const int refus = partie.journal().evenements.size();
     verifier(!partie.appliquer(0, JouerTerrain(secondTerrain)).accepte, "second terrain refusé");
     verifier(partie.journal().evenements[refus].code == evenement_refus, "refus au journal");
-    verifier(contient(partie.tracesAvant(refus), trace_regle, "terrain_deja_joue", ""), "règle du refus avant son événement");
-    verifier(partie.tracesAvant(refus + 1).empty(), "rien après refus");
+    verifier(contient(partie.tracesDe(refus), trace_regle, "terrain_deja_joue", ""), "règle du refus avec son événement");
+    verifier(partie.tracesDe(refus + 1).empty(), "rien après refus");
 }
 
 static void essayerNeTracePas() {
     Partie partie(avecTerrains());
     verifier(partie.essayer(0, JouerTerrain(premierTerrain)).accepte, "essai accepté");
-    verifier(partie.tracesAvant(0).empty(), "essai pas tracé");
+    verifier(partie.tracesDe(0).empty(), "essai pas tracé");
 }
 
 static void copieIndependante() {
     Partie partie(avecTerrains());
     Partie copie = partie;
     copie.appliquer(0, JouerTerrain(premierTerrain));
-    verifier(partie.tracesAvant(0).empty() && !copie.tracesAvant(0).empty(), "copie trace pour elle seule");
+    verifier(partie.tracesDe(0).empty() && !copie.tracesDe(0).empty(), "copie trace pour elle seule");
 }
 
 static void faitsEnClair() {
@@ -131,7 +171,8 @@ static void tableConformeAuxRegles() {
 int main() {
     ligneDeRegleLue();
     lignesDeFaitsLues();
-    reglesAvantEtApresEvenement();
+    reglesDeLEvenement();
+    piochesSeparees();
     refusGardeSesRegles();
     essayerNeTracePas();
     copieIndependante();
