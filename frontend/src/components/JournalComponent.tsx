@@ -26,7 +26,7 @@ function JournalComponent({ evenements }: JournalProps) {
     return (
       <>
         <button className="px-1 text-[0.65rem] text-[#9fc3e7] underline opacity-80 hover:opacity-100" aria-expanded={ouvert} onClick={() => basculer(id)}>
-          {ouvert ? 'replier les traces' : 'dépiler les traces'}
+          {ouvert ? 'cacher les traces' : 'voir les traces'}
         </button>
         {ouvert && <TracesComponent id={id} evenements={evenements} />}
       </>

@@ -39,7 +39,7 @@ Les joueurs gardent leur place (Alice en haut, Bob en bas, comme avant). Seule l
 | `RefusComponent` | **nouveau** | la fenêtre « Action refusée » : la raison, la règle, le numéro de règle officielle |
 | `PileComponent` | **nouveau** | colonne de droite : la pile (sort ou capacité, cibles, X) et les capacités qui attendent |
 | `PanneauComponent` | **nouveau** | cadre commun des trois blocs de la colonne de droite (pile, journal, tour du joueur) : bandeau de titre et contenu |
-| `JournalComponent` | **nouveau** | colonne de droite : le journal ; un clic montre la chaîne de causes de l'événement ; « dépiler les traces » montre les faits ajoutés par le joueur, les règles CHR++ déclenchées (les répétitives repliées) et le bilan des faits ajoutés ou retirés (`TracesComponent`) |
+| `JournalComponent` | **nouveau** | colonne de droite : le journal ; un clic montre la chaîne de causes de l'événement ; « voir les traces » montre les faits ajoutés par le joueur, les règles CHR++ déclenchées (les répétitives repliées) et le bilan des faits ajoutés ou retirés (`TracesComponent`) |
 | `ModalComponent` | **nouveau** | le cadre commun des fenêtres ci-dessus |
 | `CarteComponent` | inchangé | utilisé par le catalogue |
 | `api.ts` | **nouveau** | les appels au serveur (une fonction par type d'appel) |
