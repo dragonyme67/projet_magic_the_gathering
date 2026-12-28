@@ -201,7 +201,9 @@ function Jeu() {
     }
     if (declaration === 'bloqueurs') {
       if (zone === 'champ' && proprietaire === attendu && (!carte.estTerrain || carte.estCreature)) {
-        setBloqueur(carte.id)
+        // recliquer : désélectionne, ou retire le blocage déjà choisi
+        if (blocages.some((b) => b.bloqueur === carte.id)) setBlocages(blocages.filter((b) => b.bloqueur !== carte.id))
+        else setBloqueur(bloqueur === carte.id ? null : carte.id)
         return
       }
       if (zone === 'champ' && bloqueur !== null && partie!.combat.some((a) => a.attaquant === carte.id)) {
