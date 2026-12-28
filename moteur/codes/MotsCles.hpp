@@ -21,3 +21,16 @@ const int mot_cle_meuler = 17;
 const int mot_cle_regard = 18;
 const int mot_cle_indestructible = 19;
 const int mot_cle_defense_talismanique = 20;
+
+// permissions et interdictions sans nom anglais, données et retirées comme des mots-clés
+const int mot_cle_ne_peut_pas_attaquer = 21;
+const int mot_cle_ne_peut_pas_bloquer = 22;
+const int mot_cle_ne_peut_pas_piloter = 23;
+const int mot_cle_n_attaque_pas_seul = 24;
+const int mot_cle_attaque_malgre_defenseur = 25;
+const int mot_cle_imblocable = 26;
+const int mot_cle_imblocable_par_les_faibles = 27;   // force 2 ou moins
+const int mot_cle_ne_bloque_que_le_vol = 28;
+const int mot_cle_ne_se_degage_pas = 29;             // pendant l'étape de dégagement
+const int mot_cle_capacites_bloquees = 30;           // capacités activées
+const int nombre_de_mots_cles = 31;

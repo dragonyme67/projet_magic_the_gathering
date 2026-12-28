@@ -1,0 +1,45 @@
+// 47_filtres_et_choix.chrpp : objets qui passent un filtre, objets choisis pendant la résolution
+<chr_constraint> parcourir_filtre(+int, +int, +int, +int, +int)         // joueur, source, capacité, rang du filtre, usage (viser, proposer, compter)
+<chr_constraint> verifier_filtre(+int, +int, +int, +int, +int, +int)    // joueur, source, capacité, rang du filtre, objet, usage
+<chr_constraint> juger_filtre(+int, +int)                               // objet, usage
+<chr_constraint> juger_le_choix(+int, +int, +int, +int, +int, +int)     // élément, joueur, source, capacité, minimum, maximum
+<chr_constraint> retenir(+int, +int, +int)                              // élément, carte, rôle
+<chr_constraint> retenir_les_options(+int)                              // élément
+
+filtrer_le_champ_de_bataille @ parcourir_filtre(J, O, N, R, U), objet(X, _, zone_champ_de_bataille) ==> verifier_filtre(J, O, N, R, X, U);;
+filtrer_une_autre_zone       @ parcourir_filtre(J, O, N, R, U), critere(O, N, R, critere_zone, Z), objet(X, _, Z) ==> Z != zone_champ_de_bataille
+                               | verifier_filtre(J, O, N, R, X, U);;
+filtre_parcouru              @ parcourir_filtre(_, _, _, _, _) <=> true;;
+filtrer_un_objet             @ verifier_filtre(J, O, N, R, X, U) <=> verification_option(), controler_genre(J, O, N, R, 0, X), juger_filtre(X, U);;
+objet_hors_du_filtre         @ juger_filtre(_, _), option_echouee(), verification_option() <=> true;;
+viser_un_objet_filtre        @ juger_filtre(X, pour_viser), verification_option() <=> vise_objet(X);;
+proposer_un_objet_filtre     @ juger_filtre(X, pour_proposer), verification_option() <=> proposer(X);;
+compter_un_objet_filtre      @ juger_filtre(_, pour_compter), verification_option() <=> ajouter_au_compte(1);;
+
+joueur_choisit               @ en_cours(E, O, N, R, _) \ sur_joueur(effet_choisir, Max, Min, P, O, _)
+                               <=> parcourir_filtre(P, O, N, rang_de_filtre + R, pour_proposer), juger_le_choix(E, P, O, N, Min, Max);;
+choix_force                  @ rang_d_option(K) \ juger_le_choix(E, _, _, _, Min, _) <=> K <= Min | retenir_les_options(E);;
+choix_de_tous_permis         @ rang_d_option(K) \ juger_le_choix(_, P, O, N, Min, Max) <=> K < Max | question(P, choix_objets, O, N, Min, K), en_attente_de_choix();;
+choix_limite                 @ rang_d_option(_) \ juger_le_choix(_, P, O, N, Min, Max) <=> question(P, choix_objets, O, N, Min, Max), en_attente_de_choix();;
+aucun_objet_a_choisir        @ juger_le_choix(_, _, _, _, _, _) <=> true;;
+option_retenue               @ retenir_les_options(E) \ option(_, X) <=> retenir(E, X, role_choisie);;
+options_retenues             @ retenir_les_options(_), rang_d_option(_) <=> true;;
+
+carte_vue_puis_choisie       @ retenir(E, X, role_choisie), retenu(E, X, role_vue) <=> retenu(E, X, role_choisie);;
+carte_deja_retenue           @ retenu(E, X, R) \ retenir(E, X, R) <=> true;;
+carte_retenue                @ retenir(E, X, R) <=> retenu(E, X, R);;
+
+carte_vue_oubliee            @ en_cours(E, _, _, _, _), sur_joueur(effet_oublier_le_choix, _, _, _, _, _), objet(X, _, zone_bibliotheque) \ retenu(E, X, role_vue) <=> true;;
+carte_de_nouveau_regardee    @ en_cours(E, _, _, _, _), sur_joueur(effet_oublier_le_choix, _, _, _, _, _) \ retenu(E, X, role_choisie) <=> retenu(E, X, role_vue);;
+
+viser_le_groupe              @ en_cours(E, O, N, R, _) \ viser(E, O, C, sujet_groupe, _) <=> parcourir_filtre(C, O, N, rang_de_filtre + R, pour_viser);;
+viser_carte_choisie          @ viser(E, _, _, sujet_retenus, _), retenu(E, X, role_choisie) ==> vise_objet(X);;
+viser_carte_pas_choisie      @ viser(E, _, _, sujet_non_retenus, _), retenu(E, X, role_vue) ==> vise_objet(X);;
+viser_la_cause               @ element_pile(E, _, _, _, _, _, _, X) \ viser(E, _, _, sujet_cause, _) <=> vise_objet(X);;
+viser_le_porteur             @ attache_a(O, X) \ viser(_, O, _, sujet_porteur, _) <=> vise_objet(X);;
+viser_le_joueur_actif        @ joueur_actif(J) \ viser(_, _, _, sujet_joueur_actif, _) <=> vise_joueur(J);;
+viser_l_autre_joueur         @ joueur_actif(J) \ viser(_, _, _, sujet_autre_joueur, _) <=> vise_joueur(1 - J);;
+viser_dernier_controleur     @ cible_element(E, K, 0, X), dernier_controleur(X, P) \ viser(E, _, _, sujet_controleur_de_la_cible, K) <=> vise_joueur(P);;
+viser_controleur_de_la_cible @ cible_element(E, K, 0, X), objet(X, P, _) \ viser(E, _, _, sujet_controleur_de_la_cible, K) <=> vise_joueur(P);;
+viser_chaque_cible           @ viser(E, O, C, sujet_chaque_cible, _), cible_element(E, K, _, _) ==> viser(E, O, C, sujet_cible, K);;
+viser_carte_exilee_avec      @ viser(_, O, _, sujet_exiles_par_la_source, _), exilee_par(X, O, lien_exilee_avec) ==> vise_objet(X);;

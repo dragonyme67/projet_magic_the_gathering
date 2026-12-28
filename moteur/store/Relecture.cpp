@@ -2,6 +2,9 @@
 
 #include <stdexcept>
 
+#include "ReglesREGLES.hh"
+#include "store/Projection.hpp"
+
 Relecture::Relecture(const Etat& avant) {
     for (const Joueur& joueur : avant.joueurs) {
         Joueur relu;
@@ -16,6 +19,19 @@ Relecture::Relecture(const Etat& avant) {
     }
     caracteristiques_ = std::vector<Caracteristiques>(avant.objets.size());
     etat_.jetons = avant.jetons;
+}
+
+void Relecture::relier(REGLES& store) {
+    store_ = &store;
+}
+
+void Relecture::copier(int copie, int original) {
+    if (store_ == nullptr) {
+        throw std::runtime_error("relecture sans store : copie impossible");
+    }
+    std::shared_ptr<const Carte> carte = objetRelu(original).carte;
+    objetRelu(copie).carte = carte;
+    projeterCarte(objetRelu(copie), *store_);
 }
 
 Objet& Relecture::objetRelu(int id) {
@@ -33,13 +49,15 @@ Caracteristiques& Relecture::caracteristiquesRelues(int id) {
     return caracteristiques_[id];
 }
 
-void Relecture::declencheurEnAttente(int source, int capacite, int controleur) {
-    etat_.declencheurs.push_back(DeclencheurEnAttente{source, capacite, controleur});
+void Relecture::declencheurEnAttente(int source, int capacite, int controleur, int cause) {
+    etat_.declencheurs.push_back(DeclencheurEnAttente{source, capacite, controleur, cause});
 }
 
 void Relecture::jeton(int id, int carte) {
     objetRelu(id).jeton = carte;
-    objetRelu(id).carte = etat_.jetons.at(carte);
+    if (carte != jeton_copie) {
+        objetRelu(id).carte = etat_.jetons.at(carte);
+    }
 }
 
 void Relecture::tour(int numero) {
@@ -77,6 +95,14 @@ void Relecture::aPerdu(int joueur) {
 
 void Relecture::terrainsJoues(int joueur, int nombre) {
     etat_.joueurs.at(joueur).terrainsJoues = nombre;
+}
+
+void Relecture::sortsLances(int joueur, int nombre) {
+    etat_.joueurs.at(joueur).sortsLances = nombre;
+}
+
+void Relecture::marqueurPose(int joueur) {
+    etat_.joueurs.at(joueur).marqueurPose = true;
 }
 
 void Relecture::mana(int joueur, int couleur, int nombre) {
@@ -141,33 +167,31 @@ void Relecture::compteur(int id, int force, int endurance, int nombre) {
 }
 
 void Relecture::elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode) {
-    if (etat_.pile.size() <= position) {
-        etat_.pile.resize(position + 1);
-    }
-    etat_.pile[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
-    positionDeLElement_[id] = position;
-    if (ciblesEnAttente_.count(id) > 0) {
-        for (const std::pair<const int, Cible>& cible : ciblesEnAttente_[id]) {
-            placerCible(etat_.pile[position], cible.first, cible.second);
-        }
-        ciblesEnAttente_.erase(id);
-    }
+    elementsParPosition_[position] = ElementPile{id, genre, source, controleur, capacite, x, mode};
 }
 
-void Relecture::placerCible(ElementPile& element, int rang, const Cible& cible) {
-    if (element.cibles.size() <= rang) {
-        element.cibles.resize(rang + 1);
-    }
-    element.cibles[rang] = cible;
-}
-
-// cible relue avant ou après son élément
 void Relecture::cibleElement(int element, int rang, int estUnJoueur, int id) {
-    Cible cible{estUnJoueur != 0, id};
-    if (positionDeLElement_.count(element) > 0) {
-        placerCible(etat_.pile[positionDeLElement_[element]], rang, cible);
-    } else {
-        ciblesEnAttente_[element][rang] = cible;
+    cibles_[element][rang] = Cible{estUnJoueur != 0, id};
+}
+
+void Relecture::retenu(int element, int objet, int role) {
+    retenus_[element].push_back(Retenu{objet, role});
+}
+
+void Relecture::nombreRetenu(int element, int nombre) {
+    nombresRetenus_[element] = nombre;
+}
+
+void Relecture::finir() {
+    for (const std::pair<const int, ElementPile>& place : elementsParPosition_) {
+        ElementPile element = place.second;
+        for (const std::pair<const int, Cible>& cible : cibles_[element.id]) {
+            element.cibles.resize(cible.first + 1, Cible{false, -1});   // -1 : rang sans cible
+            element.cibles[cible.first] = cible.second;
+        }
+        element.retenus = retenus_[element.id];
+        element.nombreRetenu = nombresRetenus_[element.id];
+        etat_.pile.push_back(element);
     }
 }
 
@@ -202,8 +226,35 @@ void Relecture::bonus(int objet, int force, int endurance, int duree, int source
     etat_.effets.push_back(EffetContinu{effet_bonus, objet, force, endurance, -1, duree, source});
 }
 
-void Relecture::effetType(int objet, int, int duree, int source) {
-    etat_.effets.push_back(EffetContinu{effet_devenir_creature, objet, 0, 0, -1, duree, source});
+void Relecture::effetType(int objet, int type, int duree, int source) {
+    etat_.effets.push_back(EffetContinu{effet_devenir_creature, objet, 0, 0, -1, duree, source, type});
+}
+
+void Relecture::preventionSource(int joueur, int source, int duree) {
+    etat_.effets.push_back(EffetContinu{effet_prevenir_source, -1, 0, 0, -1, duree, source, type_creature, joueur});
+}
+
+void Relecture::controleARendre(int objet, int joueur, int duree) {
+    etat_.effets.push_back(EffetContinu{effet_prendre_controle, objet, 0, 0, -1, duree, 0, type_creature, joueur});
+}
+
+void Relecture::exilALaFin(int objet) {
+    etat_.effets.push_back(EffetContinu{effet_exiler, objet});
+}
+
+void Relecture::exileePar(int id, int source, int lien) {
+    objetRelu(id).exileePar = source;
+    objetRelu(id).lienDExil = lien;
+}
+
+void Relecture::jouable(int id, int joueur, int duree, int avecToutMana) {
+    objetRelu(id).jouablePar = joueur;
+    objetRelu(id).dureeJouable = duree;
+    objetRelu(id).payeeAvecToutMana = avecToutMana != 0;
+}
+
+void Relecture::exileeApresResolution(int id) {
+    objetRelu(id).exileeApresResolution = true;
 }
 
 void Relecture::typeDeduit(int objet, int type) {

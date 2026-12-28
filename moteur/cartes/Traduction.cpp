@@ -29,6 +29,9 @@ static const std::map<std::string, int> typesScryfall = {
     {"Assembly-Worker", type_ouvrier_specialise},
     {"Servo", type_servo},
     {"Thopter", type_thopter},
+    {"Construct", type_construct},
+    {"Beast", type_bete},
+    {"Elemental", type_elemental},
 };
 
 static const std::map<std::string, int> motsClesScryfall = {

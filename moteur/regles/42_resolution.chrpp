@@ -11,6 +11,7 @@
 <chr_constraint> compte_cible(+int)                            // élément
 <chr_constraint> compte_illegale(+int)                         // élément
 <chr_constraint> avait_cibles(+int)                            // élément
+<chr_constraint> juger_la_condition(+int)                      // élément
 <chr_constraint> sans_effet(+int)                              // élément
 <chr_constraint> oublier_cibles(+int)                          // élément
 <chr_constraint> terminer_sort(+int, +int, +int)               // élément, source, cause
@@ -22,6 +23,12 @@ sommets_compares          @ chercher_sommet() <=> true;;
 garder_le_sommet          @ sommet(_, P1) \ sommet(_, P2) <=> P1 >= P2 | true;;
 resoudre_le_sommet        @ prendre_sommet(I), sommet(E, _) <=> resoudre(E, I);;
 
+// « if you control three or more artifacts » : vérifié de nouveau à la résolution
+condition_a_reverifier    @ element_pile(E, _, element_capacite_declenchee, O, C, N, _, _), condition_capacite(O, N, K, Q), resoudre(E, _)
+                            ==> tester_condition(K, Q, E, C), juger_la_condition(E);;
+condition_plus_remplie    @ juger_la_condition(E), condition_fausse() <=> sans_effet(E);;
+condition_encore_remplie  @ juger_la_condition(_) <=> true;;
+sans_effet_unique         @ sans_effet(E) \ sans_effet(E) <=> true;;
 reverifier_les_cibles     @ resoudre(E, _), element_pile(E, _, _, O, C, N, _, _) ==> verifier_resolution(E, C, O, N);;
 verifier_avant_resolution @ verifier_resolution(E, C, O, N) <=> verification_de(E), controler_les_cibles(E, C, O, N), fin_resolution(E), juger_cibles(E), conclure(E);;
 recontroler_cible         @ controler_les_cibles(E, C, O, N), cible_element(E, R, EJ, I) ==> controler_cible(C, O, N, R, EJ, I);;
@@ -44,6 +51,8 @@ oublier_cible             @ oublier_cibles(E) \ cible_element(E, _, _, _) <=> tr
 oublier_cible_illegale    @ oublier_cibles(E) \ cible_illegale(E, _) <=> true;;
 oublier_compte_cible      @ oublier_cibles(E) \ compte_cible(E) <=> true;;
 oublier_avait_cibles      @ oublier_cibles(E) \ avait_cibles(E) <=> true;;
+oublier_retenu            @ oublier_cibles(E) \ retenu(E, _, _) <=> true;;
+oublier_nombre_retenu     @ oublier_cibles(E) \ nombre_retenu(E, _) <=> true;;
 cibles_oubliees           @ oublier_cibles(_) <=> true;;
 
 appliquer_les_effets      @ element_pile(E, _, _, O, C, N, _, _) \ resoudre(E, I) <=> effets_de(E, O, N, C, 0, I);;
@@ -54,6 +63,7 @@ aura_arrive_attachee      @ type(O, type_aura), cible_element(E, 0, 0, X) \ term
                             <=> attache_a(O, X), journal.ajouter(evenement_attache, I, O, X), oublier_cibles(E), resolu(O, zone_champ_de_bataille, I), recalculer(X);;
 permanent_arrive          @ terminer_sort(E, O, I), element_pile(E, _, _, _, _, _, _, _) <=> oublier_cibles(E), resolu(O, zone_champ_de_bataille, I);;
 
-priorite_apres_capacite   @ joueur_actif(A) \ capacite_resolue(O, I) <=> journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;
+priorite_apres_capacite   @ joueur_actif(A) \ capacite_resolue(O, I) 
+                            <=> journal.ajouter(evenement_resolution, I, O), lancer_les_sorts_des_effets(), rendre_la_priorite(A);;
 priorite_apres_sort       @ joueur_actif(A) \ resolu(O, Z, I)
                             <=> deplacer(O, Z), journal.ajouter(evenement_resolution, I, O), attente(A, decision_priorite), passes(0);;

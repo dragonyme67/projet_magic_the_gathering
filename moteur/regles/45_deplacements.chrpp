@@ -3,9 +3,22 @@
 <chr_constraint> derniere_position(+int, +int)    // objet déplacé, dernière position occupée
 <chr_constraint> placer(+int, +int, +int)         // objet, zone d'arrivée, joueur
 <chr_constraint> entrer(+int, +int)               // objet, zone d'arrivée
+<chr_constraint> noter_le_depart(+int, +int, +int)  // objet qui quitte le champ de bataille, contrôleur, zone d'arrivée
+<chr_constraint> ramener_les_exiles(+int)         // source de l'exil
+<chr_constraint> ramener(+int)                    // carte exilée
 
+exile_au_lieu_du_cimetiere        @ exilee_apres_resolution(O) \ deplacer(O, zone_cimetiere) <=> deplacer(O, zone_exil);;
 deplacer_chez_proprietaire        @ proprietaire(O, P) \ deplacer(O, Z) <=> Z != zone_champ_de_bataille && Z != zone_pile | deplacer_chez(O, Z, P);;
 deplacer_chez_controleur          @ objet(O, J, _) \ deplacer(O, Z) <=> deplacer_chez(O, Z, J);;
+
+quitter_le_champ_de_bataille      @ objet(O, K, zone_champ_de_bataille), deplacer_chez(O, Z, _) ==> Z != zone_champ_de_bataille | noter_le_depart(O, K, Z);;
+oublier_ancien_depart             @ noter_le_depart(O, _, _) \ dernieres_stats(O, _, _) <=> true;;
+oublier_ancien_controleur         @ noter_le_depart(O, _, _) \ dernier_controleur(O, _) <=> true;;
+noter_les_stats                   @ noter_le_depart(O, _, _), stats(O, F, E) ==> dernieres_stats(O, F, E);;
+noter_le_controleur               @ noter_le_depart(O, K, _) ==> dernier_controleur(O, K);;
+creature_meurt                    @ noter_le_depart(O, K, zone_cimetiere), type(O, type_creature) ==> evt(declencheur_meurt, O, K, O);;
+permanent_au_cimetiere            @ noter_le_depart(O, K, zone_cimetiere) ==> evt(declencheur_au_cimetiere, O, K, O);;
+depart_note                       @ noter_le_depart(O, K, _) <=> evt(declencheur_quitte, O, K, O);;
 
 quitter_engage                    @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ engage(O) <=> Z != zone_champ_de_bataille | true;;
 quitter_compteur                  @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ compteur(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
@@ -22,15 +35,24 @@ quitter_loyaute                   @ objet(O, _, zone_champ_de_bataille), deplace
 quitter_loyaute_activee           @ deplacer_chez(O, _, _) \ loyaute_activee_au_tour(O, _) <=> true;;
 quitter_attaque_planeswalker      @ deplacer_chez(O, _, _) \ attaque_planeswalker(O, _) <=> true;;
 quitter_mot_cle                   @ objet(O, _, zone_champ_de_bataille), deplacer_chez(O, Z, _) \ effet_mot_cle(O, _, _, _) <=> Z != zone_champ_de_bataille | true;;
-creature_meurt                    @ objet(O, K, zone_champ_de_bataille), type(O, type_creature), deplacer_chez(O, zone_cimetiere, _) ==> evt_meurt(O, K);;
+quitter_controle                  @ deplacer_chez(O, _, _) \ controle_a_rendre(O, _, _) <=> true;;
+quitter_exil_a_la_fin             @ deplacer_chez(O, _, _) \ exil_a_la_fin(O) <=> true;;
+quitter_exil                      @ deplacer_chez(O, _, _) \ exilee_par(O, _, _) <=> true;;
+quitter_jouable                   @ deplacer_chez(O, _, _) \ jouable(O, _, _, _) <=> true;;
+quitter_exil_prevu                @ objet(O, _, zone_pile), deplacer_chez(O, _, _) \ exilee_apres_resolution(O) <=> true;;
 quitter_arrivee                   @ deplacer_chez(O, _, _) \ arrive_au_tour(O, _) <=> true;;
 
 chercher_la_derniere_position     @ deplacer_chez(O, Z, J), objet(A, J, Z), position(A, P) ==> derniere_position(O, P);;
 garder_la_derniere_position       @ derniere_position(O, P1) \ derniere_position(O, P2) <=> P1 >= P2 | true;;
-placer_dans_la_zone               @ deplacer_chez(O, Z, J) <=> placer(O, Z, J);;
+placer_dans_la_zone               @ deplacer_chez(O, Z, J) <=> placer(O, Z, J), ramener_les_exiles(O);;
 placer_apres_la_derniere_carte    @ placer(O, Z, J), derniere_position(O, P), objet(O, _, _), position(O, _)
                                     <=> objet(O, J, Z), position(O, P + 1), entrer(O, Z), recalculer(O);;
 placer_en_premiere_carte          @ placer(O, Z, J), objet(O, _, _), position(O, _) <=> objet(O, J, Z), position(O, 0), entrer(O, Z), recalculer(O);;
 entrer_recalculer                 @ entrer(_, _) ==> recalculer_tout();;
-entrer_en_jeu                     @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), arriver(O), entrer_loyaute(O), evt_arrivee(O);;
+entrer_en_jeu                     @ tour(T) \ entrer(O, zone_champ_de_bataille) <=> arrive_au_tour(O, T), arriver(O), entrer_loyaute(O), evt_objet(declencheur_arrivee, O);;
 arrivee_hors_du_champ_de_bataille @ entrer(_, _) <=> true;;
+// exilée « until this leaves the battlefield »
+source_encore_en_jeu              @ objet(O, _, zone_champ_de_bataille) \ ramener_les_exiles(O) <=> true;;
+exilee_a_ramener                  @ ramener_les_exiles(O), exilee_par(X, O, lien_jusqu_au_depart) ==> ramener(X);;
+exiles_ramenes                    @ ramener_les_exiles(_) <=> true;;
+carte_ramenee                     @ ramener(X) <=> journal.ajouter(evenement_mis_en_jeu, -1, X), deplacer(X, zone_champ_de_bataille);;

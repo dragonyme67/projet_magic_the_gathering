@@ -25,3 +25,6 @@ const int type_nain = 18;
 const int type_ouvrier_specialise = 19;
 const int type_servo = 20;
 const int type_thopter = 21;
+const int type_construct = 22;
+const int type_bete = 23;
+const int type_elemental = 24;

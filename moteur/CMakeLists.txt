@@ -59,7 +59,10 @@ add_library(magic_core STATIC
     cartes/Cout.cpp
     cartes/LectureCapacites.cpp
     cartes/LectureCibles.cpp
+    cartes/LectureCouts.cpp
+    cartes/LectureActions.cpp
     cartes/LectureEffets.cpp
+    editions/kaladesh/TextesPropres.cpp
     cartes/Traduction.cpp
     etat/Etat.cpp
     journal/Journal.cpp

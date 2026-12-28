@@ -1,0 +1,9 @@
+// 89_par_defaut.chrpp : ce qui se passe quand aucune règle générale ni règle de carte (8x) n'a répondu
+sujets_vises                @ viser(_, _, _, _, _) <=> true;;
+effet_joueur_sans_suite     @ sur_joueur(_, _, _, _, _, _) <=> true;;
+effet_objet_sans_suite      @ sur_objet(_, _, _, _, _, _, _, _) <=> true;;
+
+declencheur_mis_en_attente  @ mettre_en_attente(_, S, N, C, V) <=> declencheur_en_attente(S, N, C, V);;
+main_de_sept_cartes         @ verifier_main(J) <=> verifier_main_avec(J, 7);;
+degager_chaque_permanent    @ degager_les_permanents(J), objet(O, J, zone_champ_de_bataille), engage(O) ==> degager_au_debut(O);;
+permanents_degages          @ degager_les_permanents(_) <=> true;;

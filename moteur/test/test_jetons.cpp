@@ -24,7 +24,7 @@ static Etat resoudre(const Etat& etat, int sort) {
 
 static void catalogue() {
     std::vector<std::shared_ptr<const Carte>> jetons = lireJetons("data/database.sqlite");
-    verifier(jetons.size() == 3, "Beast, Servo, Thopter : une carte par nom");
+    verifier(jetons.size() == 4, "Beast, Servo, Thopter, Construct : une carte par nom");
     bool thopterVolant = false;
     for (const std::shared_ptr<const Carte>& carte : jetons) {
         bool thopter = false;

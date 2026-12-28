@@ -2,6 +2,11 @@
 <chr_constraint> payer(+int, +int, +int)              // joueur, sort, valeur de X
 <chr_constraint> payer_couleur(+int, +int, +int)      // joueur, couleur, quantité
 <chr_constraint> payer_generique(+int, +int)          // joueur, quantité
+<chr_constraint> payer_couleur_du_sort(+int, +int, +int, +int)  // joueur, sort, couleur, quantité
+<chr_constraint> payer_le_du(+int)                    // joueur
+<chr_constraint> ecart_couleur(+int, +int, +int)      // joueur, sort, quantité
+<chr_constraint> ecart_du(+int)                       // joueur
+<chr_constraint> couleur_choisie_manque(+int, +int)   // joueur, sort
 <chr_constraint> chercher_abondante(+int)             // joueur
 <chr_constraint> plus_abondante(+int, +int, +int)     // joueur, couleur, mana disponible
 <chr_constraint> prendre_abondante(+int, +int)        // joueur, quantité à payer
@@ -20,12 +25,17 @@
 paiement_par_le_joueur       @ paiement_choisi(J, _, _) \ payer_cout(J, O, X) <=> payer_choisi(J, O, X);;
 
 paiement_automatique         @ payer_cout(J, O, X) <=> manque(J, 0), payer(J, O, X), fin_paiement(J);;
-payer_les_couleurs           @ payer(J, O, _), cout(O, K, N) ==> payer_couleur(J, K, N);;
-payer_le_generique           @ payer(J, O, X), cout_generique(O, G), cout_x(O, NX) <=> payer_generique(J, G + NX * X);;
+payer_les_couleurs           @ payer(J, O, _), cout(O, K, N) ==> payer_couleur_du_sort(J, O, K, N);;
+// 33_reductions_de_cout : couleurs comptées dans le générique
+couleur_sans_importance      @ jouable(O, J, _, 1) \ payer_couleur_du_sort(J, O, _, _) <=> true;;
+couleur_imposee              @ payer_couleur_du_sort(J, _, K, N) <=> payer_couleur(J, K, N);;
+payer_le_generique           @ payer(J, O, X) <=> chercher_le_generique(J, O, X), payer_le_du(J);;
+payer_le_generique_du        @ payer_le_du(J), du_generique(N) <=> payer_generique(J, N);;
 
 paiement_capacite            @ payer_capacite(J, O, N) <=> manque(J, 0), payer_de_capacite(J, O, N), fin_paiement(J);;
 payer_couleurs_capacite      @ payer_de_capacite(J, O, N), cout_capacite(O, N, K, Q) ==> payer_couleur(J, K, Q);;
 payer_generique_capacite     @ payer_de_capacite(J, O, N), cout_generique_capacite(O, N, G) <=> payer_generique(J, G);;
+sans_cout_generique          @ payer_de_capacite(_, _, _) <=> true;;
 
 couleur_payee                @ payer_couleur(J, K, N), mana(J, K, M) <=> M >= N | mana(J, K, M - N);;
 couleur_manquante            @ payer_couleur(J, K, N), mana(J, K, M), manque(J, Q) <=> mana(J, K, 0), manque(J, Q + N - M);;
@@ -47,9 +57,14 @@ mana_insuffisant             @ fin_paiement(J), manque(J, Q) <=> refus(refus_man
 
 verifier_paiement_choisi     @ payer_choisi(J, O, X) <=> ecart(J, 0), comparer_paiement(J, O, X), juger_paiement(J);;
 paiement_negatif             @ comparer_paiement(J, _, _), paiement_choisi(J, _, D) ==> D < 0 | refus(refus_paiement_invalide, 0);;
-paiement_couleur_manquante   @ comparer_paiement(J, O, _), cout(O, K, N), paiement_choisi(J, K, D) ==> D < N | refus(refus_paiement_invalide, 0);;
-ecart_couleurs               @ comparer_paiement(J, O, _), cout(O, _, N) ==> ecart_ajout(J, 0 - N);;
-ecart_generique              @ comparer_paiement(J, O, X), cout_generique(O, G), cout_x(O, NX) ==> ecart_ajout(J, 0 - G - NX * X);;
+paiement_couleur_manquante   @ comparer_paiement(J, O, _), cout(O, K, N), paiement_choisi(J, K, D) ==> D < N | couleur_choisie_manque(J, O);;
+manque_sans_importance       @ jouable(O, J, _, 1) \ couleur_choisie_manque(J, O) <=> true;;
+manque_refuse                @ couleur_choisie_manque(_, _) <=> refus(refus_paiement_invalide, 0);;
+ecart_couleurs               @ comparer_paiement(J, O, _), cout(O, _, N) ==> ecart_couleur(J, O, N);;
+ecart_sans_couleur           @ jouable(O, J, _, 1) \ ecart_couleur(J, O, _) <=> true;;
+ecart_avec_couleur           @ ecart_couleur(J, _, N) <=> ecart_ajout(J, 0 - N);;
+ecart_generique              @ comparer_paiement(J, O, X) ==> chercher_le_generique(J, O, X), ecart_du(J);;
+ecart_generique_du           @ ecart_du(J), du_generique(N) <=> ecart_ajout(J, 0 - N);;
 ecart_depense                @ comparer_paiement(J, _, _), paiement_choisi(J, _, D) ==> ecart_ajout(J, D);;
 paiement_compare             @ comparer_paiement(_, _, _) <=> true;;
 ecart_somme                  @ ecart_ajout(J, N), ecart(J, E) <=> ecart(J, E + N);;

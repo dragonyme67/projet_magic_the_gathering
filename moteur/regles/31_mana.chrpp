@@ -1,15 +1,17 @@
 <chr_constraint> demande_activer_mana(+int, +int, +int)  // joueur, source, couleur
-<chr_constraint> activer_mana(+int, +int, +int)          // joueur, source, couleur
+<chr_constraint> produire_mana(+int, +int)               // joueur, couleur
+<chr_constraint> activer_mana(+int, +int, +int, +int)    // joueur, source, capacité, couleur
 
 mana_pas_ta_priorite  @ attente(A, D) \ demande_activer_mana(J, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 mana_pas_en_jeu       @ objet(O, C, Z) \ demande_activer_mana(J, O, _) <=> C != J || Z != zone_champ_de_bataille | refus(refus_mana_pas_en_jeu, 0);;
-mana_valide           @ capacite_mana(O, _, K) \ demande_activer_mana(J, O, K) <=> activer_mana(J, O, K);;
+mana_bloque           @ a_mot_cle(O, mot_cle_capacites_bloquees) \ demande_activer_mana(_, O, _) <=> refus(refus_capacite_bloquee, 0);;
+mana_valide           @ capacite_mana(O, N, K) \ demande_activer_mana(J, O, K) <=> activer_mana(J, O, N, K);;
 mana_autre_couleur    @ capacite_mana(O, _, _) \ demande_activer_mana(_, O, _) <=> refus(refus_mana_couleur_impossible, 0);;
 mana_aucune_capacite  @ demande_activer_mana(_, _, _) <=> refus(refus_mana_aucune_capacite, 0);;
 
 // coût {T}
-mana_deja_engage      @ engage(O) \ activer_mana(_, O, _) <=> refus(refus_mana_deja_engage, 0);;
-mana_mal_d_invocation @ type(O, type_creature), mal_d_invocation(O) \ activer_mana(_, O, _) <=> refus(refus_mana_mal_d_invocation, 0);;
-mana_ajoute           @ activer_mana(J, O, K), mana(J, K, N), passes(_)
-                        <=> engage(O), mana(J, K, N + 1), passes(0),
-                            journal.ajouter(evenement_mana_ajoute, journal.ajouter(evenement_engage, -1, O), J, K, 1);;
+mana_deja_engage      @ engage(O) \ activer_mana(_, O, _, _) <=> refus(refus_mana_deja_engage, 0);;
+mana_mal_d_invocation @ type(O, type_creature), mal_d_invocation(O) \ activer_mana(_, O, _, _) <=> refus(refus_mana_mal_d_invocation, 0);;
+mana_a_payer          @ activer_mana(J, O, N, _) ==> payer_capacite(J, O, N), payer_energie(J, O, N);;
+mana_ajoute           @ activer_mana(J, O, _, K), passes(_) <=> passes(0), engager(O, -1), produire_mana(J, K);;
+mana_produit          @ produire_mana(J, K), mana(J, K, N) <=> mana(J, K, N + 1), journal.ajouter(evenement_mana_ajoute, -1, J, K, 1);;

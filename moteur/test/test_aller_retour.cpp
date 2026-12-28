@@ -48,6 +48,10 @@ static void verifierObjet(const Objet& attendu, const Objet& relu) {
     verifier(memesCompteurs(attendu.compteurs, relu.compteurs), objet + "compteurs");
     verifier(relu.jeton == attendu.jeton && relu.carte == attendu.carte, objet + "jeton");
     verifier(relu.attacheA == attendu.attacheA, objet + "attaché à");
+    verifier(relu.exileePar == attendu.exileePar && relu.lienDExil == attendu.lienDExil, objet + "exilé par");
+    verifier(relu.jouablePar == attendu.jouablePar && relu.dureeJouable == attendu.dureeJouable && relu.payeeAvecToutMana == attendu.payeeAvecToutMana
+                 && relu.exileeApresResolution == attendu.exileeApresResolution,
+             objet + "jouable hors de la main");
     verifier(relu.loyaute == attendu.loyaute && relu.loyauteActiveeAuTour == attendu.loyauteActiveeAuTour, objet + "loyauté");
 }
 
@@ -65,6 +69,8 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(relu.joueurs[joueur].aPiocheDansUneBibliothequeVide == attendu.joueurs[joueur].aPiocheDansUneBibliothequeVide,
                  "pioche dans le vide du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].terrainsJoues == attendu.joueurs[joueur].terrainsJoues, "terrains joués du joueur " + std::to_string(joueur));
+        verifier(relu.joueurs[joueur].sortsLances == attendu.joueurs[joueur].sortsLances && relu.joueurs[joueur].marqueurPose == attendu.joueurs[joueur].marqueurPose,
+                 "ce tour du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].aPerdu == attendu.joueurs[joueur].aPerdu, "défaite du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].mana == attendu.joueurs[joueur].mana, "réserve du joueur " + std::to_string(joueur));
         verifier(relu.joueurs[joueur].energie == attendu.joueurs[joueur].energie, "énergie du joueur " + std::to_string(joueur));
@@ -76,6 +82,10 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         verifier(r.id == a.id && r.genre == a.genre && r.source == a.source && r.controleur == a.controleur && r.capacite == a.capacite
                      && r.x == a.x && r.mode == a.mode,
                  "élément de pile " + std::to_string(position));
+        verifier(r.retenus.size() == a.retenus.size() && r.nombreRetenu == a.nombreRetenu, "retenus de l'élément " + std::to_string(position));
+        for (int rang = 0; rang < a.retenus.size(); rang++) {
+            verifier(r.retenus[rang].objet == a.retenus[rang].objet && r.retenus[rang].role == a.retenus[rang].role, "retenu " + std::to_string(rang));
+        }
         verifier(r.cibles.size() == a.cibles.size(), "nombre de cibles de l'élément " + std::to_string(position));
         for (int rang = 0; rang < a.cibles.size(); rang++) {
             verifier(r.cibles[rang].joueur == a.cibles[rang].joueur && r.cibles[rang].id == a.cibles[rang].id, "cible " + std::to_string(rang));
@@ -86,14 +96,14 @@ static void verifierMemeEtat(const Etat& attendu, const Etat& relu) {
         const EffetContinu& a = attendu.effets[rang];
         const EffetContinu& r = relu.effets[rang];
         verifier(r.genre == a.genre && r.objet == a.objet && r.force == a.force && r.endurance == a.endurance && r.motCle == a.motCle
-                     && r.duree == a.duree && r.source == a.source,
+                     && r.duree == a.duree && r.source == a.source && r.type == a.type && r.joueur == a.joueur,
                  "effet continu " + std::to_string(rang));
     }
     verifier(relu.declencheurs.size() == attendu.declencheurs.size(), "nombre de déclencheurs en attente");
     for (const DeclencheurEnAttente& d : attendu.declencheurs) {
         bool trouve = false;
         for (const DeclencheurEnAttente& r : relu.declencheurs) {
-            trouve = trouve || (r.source == d.source && r.capacite == d.capacite && r.controleur == d.controleur);
+            trouve = trouve || (r.source == d.source && r.capacite == d.capacite && r.controleur == d.controleur && r.cause == d.cause);
         }
         verifier(trouve, "déclencheur en attente de " + std::to_string(d.source));
     }
@@ -147,6 +157,16 @@ static Etat etatComplet() {
     premier.blesseParContactMortel = true;
     premier.compteurs = {Compteur{1, 1, 2}, Compteur{-1, -1, 1}};
 
+    int exilee = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 1, zone_exil);
+    etat.objets[exilee].exileePar = volant;
+    etat.objets[exilee].lienDExil = lien_exilee_avec;
+    etat.objets[exilee].jouablePar = 0;
+    etat.objets[exilee].dureeJouable = duree_permanente;
+    etat.objets[exilee].payeeAvecToutMana = true;
+    etat.objets[exilee].exileeApresResolution = true;
+    etat.joueurs[0].sortsLances = 2;
+    etat.joueurs[1].marqueurPose = true;
+
     int ours = ajouterObjet(etat, fabriquerCreature(2, 2, {}), 0, zone_cimetiere);
     Objet& second = etat.objets[ours];
     second.controleur = 1;
@@ -160,16 +180,19 @@ static Etat etatComplet() {
     etat.effets = {EffetContinu{effet_bonus, ours, 2, -1, -1, duree_fin_du_tour, volant},
                    EffetContinu{effet_donner_mot_cle, volant, 0, 0, mot_cle_vol, duree_permanente, ours},
                    EffetContinu{effet_devenir_creature, volant, 0, 0, -1, duree_fin_du_tour, volant},
-                   EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree_fin_du_tour, ours}};
+                   EffetContinu{effet_prevenir_combat, -1, 0, 0, -1, duree_fin_du_tour, ours},
+                   EffetContinu{effet_prendre_controle, volant, 0, 0, -1, duree_fin_du_tour, 0, type_creature, 1}};
     etat.jetons = {fabriquerCreature(1, 1, {mot_cle_vol})};
     int thopter = ajouterObjet(etat, etat.jetons[0], 0, zone_champ_de_bataille);
     etat.objets[thopter].jeton = 0;
     etat.objets[volant].attacheA = ours;
     etat.objets[volant].loyaute = 4;
     etat.objets[volant].loyauteActiveeAuTour = 2;
-    etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1}, DeclencheurEnAttente{ours, 0, 0}};
+    etat.declencheurs = {DeclencheurEnAttente{volant, 2, 1, ours}, DeclencheurEnAttente{ours, 0, 0}};
     etat.choix = ChoixEnAttente{1, choix_defausse, volant, -1, 2, 2, {ours, volant, 7}, 1, 3};
     etat.pile = {ElementPile{0, element_sort, ours, 1, -1, 0, 0}, ElementPile{1, element_sort, volant, 0, 2, 3, 1, {Cible{true, 1}, Cible{false, ours}}}};
+    etat.pile[1].retenus = {Retenu{ours, role_choisie}};
+    etat.pile[1].nombreRetenu = 4;
     return etat;
 }
 

@@ -5,5 +5,5 @@ fabrication_hors_jeu   @ objet(X, C, Z) \ fabriquer(X, Q, I) <=> Z != zone_champ
 fabrication_demander   @ objet(X, C, _) \ fabriquer(X, _, _) <=> option(0, 0), option(1, 1), question(C, choix_fabrication, X, -1, 1, 1), en_attente_de_choix();;
 fabrication_impossible @ fabriquer(_, _, _) <=> true;;
 
-fabrication_compteurs  @ fabrication(0, X, Q, _) <=> sur_objet(effet_compteurs, Q, 0, 0, 0, X, X, -1);;
+fabrication_compteurs  @ fabrication(0, X, Q, _) <=> poser_compteurs(X, Q, -1);;
 fabrication_servos     @ fabrication(_, _, Q, C) <=> creer_jetons(type_servo, Q, C, -1);;

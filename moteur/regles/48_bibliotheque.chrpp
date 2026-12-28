@@ -1,0 +1,58 @@
+// 48_bibliotheque.chrpp : cartes du dessus, meule, mélange, cartes hors du champ de bataille
+<chr_constraint> retenir_le_dessus(+int, +int, +int, +int)   // élément, joueur, nombre de cartes, rôle
+<chr_constraint> chercher_dessus_libre(+int, +int)           // élément, joueur
+<chr_constraint> dessus_libre(+int, +int)                    // carte, position
+<chr_constraint> prendre_dessus_libre(+int, +int, +int)      // élément, joueur, rôle
+<chr_constraint> meuler(+int, +int, +int, +int)              // élément, joueur, nombre de cartes, cause
+<chr_constraint> meuler_les_retenues(+int, +int)             // élément, cause
+<chr_constraint> meuler_la_carte(+int, +int, +int)           // joueur, carte, cause
+<chr_constraint> melanger(+int, +int)                        // joueur, cause
+<chr_constraint> melanger_la_carte(+int)                     // carte
+<chr_constraint> a_disperser(+int)                           // carte mise au fond, ordre à tirer au hasard
+<chr_constraint> disperser_les_cartes()
+<chr_constraint> poser_au_dessus(+int, +int)                 // carte, joueur
+<chr_constraint> a_melanger(+int)                            // joueur
+<chr_constraint> melanger_ensuite(+int)                      // cause
+
+retenir_dessus_du_joueur    @ en_cours(E, _, _, _, _) \ sur_joueur(effet_retenir_dessus, Q, V, P, _, _) <=> retenir_le_dessus(E, P, Q, V);;
+retenir_carte_suivante      @ retenir_le_dessus(E, P, Q, V) <=> Q > 0 | chercher_dessus_libre(E, P), prendre_dessus_libre(E, P, V), retenir_le_dessus(E, P, Q - 1, V);;
+dessus_retenu               @ retenir_le_dessus(_, _, _, _) <=> true;;
+dessus_deja_retenu          @ chercher_dessus_libre(E, _), retenu(E, X, _) \ dessus_libre(X, _) <=> true;;
+dessus_libre_candidat       @ chercher_dessus_libre(_, P), objet(X, P, zone_bibliotheque), position(X, Pos) ==> dessus_libre(X, Pos);;
+dessus_libre_compare        @ chercher_dessus_libre(_, _) <=> true;;
+garder_le_premier_dessus    @ dessus_libre(_, P1) \ dessus_libre(_, P2) <=> P1 <= P2 | true;;
+dessus_libre_pris           @ prendre_dessus_libre(E, _, V), dessus_libre(X, _) <=> retenir(E, X, V);;
+plus_de_dessus              @ prendre_dessus_libre(_, _, _) <=> true;;
+
+joueur_meule                @ en_cours(E, _, _, _, _) \ sur_joueur(effet_meuler, Q, _, P, _, I) <=> meuler(E, P, Q, I);;
+meuler_le_dessus            @ meuler(E, P, Q, I) <=> retenir_le_dessus(E, P, Q, role_meulee), meuler_les_retenues(E, I);;
+carte_meulee                @ meuler_les_retenues(E, I), retenu(E, X, role_meulee), objet(X, P, zone_bibliotheque) ==> meuler_la_carte(P, X, I);;
+meuler_une_carte            @ meuler_la_carte(P, X, I) <=> journal.ajouter(evenement_meule, I, P, X), deplacer(X, zone_cimetiere);;
+cartes_meulees              @ meuler_les_retenues(_, _) <=> true;;
+
+joueur_melange              @ sur_joueur(effet_melanger, _, _, P, _, I) <=> melanger(P, I);;
+melanger_chaque_carte       @ melanger(P, _), objet(X, P, zone_bibliotheque) ==> melanger_la_carte(X);;
+bibliotheque_melangee       @ melanger(P, I) <=> journal.ajouter(evenement_melange, I, P);;
+carte_melangee              @ melanger_la_carte(X), position(X, _) <=> position(X, hasard.tirer(1000000));;
+
+carte_vers_la_main          @ proprietaire(X, P) \ sur_objet(effet_vers_la_main, _, _, _, _, X, _, I)
+                              <=> journal.ajouter(evenement_vers_la_main, I, P, X), deplacer(X, zone_main);;
+carte_sur_la_bibliotheque   @ proprietaire(X, P) \ sur_objet(effet_sur_la_bibliotheque, _, _, _, _, X, _, I)
+                              <=> journal.ajouter(evenement_sur_la_bibliotheque, I, P, X), deplacer(X, zone_bibliotheque), poser_au_dessus(X, P);;
+dessus_candidat             @ poser_au_dessus(_, P), objet(Y, P, zone_bibliotheque), position(Y, Pos) ==> dessus_libre(Y, Pos);;
+carte_posee_au_dessus       @ dessus_libre(_, P1), poser_au_dessus(X, _), position(X, _) <=> position(X, P1 - 1);;
+carte_au_fond               @ proprietaire(X, P) \ sur_objet(effet_au_fond, _, _, _, _, X, _, I) <=> journal.ajouter(evenement_au_fond, I, P), deplacer(X, zone_bibliotheque);;
+carte_au_fond_au_hasard     @ proprietaire(X, P) \ sur_objet(effet_au_fond_au_hasard, _, _, _, _, X, _, I)
+                              <=> journal.ajouter(evenement_au_fond, I, P), deplacer(X, zone_bibliotheque), a_disperser(X);;
+carte_dispersee             @ disperser_les_cartes() \ a_disperser(X), position(X, Pos) <=> position(X, Pos + hasard.tirer(1000));;
+cartes_dispersees           @ disperser_les_cartes() <=> true;;
+carte_dans_la_bibliotheque  @ proprietaire(X, P) \ sur_objet(effet_dans_la_bibliotheque, _, _, _, _, X, _, _) <=> deplacer(X, zone_bibliotheque), a_melanger(P);;
+melange_unique              @ a_melanger(P) \ a_melanger(P) <=> true;;
+melange_de_fin_d_effet      @ melanger_ensuite(I) \ a_melanger(P) <=> melanger(P, I);;
+pas_de_melange              @ melanger_ensuite(_) <=> true;;
+carte_exilee_liee           @ en_cours(_, O, _, _, _) \ sur_objet(effet_exiler_carte, _, _, _, 1, X, _, I)
+                              <=> journal.ajouter(evenement_exile, I, X), deplacer(X, zone_exil), exilee_par(X, O, lien_exilee_avec);;
+carte_exilee                @ sur_objet(effet_exiler_carte, _, _, _, _, X, _, I) <=> journal.ajouter(evenement_exile, I, X), deplacer(X, zone_exil);;
+carte_jouable               @ en_cours(_, _, _, _, C), duree_courante(D) \ sur_objet(effet_permettre_de_jouer, _, _, _, V, X, _, _) <=> jouable(X, C, D, V);;
+carte_exilee_ensuite        @ sur_objet(effet_exiler_apres_resolution, _, _, _, _, X, _, _) <=> exilee_apres_resolution(X);;
+carte_defaussee_par_effet   @ objet(X, P, zone_main) \ sur_objet(effet_defausser_carte, _, _, _, _, X, _, I) <=> defausser_la_carte(P, X, I);;

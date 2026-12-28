@@ -1,6 +1,9 @@
 #include <chrpp.hh>
 
+#include "codes/Conditions.hpp"
 #include "codes/Couleurs.hpp"
+#include "codes/Couts.hpp"
+#include "codes/Criteres.hpp"
 #include "codes/Decisions.hpp"
 #include "codes/Declencheurs.hpp"
 #include "codes/Durees.hpp"
@@ -10,12 +13,16 @@
 #include "codes/GenresDEffets.hpp"
 #include "codes/GenresDeChoix.hpp"
 #include "codes/MotsCles.hpp"
+#include "codes/Quantites.hpp"
 #include "codes/Refus.hpp"
+#include "codes/ReglesPermanentes.hpp"
 #include "codes/Remplacements.hpp"
+#include "codes/Retenus.hpp"
 #include "codes/Statiques.hpp"
 #include "codes/Sujets.hpp"
 #include "codes/Types.hpp"
 #include "codes/Zones.hpp"
+#include "editions/kaladesh/Cartes.hpp"
 #include "journal/Journal.hpp"
 #include "partie/Hasard.hpp"
 #include "store/Relecture.hpp"
@@ -61,7 +68,17 @@
 <chr_constraint> choix_en_attente(+int, +int, +int, +int, +int, +int)          // joueur, genre de choix, source, capacité, minimum de réponses, maximum de réponses
 <chr_constraint> option(+int, +int)                                            // rang, valeur proposée
 <chr_constraint> choix_reprise(+int, +int)                                     // élément, rang de l'effet où reprendre
-<chr_constraint> declencheur_en_attente(+int, +int, +int)                      // source, capacité, contrôleur
+<chr_constraint> declencheur_en_attente(+int, +int, +int, +int)                // source, capacité, contrôleur, cause (objet ou nombre transmis par l'événement)
+<chr_constraint> retenu(+int, +int, +int)                                      // élément, carte, rôle (regardée, choisie, meulée)
+<chr_constraint> nombre_retenu(+int, +int)                                     // élément, nombre (« this way », « that much »)
+<chr_constraint> sorts_lances(+int, +int)                                      // joueur, sorts lancés ce tour
+<chr_constraint> marqueur_pose(+int)                                           // joueur dont un permanent a reçu un marqueur +1/+1 ce tour
+<chr_constraint> exilee_par(+int, +int, +int)                                  // carte, source de l'exil, lien
+<chr_constraint> jouable(+int, +int, +int, +int)                               // carte hors de la main, joueur, durée, 1 = payée avec tout mana
+<chr_constraint> exilee_apres_resolution(+int)                                 // sort
+<chr_constraint> controle_a_rendre(+int, +int, +int)                           // objet, ancien contrôleur, durée
+<chr_constraint> prevention_source(+int, +int, +int)                           // joueur protégé, source, durée
+<chr_constraint> exil_a_la_fin(+int)                                           // jeton exilé à la prochaine étape de fin
 <chr_constraint> refus(+int, +int)                                             // code du refus, valeur affichée dans la phrase
 
 // faits de carte
@@ -75,6 +92,21 @@
 <chr_constraint> valeur_de_mana(+int, +int)                                         // objet, valeur
 <chr_constraint> effet(+int, +int, +int, +int, +int, +int, +int, +int, +int, +int)  // source, capacité, rang de l'effet, genre d'effet, quantité, sujet, rang de la cible, force, endurance, valeur (mot-clé ou type de jeton)
 <chr_constraint> effet_facultatif(+int, +int, +int)                                 // source, capacité, rang de l'effet
+<chr_constraint> effet_si_fait(+int, +int, +int)                                    // source, capacité, rang de l'effet appliqué seulement si le facultatif d'avant est accepté
+<chr_constraint> effet_sinon(+int, +int, +int)                                      // source, capacité, rang de l'effet appliqué seulement si le facultatif d'avant est refusé
+<chr_constraint> effet_decideur(+int, +int, +int, +int)                             // source, capacité, rang de l'effet, sujet qui répond au « may »
+<chr_constraint> effet_condition(+int, +int, +int, +int, +int)                      // source, capacité, rang de l'effet, condition, nombre
+<chr_constraint> effet_quantite(+int, +int, +int, +int)                             // source, capacité, rang de l'effet, quantité à calculer
+<chr_constraint> effet_duree(+int, +int, +int, +int)                                // source, capacité, rang de l'effet, durée
+<chr_constraint> critere(+int, +int, +int, +int, +int)                              // source, capacité, rang de cible, de filtre ou de coût, critère, valeur
+<chr_constraint> exigence_libre(+int, +int, +int, +int, +int)                       // source, capacité, rang de la première cible, minimum, maximum
+<chr_constraint> cout_a_choisir(+int, +int, +int, +int)                             // source, capacité, genre de coût, nombre d'objets
+<chr_constraint> cout_en_vie(+int, +int, +int)                                      // source, capacité, points de vie
+<chr_constraint> cout_main(+int, +int)                                              // source, capacité qui défausse toute la main
+<chr_constraint> cout_exil(+int, +int)                                              // source, capacité qui exile la source
+<chr_constraint> capacite_depuis(+int, +int, +int)                                  // source, capacité, zone où elle fonctionne si ce n'est pas le champ de bataille
+<chr_constraint> condition_capacite(+int, +int, +int, +int)                         // source, capacité, condition, nombre
+<chr_constraint> regle_permanente(+int, +int, +int)                                 // source, règle changée, valeur
 <chr_constraint> modes(+int, +int)                                                  // sort, nombre de modes
 <chr_constraint> carte(+int, +int)                                                  // objet, numéro de collection
 <chr_constraint> remplacement(+int, +int, +int)                                     // objet, genre de remplacement, exception
@@ -114,5 +146,19 @@
 <chr_constraint> exigence_valeur_max(+int, +int, +int, +int)                        // source, capacité, rang de la cible, valeur de mana maximum
 <chr_constraint> exigence_autre(+int, +int, +int)                                   // source, capacité, rang de la cible
 
+
+// partagées : en tête de règles de plusieurs thèmes
+<chr_constraint> du_generique(+int)                          // générique à payer
+<chr_constraint> en_cours(+int, +int, +int, +int, +int)                     // élément, source, capacité, rang de l'effet qui s'applique, contrôleur
+<chr_constraint> sur_joueur(+int, +int, +int, +int, +int, +int)             // genre d'effet, quantité, valeur, joueur visé, source, cause
+<chr_constraint> rang_d_option(+int)                                        // rang de la prochaine option
+<chr_constraint> additionner(+int, +int, +int, +int, +int)        // quantité cherchée, élément, source, contrôleur, rang de la cible
+<chr_constraint> compte(+int)                                     // total
+<chr_constraint> condition_fausse()
+<chr_constraint> dernieres_stats(+int, +int, +int)                // objet qui vient de quitter le jeu, force, endurance
+<chr_constraint> dernier_controleur(+int, +int)                   // objet qui vient de quitter le jeu, joueur
+<chr_constraint> lancable(+int)                               // carte
+<chr_constraint> verification_option()
+<chr_constraint> option_echouee()
 
 refus_unique @ refus(_, _) \ refus(_, _) <=> true;;

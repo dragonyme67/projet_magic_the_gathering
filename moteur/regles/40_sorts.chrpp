@@ -6,9 +6,13 @@
 <chr_constraint> hauteur_pile(+int)                           // position libre
 <chr_constraint> poser(+int, +int, +int, +int, +int, +int)    // genre, source, contrôleur, capacité, valeur de X, mode
 <chr_constraint> attacher_cibles(+int, +int)                  // élément, joueur
+<chr_constraint> dernier_empile(+int)                         // élément
+<chr_constraint> completer_l_element()
+<chr_constraint> evt_lancer(+int, +int)                       // joueur, sort lancé
 
 sort_pas_ta_priorite      @ attente(A, D) \ demande_lancer_sort(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 sort_en_main              @ objet(O, J, zone_main) \ demande_lancer_sort(J, O, X, M) <=> verifier_sort(J, O, X, M);;
+sort_jouable_d_ailleurs   @ jouable(O, J, _, _) \ demande_lancer_sort(J, O, X, M), objet(O, _, Z) <=> objet(O, J, Z), verifier_sort(J, O, X, M);;
 sort_pas_en_main          @ demande_lancer_sort(_, _, _, _) <=> refus(refus_sort_pas_en_main, 0);;
 
 sort_est_un_terrain       @ type(O, type_terrain) \ verifier_sort(_, O, _, _) <=> refus(refus_sort_est_un_terrain, 0);;
@@ -29,9 +33,14 @@ sort_lance                @ lancer(J, O, X, M), passes(_)
                             <=> passes(0), journal.ajouter(evenement_sort_lance, -1, J, O), deplacer(O, zone_pile),
                                 empiler(element_sort, O, J, -1, X, M), evt_lancer(J, O), actions_d_etat();;
 
-empiler_element           @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M);;
+empiler_element           @ empiler(G, S, C, N, X, M) <=> chercher_hauteur(), poser(G, S, C, N, X, M), completer_l_element();;
+// au-dessus de tous, numéro jamais pris
 hauteur_de_chaque_element @ chercher_hauteur(), element_pile(_, P, _, _, _, _, _, _) ==> hauteur_pile(P + 1);;
+numero_de_chaque_element  @ chercher_hauteur(), element_pile(E, _, _, _, _, _, _, _) ==> hauteur_pile(E + 1);;
 hauteurs_comparees        @ chercher_hauteur() <=> true;;
 garder_la_plus_haute      @ hauteur_pile(P1) \ hauteur_pile(P2) <=> P1 >= P2 | true;;
-poser_sur_la_pile         @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M), attacher_cibles(P, C);;
-poser_sur_pile_vide       @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M), attacher_cibles(0, C);;
+poser_sur_la_pile         @ poser(G, S, C, N, X, M), hauteur_pile(P) <=> element_pile(P, P, G, S, C, N, X, M), attacher_cibles(P, C), dernier_empile(P);;
+poser_sur_pile_vide       @ poser(G, S, C, N, X, M) <=> element_pile(0, 0, G, S, C, N, X, M), attacher_cibles(0, C), dernier_empile(0);;
+element_a_completer       @ completer_l_element(), dernier_empile(E) <=> completer_les_cibles(E, 0);;
+
+sort_de_plus_ce_tour      @ evt_lancer(J, O), sorts_lances(J, N) <=> sorts_lances(J, N + 1), evt(declencheur_lancer, O, J, O);;

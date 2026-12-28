@@ -1,0 +1,15 @@
+// 86_cartes_artefacts.chrpp : règles propres à un artefact de Kaladesh
+<chr_constraint> doubler(+int, +int, +int, +int)  // source, capacité, contrôleur, objet arrivé
+
+// --- 194 Animation Module : « give that permanent or player another counter of that kind »
+animation_module_energie    @ carte(O, carte_animation_module), energie(P, N) \ sur_joueur(effet_propre, _, _, P, O, I) <=> N > 0 | sur_joueur(effet_gagner_energie, 1, -1, P, O, I);;
+animation_module_compteur   @ carte(O, carte_animation_module), compteur(X, 1, 1, _) \ sur_objet(effet_propre, _, _, _, _, X, O, I) <=> poser_compteurs(X, 1, I);;
+animation_module_heure      @ carte(O, carte_animation_module) \ sur_objet(effet_propre, _, _, _, _, X, O, _), compteur(X, 0, 0, N) <=> compteur(X, 0, 0, N + 1);;
+animation_module_loyaute    @ carte(O, carte_animation_module) \ sur_objet(effet_propre, _, _, _, _, X, O, _), loyaute(X, L) <=> loyaute(X, L + 1);;
+
+// --- 226 Panharmonicon : « that ability triggers an additional time »
+panharmonicon_double        @ mettre_en_attente(declencheur_arrivee, S, N, C, X), objet(S, C, zone_champ_de_bataille), objet(P, C, zone_champ_de_bataille), carte(P, carte_panharmonicon)
+                              ==> doubler(S, N, C, X);;
+panharmonicon_pour_artefact @ type(X, type_artefact) \ doubler(S, N, C, X) <=> declencheur_en_attente(S, N, C, X);;
+panharmonicon_pour_creature @ type(X, type_creature) \ doubler(S, N, C, X) <=> declencheur_en_attente(S, N, C, X);;
+panharmonicon_autre_arrivee @ doubler(_, _, _, _) <=> true;;

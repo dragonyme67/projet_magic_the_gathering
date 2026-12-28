@@ -38,7 +38,17 @@ relire_choix                @ relire(), choix_en_attente(J, G, S, C, Min, Max) =
 relire_option               @ relire(), option(R, V) ==> relecture.option(R, V);;
 relire_reprise              @ relire(), choix_reprise(E, R) ==> relecture.choixReprise(E, R);;
 relire_jeton                @ relire(), jeton(O, K) ==> relecture.jeton(O, K);;
-relire_declencheur          @ relire(), declencheur_en_attente(S, N, C) ==> relecture.declencheurEnAttente(S, N, C);;
+relire_declencheur          @ relire(), declencheur_en_attente(S, N, C, X) ==> relecture.declencheurEnAttente(S, N, C, X);;
+relire_sorts_lances         @ relire(), sorts_lances(J, N) ==> relecture.sortsLances(J, N);;
+relire_marqueur_pose        @ relire(), marqueur_pose(J) ==> relecture.marqueurPose(J);;
+relire_retenu               @ relire(), retenu(E, X, R) ==> relecture.retenu(E, X, R);;
+relire_nombre_retenu        @ relire(), nombre_retenu(E, N) ==> relecture.nombreRetenu(E, N);;
+relire_exilee_par           @ relire(), exilee_par(O, S, L) ==> relecture.exileePar(O, S, L);;
+relire_jouable              @ relire(), jouable(O, J, D, M) ==> relecture.jouable(O, J, D, M);;
+relire_exil_prevu           @ relire(), exilee_apres_resolution(O) ==> relecture.exileeApresResolution(O);;
+relire_controle_a_rendre    @ relire(), controle_a_rendre(O, J, D) ==> relecture.controleARendre(O, J, D);;
+relire_prevention_source    @ relire(), prevention_source(J, S, D) ==> relecture.preventionSource(J, S, D);;
+relire_exil_a_la_fin        @ relire(), exil_a_la_fin(O) ==> relecture.exilALaFin(O);;
 relire_refus                @ relire(), refus(R, V) ==> relecture.refus(R, V);;
 
 relire_stats                @ relire(), stats(O, F, E) ==> relecture.stats(O, F, E);;
@@ -46,5 +56,5 @@ relire_mot_cle              @ relire(), a_mot_cle(O, M) ==> relecture.aMotCle(O,
 relire_mal_d_invocation     @ relire(), mal_d_invocation(O) ==> relecture.malDInvocation(O);;
 relire_type                 @ relire(), type(O, T) ==> relecture.typeDeduit(O, T);;
 
-relecture_finie             @ relire() <=> true;;
+relecture_finie             @ relire() <=> relecture.finir();;
 </CHR>

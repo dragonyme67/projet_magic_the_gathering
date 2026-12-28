@@ -1,0 +1,45 @@
+// 34_couts_a_choisir.chrpp : coûts payés avec des objets (« sacrifice an artifact », « discard two cards »), vie, main
+<chr_constraint> verifier_les_couts(+int, +int, +int)      // joueur, source, capacité
+<chr_constraint> juger_les_couts(+int)                     // objets demandés
+<chr_constraint> payer_les_couts(+int)                     // élément sur la pile
+<chr_constraint> compter_l_exige(+int, +int)               // élément, nombre imprimé
+<chr_constraint> compter_les_cibles(+int)                  // élément
+<chr_constraint> juger_le_cout(+int, +int, +int, +int)     // élément, joueur, source, capacité
+<chr_constraint> payer_avec_les_options(+int)              // élément
+<chr_constraint> payer_avec(+int, +int)                    // élément, objet
+<chr_constraint> payer_avec_objet(+int, +int, +int)        // genre de coût, joueur, objet
+<chr_constraint> payer_le_reste(+int, +int, +int)          // joueur, source, capacité
+<chr_constraint> payer_la_vie(+int, +int, +int)            // joueur, source, quantité
+
+cout_a_verifier           @ cout_a_choisir(O, N, _, Nb) \ verifier_les_couts(J, O, N) <=> Nb > 0
+                            | compte(0), parcourir_filtre(J, O, N, rang_de_cout, pour_compter), comparer_au_minimum(Nb), juger_les_couts(Nb);;
+couts_verifies            @ verifier_les_couts(_, _, _) <=> true;;
+cout_impossible           @ juger_les_couts(Nb), condition_fausse() <=> refus(refus_cout_impossible, Nb);;
+cout_possible             @ juger_les_couts(_) <=> true;;
+
+// objets choisis une fois l'élément sur la pile, après les cibles
+cout_a_payer              @ element_pile(E, _, _, O, C, N, _, _), cout_a_choisir(O, N, _, Nb) \ payer_les_couts(E)
+                            <=> compter_l_exige(E, Nb), parcourir_filtre(C, O, N, rang_de_cout, pour_proposer), juger_le_cout(E, C, O, N);;
+aucun_cout_a_payer        @ payer_les_couts(E) <=> rendre_la_priorite_apres(E);;
+autant_que_de_cibles      @ compter_l_exige(E, nombre_x) <=> compte(0), compter_les_cibles(E);;
+nombre_imprime            @ compter_l_exige(_, Nb) <=> compte(Nb);;
+cible_comptee             @ compter_les_cibles(E), cible_element(E, _, _, _) ==> ajouter_au_compte(1);;
+cibles_toutes_comptees    @ compter_les_cibles(_) <=> true;;
+cout_nul                  @ juger_le_cout(E, _, _, _), compte(0) <=> oublier_les_candidats(), rendre_la_priorite_apres(E);;
+cout_sans_choix           @ rang_d_option(K) \ juger_le_cout(E, _, _, _), compte(Q) <=> K <= Q | payer_avec_les_options(E);;
+cout_au_choix             @ juger_le_cout(E, C, O, N), compte(Q) <=> question(C, choix_cout, O, N, Q, Q), choix_reprise(E, rang_de_cout);;
+payer_avec_une_option     @ payer_avec_les_options(E) \ option(_, X) <=> payer_avec(E, X);;
+paye_avec_les_options     @ payer_avec_les_options(E), rang_d_option(_) <=> rendre_la_priorite_apres(E);;
+
+objet_paye                @ element_pile(E, _, _, O, C, N, _, _), cout_a_choisir(O, N, G, _) \ payer_avec(E, X) <=> retenir(E, X, role_choisie), payer_avec_objet(G, C, X);;
+paye_en_sacrifiant        @ payer_avec_objet(cout_sacrifier, _, X) <=> sacrifier(X, -1);;
+paye_en_defaussant        @ payer_avec_objet(cout_defausser, C, X) <=> defausser_la_carte(C, X, -1);;
+paye_en_renvoyant         @ payer_avec_objet(cout_renvoyer_en_main, _, X) <=> renvoyer(X, -1);;
+paye_en_exilant           @ payer_avec_objet(cout_exiler, _, X) <=> journal.ajouter(evenement_exile, -1, X), deplacer(X, zone_exil);;
+
+vie_a_payer               @ payer_le_reste(J, O, N), cout_en_vie(O, N, Q) ==> payer_la_vie(J, O, Q);;
+vie_insuffisante          @ vie(J, V) \ payer_la_vie(J, _, Q) <=> V < Q | refus(refus_cout_impossible, Q - V);;
+vie_payee                 @ payer_la_vie(J, O, Q) <=> sur_joueur(effet_perdre_vie, Q, -1, J, O, -1);;
+payer_avec_la_main        @ payer_le_reste(J, O, N), cout_main(O, N) ==> numeroter_main(J), tout_defausser(J, -1);;
+payer_en_exilant_la_source @ payer_le_reste(_, O, N), cout_exil(O, N) ==> payer_avec_objet(cout_exiler, 0, O);;
+reste_paye                @ payer_le_reste(_, _, _) <=> true;;

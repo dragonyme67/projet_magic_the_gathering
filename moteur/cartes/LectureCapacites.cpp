@@ -8,6 +8,7 @@
 #include "cartes/CapaciteLoyaute.hpp"
 #include "cartes/Equipage.hpp"
 #include "cartes/LectureCibles.hpp"
+#include "cartes/LectureCouts.hpp"
 #include "cartes/Remplacement.hpp"
 #include "codes/Declencheurs.hpp"
 #include "codes/MotsCles.hpp"
@@ -24,7 +25,7 @@ static const std::map<int, int> couleursDesTerrainsDeBase = {
     {type_foret, couleur_vert},
 };
 
-static const std::string debutMana = "{T}: Add ";
+static const std::string debutDuMana = ": Add ";
 
 std::vector<std::string> lignes(const std::string& texte) {
     std::vector<std::string> resultat;
@@ -69,16 +70,23 @@ bool lireCouleurs(const std::string& produit, std::vector<int>& couleurs) {
     return !couleurs.empty();
 }
 
+// « {T}: Add {C}. », « {T}, Pay {E}: Add one mana of any color. »
 std::shared_ptr<const CapaciteMana> lireCapaciteMana(const std::string& ligne) {
-    if (ligne.size() <= debutMana.size() + 1 || ligne.compare(0, debutMana.size(), debutMana) != 0 || ligne.back() != '.') {
+    const int debut = ligne.find(debutDuMana);
+    CoutDActivation cout;
+    if (debut <= 0 || ligne.back() != '.' || !lireCoutDActivation(ligne.substr(0, debut), "", cout) || !cout.engager) {
         return nullptr;
     }
-    std::string produit = ligne.substr(debutMana.size(), ligne.size() - debutMana.size() - 1);
+    const bool autreCout = cout.sacrifier || cout.exiler || cout.defausserLaMain || cout.vie > 0 || !cout.aChoisir.empty();
+    for (int nombre : cout.mana.couleurs) {
+        if (nombre > 0) return nullptr;
+    }
+    const int position = debut + debutDuMana.size();
     std::vector<int> couleurs;
-    if (!lireCouleurs(produit, couleurs)) {
+    if (autreCout || !lireCouleurs(ligne.substr(position, ligne.size() - position - 1), couleurs)) {
         return nullptr;
     }
-    return std::make_shared<const CapaciteMana>(couleurs);
+    return std::make_shared<const CapaciteMana>(couleurs, cout.energie, cout.mana.generique);
 }
 
 std::vector<std::shared_ptr<const Capacite>> lireCapacites(const std::string& texteOracle, const std::vector<int>& types) {
@@ -125,8 +133,20 @@ static std::shared_ptr<const CapaciteDeclenchee> prouesse() {
     bonus.sujet = sujet_source;
     bonus.force = 1;
     bonus.endurance = 1;
-    return std::make_shared<const CapaciteDeclenchee>(declencheur_lancer, quoi_non_creature, std::vector<Effet>{bonus}, std::vector<ExigenceDeCible>{},
+    return std::make_shared<const CapaciteDeclenchee>(Declenchement{{{declencheur_lancer, quoi_non_creature}}}, std::vector<Effet>{bonus}, std::vector<ExigenceDeCible>{},
                                                       "Prowess", -1);
+}
+
+// « sacrifice X creatures », sans {X} dans le coût : X suit le nombre de cibles, et non l'inverse
+static void relierXAuCout(Carte& carte) {
+    for (const CoutAChoisir& cout : carte.coutsAChoisir) {
+        for (ExigenceDeCible& cible : carte.cibles) {
+            if (cout.nombre == nombre_x && cible.maximum == nombre_x) {
+                cible.minimum = 0;
+                cible.maximum = nombre_de_sacrifices;
+            }
+        }
+    }
 }
 
 void lireTexte(Carte& carte, const std::string& texteOracle) {
@@ -164,6 +184,8 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
         std::shared_ptr<const CapaciteLoyaute> loyaute = lireCapaciteLoyaute(sansRappel(ligne), carte.nom, rang);
         if (loyaute != nullptr) {
             carte.capacites.push_back(loyaute);
+            std::shared_ptr<const CapaciteDeclenchee> embleme = lireEmbleme(sansRappel(ligne), rang);
+            if (embleme != nullptr) carte.capacites.push_back(embleme);
             continue;
         }
         std::shared_ptr<const Equipage> equipage = lireEquipage(sansRappel(ligne));
@@ -176,9 +198,22 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
             carte.capacites.push_back(remplacement);
             continue;
         }
+        std::shared_ptr<const ReglePermanente> regle = sort ? nullptr : lireReglePermanente(normaliser(ligne, carte.nom));
+        if (regle != nullptr) {
+            carte.capacites.push_back(regle);
+            continue;
+        }
+        if (sort && lireCoutSupplementaire(normaliser(ligne, carte.nom), carte.coutsAChoisir)) {
+            continue;
+        }
         std::shared_ptr<const CapaciteStatique> statique = sort ? nullptr : lireCapaciteStatique(normaliser(ligne, carte.nom));
         if (statique != nullptr) {
             carte.capacites.push_back(statique);
+            continue;
+        }
+        const std::vector<std::shared_ptr<const CapaciteActivee>> auChoix = lireCapacitesAuChoix(sansRappel(ligne), carte.nom);
+        if (!auChoix.empty()) {
+            carte.capacites.insert(carte.capacites.end(), auChoix.begin(), auChoix.end());
             continue;
         }
         std::shared_ptr<const CapaciteActivee> activee = lireCapaciteActivee(sansRappel(ligne), carte.nom, rang);
@@ -204,4 +239,5 @@ void lireTexte(Carte& carte, const std::string& texteOracle) {
             carte.lignesNonLues.push_back(ligne);
         }
     }
+    relierXAuCout(carte);
 }

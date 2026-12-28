@@ -1,0 +1,68 @@
+// 33_reductions_de_cout.chrpp : générique d'un sort après réductions, mana payé pendant une résolution
+<chr_constraint> chercher_le_generique(+int, +int, +int)     // joueur, sort, valeur de X
+<chr_constraint> compter_les_reductions(+int, +int)          // joueur, sort
+<chr_constraint> reduire(+int)                               // générique imprimé
+<chr_constraint> valeur_si_pas_creature(+int)                // artefact
+<chr_constraint> chercher_les_terrains_libres(+int)          // joueur
+<chr_constraint> terrain_libre(+int, +int, +int)             // terrain, capacité, couleur
+<chr_constraint> compter_les_terrains_libres()
+<chr_constraint> garder_la_couleur(+int)                     // couleur
+<chr_constraint> compter_la_reserve(+int)                    // joueur
+<chr_constraint> compter_une_couleur(+int, +int)             // joueur, couleur
+<chr_constraint> engager_les_terrains(+int, +int)            // joueur, mana voulu
+<chr_constraint> encore_a_engager(+int, +int)                // joueur, mana voulu
+<chr_constraint> engager_pour_une_couleur(+int, +int, +int)  // joueur, couleur, mana voulu
+<chr_constraint> engager_un_terrain(+int)                    // joueur
+<chr_constraint> oublier_les_terrains_libres()
+<chr_constraint> engager_les_terrains_pour(+int, +int)       // joueur, sort
+<chr_constraint> verifier_payable(+int, +int)                // joueur, sort
+
+generique_du_sort           @ cout_generique(O, G), cout_x(O, NX) \ chercher_le_generique(J, O, X) <=> compte(0), compter_les_reductions(J, O), reduire(G + NX * X);;
+reduction_affinite          @ compter_les_reductions(J, O), regle_permanente(O, regle_affinite_artefacts, _), objet(X, J, zone_champ_de_bataille), type(X, type_artefact)
+                              ==> ajouter_au_compte(1);;
+reduction_selon_artefacts   @ compter_les_reductions(J, O), regle_permanente(O, regle_cout_selon_artefacts_non_creatures, _), objet(X, J, zone_champ_de_bataille), type(X, type_artefact)
+                              ==> valeur_si_pas_creature(X);;
+artefact_est_une_creature   @ type(X, type_creature) \ valeur_si_pas_creature(X) <=> true;;
+artefact_pas_creature       @ valeur_si_pas_creature(X) <=> valeur_de(X);;
+reduction_des_artefacts     @ compter_les_reductions(J, O), type(O, type_artefact), regle_permanente(S, regle_artefacts_moins_chers, V), objet(S, J, zone_champ_de_bataille)
+                              ==> ajouter_au_compte(V);;
+couleurs_payees_avec_tout   @ compter_les_reductions(J, O), jouable(O, J, _, 1), cout(O, _, N) ==> ajouter_au_compte(0 - N);;
+reductions_comptees         @ compter_les_reductions(_, _) <=> true;;
+generique_annule            @ reduire(G), compte(R) <=> R >= G | du_generique(0);;
+generique_reduit            @ reduire(G), compte(R) <=> du_generique(G - R);;
+
+// ───── payer pendant une résolution : réserve, puis terrains dégagés ─────
+terrain_candidat            @ chercher_les_terrains_libres(P), objet(O, P, zone_champ_de_bataille), type(O, type_terrain), capacite_mana(O, N, K) ==> terrain_libre(O, N, K);;
+terrains_cherches           @ chercher_les_terrains_libres(_) <=> true;;
+terrain_deja_engage         @ engage(O) \ terrain_libre(O, _, _) <=> true;;
+terrain_coute_de_l_energie  @ cout_energie_capacite(O, N, _) \ terrain_libre(O, N, _) <=> true;;
+terrain_bloque              @ a_mot_cle(O, mot_cle_capacites_bloquees) \ terrain_libre(O, _, _) <=> true;;
+terrain_d_autre_couleur     @ garder_la_couleur(K) \ terrain_libre(_, _, K2) <=> K2 != K | true;;
+couleur_gardee              @ garder_la_couleur(_) <=> true;;
+terrain_compte_une_fois     @ compter_les_terrains_libres(), terrain_libre(O, _, _) \ terrain_libre(O, _, _) <=> true;;
+terrain_libre_compte        @ compter_les_terrains_libres() \ terrain_libre(_, _, _) <=> ajouter_au_compte(1);;
+terrains_libres_comptes     @ compter_les_terrains_libres() <=> true;;
+reserve_comptee             @ compter_la_reserve(P), mana(P, _, M) ==> ajouter_au_compte(M);;
+reserve_entiere             @ compter_la_reserve(_) <=> true;;
+couleur_de_reserve_comptee  @ mana(P, K, M) \ compter_une_couleur(P, K) <=> ajouter_au_compte(M), chercher_les_terrains_libres(P), garder_la_couleur(K), compter_les_terrains_libres();;
+mana_disponible_compte      @ additionner(quantite_mana_disponible, _, _, P, _) <=> compter_la_reserve(P), chercher_les_terrains_libres(P), compter_les_terrains_libres();;
+
+engager_selon_la_reserve    @ engager_les_terrains(P, Q) <=> compte(0), compter_la_reserve(P), encore_a_engager(P, Q);;
+assez_de_mana               @ encore_a_engager(_, Q), compte(T) <=> T >= Q | true;;
+terrain_de_plus_a_engager   @ encore_a_engager(P, Q), compte(T) <=> chercher_les_terrains_libres(P), engager_un_terrain(P), compte(T + 1), encore_a_engager(P, Q);;
+couleur_deja_en_reserve     @ mana(P, K, M) \ engager_pour_une_couleur(P, K, Q) <=> M >= Q | true;;
+terrain_de_la_couleur       @ mana(P, K, _) \ engager_pour_une_couleur(P, K, Q) <=> chercher_les_terrains_libres(P), garder_la_couleur(K), engager_un_terrain(P), engager_pour_une_couleur(P, K, Q);;
+preferer_un_terrain_de_base @ engager_un_terrain(_), type(A, type_de_base), terrain_libre(A, _, _) \ terrain_libre(B, _, _) <=> A != B | true;;
+terrain_engage_pour_payer   @ engager_un_terrain(P), terrain_libre(O, _, K) <=> oublier_les_terrains_libres(), engager(O, -1), produire_mana(P, K);;
+plus_de_terrain_libre       @ engager_un_terrain(_) <=> refus(refus_mana_insuffisant, 1);;
+terrain_libre_oublie        @ oublier_les_terrains_libres() \ terrain_libre(_, _, _) <=> true;;
+terrains_libres_oublies     @ oublier_les_terrains_libres() <=> true;;
+engager_pour_les_couleurs   @ engager_les_terrains_pour(P, X), cout(X, K, N) ==> engager_pour_une_couleur(P, K, N);;
+engager_pour_le_generique   @ valeur_de_mana(X, V) \ engager_les_terrains_pour(P, X) <=> engager_les_terrains(P, V);;
+
+couleur_payable             @ verifier_payable(P, X), cout(X, K, N) ==> compte(0), compter_une_couleur(P, K), comparer_au_minimum(N);;
+total_payable               @ valeur_de_mana(X, V) \ verifier_payable(P, X) <=> calculer_quantite(quantite_mana_disponible, -1, X, P, 0), comparer_au_minimum(V);;
+
+joueur_paie_du_mana         @ sur_joueur(effet_payer_mana, Q, _, P, _, I)
+                              <=> engager_les_terrains(P, Q), manque(P, 0), payer_generique(P, Q), fin_paiement(P), journal.ajouter(evenement_mana_paye, I, P, Q);;
+joueur_paie_un_mana_de_plus @ en_cours(E, _, _, R, _) \ sur_joueur(effet_mana_au_choix, _, V, P, O, I) <=> sur_joueur(effet_payer_mana, 1, V, P, O, I), ajouter_au_nombre(E, 1), repeter_depuis(R);;

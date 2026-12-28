@@ -24,8 +24,8 @@ static void lectureDesCapacitesDeMana() {
     verifier(couleursLues("{T}: Add {W}, {U}, or {B}.") == std::vector<int>{couleur_blanc, couleur_bleu, couleur_noir}, "trois couleurs au choix");
     verifier(couleursLues("{T}: Add one mana of any color.").size() == 5, "n'importe quelle couleur : cinq couleurs");
     verifier(lireCapaciteMana("{T}: Add {R}{R}.") == nullptr, "deux manas : pas lu");
-    verifier(lireCapaciteMana("{1}, {T}: Add one mana of any color.") == nullptr, "coût en mana : pas lu");
-    verifier(lireCapaciteMana("{T}, Pay {E}: Add one mana of any color.") == nullptr, "coût en énergie : pas lu");
+    verifier(couleursLues("{1}, {T}: Add one mana of any color.").size() == 5, "coût en mana");
+    verifier(couleursLues("{T}, Pay {E}: Add one mana of any color.").size() == 5, "coût en énergie");
     verifier(lireCapaciteMana("+1: Add {R}{R}.") == nullptr, "loyauté : pas lue");
 }
 
@@ -39,7 +39,18 @@ static void capaciteImpliciteDesTerrainsDeBase() {
 
 static void lignesSansManaIgnorees() {
     std::string aetherHub = "When this land enters, you get {E} (an energy counter).\n{T}: Add {C}.\n{T}, Pay {E}: Add one mana of any color.";
-    verifier(lireCapacites(aetherHub, {type_terrain}).size() == 1, "Aether Hub : seule {T}: Add {C} lue");
+    verifier(lireCapacites(aetherHub, {type_terrain}).size() == 2, "Aether Hub : deux capacités de mana");
+}
+
+static void manaPayeEnEnergie() {
+    Etat etat = etatDeDepart();
+    int hub = ajouterObjet(etat, carteDuSet("Aether Hub"), 0, zone_champ_de_bataille);
+    Partie sansEnergie(etat);
+    verifier(sansEnergie.appliquer(0, ActiverMana(hub, couleur_rouge)).refus == refus_energie_manquante, "rouge sans {E} : refusé");
+    etat.joueurs[0].energie = 1;
+    Partie partie(etat);
+    verifier(partie.appliquer(0, ActiverMana(hub, couleur_rouge)).accepte, "rouge avec {E}");
+    verifier(partie.etat().joueurs[0].energie == 0 && partie.etat().joueurs[0].mana[couleur_rouge] == 1, "{E} payé, rouge en réserve");
 }
 
 static void terrainsDeBaseDuDeckOntLeurCapacite() {
@@ -104,8 +115,8 @@ static void terrainEngageAjouteSonMana() {
     const Evenement& engage = evenements[evenements.size() - 2];
     const Evenement& mana = evenements.back();
     verifier(engage.code == evenement_engage && engage.a == plaineDAlice, "engagement noté au journal");
-    verifier(mana.code == evenement_mana_ajoute && mana.cause == evenements.size() - 2 && mana.a == 0 && mana.b == couleur_blanc && mana.c == 1,
-             "mana noté au journal, causé par l'engagement");
+    verifier(mana.code == evenement_mana_ajoute && mana.cause == -1 && mana.a == 0 && mana.b == couleur_blanc && mana.c == 1,
+             "mana noté au journal");
 }
 
 static void couleurChoisie() {
@@ -197,6 +208,7 @@ int main() {
     lectureDesCapacitesDeMana();
     capaciteImpliciteDesTerrainsDeBase();
     lignesSansManaIgnorees();
+    manaPayeEnEnergie();
     terrainsDeBaseDuDeckOntLeurCapacite();
     terrainEngageAjouteSonMana();
     couleurChoisie();

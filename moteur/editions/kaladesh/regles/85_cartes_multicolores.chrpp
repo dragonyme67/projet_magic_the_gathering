@@ -1,0 +1,17 @@
+// 85_cartes_multicolores.chrpp : règles propres à une carte multicolore de Kaladesh
+<chr_constraint> degager_au_plus_deux(+int, +int)  // joueur, emblème
+<chr_constraint> proposer_les_engages(+int)        // joueur
+<chr_constraint> proposer_engage(+int)             // permanent engagé
+<chr_constraint> degager_les_options()
+
+// --- 179 Dovin Baan, emblème : « your opponents can't untap more than two permanents during their untap steps »
+dovin_limite_le_degagement @ objet(S, C, zone_commandement), carte(S, carte_dovin_baan) \ degager_les_permanents(J) <=> J != C | proposer_les_engages(J), degager_au_plus_deux(J, S);;
+dovin_permanent_engage     @ proposer_les_engages(J), objet(O, J, zone_champ_de_bataille), engage(O) ==> proposer_engage(O);;
+dovin_engages_proposes     @ proposer_les_engages(_) <=> true;;
+dovin_reste_engage         @ a_mot_cle(O, mot_cle_ne_se_degage_pas) \ proposer_engage(O) <=> true;;
+dovin_engage_propose       @ proposer_engage(O) <=> proposer(O);;
+dovin_deux_ou_moins        @ rang_d_option(K) \ degager_au_plus_deux(_, _) <=> K <= 2 | degager_les_options();;
+dovin_choisir_les_deux     @ rang_d_option(_) \ degager_au_plus_deux(J, S) <=> question(J, choix_a_degager, S, -1, 2, 2);;
+dovin_rien_a_degager       @ degager_au_plus_deux(_, _) <=> true;;
+dovin_option_degagee       @ degager_les_options() \ option(_, O) <=> degager_au_debut(O);;
+dovin_options_degagees     @ degager_les_options(), rang_d_option(_) <=> true;;

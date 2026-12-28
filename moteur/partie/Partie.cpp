@@ -28,6 +28,7 @@ Resultat Partie::jouer(int joueur, const Action& action, Etat& etat, Journal& jo
     Hasard hasardAvant = hasard;
     Relecture relecture(etat);
     chr::Shared_obj<REGLES> store = REGLES::create(journal, hasard, relecture);
+    relecture.relier(*store);
 
     projeter(etat, *store);
     std::unique_ptr<Enregistreur> enregistreur;
@@ -105,11 +106,14 @@ std::vector<std::vector<Cible>> Partie::ciblesPossibles(int joueur, int objet, i
         candidats.push_back(Cible{true, j});
     }
     for (const Objet& candidat : etat_.objets) {
-        if (candidat.zone == zone_champ_de_bataille) {
+        if (candidat.zone == zone_champ_de_bataille || candidat.zone == zone_cimetiere || candidat.zone == zone_pile) {
             candidats.push_back(Cible{false, candidat.id});
         }
     }
     for (int rang = 0; rang < exigences->size(); rang++) {
+        if ((*exigences)[rang].enNombreVariable()) {
+            continue;       // demandées par le moteur après le lancement
+        }
         std::vector<Cible> legales;
         for (const Cible& candidat : candidats) {
             if (essayer(joueur, TesterCible(objet, mode, rang, candidat, capacite)).accepte) {

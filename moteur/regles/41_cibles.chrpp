@@ -15,6 +15,9 @@
 <chr_constraint> verifier_type(+int, +int, +int, +int)                           // source, capacité, rang de la cible, objet visé
 <chr_constraint> verifier_cible_attaquante(+int, +int)                           // rang de la cible, objet visé
 <chr_constraint> verifier_combattant(+int, +int)                                 // rang de la cible, objet visé
+<chr_constraint> verifier_critere(+int, +int, +int, +int)                        // rang de la cible, objet visé, critère, valeur
+<chr_constraint> rang_libre(+int, +int)                                          // rang de l'exigence, rang de la cible contrôlée
+<chr_constraint> fin_rang_libre()
 <chr_constraint> verifier_engage(+int, +int)                                     // rang de la cible, objet visé
 <chr_constraint> verifier_mot_cle(+int, +int, +int)                              // rang de la cible, objet visé, mot-clé
 
@@ -23,7 +26,8 @@ mode_invalide                  @ modes(O, N) \ verifier_cibles(_, O, _, M) <=> M
 cibles_du_mode                 @ modes(O, _) \ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -2 - M, X, M);;
 cibles_du_sort                 @ verifier_cibles(J, O, X, M) <=> verifier_cibles_de(J, O, -1, X, M);;
 verifier_puis_lancer           @ verifier_cibles_de(J, O, N, X, M)
-                                 <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), lancer(J, O, X, M);;
+                                 <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), verifier_les_couts(J, O, N),
+                                     lancer(J, O, X, M);;
 <chr_constraint> compter_cibles(+int, +int, +int)      // joueur, source, capacité
 <chr_constraint> controler_demandes(+int, +int, +int)  // joueur, source, capacité
 <chr_constraint> fin_lancement()
@@ -44,16 +48,23 @@ cible_enregistree              @ attacher_cibles(E, J) \ demande_cible(J, R, EJ,
 cibles_enregistrees            @ attacher_cibles(_, _) <=> true;;
 
 cible_refusee                  @ verification_lancement() \ echec_cible(_, C) <=> refus(C, 0);;
+cible_libre_devenue_illegale   @ verification_de(E), rang_libre(B, R) \ echec_cible(B, _) <=> cible_illegale(E, R);;
 cible_devenue_illegale         @ verification_de(E) \ echec_cible(R, _) <=> cible_illegale(E, R);;
 lancement_verifie              @ fin_lancement(), verification_lancement() <=> true;;
 resolution_verifiee            @ fin_resolution(E), verification_de(E) <=> true;;
 cible_illegale_unique          @ cible_illegale(E, R) \ cible_illegale(E, R) <=> true;;
 
 controler_selon_exigence       @ exigence(O, C, R) \ controler_cible(J, O, C, R, EJ, I) <=> controler_genre(J, O, C, R, EJ, I);;
+controler_selon_exigence_libre @ exigence_libre(O, C, B, _, _) \ controler_cible(J, O, C, R, EJ, I) <=> R >= B
+                                 | rang_libre(B, R), controler_genre(J, O, C, B, EJ, I), fin_rang_libre();;
+rang_libre_controle            @ fin_rang_libre(), rang_libre(_, _) <=> true;;
 cible_en_trop                  @ controler_cible(_, _, _, R, _, _) <=> echec_cible(R, refus_nombre_de_cibles);;
 
 cible_joueur                   @ exigence_joueur(O, C, R) \ controler_genre(J, O, C, R, 1, I) <=> I == 0 || I == 1 | controler_joueur(J, O, C, R, I);;
 cible_pas_un_joueur            @ controler_genre(_, _, _, R, 1, _) <=> echec_cible(R, refus_cible_pas_un_joueur);;
+cible_d_une_autre_zone         @ exigence_objet(O, C, R), critere(O, C, R, critere_zone, Z), objet(I, K, Z) \ controler_genre(J, O, C, R, 0, I)
+                                 <=> controler_objet(J, O, C, R, I, K);;
+cible_de_mauvaise_zone         @ critere(O, C, R, critere_zone, _) \ controler_genre(_, O, C, R, 0, _) <=> echec_cible(R, refus_cible_invalide);;
 cible_objet                    @ exigence_objet(O, C, R), objet(I, K, zone_champ_de_bataille) \ controler_genre(J, O, C, R, 0, I)
                                  <=> controler_objet(J, O, C, R, I, K);;
 cible_pas_en_jeu               @ controler_genre(_, _, _, R, _, _) <=> echec_cible(R, refus_cible_invalide);;
@@ -73,7 +84,8 @@ cible_verifier_mot_cle         @ controler_objet(_, O, C, R, I, _), exigence_mot
 cible_force_trop_faible        @ controler_objet(_, O, C, R, I, _), exigence_force_min(O, C, R, N), stats(I, F, _) ==> F < N | echec_cible(R, refus_cible_force);;
 cible_valeur_trop_haute        @ controler_objet(_, O, C, R, I, _), exigence_valeur_max(O, C, R, N), valeur_de_mana(I, V) ==> V > N | echec_cible(R, refus_cible_valeur);;
 cible_est_la_source            @ controler_objet(_, O, C, R, I, _), exigence_autre(O, C, R) ==> I == O | echec_cible(R, refus_cible_invalide);;
-cible_defense_talismanique     @ controler_objet(J, _, _, R, I, K), a_mot_cle(I, mot_cle_defense_talismanique) ==> K != J | echec_cible(R, refus_cible_defense_talismanique);;
+cible_defense_talismanique     @ controler_objet(J, _, _, R, I, K), a_mot_cle(I, mot_cle_defense_talismanique) ==> K != J && R < rang_de_filtre | echec_cible(R, refus_cible_defense_talismanique);;
+cible_verifier_critere         @ controler_objet(_, O, C, R, I, _), critere(O, C, R, G, V) ==> verifier_critere(R, I, G, V);;
 cible_objet_controlee          @ controler_objet(_, _, _, _, _, _) <=> true;;
 
 cible_type_ok                  @ exigence_type(O, C, R, T), type(I, T) \ verifier_type(O, C, R, I) <=> true;;
@@ -87,3 +99,18 @@ cible_engagee_ok               @ engage(I) \ verifier_engage(_, I) <=> true;;
 cible_pas_engagee              @ verifier_engage(R, _) <=> echec_cible(R, refus_cible_pas_engagee);;
 cible_mot_cle_ok               @ a_mot_cle(I, M) \ verifier_mot_cle(_, I, M) <=> true;;
 cible_sans_mot_cle             @ verifier_mot_cle(R, _, _) <=> echec_cible(R, refus_cible_sans_mot_cle);;
+
+critere_type_present           @ type(I, T) \ verifier_critere(_, I, critere_type_requis, T) <=> true;;
+critere_type_absent            @ verifier_critere(R, _, critere_type_requis, _) <=> echec_cible(R, refus_cible_type);;
+critere_type_defendu           @ type(I, T) \ verifier_critere(R, I, critere_type_interdit, T) <=> echec_cible(R, refus_cible_type);;
+critere_est_un_jeton           @ jeton(I, _) \ verifier_critere(R, I, critere_pas_un_jeton, _) <=> echec_cible(R, refus_cible_critere);;
+critere_est_colore             @ cout(I, K, _) \ verifier_critere(R, I, critere_incolore, _) <=> K != couleur_incolore | echec_cible(R, refus_cible_critere);;
+critere_marqueur_present       @ compteur(I, 1, 1, N) \ verifier_critere(_, I, critere_avec_marqueur, _) <=> N > 0 | true;;
+critere_marqueur_absent        @ verifier_critere(R, _, critere_avec_marqueur, _) <=> echec_cible(R, refus_cible_critere);;
+critere_marqueur_de_trop       @ compteur(I, _, _, N) \ verifier_critere(R, I, critere_sans_marqueur, _) <=> N > 0 | echec_cible(R, refus_cible_critere);;
+critere_carte_vue              @ en_cours(E, _, _, _, _), retenu(E, I, role_vue) \ verifier_critere(_, I, critere_vu, _) <=> true;;
+critere_carte_pas_vue          @ verifier_critere(R, _, critere_vu, _) <=> echec_cible(R, refus_cible_critere);;
+critere_carte_lancable         @ lancable(I) \ verifier_critere(_, I, critere_lancable, _) <=> true;;
+critere_carte_pas_lancable     @ verifier_critere(R, _, critere_lancable, _) <=> echec_cible(R, refus_cible_critere);;
+critere_deja_choisi            @ en_cours(E, _, _, _, _), retenu(E, I, role_choisie) \ verifier_critere(R, I, critere_pas_choisi, _) <=> echec_cible(R, refus_cible_critere);;
+critere_rempli                 @ verifier_critere(_, _, _, _) <=> true;;

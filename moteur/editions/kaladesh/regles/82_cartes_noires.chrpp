@@ -1,0 +1,35 @@
+// 82_cartes_noires.chrpp : règles propres à une carte noire de Kaladesh
+<chr_constraint> retirer_un_marqueur(+int)                // objet
+<chr_constraint> proposer_les_noms(+int)                  // joueur
+<chr_constraint> nom_candidat(+int, +int)                 // carte, numéro de collection
+<chr_constraint> noms_compares()
+<chr_constraint> exiler_le_nom(+int, +int, +int)          // joueur, numéro de collection, cause
+<chr_constraint> exiler_la_carte_nommee(+int, +int, +int)  // carte, zone, cause
+
+// --- 71 Aetherborn Marauder : un marqueur déplacé par réponse, posés ensemble à la fin
+marauder_prend_un_marqueur    @ carte(O, carte_aetherborn_marauder), en_cours(E, _, _, _, _) \ sur_objet(effet_propre, _, _, _, _, X, O, I), retenu(E, X, role_choisie)
+                                <=> retirer_un_marqueur(X), journal.ajouter(evenement_marqueurs_retires, I, X, 1), ajouter_au_nombre(E, 1), repeter_depuis(0);;
+marauder_dernier_marqueur     @ retirer_un_marqueur(X), compteur(X, 1, 1, 1) <=> recalculer(X);;
+marauder_un_marqueur_de_moins @ retirer_un_marqueur(X), compteur(X, 1, 1, N) <=> compteur(X, 1, 1, N - 1), recalculer(X);;
+
+// --- 88 Lost Legacy : nom choisi parmi les cartes du joueur ciblé (étape 0), puis exil (étape 1)
+legacy_demander_un_nom        @ carte(O, carte_lost_legacy), en_cours(E, _, _, _, C), cible_element(E, 0, 1, P) \ sur_joueur(effet_propre, _, 0, _, O, _)
+                                <=> proposer_les_noms(P), noms_compares(), question(C, choix_objets, O, -1, 1, 1), en_attente_de_choix();;
+legacy_nom_possible           @ proposer_les_noms(P), objet(X, P, Z), carte(X, N) ==> Z == zone_cimetiere || Z == zone_main || Z == zone_bibliotheque | nom_candidat(X, N);;
+legacy_noms_trouves           @ proposer_les_noms(_) <=> true;;
+legacy_pas_un_artefact        @ type(X, type_artefact) \ nom_candidat(X, _) <=> true;;
+legacy_pas_un_terrain         @ type(X, type_terrain) \ nom_candidat(X, _) <=> true;;
+legacy_nom_deja_propose       @ nom_candidat(_, N) \ nom_candidat(_, N) <=> true;;
+legacy_nom_propose            @ noms_compares() \ nom_candidat(X, _) <=> proposer(X);;
+legacy_noms_proposes          @ noms_compares() <=> true;;
+legacy_exiler_le_nom          @ carte(O, carte_lost_legacy), en_cours(E, _, _, _, _), cible_element(E, 0, 1, P), retenu(E, X, role_choisie), carte(X, N)
+                                \ sur_joueur(effet_propre, _, 1, _, O, I) <=> exiler_le_nom(P, N, I);;
+legacy_carte_nommee           @ exiler_le_nom(P, N, I), objet(X, P, Z), carte(X, N) ==> Z == zone_cimetiere || Z == zone_main || Z == zone_bibliotheque
+                                | exiler_la_carte_nommee(X, Z, I);;
+legacy_nom_exile              @ exiler_le_nom(_, _, _) <=> true;;
+legacy_exil_de_la_main        @ en_cours(E, _, _, _, _), exiler_la_carte_nommee(_, zone_main, _) ==> ajouter_au_nombre(E, 1);;
+legacy_carte_exilee           @ exiler_la_carte_nommee(X, _, I) <=> journal.ajouter(evenement_exile, I, X), deplacer(X, zone_exil);;
+
+// --- 92 Midnight Oil : « your maximum hand size is equal to the number of hour counters »
+midnight_oil_main_selon_heures @ objet(S, J, zone_champ_de_bataille), carte(S, carte_midnight_oil), compteur(S, 0, 0, N) \ verifier_main(J) <=> verifier_main_avec(J, N);;
+midnight_oil_plus_d_heure      @ objet(S, J, zone_champ_de_bataille), carte(S, carte_midnight_oil) \ verifier_main(J) <=> verifier_main_avec(J, 0);;

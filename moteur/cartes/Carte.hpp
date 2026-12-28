@@ -6,6 +6,7 @@
 
 #include "cartes/Capacite.hpp"
 #include "cartes/Cout.hpp"
+#include "cartes/CoutAChoisir.hpp"
 #include "cartes/Effet.hpp"
 #include "cartes/ExigenceDeCible.hpp"
 #include "cartes/Mode.hpp"
@@ -20,6 +21,7 @@ struct Carte {
     Cout cout;
     std::vector<Effet> effets; // Effet de la capacité
     std::vector<ExigenceDeCible> cibles;  // cibles exigées par effets
+    std::vector<CoutAChoisir> coutsAChoisir; // « as an additional cost »
     std::vector<Mode> modes; // Engineered Might
     std::vector<std::shared_ptr<const Capacite>> capacites;
     std::vector<std::string> lignesNonLues; // lignes mal parsees

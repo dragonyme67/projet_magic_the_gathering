@@ -1,5 +1,7 @@
 <chr_constraint> demande_attaque(+int, +int, +int)     // joueur, attaquant, joueur attaqué
 <chr_constraint> verifier_attaquant(+int, +int, +int)  // joueur, attaquant, joueur attaqué
+<chr_constraint> attaquer(+int, +int, +int)            // joueur, attaquant, joueur attaqué
+<chr_constraint> verifier_accompagne(+int)             // attaquant
 <chr_constraint> fin_attaquants(+int)                  // joueur
 <chr_constraint> a_engager(+int)                       // attaquant
 
@@ -11,11 +13,17 @@ attaquant_invalide         @ demande_attaque(_, _, _) <=> refus(refus_attaquant_
 
 attaquant_mal_d_invocation @ mal_d_invocation(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_mal_d_invocation, 0);;
 attaquant_deja_engage      @ engage(O) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_engage, 0);;
+attaquant_interdit         @ a_mot_cle(O, mot_cle_ne_peut_pas_attaquer) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_interdit, 0);;
+defenseur_peut_attaquer    @ a_mot_cle(O, mot_cle_attaque_malgre_defenseur) \ verifier_attaquant(J, O, C) <=> attaquer(J, O, C);;
 attaquant_defenseur        @ a_mot_cle(O, mot_cle_defenseur) \ verifier_attaquant(_, O, _) <=> refus(refus_attaquant_defenseur, 0);;
-attaquant_accepte          @ verifier_attaquant(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_attaque(O);;
+attaquant_accepte          @ verifier_attaquant(J, O, C) <=> attaquer(J, O, C);;
+attaquant_declare          @ attaquer(_, O, C) <=> attaque(O, C), journal.ajouter(evenement_attaque, -1, O, C), a_engager(O), evt_objet(declencheur_attaque, O);;
 
 vigilance_reste_degage     @ a_mot_cle(O, mot_cle_vigilance) \ a_engager(O) <=> true;;
-attaquant_s_engage         @ a_engager(O) <=> engage(O), journal.ajouter(evenement_engage, -1, O);;
+attaquant_s_engage         @ a_engager(O) <=> engager(O, -1);;
 
+attaquant_peut_etre_seul   @ fin_attaquants(J), attaque(O, _), a_mot_cle(O, mot_cle_n_attaque_pas_seul) ==> verifier_accompagne(O);;
+attaquant_accompagne       @ attaque(A, _) \ verifier_accompagne(O) <=> A != O | true;;
+attaquant_seul             @ verifier_accompagne(_) <=> refus(refus_attaquant_seul, 0);;
 attaquants_declares        @ fin_attaquants(J), attente(J, decision_attaquants) <=> attente(J, decision_priorite);;
 fin_attaquants_refusee     @ fin_attaquants(_) <=> refus(refus_pas_ta_decision, 0);;
