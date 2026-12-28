@@ -25,7 +25,7 @@ function conseil(partie: Partie, journal: Evenement[]): string {
   }
   if (partie.choixEnAttente) return 'Une décision est attendue.'
   if (partie.declaration === 'attaquants') return `${attendu.nom} : cliquez les créatures qui attaquent.`
-  if (partie.declaration === 'bloqueurs') return `${attendu.nom} : cliquez votre bloqueur, puis l'attaquant qu'il bloque.`
+  if (partie.declaration === 'bloqueurs') return `${attendu.nom} : cliquez votre bloqueur, puis l'attaquant qu'il bloque. Recliquez-le pour l'enlever.`
   if (partie.pile.length > 0) return 'Un sort attend sur la pile.'
   if (partie.etape !== 'principale1' && partie.etape !== 'principale2') return ''
 
