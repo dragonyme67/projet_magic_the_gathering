@@ -18,7 +18,7 @@ Si une étape ne tient pas dans une session, Claude s'arrête après un morceau 
 
 Claude lit cette section au début de chaque session.
 
-1. **Périmètre.** Ne créer et ne modifier que des fichiers de `moteur/`. Pour tout autre fichier (`backend/`, `frontend/`, `docs/`, `openapi.yaml`, `docker-compose.yml`, `archive/`…), décrire le changement et attendre mon accord avant de le faire. `archive/moteur_v1/` sert seulement à relire les anciennes règles.
+1. **Périmètre.** Ne créer et ne modifier que des fichiers de `moteur/`. Pour tout autre fichier (`backend/`, `frontend/`, `docs/`, `openapi.yaml`, `docker-compose.yml`, `archive/`…), décrire le changement et attendre mon accord avant de le faire. L'ancien moteur, dans l'historique git, sert seulement à relire les anciennes règles.
 2. **Références.** `docs/architecture_moteur.md` donne les dossiers, les fichiers, les noms et les faits (§8). `docs/modele_chr.md` donne le principe. Pour s'en écarter (un fichier, un fait ou un nom en plus ou en moins), le dire et demander avant.
 3. **C++.** C++17, et seulement les notions listées au §13 de l'architecture. Pour une autre notion, demander avant.
 4. **Entiers.** Des codes `const int` nommés `famille_nom`, dans `codes/`. Aucune chaîne dans l'état ni dans les règles.
@@ -72,8 +72,10 @@ Après la bascule (tests et navigateur) :
 - [x] 8.3 Équipements et auras
 - [x] 8.4 Planeswalkers
 - [ ] 9 Mise en place et mulligan
-- [ ] 10.1 à 10.8 Cartes, fichier par fichier
-- [ ] Fin : suppression de l'ancien moteur (avec mon accord)
+- [x] 10.1 à 10.8 Cartes, fichier par fichier
+- [x] Fin : suppression de l'ancien moteur (avec mon accord) ; reste à faire échouer `test_couverture` s'il manque une carte
+
+L'ancien moteur n'est plus dans le dépôt : les chemins `archive/moteur_v1/…` cités dans les prompts se lisent dans l'historique git (`git show 936c887:archive/moteur_v1/README.md`).
 
 ---
 

@@ -1,8 +1,8 @@
 # Nouveau modèle du moteur : les règles en CHR++
 
-Ce document décrit **ce que fait** le nouveau moteur, et pourquoi. Il s'adresse aussi à quelqu'un qui connaît le moteur v1, archivé dans `archive/moteur_v1/` (résumé dans `archive/moteur_v1/docs/recap_classes_moteur.md`). **Comment** il est écrit (dossiers, fichiers, types C++, codes entiers) : voir `architecture_moteur.md`.
+Ce document décrit **ce que fait** le nouveau moteur, et pourquoi. Il s'adresse aussi à quelqu'un qui connaît le moteur v1, supprimé du dépôt mais gardé dans l'historique git (`git show 936c887:archive/moteur_v1/README.md`). **Comment** il est écrit (dossiers, fichiers, types C++, codes entiers) : voir `architecture_moteur.md`.
 
-> Statut : modèle retenu. Le nouveau moteur est construit à part, dans `moteur/`, selon `architecture_moteur.md` (en attente de validation). Les exemples des §7 et §8 ont été compilés avec `chrppc` 1.90 et exécutés : ils donnent les résultats décrits.
+> Statut : modèle retenu. Le nouveau moteur, dans `moteur/`, est construit selon `architecture_moteur.md` et fait tourner le jeu. Les exemples des §7 et §8 ont été compilés avec `chrppc` 1.90 et exécutés : ils donnent les résultats décrits.
 
 ## Sommaire
 
@@ -30,7 +30,7 @@ Ce document décrit **ce que fait** le nouveau moteur, et pourquoi. Il s'adresse
 
 ## 2. Le moteur v1 et ses limites
 
-### Comment marche le moteur v1 (`archive/moteur_v1/`)
+### Comment marchait le moteur v1
 
 ```
 le joueur agit
@@ -242,7 +242,7 @@ Dans la version complète, les vérifications communes passent **avant** ces rè
 Comparaison avec le moteur v1, qui fait la même chose en C++, en comparant des chaînes :
 
 ```cpp
-// archive/moteur_v1/regles/Tools.cpp:283, appelé depuis src/ArbitreBasique.cpp:337
+// moteur v1, regles/Tools.cpp:283, appelé depuis src/ArbitreBasique.cpp:337
 bool peut_bloquer(const magic::Etat& etat, int bloqueur, int attaquant) {
     ...
     if (a_un_mot_cle(etat, attaquant, "Flying")) {
@@ -419,17 +419,17 @@ Le modèle retenu garde les avantages du dernier pendant l'enchaînement, et se 
 
 ## 12. Construire le nouveau moteur
 
-Le nouveau moteur n'est **pas** une transformation de l'ancien : il est écrit à part, dans `moteur/`, en reprenant ce qui ne décide rien (l'`Etat`, la lecture des cartes, le journal, les textes). L'ancien moteur est archivé dans `archive/moteur_v1/`, et le backend continue de l'utiliser : le jeu reste jouable pendant la construction.
+Le nouveau moteur n'est **pas** une transformation de l'ancien : il a été écrit à part, dans `moteur/`, en reprenant ce qui ne décide rien (l'`Etat`, la lecture des cartes, le journal, les textes). Pendant la construction, l'ancien moteur, archivé, faisait encore tourner le jeu.
 
-Quand le nouveau moteur sait jouer une partie simple (tour, terrains, sorts de créature, combat, actions d'état), le backend **bascule** dessus. Ensuite viennent les capacités, les mécaniques de Kaladesh et les cartes.
+Quand le nouveau moteur a su jouer une partie simple (tour, terrains, sorts de créature, combat, actions d'état), le backend a **basculé** dessus. Ensuite sont venues les capacités, les mécaniques de Kaladesh et les cartes. L'ancien moteur a alors été supprimé.
 
-Les étapes, les fichiers et ce qui est repris de l'ancien moteur sont détaillés dans `architecture_moteur.md` (§10 et §12). Pour traduire une règle, on la retrouve dans l'ancien moteur grâce au tableau « Qui fait quoi » de `archive/moteur_v1/README.md`.
+Les étapes, les fichiers et ce qui est repris de l'ancien moteur sont détaillés dans `architecture_moteur.md` (§10 et §12). Une ancienne règle se retrouve dans l'historique git, grâce au tableau « Qui fait quoi » du README du moteur v1.
 
 ---
 
 ## 13. Correspondance ancien → nouveau
 
-| Moteur v1 (`archive/moteur_v1/`) | Nouveau moteur (`moteur/`) |
+| Moteur v1 (supprimé) | Nouveau moteur (`moteur/`) |
 |---|---|
 | `ArbitreBasique::valider` (C++) | Règles CHR sur `demande_...(...)` |
 | `Executeur` + `Operation` modifient l'`Etat` | Les règles modifient le store ; l'`Etat` est relu à la fin |

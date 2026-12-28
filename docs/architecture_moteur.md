@@ -44,8 +44,7 @@ Ce document dit **comment** le moteur décrit dans `modele_chr.md` sera écrit :
 
 ```
 Projet_Magic/
-├── moteur/              NOUVEAU moteur (C++ + CHR++). Créé après validation de ce document
-├── archive/moteur_v1/   ancien moteur. Le backend le compile encore, jusqu'à la bascule (§11)
+├── moteur/              le moteur (C++ + CHR++)
 ├── backend/             Drogon : routes HTTP, conversion JSON ⇄ moteur, sauvegarde
 ├── frontend/            React + TypeScript : l'affichage, aucune règle
 ├── data/                database.sqlite : les cartes de Kaladesh (lecture seule)
@@ -75,6 +74,10 @@ moteur/
 │   ├── GenresDeChoix.hpp             choix_defausse, choix_surveillance, choix_oui_non, choix_mode…
 │   ├── GenresDEffets.hpp             effet_piocher, effet_gagner_vie, effet_infliger_degats…
 │   ├── Declencheurs.hpp              declencheur_arrive_en_jeu, declencheur_meurt, declencheur_attaque…
+│   ├── Conditions.hpp, Quantites.hpp condition d'un effet, d'où vient sa quantité
+│   ├── Couts.hpp, Criteres.hpp       coûts à choisir, conditions en plus sur un objet visé
+│   ├── ReglesPermanentes.hpp         règles changées tant que la source est en jeu
+│   ├── Retenus.hpp                   cartes retenues pendant une résolution
 │   ├── Refus.hpp                     refus_aucun, refus_bloqueur_vol…
 │   ├── ElementsDePile.hpp            element_sort : genre d'un élément de pile
 │   └── Evenements.hpp                evenement_engage, evenement_degats_joueur…
@@ -94,6 +97,9 @@ moteur/
 │   ├── Traduction.hpp/.cpp           texte Scryfall → codes : "Flying" → mot_cle_vol, "Creature" → type_creature
 │   ├── LectureCapacites.hpp/.cpp     texte oracle → capacités : découpe des lignes, coût, déclencheur
 │   ├── LectureEffets.hpp/.cpp        phrase d'effet → Effet : « draw two cards » → effet_piocher, 2
+│   ├── LectureActions.cpp            phrases d'effet plus longues, avec Lecture.hpp (lecture en cours)
+│   ├── LectureCouts.hpp/.cpp         coût d'activation, « sacrifice an artifact » → CoutAChoisir
+│   ├── CoutAChoisir.hpp              coût payé avec des objets choisis
 │   ├── LectureCibles.hpp/.cpp        « target … » → ExigenceDeCible
 │   ├── Jetons.hpp/.cpp               les cartes de jetons (Servo, Thopter…), chargées au démarrage
 │   └── Chargement.hpp/.cpp           data/database.sqlite + resources/deck_N.json → Deck
@@ -159,8 +165,9 @@ moteur/
 │       ├── Kaladesh.hpp              code du set ("kld"), de ses jetons ("tkld"), nombre de cartes (264)
 │       ├── Cartes.hpp                carte_animation_module = 194… et cartes_a_regles_propres : les cartes qui ont des règles propres
 │       ├── cartes_non_gerees.md      écrit par test_couverture : ce qui reste, par fichier de cartes
-│       ├── regles/                   80_cartes_blanches.chrpp … 87_cartes_terrains.chrpp
-│       └── test/                     test_cartes_<groupe>.cpp (un test par carte), test_couverture.cpp
+│       ├── TextesPropres.hpp/.cpp    textes trop particuliers pour la lecture générale
+│       ├── regles/                   80_cartes_blanches.chrpp … 86_cartes_artefacts.chrpp : couleurs qui en ont besoin
+│       └── test/                     test_couverture.cpp, Scenario.hpp (parties préparées), un test par thème
 │
 └── test/
     ├── Test.hpp/.cpp                 verifier(), fabriquer une carte, un état de départ
@@ -612,15 +619,21 @@ Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `c
 | `20_tour.chrpp` | passage des étapes, dégagement, pioche, nettoyage, réserve vidée, tour suivant |
 | `21_priorite.chrpp` | qui a la priorité, passes, résolution du sommet quand les deux passent ; refus « pas ta priorité » |
 | `22_mise_en_place.chrpp` | début de partie, premier joueur, mulligan de Londres |
-| `30_terrains.chrpp` | jouer un terrain |
+| `30_terrains.chrpp` | jouer un terrain, terrains de plus par tour ; la priorité est redonnée après l'arrivée |
 | `31_mana.chrpp` | capacités de mana, réserve |
-| `32_couts.chrpp` | payer un coût : mana, X, énergie, engagement, réductions |
+| `32_couts.chrpp` | payer un coût : mana, X, énergie, engagement |
+| `33_reductions_de_cout.chrpp` | générique après réductions, mana payé pendant une résolution |
+| `34_couts_a_choisir.chrpp` | coûts payés avec des objets choisis : sacrifier, défausser, renvoyer, exiler |
 | `40_sorts.chrpp` | lancer un sort : moment permis (rituel, éphémère, flash), annonce, mise sur la pile |
 | `41_cibles.chrpp` | cibles légales, `question_cibles`, revalidation à la résolution |
 | `42_resolution.chrpp` | résoudre le sommet : permanent en jeu, sort au cimetière, échec si les cibles sont illégales |
 | `43_effets.chrpp` | les effets lus dans le texte : piocher, PV, détruire, exiler, renvoyer, compteurs, jetons, surveillance… |
 | `44_degats.chrpp` | infliger des dégâts, quelle que soit la source : marquer, perte de vie, lien de vie, contact mortel |
 | `45_deplacements.chrpp` | changer de zone : arriver en jeu, quitter le jeu (attachements, effets), jetons qui disparaissent |
+| `46_quantites.chrpp` | nombres calculés à la résolution, conditions |
+| `47_filtres_et_choix.chrpp` | objets qui passent un filtre, objets choisis pendant la résolution |
+| `48_bibliotheque.chrpp` | cartes du dessus, meule, mélange |
+| `49_pile.chrpp` | contrer, copier, changer les cibles, lancer par un effet |
 | `50_attaque.chrpp` | déclarer les attaquants : mal d'invocation, célérité, vigilance, défenseur, cible attaquée |
 | `51_blocage.chrpp` | déclarer les bloqueurs : vol, portée, menace, bloqueur engagé |
 | `52_degats_de_combat.chrpp` | répartition, initiative et double initiative, piétinement |
@@ -628,8 +641,10 @@ Toutes les règles doivent vivre dans **un seul store** pour s'enchaîner, et `c
 | `61_declencheurs.chrpp` | événement → déclencheur en attente → pile, ordre APNAP |
 | `62_choix.chrpp` | poser une question au joueur, reprendre l'effet après `Choisir` |
 | `63_remplacements.chrpp` | « au lieu de… » |
+| `64_controle_et_copies.chrpp` | contrôle, combat singulier, répartition, exil lié, copies, emblèmes |
 | `70_energie.chrpp` … `75_planeswalkers.chrpp` | énergie, fabrication, véhicules, équipements, auras, planeswalkers |
-| `editions/kaladesh/regles/80_cartes_blanches.chrpp` … `87_cartes_terrains.chrpp` | règles propres à une carte, une section par carte, seulement ce que les règles générales ne font pas |
+| `editions/kaladesh/regles/80_cartes_blanches.chrpp` … `86_cartes_artefacts.chrpp` | règles propres à une carte, seulement ce que les règles générales ne font pas ; un fichier par couleur qui en a besoin |
+| `89_par_defaut.chrpp` | ce qui se passe quand ni une règle générale ni une règle de carte n'a répondu |
 | `90_actions_d_etat.chrpp` | 0 PV, pioche dans une bibliothèque vide, dégâts létaux, endurance 0, loyauté 0, légendes, auras sans cible, +1/+1 contre -1/-1 |
 | `95_refus_par_defaut.chrpp` | toute demande restante est refusée |
 | `99_relire.chrpp` | recopie les faits de base et le refus vers `relecture`, puis ferme le store |
@@ -679,7 +694,7 @@ relecture_finie        @ relire() <=> true;;
 
 ## 10. Ce qu'on reprend de l'ancien moteur
 
-| Ancien moteur (`archive/moteur_v1/`) | Nouveau moteur |
+| Ancien moteur (supprimé, dans l'historique git) | Nouveau moteur |
 |---|---|
 | `Etat.hpp/.cpp` | `etat/` : les mêmes informations, découpées en un fichier par partie, en codes entiers, avec zone + position par objet ; sans `modeBac` ni les champs propres à l'arbitre C++ |
 | `Carte.hpp/.cpp`, `Cout.cpp` | `cartes/Carte.hpp`, `cartes/Cout.cpp`, `cartes/Traduction.cpp` : textes traduits en codes au chargement |
@@ -688,7 +703,7 @@ relecture_finie        @ relire() <=> true;;
 | `Journal.hpp`, `Evenement.hpp` | `journal/` : un code et des valeurs entières au lieu de noms et d'une `map` de chaînes |
 | `Explicateur.cpp`, `Libelles.cpp` | `textes/` : gabarits de phrases, chaîne des causes |
 | `Action.hpp` (une `struct` plate) | `actions/` : une classe fille par action, sans les actions de bac à sable |
-| `ArbitreBasique.cpp` (89 motifs de refus, réactions, actions d'état, résolution), `regles/Tools.cpp`, `regles/Regles.chrpp` | traduits règle par règle dans `regles/` ; le tableau « Qui fait quoi » du README de l'archive dit où chercher |
+| `ArbitreBasique.cpp` (89 motifs de refus, réactions, actions d'état, résolution), `regles/Tools.cpp`, `regles/Regles.chrpp` | traduits règle par règle dans `regles/` ; le tableau « Qui fait quoi » de son README (`git show 936c887:archive/moteur_v1/README.md`) dit où chercher |
 | `Arbitre`, `ArbitreChr`, `Executeur`, `Operation`, `Script`, `Options`, `Game` | **non repris** : `Partie` et `regles/` les remplacent |
 | `io/SauvegardeJson.cpp` | non repris : le backend sauvegarde lui-même (§11) |
 | `Couverture.cpp`, `console/rapport.cpp` | `editions/kaladesh/test/test_couverture.cpp` |
@@ -698,11 +713,11 @@ relecture_finie        @ relire() <=> true;;
 
 ## 11. Le backend et le front
 
-- **Jusqu'à la bascule**, le backend compilait `archive/moteur_v1`. **Depuis la bascule (B.2)**, il compile `moteur/` ; les routes dont l'action n'existe pas encore répondent `pas_encore_gere`.
+- **Jusqu'à la bascule**, le backend compilait l'ancien moteur. **Depuis la bascule (B.2)**, il compile `moteur/` ; les routes dont l'action n'existe pas encore répondent `pas_encore_gere`.
 - **À la bascule** (après l'étape 5 du §12), `backend/services/JeuService` est réécrit sur `Partie`, `Etat` et `textes/`. Chaque route construit sa classe d'action (`DeclarerBloqueurs`…). Le contrat JSON (`openapi.yaml`) est gardé autant que possible pour que le front change peu : les compteurs restent envoyés en `{"+1/+1": 2}`, écrits par `textes/NomsDesCodes`.
 - **La sauvegarde** est la graine et la liste des requêtes reçues (route + JSON). Le backend la garde et la rejoue. Le moteur n'a donc ni historique ni conversion JSON.
 - **Griser les boutons** (carte jouable, mana qui manque, X maximum) : le backend appelle `Partie::essayer` pour chaque carte de la main et chaque capacité en jeu. Ce sont les mêmes règles qu'au vrai coup, rien n'est recopié en C++. Le coût (une projection par essai) est mesuré à l'étape 0.
-- **Après la bascule**, le backend ne dépend plus de `archive/`. On la garde en lecture jusqu'à la fin de l'étape 10, parce qu'elle sert à retrouver les anciennes règles, puis on la supprime (l'historique git la garde).
+- **L'ancien moteur** a été supprimé à la fin de l'étape 10 ; l'historique git le garde.
 
 ---
 
@@ -732,7 +747,7 @@ Chaque étape ajoute ses champs à l'`Etat`, ses faits au contrat du §8, ses fi
 **Déjà décidé** (réponses du 10 décembre) :
 
 - une hiérarchie de dossiers et de fichiers par rôle ; l'héritage là où il simplifie (actions, capacités) ; des codes nommés `famille_nom` ; peu de commentaires, courts et sans articles (§1) ; pas de console ;
-- nouveau moteur dans `moteur/`, ancien dans `archive/moteur_v1/`, gardé en lecture jusqu'à la fin de l'étape 10 puis supprimé (§11) ;
+- nouveau moteur dans `moteur/`, ancien supprimé à la fin de l'étape 10 (§11) ;
 - compteurs en `compteur(O, force, endurance, nombre)`, loyauté et énergie à part (§5) ;
 - règles propres à une carte repérées par son numéro de collection (`carte_animation_module = 194`) et rangées par couleur (§9), dans le dossier de leur édition (`editions/kaladesh/`, décidé le 14 décembre) ;
 - journal et refus en codes entiers ; la clé texte pour l'API et la phrase ne sont que dans `textes/` ;
