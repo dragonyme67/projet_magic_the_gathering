@@ -1,0 +1,137 @@
+// 49_pile.chrpp : contrer, copier, changer les cibles, lancer par un effet, cibles demandées après le lancement
+<chr_constraint> contrer(+int, +int)                          // sort, cause
+<chr_constraint> completer_les_cibles(+int, +int)             // élément, rang de la cible
+<chr_constraint> juger_les_cibles(+int, +int, +int, +int, +int, +int)  // élément, rang, joueur, source, minimum, maximum
+<chr_constraint> demander_les_cibles(+int, +int, +int, +int, +int, +int)  // élément, rang, joueur, source, minimum, maximum
+<chr_constraint> cible_libre_retenue(+int)                    // valeur choisie (objet ou -1 - joueur)
+<chr_constraint> enregistrer_les_cibles(+int, +int)           // élément, rang de la prochaine cible
+<chr_constraint> oublier_les_candidats()
+<chr_constraint> rendre_la_priorite(+int)                     // joueur
+<chr_constraint> rendre_la_priorite_apres(+int)               // élément complété
+<chr_constraint> copier_le_sort(+int, +int, +int, +int)       // élément copié, joueur, élément en cours, cause
+<chr_constraint> demander_nouvelle_cible(+int, +int, +int, +int)  // élément en cours, joueur, élément à changer, rang de la cible
+<chr_constraint> nouvelle_cible(+int, +int, +int)             // sort, rang de la cible, valeur choisie
+<chr_constraint> a_lancer(+int, +int, +int, +int)             // joueur, carte, 1 = sans payer, 1 = exilée ensuite
+<chr_constraint> lancer_par_un_effet(+int, +int, +int, +int)  // joueur, carte, 1 = sans payer, capacité (-1, ou -2 - mode)
+<chr_constraint> lancer_les_sorts_des_effets()
+<chr_constraint> proposer_les_modes(+int)                     // sort modal
+<chr_constraint> mode_choisi(+int)                            // mode
+<chr_constraint> tester_lancable(+int, +int)                  // joueur, carte
+<chr_constraint> tester_les_modes(+int, +int, +int)           // joueur, carte, nombre de modes
+<chr_constraint> tester_un_texte(+int, +int, +int)            // joueur, carte, capacité (-1, ou -2 - mode)
+<chr_constraint> chercher_une_cible(+int, +int, +int, +int)   // joueur, carte, capacité, rang de la cible
+<chr_constraint> juger_les_candidats()
+<chr_constraint> juger_un_texte(+int, +int)                   // carte, capacité
+<chr_constraint> texte_lancable(+int, +int)                   // carte, capacité
+<chr_constraint> juger_la_carte(+int)                         // carte
+<chr_constraint> verifier_le_lancement(+int, +int)            // élément, joueur
+<chr_constraint> juger_le_lancement(+int, +int)               // joueur, carte
+
+// ───── contrer ─────
+sort_a_contrer              @ sur_objet(effet_contrer, _, _, _, _, X, _, I) <=> contrer(X, I);;
+sort_contre                 @ contrer(X, I), element_pile(E, _, element_sort, X, _, _, _, _)
+                              <=> oublier_cibles(E), journal.ajouter(evenement_contre, I, X), deplacer(X, zone_cimetiere);;
+sort_deja_parti             @ contrer(_, _) <=> true;;
+
+// ───── cibles demandées une fois l'élément sur la pile ─────
+cible_deja_donnee           @ cible_element(E, R, _, _) \ completer_les_cibles(E, R) <=> completer_les_cibles(E, R + 1);;
+demander_une_cible          @ element_pile(E, _, _, O, C, N, _, _), exigence(O, N, R) \ completer_les_cibles(E, R)
+                              <=> proposer_cibles(C, O, N, R), juger_les_cibles(E, R, C, O, 1, 1);;
+demander_cibles_selon_x     @ element_pile(E, _, _, O, C, N, X, _), exigence_libre(O, N, R, nombre_x, _) \ completer_les_cibles(E, R)
+                              <=> proposer_cibles(C, O, N, R), juger_les_cibles(E, R, C, O, X, X);;
+demander_cibles_selon_cout  @ element_pile(E, _, _, O, C, N, _, _), exigence_libre(O, N, R, Min, nombre_de_sacrifices) \ completer_les_cibles(E, R)
+                              <=> compte(0), parcourir_filtre(C, O, N, rang_de_cout, pour_compter), proposer_cibles(C, O, N, R),
+                                  juger_les_cibles(E, R, C, O, Min, nombre_de_sacrifices);;
+demander_cibles_libres      @ element_pile(E, _, _, O, C, N, _, _), exigence_libre(O, N, R, Min, Max) \ completer_les_cibles(E, R)
+                              <=> proposer_cibles(C, O, N, R), juger_les_cibles(E, R, C, O, Min, Max);;
+cibles_completes            @ completer_les_cibles(E, _) <=> payer_les_couts(E);;
+maximum_selon_le_cout       @ juger_les_cibles(E, R, C, O, Min, nombre_de_sacrifices), compte(K) <=> juger_les_cibles(E, R, C, O, Min, K);;
+aucune_cible_permise        @ juger_les_cibles(E, _, _, _, _, 0) <=> oublier_les_candidats(), payer_les_couts(E);;
+pas_assez_de_cibles         @ rang_d_option(K) \ juger_les_cibles(_, _, _, _, Min, _) <=> K < Min | refus(refus_nombre_de_cibles, 0);;
+maximum_de_cibles           @ rang_d_option(K) \ juger_les_cibles(E, R, C, O, Min, Max) <=> K < Max | demander_les_cibles(E, R, C, O, Min, K);;
+nombre_de_cibles_permis     @ rang_d_option(_) \ juger_les_cibles(E, R, C, O, Min, Max) <=> demander_les_cibles(E, R, C, O, Min, Max);;
+aucune_cible_possible       @ juger_les_cibles(_, _, _, _, Min, _) <=> Min > 0 | refus(refus_nombre_de_cibles, 0);;
+sans_cible                  @ juger_les_cibles(E, _, _, _, _, _) <=> payer_les_couts(E);;
+question_des_cibles         @ demander_les_cibles(E, R, C, O, Min, Max) <=> question(C, choix_cibles_libres, O, -1, Min, Max), choix_reprise(E, R);;
+
+enregistrer_un_joueur       @ enregistrer_les_cibles(E, R), cible_libre_retenue(V) <=> V < 0 | cible_element(E, R, 1, -1 - V), enregistrer_les_cibles(E, R + 1);;
+enregistrer_un_objet        @ enregistrer_les_cibles(E, R), cible_libre_retenue(V) <=> cible_element(E, R, 0, V), enregistrer_les_cibles(E, R + 1);;
+encore_une_exigence         @ element_pile(E, _, _, O, _, N, _, _), exigence(O, N, R) \ enregistrer_les_cibles(E, R) <=> completer_les_cibles(E, R);;
+cibles_enregistrees_apres   @ enregistrer_les_cibles(E, _) <=> payer_les_couts(E);;
+
+oublier_un_candidat         @ oublier_les_candidats() \ option(_, _) <=> true;;
+oublier_rang_de_candidat    @ oublier_les_candidats() \ rang_d_option(_) <=> true;;
+candidats_oublies           @ oublier_les_candidats() <=> true;;
+
+question_en_cours           @ choix_en_attente(_, _, _, _, _, _) \ rendre_la_priorite(_) <=> true;;
+priorite_deja_rendue        @ attente(_, _) \ rendre_la_priorite(_) <=> remettre_passes();;
+priorite_rendue             @ rendre_la_priorite(J) <=> remettre_passes(), attente(J, decision_priorite);;
+priorite_apres_declencheur  @ element_pile(E, _, element_capacite_declenchee, _, _, _, _, _), joueur_actif(A) \ rendre_la_priorite_apres(E) <=> rendre_la_priorite(A);;
+priorite_apres_lancement    @ element_pile(E, _, _, _, C, _, _, _) \ rendre_la_priorite_apres(E) <=> rendre_la_priorite(C);;
+
+// ───── copier un sort, choisir de nouvelles cibles ─────
+sort_a_copier               @ en_cours(E, _, _, _, C), element_pile(F, _, element_sort, X, _, _, _, _) \ sur_objet(effet_copier_le_sort, _, _, _, _, X, _, I)
+                              <=> copier_le_sort(F, C, E, I);;
+sort_deja_resolu            @ sur_objet(effet_copier_le_sort, _, _, _, _, _, _, _) <=> true;;
+copier_les_cibles           @ copier_le_sort(F, C, _, _), cible_element(F, R, EJ, X) ==> demande_cible(C, R, EJ, X);;
+sort_copie                  @ element_pile(F, _, _, X, _, N, V, M) \ copier_le_sort(F, C, E, I), prochain_objet(O)
+                              <=> prochain_objet(O + 1), journal.ajouter(evenement_copie, I, X), jeton(O, jeton_copie), proprietaire(O, C), objet(O, C, zone_pile),
+                                  position(O, 0), relecture.copier(O, X), chercher_hauteur(), poser(element_sort, O, C, N, V, M), oublier_dernier_empile(),
+                                  retenir(E, O, role_choisie);;
+<chr_constraint> oublier_dernier_empile()
+copie_deja_complete         @ oublier_dernier_empile(), dernier_empile(_) <=> true;;
+
+// une cible après l'autre ; nombre retenu : rang de la prochaine
+sort_a_rediriger            @ en_cours(E, _, _, _, C), element_pile(F, _, element_sort, X, _, _, _, _) \ sur_objet(effet_changer_les_cibles, _, _, _, _, X, _, _)
+                              <=> ajouter_au_nombre(E, 0), demander_nouvelle_cible(E, C, F, 0);;
+rang_a_changer              @ nombre_retenu(E, N) \ demander_nouvelle_cible(E, C, F, R) <=> R < N | demander_nouvelle_cible(E, C, F, N);;
+proposer_nouvelle_cible     @ cible_element(F, R, _, _), element_pile(F, _, _, X, K, N, _, _) \ demander_nouvelle_cible(E, C, F, R)
+                              <=> proposer_cibles(K, X, N, R), question(C, choix_nouvelle_cible, X, R, 0, 1), ajouter_au_nombre(E, 1), reprendre_ici(), en_attente_de_choix();;
+cibles_toutes_revues        @ demander_nouvelle_cible(_, _, _, _) <=> true;;
+nouvelle_cible_joueur       @ element_pile(F, _, _, X, _, _, _, _) \ nouvelle_cible(X, R, V), cible_element(F, R, _, _) <=> V < 0
+                              | cible_element(F, R, 1, -1 - V), journal.ajouter(evenement_changement_de_cible, -1, X);;
+nouvelle_cible_objet        @ element_pile(F, _, _, X, _, _, _, _) \ nouvelle_cible(X, R, V), cible_element(F, R, _, _)
+                              <=> cible_element(F, R, 0, V), journal.ajouter(evenement_changement_de_cible, -1, X);;
+
+// ───── sort lancé par un effet : juste après la résolution ─────
+sort_a_lancer_ensuite       @ en_cours(_, _, _, _, C) \ sur_objet(effet_lancer, _, Exil, _, Gratuit, X, _, _) <=> a_lancer(C, X, Gratuit, Exil);;
+choisir_le_mode             @ modes(X, _) \ lancer_les_sorts_des_effets(), a_lancer(C, X, G, _)
+                              <=> tester_lancable(C, X), proposer_les_modes(X), question(C, choix_mode, X, G, 1, 1);;
+exiler_apres_le_lancement   @ lancer_les_sorts_des_effets(), a_lancer(C, X, G, 1) <=> lancer_par_un_effet(C, X, G, -1), exilee_apres_resolution(X);;
+lancer_le_sort_de_l_effet   @ lancer_les_sorts_des_effets(), a_lancer(C, X, G, _) <=> lancer_par_un_effet(C, X, G, -1);;
+pas_de_sort_a_lancer        @ lancer_les_sorts_des_effets() <=> true;;
+proposer_un_mode            @ proposer_les_modes(X), texte_lancable(X, N) ==> proposer(-2 - N);;
+modes_proposes              @ proposer_les_modes(_) <=> true;;
+
+prendre_la_carte            @ lancer_par_un_effet(C, X, _, _) \ objet(X, K, Z) <=> K != C | objet(X, C, Z);;
+payer_le_sort_de_l_effet    @ lancer_par_un_effet(C, X, 0, N) <=> engager_les_terrains_pour(C, X), payer_cout(C, X, 0), lancer_par_un_effet(C, X, 1, N);;
+sort_lance_par_un_effet     @ lancer_par_un_effet(C, X, _, N)
+                              <=> journal.ajouter(evenement_sort_lance, -1, C, X), deplacer(X, zone_pile), evt_lancer(C, X), empiler(element_sort, X, C, N, 0, -2 - N);;
+
+// ───── carte lançable : pas un terrain, cibles et coûts possibles ─────
+oublier_ancien_test         @ tester_lancable(_, X) \ lancable(X) <=> true;;
+oublier_ancien_texte        @ tester_lancable(_, X) \ texte_lancable(X, _) <=> true;;
+terrain_pas_lancable        @ type(X, type_terrain) \ tester_lancable(_, X) <=> true;;
+tester_un_sort_modal        @ modes(X, M) \ tester_lancable(C, X) <=> tester_les_modes(C, X, M), juger_la_carte(X);;
+tester_un_sort_simple       @ tester_lancable(C, X) <=> tester_un_texte(C, X, -1), juger_la_carte(X);;
+tester_un_mode              @ tester_les_modes(C, X, M) <=> M > 0 | tester_les_modes(C, X, M - 1), tester_un_texte(C, X, -1 - M);;
+modes_testes                @ tester_les_modes(_, _, _) <=> true;;
+chercher_ses_cibles         @ tester_un_texte(C, X, N), exigence(X, N, R) ==> chercher_une_cible(C, X, N, R);;
+chercher_de_quoi_payer      @ tester_un_texte(C, X, N), cout_a_choisir(X, N, _, Nb) ==> Nb > 0 | compte(0), parcourir_filtre(C, X, N, rang_de_cout, pour_compter), comparer_au_minimum(Nb);;
+texte_teste                 @ tester_un_texte(_, X, N) <=> juger_un_texte(X, N);;
+chercher_parmi_les_cibles   @ chercher_une_cible(C, X, N, R) <=> proposer_cibles(C, X, N, R), juger_les_candidats();;
+candidats_presents          @ rang_d_option(_) \ juger_les_candidats() <=> oublier_les_candidats();;
+aucun_candidat              @ juger_les_candidats() <=> condition_fausse();;
+texte_pas_lancable          @ juger_un_texte(_, _), condition_fausse() <=> true;;
+texte_est_lancable          @ juger_un_texte(X, N) <=> texte_lancable(X, N);;
+carte_lancable              @ texte_lancable(X, _) \ juger_la_carte(X) <=> lancable(X);;
+carte_pas_lancable          @ juger_la_carte(_) <=> true;;
+
+reperer_une_carte_lancable  @ en_cours(E, _, _, _, C), sur_joueur(effet_reperer_lancables, _, _, _, _, _), retenu(E, X, role_vue) ==> tester_lancable(C, X);;
+
+// « you may cast » : question seulement si sort lançable, et payable s'il se paie
+carte_a_lancer_visee        @ verifier_le_lancement(_, C), vise_objet(X) <=> tester_lancable(C, X), juger_le_lancement(C, X);;
+rien_a_lancer               @ verifier_le_lancement(_, _) <=> condition_fausse();;
+lancement_gratuit           @ lancable(X), en_cours(_, O, N, R, _), effet(O, N, R, _, _, _, _, _, _, 1) \ juger_le_lancement(_, X) <=> true;;
+lancement_payant            @ lancable(X) \ juger_le_lancement(C, X) <=> verifier_payable(C, X);;
+lancement_impossible        @ juger_le_lancement(_, _) <=> condition_fausse();;

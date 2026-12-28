@@ -74,6 +74,16 @@ static const TexteDeRefus textes[nombre_de_refus] = {
     {"equipage_trop_faible", "L'équipage manque de force ({valeur}).", "702.122a"},
     {"loyaute_deja_activee", "Une seule capacité de loyauté par planeswalker et par tour.", "606.3"},
     {"loyaute_insuffisante", "Il manque {valeur} loyauté.", "606.6"},
+    {"cible_critere", "Cette cible ne remplit pas toutes les conditions demandées.", "601.2c"},
+    {"attaquant_interdit", "Cette créature ne peut pas attaquer.", "508.1c"},
+    {"attaquant_seul", "Cette créature ne peut pas attaquer seule.", "508.1c"},
+    {"bloqueur_interdit", "Cette créature ne peut pas bloquer.", "509.1b"},
+    {"bloqueur_que_le_vol", "Cette créature ne peut bloquer que des créatures avec le vol.", "509.1b"},
+    {"attaquant_imblocable", "Cette créature ne peut pas être bloquée par ce bloqueur.", "509.1b"},
+    {"capacite_bloquee", "Les capacités activées de ce permanent ne peuvent pas être activées.", "602.5"},
+    {"condition", "La condition pour activer cette capacité n'est pas remplie.", "602.5"},
+    {"cout_impossible", "Le coût ne peut pas être payé : il manque {valeur} objet(s).", "601.2h"},
+    {"noms_differents", "Les cartes choisies doivent avoir des noms différents.", ""},
 };
 
 std::string cleDuRefus(int refus) {

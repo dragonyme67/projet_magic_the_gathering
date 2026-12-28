@@ -10,6 +10,9 @@ capacite_passive_sur_creatures    @ deduire_capacites_passives(X), objet(X, C, z
                                     ==> Q == qui_creatures_a_toi || (Q == qui_autres_creatures_a_toi && S != X) | appliquer_capacite_passive(S, N, X, C, Cond);;
 capacite_passive_sur_types        @ deduire_capacites_passives(X), objet(X, C, zone_champ_de_bataille), capacite_passive(S, N, qui_types_a_toi, Cond), objet(S, C, zone_champ_de_bataille),
                                     capacite_passive_type(S, N, T), type(X, T) ==> appliquer_capacite_passive(S, N, X, C, Cond);;
+capacite_passive_sur_autres_types @ deduire_capacites_passives(X), objet(X, C, zone_champ_de_bataille), type(X, type_creature),
+                                    capacite_passive(S, N, qui_autres_creatures_de_type, Cond), objet(S, C, zone_champ_de_bataille), capacite_passive_type(S, N, T), type(X, T)
+                                    ==> S != X | appliquer_capacite_passive(S, N, X, C, Cond);;
 capacite_passive_sur_porteur      @ deduire_capacites_passives(X), attache_a(S, X), capacite_passive(S, N, qui_attache, Cond), objet(S, C, zone_champ_de_bataille)
                                     ==> appliquer_capacite_passive(S, N, X, C, Cond);;
 capacites_passives_verifiees      @ deduire_capacites_passives(_) <=> true;;
@@ -17,6 +20,7 @@ capacites_passives_verifiees      @ deduire_capacites_passives(_) <=> true;;
 capacite_passive_sans_condition   @ appliquer_capacite_passive(S, N, X, _, condition_toujours) <=> donner_capacite_passive(S, N, X);;
 capacite_passive_si_artefact      @ objet(A, C, zone_champ_de_bataille), type(A, type_artefact) \ appliquer_capacite_passive(S, N, X, C, condition_artefact)
                                     <=> donner_capacite_passive(S, N, X);;
+capacite_passive_si_creature      @ type(X, type_creature) \ appliquer_capacite_passive(S, N, X, _, condition_creature) <=> donner_capacite_passive(S, N, X);;
 capacite_passive_condition_fausse @ appliquer_capacite_passive(_, _, _, _, _) <=> true;;
 capacite_passive_donne_stats      @ donner_capacite_passive(S, N, X), capacite_passive_bonus(S, N, F, E) ==> ajout_stats(X, F, E);;
 capacite_passive_donne_mot_cle    @ donner_capacite_passive(S, N, X), capacite_passive_mot_cle(S, N, M) ==> a_mot_cle(X, M);;

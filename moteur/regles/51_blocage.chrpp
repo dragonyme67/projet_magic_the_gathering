@@ -1,6 +1,8 @@
 <chr_constraint> demande_blocage(+int, +int, +int)   // joueur, bloqueur, attaquant
 <chr_constraint> demande_bloqueur(+int, +int, +int)  // joueur, bloqueur, attaquant
 <chr_constraint> verifier_blocage(+int, +int)        // bloqueur, attaquant
+<chr_constraint> verifier_attaquant_volant(+int, +int)  // bloqueur, attaquant
+<chr_constraint> verifier_le_vol(+int, +int)         // bloqueur, attaquant
 <chr_constraint> bloquer(+int, +int)                 // bloqueur, attaquant
 <chr_constraint> fin_bloqueurs(+int)                 // joueur
 <chr_constraint> verifier_menace(+int)               // attaquant
@@ -13,11 +15,18 @@ bloqueur_est_creature    @ objet(B, J, zone_champ_de_bataille), type(B, type_cre
 bloqueur_invalide        @ demande_bloqueur(_, _, _) <=> refus(refus_bloqueur_invalide, 0);;
 
 bloqueur_deja_engage     @ engage(B) \ verifier_blocage(B, _) <=> refus(refus_bloqueur_engage, 0);;
-blocage_vol_par_vol      @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol) \ verifier_blocage(B, A) <=> bloquer(B, A);;
-blocage_vol_par_portee   @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ verifier_blocage(B, A) <=> bloquer(B, A);;
-blocage_vol_impossible   @ a_mot_cle(A, mot_cle_vol) \ verifier_blocage(_, A) <=> refus(refus_bloqueur_vol, 0);;
-blocage_accepte          @ verifier_blocage(B, A) <=> bloquer(B, A);;
-bloqueur_declare         @ bloquer(B, A) <=> bloque(B, A), journal.ajouter(evenement_blocage, -1, B, A);;
+bloqueur_interdit        @ a_mot_cle(B, mot_cle_ne_peut_pas_bloquer) \ verifier_blocage(B, _) <=> refus(refus_bloqueur_interdit, 0);;
+attaquant_imblocable     @ a_mot_cle(A, mot_cle_imblocable) \ verifier_blocage(_, A) <=> refus(refus_attaquant_imblocable, 0);;
+bloqueur_trop_faible     @ a_mot_cle(A, mot_cle_imblocable_par_les_faibles), stats(B, F, _) \ verifier_blocage(B, A) <=> F <= 2 | refus(refus_attaquant_imblocable, 0);;
+bloqueur_que_le_vol      @ a_mot_cle(B, mot_cle_ne_bloque_que_le_vol) \ verifier_blocage(B, A) <=> verifier_attaquant_volant(B, A);;
+blocage_du_vol_permis    @ a_mot_cle(A, mot_cle_vol) \ verifier_attaquant_volant(B, A) <=> verifier_le_vol(B, A);;
+blocage_sans_vol_refuse  @ verifier_attaquant_volant(_, _) <=> refus(refus_bloqueur_que_le_vol, 0);;
+blocage_vol_a_verifier   @ verifier_blocage(B, A) <=> verifier_le_vol(B, A);;
+blocage_vol_par_vol      @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_vol) \ verifier_le_vol(B, A) <=> bloquer(B, A);;
+blocage_vol_par_portee   @ a_mot_cle(A, mot_cle_vol), a_mot_cle(B, mot_cle_portee) \ verifier_le_vol(B, A) <=> bloquer(B, A);;
+blocage_vol_impossible   @ a_mot_cle(A, mot_cle_vol) \ verifier_le_vol(_, A) <=> refus(refus_bloqueur_vol, 0);;
+blocage_accepte          @ verifier_le_vol(B, A) <=> bloquer(B, A);;
+bloqueur_declare         @ bloquer(B, A) <=> bloque(B, A), journal.ajouter(evenement_blocage, -1, B, A), evt_objet(declencheur_bloque, B);;
 
 menace_a_verifier        @ fin_bloqueurs(J), attaque(A, J), a_mot_cle(A, mot_cle_menace), bloque(_, A) ==> verifier_menace(A);;
 menace_deux_bloqueurs    @ bloque(B1, A), bloque(B2, A) \ verifier_menace(A) <=> B1 != B2 | true;;

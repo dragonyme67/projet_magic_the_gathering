@@ -1,0 +1,99 @@
+// 64_controle_et_copies.chrpp : contrôle, combat singulier, répartition, exil lié, copies, emblèmes
+<chr_constraint> donner_le_controle(+int, +int, +int)         // objet, joueur, cause
+<chr_constraint> a_rendre(+int, +int, +int)                   // objet, ancien contrôleur, durée
+<chr_constraint> combattre(+int, +int, +int)                  // deux créatures, cause
+<chr_constraint> frapper_avec(+int, +int, +int)               // source, objet blessé, cause
+<chr_constraint> compter_les_parts(+int)                      // élément
+<chr_constraint> juger_les_parts(+int, +int, +int, +int, +int)  // élément, parts à donner, genre d'effet, source, cause
+<chr_constraint> premieres_parts(+int)                        // élément
+<chr_constraint> premiere_part(+int, +int, +int)              // élément, rang de la cible, objet ou -1 - joueur
+<chr_constraint> proposer_les_cibles_legales(+int)            // élément
+<chr_constraint> demander_une_part(+int, +int, +int, +int, +int)  // élément, parts à donner, genre d'effet, source, cause
+<chr_constraint> donner_la_seule_option(+int)                 // élément
+<chr_constraint> placer_les_parts(+int, +int, +int, +int)     // élément, genre d'effet, source, cause
+<chr_constraint> placer_une_part(+int, +int, +int, +int, +int)  // élément, genre d'effet, objet ou -1 - joueur, source, cause
+<chr_constraint> compter_les_parts_de(+int, +int)             // élément, objet ou -1 - joueur
+<chr_constraint> poser_les_parts(+int, +int, +int, +int)      // genre d'effet, objet ou -1 - joueur, source, cause
+<chr_constraint> copier_en_jeton(+int, +int, +int, +int, +int)  // original, joueur, 1 = artefact en plus, 1 = célérité et exil à la fin, cause
+<chr_constraint> ajouter_a_la_copie(+int, +int, +int)         // jeton, 1 = artefact en plus, 1 = célérité et exil à la fin
+<chr_constraint> creer_le_construct(+int, +int, +int, +int)   // jeton, joueur, force et endurance, cause
+
+// ───── contrôle ─────
+prendre_le_controle         @ en_cours(_, _, _, _, C), duree_courante(D), objet(X, K, _) \ sur_objet(effet_prendre_controle, _, _, _, _, X, _, I)
+                              <=> a_rendre(X, K, D), donner_le_controle(X, C, I);;
+controle_pour_toujours      @ a_rendre(_, _, duree_permanente) <=> true;;
+controle_passager           @ a_rendre(X, K, D) <=> controle_a_rendre(X, K, D);;
+echanger_le_controle        @ en_cours(E, _, _, _, _), cible_element(E, R, 0, Y), objet(X, JX, _), objet(Y, JY, zone_champ_de_bataille)
+                              \ sur_objet(effet_echanger_controle, _, _, _, R, X, _, I) <=> donner_le_controle(X, JY, I), donner_le_controle(Y, JX, I);;
+controle_deja_a_lui         @ objet(X, J, _) \ donner_le_controle(X, J, _) <=> true;;
+quitter_le_combat_attaque   @ donner_le_controle(X, _, _) \ attaque(X, _) <=> true;;
+quitter_le_combat_bloque    @ donner_le_controle(X, _, _) \ bloque(X, _) <=> true;;
+controle_change             @ tour(T) \ donner_le_controle(X, J, I), objet(X, _, zone_champ_de_bataille)
+                              <=> objet(X, J, zone_champ_de_bataille), arrive_au_tour(X, T), journal.ajouter(evenement_controle, I, J, X), recalculer_tout();;
+controle_impossible         @ donner_le_controle(_, _, _) <=> true;;
+derniere_arrivee            @ arrive_au_tour(X, T1) \ arrive_au_tour(X, T2) <=> T1 >= T2 | true;;
+
+// ───── combat singulier (701.14), dégâts égaux à la force ─────
+cibles_se_battent           @ en_cours(E, _, _, _, _), cible_element(E, R, 0, Y), objet(Y, _, zone_champ_de_bataille) \ sur_objet(effet_combattre, _, _, _, R, X, _, I)
+                              <=> combattre(X, Y, I);;
+combat_singulier            @ combattre(X, Y, I) <=> journal.ajouter(evenement_combat_singulier, I, X, Y), frapper_avec(X, Y, I), frapper_avec(Y, X, I);;
+cible_frappe                @ en_cours(E, _, _, _, _), cible_element(E, R, 0, S), objet(S, _, zone_champ_de_bataille) \ sur_objet(effet_frapper, _, _, _, R, X, _, I)
+                              <=> frapper_avec(S, X, I);;
+frappe_selon_la_force       @ stats(S, F, _) \ frapper_avec(S, X, I) <=> infliger_objet(S, X, F, I);;
+
+// ───── dégâts ou marqueurs répartis : une part par cible, puis le reste au choix ─────
+part_choisie                @ en_cours(E, _, _, _, _), sur_joueur(G, _, _, _, _, _) \ retenu(E, X, role_choisie) <=> G == effet_repartir_degats || G == effet_repartir_compteurs
+                              | retenu(E, X, role_part);;
+repartir                    @ en_cours(E, _, _, _, _) \ sur_joueur(G, Q, _, _, O, I) <=> G == effet_repartir_degats || G == effet_repartir_compteurs
+                              | compte(0), compter_les_parts(E), juger_les_parts(E, Q, G, O, I);;
+part_comptee                @ compter_les_parts(E), retenu(E, _, role_part) ==> ajouter_au_compte(1);;
+parts_comptees              @ compter_les_parts(_) <=> true;;
+aucune_part_donnee          @ cible_element(E, 0, _, _) \ juger_les_parts(E, Q, G, O, I), compte(0) <=> premieres_parts(E), compte(0), compter_les_parts(E), juger_les_parts(E, Q, G, O, I);;
+rien_a_repartir             @ juger_les_parts(_, _, _, _, _), compte(0) <=> true;;
+encore_une_part             @ juger_les_parts(E, Q, G, O, I), compte(T) <=> T < Q | proposer_les_cibles_legales(E), demander_une_part(E, Q, G, O, I);;
+toutes_les_parts            @ juger_les_parts(E, _, G, O, I), compte(_) <=> placer_les_parts(E, G, O, I);;
+part_d_un_joueur            @ premieres_parts(E), cible_element(E, _, 1, P) ==> retenu(E, -1 - P, role_part);;
+part_d_un_objet             @ premieres_parts(E), cible_element(E, _, 0, X) ==> retenu(E, X, role_part);;
+premieres_parts_donnees     @ premieres_parts(_) <=> true;;
+proposer_cible_joueur       @ proposer_les_cibles_legales(E), cible_element(E, R, 1, P) ==> premiere_part(E, R, -1 - P);;
+proposer_cible_objet        @ proposer_les_cibles_legales(E), cible_element(E, R, 0, X) ==> premiere_part(E, R, X);;
+cibles_legales_proposees    @ proposer_les_cibles_legales(_) <=> true;;
+part_pas_proposee           @ cible_illegale(E, R) \ premiere_part(E, R, _) <=> true;;
+part_proposee               @ premiere_part(_, _, X) <=> proposer(X);;
+part_sans_choix             @ demander_une_part(E, Q, G, O, I), rang_d_option(1) <=> donner_la_seule_option(E), compte(0), compter_les_parts(E), juger_les_parts(E, Q, G, O, I);;
+part_au_choix               @ rang_d_option(_) \ demander_une_part(E, _, _, _, _) <=> poser_la_question_des_parts(E);;
+part_perdue                 @ demander_une_part(E, _, G, O, I) <=> placer_les_parts(E, G, O, I);;
+<chr_constraint> poser_la_question_des_parts(+int)            // élément
+question_des_parts          @ element_pile(E, _, _, O, C, _, _, _) \ poser_la_question_des_parts(E) <=> question(C, choix_objets, O, -1, 1, 1), reprendre_ici(), en_attente_de_choix();;
+seule_option_donnee         @ donner_la_seule_option(E), option(_, X) <=> retenu(E, X, role_part);;
+part_pour_un_joueur         @ placer_les_parts(E, G, O, I), cible_element(E, _, 1, P) ==> placer_une_part(E, G, -1 - P, O, I);;
+part_pour_un_objet          @ placer_les_parts(E, G, O, I), cible_element(E, R, 0, X) ==> premiere_part_a_placer(E, R, G, X, O, I);;
+<chr_constraint> premiere_part_a_placer(+int, +int, +int, +int, +int, +int)  // élément, rang de la cible, genre d'effet, objet, source, cause
+part_de_cible_illegale      @ cible_illegale(E, R) \ premiere_part_a_placer(E, R, _, _, _, _) <=> true;;
+part_de_cible_legale        @ premiere_part_a_placer(E, _, G, X, O, I) <=> placer_une_part(E, G, X, O, I);;
+parts_placees               @ placer_les_parts(_, _, _, _) <=> true;;
+part_a_placer               @ placer_une_part(E, G, X, O, I) <=> compte(0), compter_les_parts_de(E, X), poser_les_parts(G, X, O, I);;
+part_de_la_cible            @ compter_les_parts_de(E, X), retenu(E, X, role_part) ==> ajouter_au_compte(1);;
+parts_de_la_cible           @ compter_les_parts_de(_, _) <=> true;;
+part_en_compteurs           @ poser_les_parts(effet_repartir_compteurs, X, _, I), compte(T) <=> poser_compteurs(X, T, I);;
+part_de_degats_au_joueur    @ poser_les_parts(_, X, O, I), compte(T) <=> X < 0 | infliger_joueur(O, -1 - X, T, I);;
+part_de_degats_a_l_objet    @ poser_les_parts(_, X, O, I), compte(T) <=> infliger_objet(O, X, T, I);;
+
+// ───── exil jusqu'au départ de la source, source de dégâts choisie ─────
+exiler_jusqu_au_depart      @ objet(O, _, zone_champ_de_bataille) \ sur_objet(effet_exiler_jusqu_au_depart, _, _, _, _, X, O, I)
+                              <=> journal.ajouter(evenement_exile, I, X), deplacer(X, zone_exil), exilee_par(X, O, lien_jusqu_au_depart);;
+degats_de_source_a_prevenir @ en_cours(_, _, _, _, C) \ sur_objet(effet_prevenir_source, _, _, _, _, X, _, _) <=> prevention_source(C, X, duree_fin_du_tour);;
+
+// ───── jetons copies, Constructs X/X, emblèmes ─────
+copie_d_un_permanent        @ en_cours(_, _, _, _, C) \ sur_objet(effet_creer_copie, _, F, En, _, X, _, I) <=> copier_en_jeton(X, C, F, En, I);;
+jeton_copie_cree            @ copier_en_jeton(X, C, F, En, I), prochain_objet(O)
+                              <=> prochain_objet(O + 1), jeton(O, jeton_copie), proprietaire(O, C), objet(O, C, zone_nulle_part), position(O, 0), relecture.copier(O, X),
+                                  ajouter_a_la_copie(O, F, En), deplacer(O, zone_champ_de_bataille), journal.ajouter(evenement_jeton, I, C, O);;
+copie_aussi_artefact        @ ajouter_a_la_copie(O, 1, En) <=> effet_type(O, type_artefact, duree_permanente, O), ajouter_a_la_copie(O, 0, En);;
+copie_d_un_tour             @ ajouter_a_la_copie(O, _, 1) <=> effet_mot_cle(O, mot_cle_celerite, duree_permanente, O), exil_a_la_fin(O);;
+copie_complete              @ ajouter_a_la_copie(_, _, _) <=> true;;
+joueur_cree_un_construct    @ prochain_objet(O) \ sur_joueur(effet_creer_construct, Q, _, P, _, I) <=> creer_le_construct(O, P, Q, I);;
+construct_cree              @ creer_le_construct(O, P, Q, I) <=> bonus(O, Q, Q, duree_permanente, O), creer_jeton(type_construct, P, I), recalculer(O);;
+joueur_recoit_un_embleme    @ sur_joueur(effet_creer_embleme, _, _, P, S, I), prochain_objet(O)
+                              <=> prochain_objet(O + 1), jeton(O, jeton_copie), proprietaire(O, P), objet(O, P, zone_commandement), position(O, 0), relecture.copier(O, S),
+                                  journal.ajouter(evenement_embleme, I, P, S);;

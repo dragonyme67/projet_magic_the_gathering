@@ -1,57 +1,62 @@
-<chr_constraint> evt_arrivee(+int)                            // objet arrivé
-<chr_constraint> evt_meurt(+int, +int)                        // créature morte, dernier contrôleur
-<chr_constraint> evt_attaque(+int)                            // attaquant
-<chr_constraint> evt_entretien()
-<chr_constraint> evt_lancer(+int, +int)                       // joueur, sort lancé
-<chr_constraint> evt_degats_combat(+int)                      // attaquant
+<chr_constraint> evt_objet(+int, +int)                              // genre d'événement, objet
+<chr_constraint> evt(+int, +int, +int, +int)                        // genre d'événement, objet ou -1, joueur concerné, cause (objet ou nombre)
+<chr_constraint> verifier_declencheur(+int, +int, +int, +int, +int, +int, +int, +int)  // genre, qui le déclenche, source, capacité, contrôleur, objet, joueur concerné, cause
+<chr_constraint> declencher(+int, +int, +int, +int, +int)           // genre, source, capacité, contrôleur, cause
+<chr_constraint> declencher_si_vrai(+int, +int, +int, +int, +int)   // genre, source, capacité, contrôleur, cause
+<chr_constraint> mettre_en_attente(+int, +int, +int, +int, +int)    // genre, source, capacité, contrôleur, cause
 <chr_constraint> empiler_declencheurs()
-<chr_constraint> empiler_de(+int)                             // joueur
-<chr_constraint> mettre_sur_pile(+int, +int, +int)            // source, capacité, joueur
-<chr_constraint> si_non_creature(+int, +int, +int, +int)      // sort lancé, source, capacité, joueur
-<chr_constraint> proposer_cibles(+int, +int, +int)            // joueur, source, capacité
-<chr_constraint> tester_option(+int, +int, +int, +int, +int)  // joueur, source, capacité, 1 = joueur / 0 = objet, joueur ou objet testé
-<chr_constraint> verification_option()
-<chr_constraint> option_echouee()
-<chr_constraint> juger_option(+int, +int)                     // 1 = joueur / 0 = objet, joueur ou objet testé
+<chr_constraint> empiler_de(+int)                                   // joueur
+<chr_constraint> mettre_sur_pile(+int, +int, +int, +int)            // source, capacité, joueur, cause
+<chr_constraint> proposer_cibles(+int, +int, +int, +int)            // joueur, source, capacité, rang de la cible
+<chr_constraint> tester_option(+int, +int, +int, +int, +int, +int)  // joueur, source, capacité, rang de la cible, 1 = joueur / 0 = objet, joueur ou objet testé
+<chr_constraint> juger_option(+int, +int)                           // 1 = joueur / 0 = objet, joueur ou objet testé
 
-declenche_arrivee_soi        @ evt_arrivee(X), declencheur(X, N, declencheur_arrivee, quoi_soi), objet(X, C, zone_champ_de_bataille)
-                               ==> declencheur_en_attente(X, N, C);;
-declenche_arrivee_autre      @ evt_arrivee(X), objet(X, C, zone_champ_de_bataille), type(X, T), declencheur(S, N, declencheur_arrivee, Q),
-                               objet(S, C, zone_champ_de_bataille)
-                               ==> (Q == quoi_creature_a_toi && T == type_creature) || (Q == quoi_artefact_a_toi && T == type_artefact)
-                                   || (Q == quoi_terrain_a_toi && T == type_terrain)
-                               | declencheur_en_attente(S, N, C);;
-arrivee_traitee              @ evt_arrivee(_) <=> true;;
-declenche_mort_soi           @ evt_meurt(X, K), declencheur(X, N, declencheur_meurt, quoi_soi) ==> declencheur_en_attente(X, N, K);;
-declenche_mort_autre         @ evt_meurt(X, _), declencheur(S, N, declencheur_meurt, quoi_autre_creature), objet(S, C, zone_champ_de_bataille)
-                               ==> S != X | declencheur_en_attente(S, N, C);;
-mort_traitee                 @ evt_meurt(_, _) <=> true;;
-declenche_attaque            @ evt_attaque(A), declencheur(A, N, declencheur_attaque, _), objet(A, C, _) ==> declencheur_en_attente(A, N, C);;
-attaque_traitee              @ evt_attaque(_) <=> true;;
-declenche_entretien          @ evt_entretien(), joueur_actif(J), declencheur(S, N, declencheur_entretien, _), objet(S, J, zone_champ_de_bataille)
-                               ==> declencheur_en_attente(S, N, J);;
-entretien_traite             @ evt_entretien() <=> true;;
-declenche_ephemere_rituel    @ evt_lancer(J, O), type(O, T), declencheur(S, N, declencheur_lancer, quoi_soi), objet(S, J, zone_champ_de_bataille)
-                               ==> T == type_ephemere || T == type_rituel | declencheur_en_attente(S, N, J);;
-verifier_non_creature        @ evt_lancer(J, O), declencheur(S, N, declencheur_lancer, quoi_non_creature), objet(S, J, zone_champ_de_bataille)
-                               ==> si_non_creature(O, S, N, J);;
-sort_est_une_creature        @ type(O, type_creature) \ si_non_creature(O, _, _, _) <=> true;;
-declenche_non_creature       @ si_non_creature(_, S, N, J) <=> declencheur_en_attente(S, N, J);;
-lancement_traite             @ evt_lancer(_, _) <=> true;;
-declenche_degats_joueur      @ evt_degats_combat(A), declencheur(A, N, declencheur_degats_joueur, _), objet(A, C, _) ==> declencheur_en_attente(A, N, C);;
-degats_combat_traites        @ evt_degats_combat(_) <=> true;;
+evenement_d_un_objet         @ objet(X, C, _) \ evt_objet(G, X) <=> evt(G, X, C, X);;
+evenement_de_la_source       @ evt(G, X, _, V), declencheur(X, N, G, quoi_soi), objet(X, C, zone_champ_de_bataille) ==> declencher(G, X, N, C, V);;
+evenement_vu_en_jeu          @ evt(G, X, J, V), declencheur(S, N, G, Q), objet(S, C, zone_champ_de_bataille) ==> Q != quoi_soi | verifier_declencheur(G, Q, S, N, C, X, J, V);;
+evenement_vu_d_ailleurs      @ evt(G, X, J, V), capacite_depuis(S, N, Z), declencheur(S, N, G, Q), objet(S, C, Z) ==> verifier_declencheur(G, Q, S, N, C, X, J, V);;
+evenement_traite             @ evt(_, _, _, _) <=> true;;
+
+declencheur_d_une_autre_zone @ capacite_depuis(S, N, Z), objet(S, _, Z2) \ verifier_declencheur(_, _, S, N, _, _, _, _) <=> Z != Z2 | true;;
+declenche_toi                @ verifier_declencheur(G, quoi_toi, S, N, C, _, C, V) <=> declencher(G, S, N, C, V);;
+declenche_adversaire         @ verifier_declencheur(G, quoi_adversaire, S, N, C, _, J, V) <=> J != C | declencher(G, S, N, C, V);;
+declenche_tous               @ verifier_declencheur(G, quoi_tous, S, N, C, _, _, V) <=> declencher(G, S, N, C, V);;
+declenche_creature_a_toi     @ type(X, type_creature) \ verifier_declencheur(G, quoi_creature_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_artefact_a_toi     @ type(X, type_artefact) \ verifier_declencheur(G, quoi_artefact_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_terrain_a_toi      @ type(X, type_terrain) \ verifier_declencheur(G, quoi_terrain_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_artificier_a_toi   @ type(X, type_artificier) \ verifier_declencheur(G, quoi_artificier_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_artefact_parmi     @ type(X, type_artefact) \ verifier_declencheur(G, quoi_artefact_ou_artificier_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_artificier_parmi   @ type(X, type_artificier) \ verifier_declencheur(G, quoi_artefact_ou_artificier_a_toi, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_autre_creature     @ type(X, type_creature) \ verifier_declencheur(G, quoi_autre_creature, S, N, C, X, _, V) <=> X != S | declencher(G, S, N, C, V);;
+declenche_autre_a_toi        @ type(X, type_creature) \ verifier_declencheur(G, quoi_autre_creature_a_toi, S, N, C, X, C, V) <=> X != S | declencher(G, S, N, C, V);;
+declenche_creature_adverse   @ type(X, type_creature) \ verifier_declencheur(G, quoi_creature_adverse, S, N, C, X, J, V) <=> J != C | declencher(G, S, N, C, V);;
+declenche_ephemere           @ type(X, type_ephemere) \ verifier_declencheur(G, quoi_ephemere_ou_rituel, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+declenche_rituel             @ type(X, type_rituel) \ verifier_declencheur(G, quoi_ephemere_ou_rituel, S, N, C, X, C, V) <=> declencher(G, S, N, C, V);;
+sort_est_une_creature        @ type(X, type_creature) \ verifier_declencheur(_, Q, _, _, _, X, _, _) <=> Q == quoi_non_creature || Q == quoi_non_creature_adverse | true;;
+declenche_non_creature       @ verifier_declencheur(G, quoi_non_creature, S, N, C, _, C, V) <=> declencher(G, S, N, C, V);;
+declenche_non_creature_adverse @ verifier_declencheur(G, quoi_non_creature_adverse, S, N, C, _, J, V) <=> J != C | declencher(G, S, N, C, V);;
+declenche_premier_sort       @ sorts_lances(C, 1) \ verifier_declencheur(G, quoi_premier_sort, S, N, C, _, C, V) <=> declencher(G, S, N, C, V);;
+declencheur_pas_concerne     @ verifier_declencheur(_, _, _, _, _, _, _, _) <=> true;;
+
+// « whenever …, if … » : rien si condition fausse
+declencher_sous_condition    @ condition_capacite(S, N, K, Q) \ declencher(G, S, N, C, V) <=> tester_condition(K, Q, -1, C), declencher_si_vrai(G, S, N, C, V);;
+declencher_sans_condition    @ declencher(G, S, N, C, V) <=> mettre_en_attente(G, S, N, C, V);;
+condition_de_declenchement_fausse @ declencher_si_vrai(_, _, _, _, _), condition_fausse() <=> true;;
+condition_de_declenchement_vraie  @ declencher_si_vrai(G, S, N, C, V) <=> mettre_en_attente(G, S, N, C, V);;
 
 declencheurs_par_joueur      @ joueur_actif(A) \ empiler_declencheurs() <=> empiler_de(A), empiler_de(1 - A);;
 declencheurs_attendent_choix @ choix_en_attente(_, _, _, _, _, _) \ empiler_de(_) <=> true;;
-declencheur_suivant          @ empiler_de(J), declencheur_en_attente(S, N, J) <=> mettre_sur_pile(S, N, J), empiler_de(J);;
+declencheur_suivant          @ empiler_de(J), declencheur_en_attente(S, N, J, V) <=> mettre_sur_pile(S, N, J, V), empiler_de(J);;
 plus_de_declencheur          @ empiler_de(_) <=> true;;
-declencheur_demande_cible    @ exigence(S, N, 0) \ mettre_sur_pile(S, N, J) <=> proposer_cibles(J, S, N), question(J, choix_cible, S, N, 1, 1);;
-declencheur_empile           @ mettre_sur_pile(S, N, J), passes(_)
-                               <=> passes(0), empiler(element_capacite_declenchee, S, J, N, 0, 0);;
-tester_joueurs               @ proposer_cibles(J, S, N) ==> tester_option(J, S, N, 1, 0), tester_option(J, S, N, 1, 1);;
-tester_objets                @ proposer_cibles(J, S, N), objet(X, _, zone_champ_de_bataille) ==> tester_option(J, S, N, 0, X);;
-cibles_testees               @ proposer_cibles(_, _, _) <=> true;;
-tester_une_option            @ tester_option(J, S, N, EJ, I) <=> verification_option(), controler_cible(J, S, N, 0, EJ, I), juger_option(EJ, I);;
+// cause perdue : aucune capacité du set n'a besoin d'une cible et de la cause
+declencheur_demande_cible    @ exigence(S, N, 0) \ mettre_sur_pile(S, N, J, _) <=> proposer_cibles(J, S, N, 0), question(J, choix_cible, S, N, 1, 1);;
+declencheur_empile           @ mettre_sur_pile(S, N, J, V), passes(_)
+                               <=> passes(0), empiler(element_capacite_declenchee, S, J, N, 0, V);;
+tester_joueurs               @ proposer_cibles(J, S, N, R) ==> tester_option(J, S, N, R, 1, 0), tester_option(J, S, N, R, 1, 1);;
+tester_objets                @ proposer_cibles(J, S, N, R), objet(X, _, zone_champ_de_bataille) ==> tester_option(J, S, N, R, 0, X);;
+tester_objets_d_ailleurs     @ proposer_cibles(J, S, N, R), critere(S, N, R, critere_zone, Z), objet(X, _, Z) ==> Z != zone_champ_de_bataille | tester_option(J, S, N, R, 0, X);;
+cibles_testees               @ proposer_cibles(_, _, _, _) <=> true;;
+tester_une_option            @ tester_option(J, S, N, R, EJ, I) <=> verification_option(), controler_cible(J, S, N, R, EJ, I), juger_option(EJ, I);;
 option_illegale              @ verification_option() \ echec_cible(_, _) <=> option_echouee();;
 option_illegale_unique       @ option_echouee() \ option_echouee() <=> true;;
 ecarter_option               @ juger_option(_, _), option_echouee(), verification_option() <=> true;;

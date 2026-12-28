@@ -1,0 +1,10 @@
+// 83_cartes_rouges.chrpp : règles propres à une carte rouge de Kaladesh
+<chr_constraint> reveler_jusqu_a_un_artefact(+int, +int)  // élément, joueur
+<chr_constraint> juger_la_carte_revelee(+int, +int)       // élément, joueur
+
+// --- 122 Madcap Experiment : nombre retenu = cartes révélées
+madcap_commencer           @ carte(O, carte_madcap_experiment), en_cours(E, _, _, _, _) \ sur_joueur(effet_propre, _, _, P, O, _) <=> reveler_jusqu_a_un_artefact(E, P);;
+madcap_reveler_une_carte   @ reveler_jusqu_a_un_artefact(E, P) <=> chercher_dessus_libre(E, P), juger_la_carte_revelee(E, P);;
+madcap_artefact_revele     @ type(X, type_artefact) \ juger_la_carte_revelee(E, _), dessus_libre(X, _) <=> retenir(E, X, role_choisie), ajouter_au_nombre(E, 1);;
+madcap_autre_carte_revelee @ juger_la_carte_revelee(E, P), dessus_libre(X, _) <=> retenir(E, X, role_vue), ajouter_au_nombre(E, 1), reveler_jusqu_a_un_artefact(E, P);;
+madcap_bibliotheque_vide   @ juger_la_carte_revelee(_, _) <=> true;;

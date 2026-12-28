@@ -1,0 +1,63 @@
+// 46_quantites.chrpp : nombres calculés à la résolution, conditions
+<chr_constraint> calculer_quantite(+int, +int, +int, +int, +int)  // quantité cherchée, élément, source, contrôleur, rang de la cible
+<chr_constraint> ajouter_au_compte(+int)                          // nombre
+<chr_constraint> valeur_de(+int)                                  // objet dont la valeur de mana est à ajouter
+<chr_constraint> tester_condition(+int, +int, +int, +int)         // condition, nombre, élément, contrôleur
+<chr_constraint> comparer_au_minimum(+int)                        // nombre
+<chr_constraint> plus_grand_artefact(+int, +int)                  // joueur, valeur de mana
+<chr_constraint> chercher_plus_grand_artefact()
+<chr_constraint> juger_plus_grand_artefact(+int)                  // joueur
+<chr_constraint> ajouter_au_nombre(+int, +int)                    // élément, nombre
+
+quantite_a_calculer          @ calculer_quantite(D, E, O, C, K) <=> compte(0), additionner(D, E, O, C, K);;
+compte_augmente              @ ajouter_au_compte(N), compte(T) <=> compte(T + N);;
+
+artefact_compte              @ additionner(quantite_artefacts, _, _, C, _), objet(X, C, zone_champ_de_bataille), type(X, type_artefact) ==> ajouter_au_compte(1);;
+creature_comptee             @ additionner(quantite_creatures, _, _, C, _), objet(X, C, zone_champ_de_bataille), type(X, type_creature) ==> ajouter_au_compte(1);;
+creature_marquee_comptee     @ additionner(quantite_creatures_marquees, _, _, C, _), objet(X, C, zone_champ_de_bataille), type(X, type_creature), compteur(X, 1, 1, N)
+                               ==> N > 0 | ajouter_au_compte(1);;
+carte_en_main_comptee        @ additionner(quantite_main, _, _, C, _), objet(_, C, zone_main) ==> ajouter_au_compte(1);;
+force_comptee                @ additionner(quantite_force_source, _, O, _, _), stats(O, F, _) ==> F > 0 | ajouter_au_compte(F);;
+derniere_endurance_comptee   @ cible_element(E, K, 0, X), dernieres_stats(X, _, En) \ additionner(quantite_endurance_cible, E, _, _, K) <=> ajouter_au_compte(En);;
+endurance_comptee            @ additionner(quantite_endurance_cible, E, _, _, K), cible_element(E, K, 0, X), stats(X, _, En) ==> ajouter_au_compte(En);;
+valeur_de_la_cible_comptee   @ additionner(quantite_valeur_cible, E, _, _, K), cible_element(E, K, 0, X) ==> valeur_de(X);;
+valeur_de_la_cause_comptee   @ additionner(quantite_valeur_cause, E, _, _, _), element_pile(E, _, _, _, _, _, _, X) ==> valeur_de(X);;
+valeur_choisie_comptee       @ additionner(quantite_valeur_retenus, E, _, _, _), retenu(E, X, role_choisie) ==> valeur_de(X);;
+valeur_meulee_comptee        @ additionner(quantite_valeur_meulees, E, _, _, _), retenu(E, X, role_meulee) ==> valeur_de(X);;
+nombre_retenu_compte         @ additionner(quantite_nombre_retenu, E, _, _, _), nombre_retenu(E, N) ==> ajouter_au_compte(N);;
+sorts_du_tour_comptes        @ additionner(quantite_sorts_du_tour, _, _, C, _), sorts_lances(C, N) ==> ajouter_au_compte(N);;
+nombre_de_la_cause_compte    @ additionner(quantite_cause, E, _, _, _), element_pile(E, _, _, _, _, _, _, N) ==> ajouter_au_compte(N);;
+quantite_calculee            @ additionner(_, _, _, _, _) <=> true;;
+
+// 202.3e : X compte seulement sur la pile
+valeur_avec_x                @ valeur_de(X), element_pile(_, _, element_sort, X, _, _, N, _), cout_x(X, NX) ==> ajouter_au_compte(N * NX);;
+valeur_ajoutee               @ valeur_de_mana(X, V) \ valeur_de(X) <=> ajouter_au_compte(V);;
+valeur_inconnue              @ valeur_de(_) <=> true;;
+
+nombre_augmente              @ ajouter_au_nombre(E, K), nombre_retenu(E, N) <=> nombre_retenu(E, N + K);;
+premier_nombre               @ ajouter_au_nombre(E, K) <=> nombre_retenu(E, K);;
+
+// ───── conditions : condition_fausse() si non remplie ─────
+condition_artefacts          @ tester_condition(condition_artefact, N, E, C) <=> calculer_quantite(quantite_artefacts, E, -1, C, 0), comparer_au_minimum(N);;
+condition_aucun_artefact     @ objet(X, C, zone_champ_de_bataille), type(X, type_artefact) \ tester_condition(condition_sans_artefact, _, _, C) <=> condition_fausse();;
+condition_aucun_ok           @ tester_condition(condition_sans_artefact, _, _, _) <=> true;;
+condition_cible_ok           @ cible_element(E, 0, 0, X), type(X, type_artefact), type(X, type_creature) \ tester_condition(condition_cible_creature_artefact, _, E, _) <=> true;;
+condition_nombre             @ tester_condition(condition_nombre_atteint, N, E, C) <=> calculer_quantite(quantite_nombre_retenu, E, -1, C, 0), comparer_au_minimum(N);;
+condition_marqueur_ok        @ marqueur_pose(C) \ tester_condition(condition_marqueur_pose, _, _, C) <=> true;;
+condition_main_pas_vide      @ joueur_actif(J), objet(_, J, zone_main) \ tester_condition(condition_main_vide, _, _, _) <=> condition_fausse();;
+condition_main_ok            @ tester_condition(condition_main_vide, _, _, _) <=> true;;
+condition_plus_grand         @ tester_condition(condition_plus_grand_artefact, _, _, C) <=> chercher_plus_grand_artefact(), juger_plus_grand_artefact(C);;
+condition_valeur_moindre_ok  @ element_pile(E, _, _, _, _, _, _, Y), retenu(E, X, role_choisie), valeur_de_mana(X, VX), valeur_de_mana(Y, VY) \ tester_condition(condition_valeur_moindre, _, E, _)
+                               <=> VX < VY | true;;
+condition_pas_remplie        @ tester_condition(_, _, _, _) <=> condition_fausse();;
+condition_fausse_unique      @ condition_fausse() \ condition_fausse() <=> true;;
+
+minimum_atteint              @ compte(T), comparer_au_minimum(N) <=> T >= N | true;;
+minimum_pas_atteint          @ compte(_), comparer_au_minimum(_) <=> condition_fausse();;
+
+artefact_candidat            @ chercher_plus_grand_artefact(), objet(X, J, zone_champ_de_bataille), type(X, type_artefact), valeur_de_mana(X, V) ==> plus_grand_artefact(J, V);;
+artefacts_compares           @ chercher_plus_grand_artefact() <=> true;;
+garder_le_plus_grand         @ plus_grand_artefact(J, V1) \ plus_grand_artefact(J, V2) <=> V1 >= V2 | true;;
+artefact_adverse_plus_grand  @ juger_plus_grand_artefact(C), plus_grand_artefact(C, V1), plus_grand_artefact(J, V2) <=> J != C && V2 > V1 | condition_fausse();;
+plus_grand_artefact_a_toi    @ juger_plus_grand_artefact(C), plus_grand_artefact(C, _) <=> true;;
+aucun_artefact_a_toi         @ juger_plus_grand_artefact(_) <=> condition_fausse();;

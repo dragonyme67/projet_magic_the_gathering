@@ -6,6 +6,7 @@
 degats_nuls_joueur     @ infliger_joueur(_, _, N, _) <=> N <= 0 | true;;
 degats_nuls_objet      @ infliger_objet(_, _, N, _) <=> N <= 0 | true;;
 
+degats_de_source_prevenus @ prevention_source(P, S, _) \ infliger_joueur(S, P, _, I) <=> journal.ajouter(evenement_degats_prevenus, I, S);;
 degats_au_joueur       @ infliger_joueur(S, P, N, I), vie(P, V) <=> vie(P, V - N), evt_degats(journal.ajouter(evenement_degats_joueur, I, S, P, N), S, N);;
 
 degats_contact_mortel  @ a_mot_cle(S, mot_cle_contact_mortel), infliger_objet(S, O, _, _) ==> blesse_par_contact_mortel(O);;

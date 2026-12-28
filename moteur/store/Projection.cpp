@@ -20,6 +20,10 @@ void projeterJoueur(const Etat& etat, int joueur, REGLES& store) {
     store.vie(joueur, etat.joueurs[joueur].vie);
     store.energie(joueur, etat.joueurs[joueur].energie);
     store.terrains_joues(joueur, etat.joueurs[joueur].terrainsJoues);
+    store.sorts_lances(joueur, etat.joueurs[joueur].sortsLances);
+    if (etat.joueurs[joueur].marqueurPose) {
+        store.marqueur_pose(joueur);
+    }
     for (int couleur = 0; couleur < nombre_de_couleurs; couleur++) {
         store.mana(joueur, couleur, etat.joueurs[joueur].mana[couleur]);
     }
@@ -56,6 +60,15 @@ void projeterObjet(const Objet& objet, REGLES& store) {
     if (objet.attacheA >= 0) {
         store.attache_a(objet.id, objet.attacheA);
     }
+    if (objet.exileePar >= 0) {
+        store.exilee_par(objet.id, objet.exileePar, objet.lienDExil);
+    }
+    if (objet.jouablePar >= 0) {
+        store.jouable(objet.id, objet.jouablePar, objet.dureeJouable, objet.payeeAvecToutMana ? 1 : 0);
+    }
+    if (objet.exileeApresResolution) {
+        store.exilee_apres_resolution(objet.id);
+    }
     if (objet.loyaute != 0 || (objet.zone == zone_champ_de_bataille && objet.carte->loyaute > 0)) {
         store.loyaute(objet.id, objet.loyaute);
     }
@@ -72,21 +85,36 @@ int valeurDeMana(const Cout& cout) {
     return total;
 }
 
+void projeterCriteres(int objet, int capacite, int rang, const ExigenceDeCible& exigence, REGLES& store) {
+    if (exigence.objet) store.exigence_objet(objet, capacite, rang);
+    if (exigence.joueur) store.exigence_joueur(objet, capacite, rang);
+    for (int type : exigence.types) store.exigence_type(objet, capacite, rang, type);
+    if (exigence.controleur != controle_tous) store.exigence_controleur(objet, capacite, rang, exigence.controleur);
+    if (exigence.attaquant) store.exigence_attaquant(objet, capacite, rang);
+    if (exigence.attaquantOuBloqueur) store.exigence_attaquant_ou_bloqueur(objet, capacite, rang);
+    if (exigence.engage) store.exigence_engage(objet, capacite, rang);
+    if (exigence.motCle >= 0) store.exigence_mot_cle(objet, capacite, rang, exigence.motCle);
+    if (exigence.forceMinimum >= 0) store.exigence_force_min(objet, capacite, rang, exigence.forceMinimum);
+    if (exigence.valeurDeManaMaximum >= 0) store.exigence_valeur_max(objet, capacite, rang, exigence.valeurDeManaMaximum);
+    if (exigence.autreQueLaSource) store.exigence_autre(objet, capacite, rang);
+    for (const Critere& critere : exigence.criteres) store.critere(objet, capacite, rang, critere.genre, critere.valeur);
+}
+
 void projeterExigences(int objet, int capacite, const std::vector<ExigenceDeCible>& exigences, REGLES& store) {
     for (int rang = 0; rang < exigences.size(); rang++) {
-        const ExigenceDeCible& exigence = exigences[rang];
-        store.exigence(objet, capacite, rang);
-        if (exigence.objet) store.exigence_objet(objet, capacite, rang);
-        if (exigence.joueur) store.exigence_joueur(objet, capacite, rang);
-        for (int type : exigence.types) store.exigence_type(objet, capacite, rang, type);
-        if (exigence.controleur != controle_tous) store.exigence_controleur(objet, capacite, rang, exigence.controleur);
-        if (exigence.attaquant) store.exigence_attaquant(objet, capacite, rang);
-        if (exigence.attaquantOuBloqueur) store.exigence_attaquant_ou_bloqueur(objet, capacite, rang);
-        if (exigence.engage) store.exigence_engage(objet, capacite, rang);
-        if (exigence.motCle >= 0) store.exigence_mot_cle(objet, capacite, rang, exigence.motCle);
-        if (exigence.forceMinimum >= 0) store.exigence_force_min(objet, capacite, rang, exigence.forceMinimum);
-        if (exigence.valeurDeManaMaximum >= 0) store.exigence_valeur_max(objet, capacite, rang, exigence.valeurDeManaMaximum);
-        if (exigence.autreQueLaSource) store.exigence_autre(objet, capacite, rang);
+        if (exigences[rang].enNombreVariable()) {
+            store.exigence_libre(objet, capacite, rang, exigences[rang].minimum, exigences[rang].maximum);
+        } else {
+            store.exigence(objet, capacite, rang);
+        }
+        projeterCriteres(objet, capacite, rang, exigences[rang], store);
+    }
+}
+
+void projeterCouts(int objet, int capacite, const std::vector<CoutAChoisir>& couts, REGLES& store) {
+    for (const CoutAChoisir& cout : couts) {
+        store.cout_a_choisir(objet, capacite, cout.genre, cout.nombre);
+        projeterCriteres(objet, capacite, rang_de_cout, cout.filtre, store);
     }
 }
 
@@ -105,6 +133,7 @@ void projeterCarte(const Objet& objet, REGLES& store) {
     store.cout_generique(objet.id, carte.cout.generique);
     store.cout_x(objet.id, carte.cout.x);
     store.valeur_de_mana(objet.id, valeurDeMana(carte.cout));
+    projeterCouts(objet.id, -1, carte.coutsAChoisir, store);
     projeterExigences(objet.id, -1, carte.cibles, store);
     projeterEffets(objet.id, -1, carte.effets, store);
     if (!carte.modes.empty()) store.modes(objet.id, carte.modes.size());
@@ -126,8 +155,10 @@ void projeterPile(const Etat& etat, REGLES& store) {
         const ElementPile& element = etat.pile[position];
         store.element_pile(element.id, position, element.genre, element.source, element.controleur, element.capacite, element.x, element.mode);
         for (int rang = 0; rang < element.cibles.size(); rang++) {
-            store.cible_element(element.id, rang, element.cibles[rang].joueur ? 1 : 0, element.cibles[rang].id);
+            if (element.cibles[rang].id >= 0) store.cible_element(element.id, rang, element.cibles[rang].joueur ? 1 : 0, element.cibles[rang].id);
         }
+        for (const Retenu& retenu : element.retenus) store.retenu(element.id, retenu.objet, retenu.role);
+        if (element.nombreRetenu != 0) store.nombre_retenu(element.id, element.nombreRetenu);
     }
 }
 
@@ -159,7 +190,13 @@ void projeterEffetsContinus(const Etat& etat, REGLES& store) {
         if (effet.genre == effet_bonus) {
             store.bonus(effet.objet, effet.force, effet.endurance, effet.duree, effet.source);
         } else if (effet.genre == effet_devenir_creature) {
-            store.effet_type(effet.objet, type_creature, effet.duree, effet.source);
+            store.effet_type(effet.objet, effet.type, effet.duree, effet.source);
+        } else if (effet.genre == effet_prendre_controle) {
+            store.controle_a_rendre(effet.objet, effet.joueur, effet.duree);
+        } else if (effet.genre == effet_prevenir_source) {
+            store.prevention_source(effet.joueur, effet.source, effet.duree);
+        } else if (effet.genre == effet_exiler) {
+            store.exil_a_la_fin(effet.objet);
         } else if (effet.genre == effet_prevenir_combat) {
             store.prevention_combat(effet.duree, effet.source);
         } else {
@@ -173,6 +210,13 @@ void projeterEffets(int objet, int capacite, const std::vector<Effet>& effets, R
         const Effet& effet = effets[rang];
         store.effet(objet, capacite, rang, effet.genre, effet.quantite, effet.sujet, effet.cible, effet.force, effet.endurance, effet.valeur);
         if (effet.facultatif) store.effet_facultatif(objet, capacite, rang);
+        if (effet.siFait) store.effet_si_fait(objet, capacite, rang);
+        if (effet.sinon) store.effet_sinon(objet, capacite, rang);
+        if (effet.decideur != sujet_controleur) store.effet_decideur(objet, capacite, rang, effet.decideur);
+        if (effet.condition != condition_toujours) store.effet_condition(objet, capacite, rang, effet.condition, effet.nombreDeCondition);
+        if (effet.quantiteDe != quantite_fixe) store.effet_quantite(objet, capacite, rang, effet.quantiteDe);
+        if (effet.duree != duree_fin_du_tour) store.effet_duree(objet, capacite, rang, effet.duree);
+        for (const ExigenceDeCible& filtre : effet.filtre) projeterCriteres(objet, capacite, rang_de_filtre + rang, filtre, store);
     }
 }
 
@@ -204,7 +248,7 @@ void projeter(const Etat& etat, REGLES& store) {
     projeterChoix(etat.choix, store);
     projeterJetons(etat, store);
     for (const DeclencheurEnAttente& declencheur : etat.declencheurs) {
-        store.declencheur_en_attente(declencheur.source, declencheur.capacite, declencheur.controleur);
+        store.declencheur_en_attente(declencheur.source, declencheur.capacite, declencheur.controleur, declencheur.cause);
     }
     for (const Objet& objet : etat.objets) {
         store.deduire(objet.id);

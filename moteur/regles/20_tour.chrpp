@@ -4,6 +4,8 @@
 <chr_constraint> piocher(+int, +int)         // joueur, cause
 <chr_constraint> dessus(+int, +int, +int)    // joueur, carte, position
 <chr_constraint> prendre_dessus(+int, +int)  // joueur, cause
+<chr_constraint> degager_les_permanents(+int)  // joueur
+<chr_constraint> degager_au_debut(+int)      // permanent
 
 tour_suivant                  @ fin_etape(I), etape(etape_nettoyage), tour(T), joueur_actif(J)
                                 <=> tour(T + 1), joueur_actif(1 - J), etape(etape_degagement),
@@ -17,14 +19,26 @@ etape_suivante                @ tour(T) \ fin_etape(I), etape(E) <=> E != etape_
 
 vider_reserve                 @ debut_etape(_, _) \ mana(J, K, N) <=> N > 0 | mana(J, K, 0);;
 
-degager_permanents            @ debut_etape(etape_degagement, _), joueur_actif(J), objet(O, J, zone_champ_de_bataille) \ engage(O) <=> true;;
+fin_bonus_de_tour_en_tour     @ debut_etape(etape_degagement, _), joueur_actif(J), objet(S, J, _) \ bonus(O, _, _, duree_jusqu_a_ton_tour, S) <=> recalculer(O);;
+fin_mot_cle_de_tour_en_tour   @ debut_etape(etape_degagement, _), joueur_actif(J), objet(S, J, _) \ effet_mot_cle(O, _, duree_jusqu_a_ton_tour, S) <=> recalculer(O);;
+fin_type_de_tour_en_tour      @ debut_etape(etape_degagement, _), joueur_actif(J), objet(S, J, _) \ effet_type(O, T, duree_jusqu_a_ton_tour, S) <=> retirer_type(O, T);;
+degagement_commence           @ debut_etape(etape_degagement, _), joueur_actif(J) ==> degager_les_permanents(J);;
+permanent_reste_engage        @ a_mot_cle(O, mot_cle_ne_se_degage_pas) \ degager_au_debut(O) <=> true;;
+permanent_se_degage           @ degager_au_debut(O), engage(O) <=> evt_objet(declencheur_degage, O);;
 fin_mal_d_invocation          @ debut_etape(etape_degagement, _), mal_d_invocation(O) ==> recalculer(O);;
 terrains_joues_a_zero         @ debut_etape(etape_degagement, _) \ terrains_joues(J, N) <=> N > 0 | terrains_joues(J, 0);;
+sorts_lances_a_zero           @ debut_etape(etape_degagement, _) \ sorts_lances(J, N) <=> N > 0 | sorts_lances(J, 0);;
+oublier_marqueur_pose         @ debut_etape(etape_degagement, _) \ marqueur_pose(_) <=> true;;
+attendre_le_degagement        @ choix_en_attente(_, _, _, _, _, _) \ debut_etape(etape_degagement, _) <=> true;;
 degagement_fini               @ debut_etape(etape_degagement, I) <=> fin_etape(I);;
 
-entretien_commence            @ debut_etape(etape_entretien, _) ==> evt_entretien();;
+entretien_commence            @ debut_etape(etape_entretien, _), joueur_actif(J) ==> evt(declencheur_entretien, -1, J, J);;
 // premier joueur ne pioche pas au tour 1
 pioche_du_tour                @ debut_etape(etape_pioche, I), joueur_actif(J), tour(T) ==> T > 1 | piocher(J, I);;
+etape_de_pioche_commence      @ debut_etape(etape_pioche, _), joueur_actif(J) ==> evt(declencheur_pioche, -1, J, J);;
+combat_commence               @ debut_etape(etape_debut_combat, _), joueur_actif(J) ==> evt(declencheur_debut_combat, -1, J, J);;
+exiler_a_la_fin               @ debut_etape(etape_fin, I) \ exil_a_la_fin(O) <=> journal.ajouter(evenement_exile, I, O), deplacer(O, zone_exil);;
+etape_de_fin_commence         @ debut_etape(etape_fin, _), joueur_actif(J) ==> evt(declencheur_fin, -1, J, J);;
 
 attendre_attaquants           @ joueur_actif(J) \ debut_etape(etape_attaquants, _) <=> attente(J, decision_attaquants), passes(0);;
 attendre_bloqueurs            @ attaque(_, _), joueur_actif(J) \ debut_etape(etape_bloqueurs, _) <=> attente(1 - J, decision_bloqueurs), passes(0);;
@@ -43,6 +57,9 @@ nettoyer_bonus                @ debut_etape(etape_nettoyage, _) \ bonus(O, _, _,
 nettoyer_type                 @ debut_etape(etape_nettoyage, _) \ effet_type(O, T, duree_fin_du_tour, _) <=> retirer_type(O, T);;
 nettoyer_prevention           @ debut_etape(etape_nettoyage, _) \ prevention_combat(duree_fin_du_tour, _) <=> true;;
 nettoyer_mot_cle              @ debut_etape(etape_nettoyage, _) \ effet_mot_cle(O, _, duree_fin_du_tour, _) <=> recalculer(O);;
+nettoyer_prevention_source    @ debut_etape(etape_nettoyage, _) \ prevention_source(_, _, duree_fin_du_tour) <=> true;;
+nettoyer_jouable              @ debut_etape(etape_nettoyage, _) \ jouable(_, _, duree_fin_du_tour, _) <=> true;;
+nettoyer_controle             @ debut_etape(etape_nettoyage, _) \ controle_a_rendre(O, K, duree_fin_du_tour) <=> donner_le_controle(O, K, -1);;
 nettoyage_fini                @ debut_etape(etape_nettoyage, I) <=> fin_etape(I);;
 
 chercher_le_dessus            @ piocher(J, _), objet(O, J, zone_bibliotheque), position(O, P) ==> dessus(J, O, P);;

@@ -16,7 +16,8 @@ degats_mortels            @ actions_d_etat(), objet(O, _, zone_champ_de_bataille
 touche_par_contact_mortel @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_creature), blesse_par_contact_mortel(O) ==> detruit_par_etat(O);;
 legendes_en_double        @ actions_d_etat(), objet(A, J, zone_champ_de_bataille), type(A, type_legendaire), carte(A, N),
                             objet(B, J, zone_champ_de_bataille), type(B, type_legendaire), carte(B, N) ==> A < B | conflit_legende(J, N);;
-jeton_hors_jeu            @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part | deplacer(O, zone_nulle_part);;
+jeton_hors_jeu            @ actions_d_etat(), jeton(O, _), objet(O, _, Z) ==> Z != zone_champ_de_bataille && Z != zone_nulle_part && Z != zone_pile && Z != zone_commandement
+                            | deplacer(O, zone_nulle_part);;
 loyaute_a_zero            @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), loyaute(O, L) ==> L <= 0 | loyaute_epuisee(O);;
 aura_a_verifier           @ actions_d_etat(), objet(O, _, zone_champ_de_bataille), type(O, type_aura) ==> aura_attachee(O);;
 equipement_a_verifier     @ actions_d_etat(), attache_a(O, X), type(O, type_equipement) ==> equipement_porte(O, X);;

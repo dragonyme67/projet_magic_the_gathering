@@ -114,5 +114,5 @@ reprendre_les_degats            @ accepter_repartition(J, A), attente(J, decisio
 frappe_planeswalker_parti       @ attaque_planeswalker(A, W), objet(W, _, Z) \ frappe_joueur(A, _, _, _) <=> Z != zone_champ_de_bataille | true;;
 frappe_planeswalker             @ attaque_planeswalker(A, W) \ frappe_joueur(A, _, N, I) <=> infliger_objet(A, W, N, I);;
 frappe_prevenue                 @ prevention_combat(_, _) \ frappe_joueur(_, _, _, _) <=> true;;
-frappe_joueur                   @ frappe_joueur(A, P, N, I) <=> N > 0 | evt_degats_combat(A), infliger_joueur(A, P, N, I);;
+frappe_joueur                   @ frappe_joueur(A, P, N, I) <=> N > 0 | infliger_joueur(A, P, N, I), evt(declencheur_degats_joueur, A, P, N);;
 frappe_nulle                    @ frappe_joueur(_, _, _, _) <=> true;;

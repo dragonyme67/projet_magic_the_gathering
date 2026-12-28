@@ -1,8 +1,13 @@
 <chr_constraint> demande_activer(+int, +int, +int, +int)      // joueur, source, capacité, valeur de X
 <chr_constraint> verifier_activation(+int, +int, +int, +int)  // joueur, source, capacité, valeur de X
+<chr_constraint> verifier_la_condition(+int, +int, +int)      // joueur, source, capacité
+<chr_constraint> juger_l_activation()
 <chr_constraint> activer(+int, +int, +int, +int)              // joueur, source, capacité, valeur de X
 
 capacite_pas_ta_priorite    @ attente(A, D) \ demande_activer(J, _, _, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
+capacites_bloquees          @ a_mot_cle(O, mot_cle_capacites_bloquees) \ demande_activer(_, O, _, _) <=> refus(refus_capacite_bloquee, 0);;
+capacite_d_une_autre_zone   @ capacite_depuis(O, N, Z), objet(O, J, Z) \ demande_activer(J, O, N, X) <=> verifier_activation(J, O, N, X);;
+capacite_de_mauvaise_zone   @ capacite_depuis(O, N, _) \ demande_activer(_, O, N, _) <=> refus(refus_capacite_pas_en_jeu, 0);;
 capacite_pas_en_jeu         @ objet(O, C, Z) \ demande_activer(J, O, _, _) <=> C != J || Z != zone_champ_de_bataille | refus(refus_capacite_pas_en_jeu, 0);;
 capacite_connue             @ capacite_activee(O, N, _, _, _) \ demande_activer(J, O, N, X) <=> verifier_activation(J, O, N, X);;
 capacite_de_loyaute         @ capacite_loyaute(O, N, _) \ demande_activer(J, O, N, X) <=> verifier_loyaute(J, O, N, X);;
@@ -18,10 +23,16 @@ capacite_mal_d_invocation   @ capacite_activee(O, N, 1, _, _), type(O, type_crea
                               <=> refus(refus_capacite_mal_d_invocation, 0);;
 // cibles par 41_cibles, comme un sort
 capacite_verifier_cibles    @ verifier_activation(J, O, N, X)
-                              <=> verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(), activer(J, O, N, X);;
+                              <=> verifier_la_condition(J, O, N), verification_lancement(), compter_cibles(J, O, N), controler_demandes(J, O, N), fin_lancement(),
+                                  verifier_les_couts(J, O, N), activer(J, O, N, X);;
+condition_d_activation      @ condition_capacite(O, N, K, Q) \ verifier_la_condition(J, O, N) <=> tester_condition(K, Q, -1, J), juger_l_activation();;
+sans_condition_d_activation @ verifier_la_condition(_, _, _) <=> true;;
+activation_interdite        @ juger_l_activation(), condition_fausse() <=> refus(refus_condition, 0);;
+activation_permise          @ juger_l_activation() <=> true;;
 
 payer_la_capacite           @ activer(J, O, N, _) ==> payer_capacite(J, O, N), payer_energie(J, O, N);;
-capacite_engage_la_source   @ capacite_activee(O, N, 1, _, _), activer(_, O, N, _) ==> engage(O), journal.ajouter(evenement_engage, -1, O);;
-capacite_sacrifie_la_source @ capacite_activee(O, N, _, 1, _), activer(_, O, N, _) ==> journal.ajouter(evenement_sacrifie, -1, O), deplacer(O, zone_cimetiere);;
+capacite_engage_la_source   @ capacite_activee(O, N, 1, _, _), activer(_, O, N, _) ==> engager(O, -1);;
+capacite_sacrifie_la_source @ capacite_activee(O, N, _, 1, _), activer(_, O, N, _) ==> sacrifier(O, -1);;
+capacite_paie_le_reste      @ activer(J, O, N, _) ==> payer_le_reste(J, O, N);;
 capacite_empilee            @ activer(J, O, N, X), passes(_)
                               <=> passes(0), journal.ajouter(evenement_capacite_activee, -1, J, O), empiler(element_capacite_activee, O, J, N, X, 0), actions_d_etat();;

@@ -4,7 +4,11 @@
 #include <vector>
 
 #include "cartes/Carte.hpp"
+#include "codes/Durees.hpp"
+#include "codes/Retenus.hpp"
 #include "codes/Zones.hpp"
+
+const int jeton_copie = 1000;               // Objet::jeton d'une copie ou d'un emblème : carte de l'original
 
 struct Compteur {
     int force = 0;
@@ -28,4 +32,10 @@ struct Objet {
     int attacheA = -1;
     int loyaute = 0;                        // planeswalker en jeu
     int loyauteActiveeAuTour = 0;
+    int exileePar = -1;                     // source de l'exil
+    int lienDExil = lien_jusqu_au_depart;
+    int jouablePar = -1;                    // joueur qui peut jouer cette carte hors de sa main
+    int dureeJouable = duree_fin_du_tour;
+    bool payeeAvecToutMana = false;
+    bool exileeApresResolution = false;     // au lieu d'aller au cimetière
 };

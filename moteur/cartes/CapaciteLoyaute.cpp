@@ -1,6 +1,7 @@
 #include "cartes/CapaciteLoyaute.hpp"
 
 #include "ReglesREGLES.hh"
+#include "cartes/CapaciteDeclenchee.hpp"
 #include "cartes/Cout.hpp"
 #include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
@@ -31,6 +32,9 @@ int CapaciteLoyaute::ligne() const {
     return ligne_;
 }
 
+// règle dans editions/kaladesh/regles/85
+static const std::string emblemeDeDovin = "You get an emblem with \"Your opponents can't untap more than two permanents during their untap steps.\"";
+
 std::shared_ptr<const CapaciteLoyaute> lireCapaciteLoyaute(const std::string& ligne, const std::string& nom, int rang) {
     const std::string moins = "\xe2\x88\x92";     // signe moins typographique
     std::string texte = commencePar(ligne, moins) ? "-" + ligne.substr(moins.size()) : ligne;
@@ -46,7 +50,11 @@ std::shared_ptr<const CapaciteLoyaute> lireCapaciteLoyaute(const std::string& li
     }
     std::vector<Effet> effets;
     std::vector<ExigenceDeCible> cibles;
-    if (!lireEffets(normaliser(texte.substr(deuxPoints + 2), nom), effets, cibles) || effets.empty()) {
+    const std::string effet = texte.substr(deuxPoints + 2);
+    if (lireEmbleme(effet, rang) != nullptr || effet == emblemeDeDovin) {
+        effets = {Effet()};
+        effets[0].genre = effet_creer_embleme;
+    } else if (!lireEffets(normaliser(effet, nom), effets, cibles) || effets.empty()) {
         return nullptr;
     }
     return std::make_shared<const CapaciteLoyaute>(signe * std::stoi(nombre), effets, cibles, ligne, rang);

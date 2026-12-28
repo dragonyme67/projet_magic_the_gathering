@@ -3,6 +3,8 @@
 #include "ReglesREGLES.hh"
 #include "cartes/LectureEffets.hpp"
 #include "cartes/Traduction.hpp"
+#include "codes/Conditions.hpp"
+#include "codes/MotsCles.hpp"
 #include "codes/Statiques.hpp"
 #include "codes/Types.hpp"
 
@@ -21,7 +23,9 @@ static bool lireTypes(const std::string& texte, std::vector<int>& types) {
     for (const std::string& nom : decouper(texte, " and ")) {
         if (nom == "servos") types.push_back(type_servo);
         else if (nom == "thopters") types.push_back(type_thopter);
-        else if (nom == "artifacts") types.push_back(type_artefact);
+        else if (nom == "artifacts" || nom == "artifact creatures") types.push_back(type_artefact);
+        else if (nom == "dwarves") types.push_back(type_nain);
+        else if (nom == "each vehicle") types.push_back(type_vehicule);
         else return false;
     }
     return !types.empty();
@@ -37,6 +41,8 @@ static bool lireSujet(const std::string& texte, int& qui, std::vector<int>& type
         qui = qui_attache;
     } else if (texte == "creatures you control") {
         qui = qui_creatures_a_toi;
+    } else if (commencePar(texte, "other ") && finitPar(texte, fin) && lireTypes(texte.substr(6, texte.size() - 6 - fin.size()), types)) {
+        qui = qui_autres_creatures_de_type;
     } else if (finitPar(texte, fin) && lireTypes(texte.substr(0, texte.size() - fin.size()), types)) {
         qui = qui_types_a_toi;
     } else {
@@ -55,6 +61,27 @@ static bool lireMotsCles(const std::string& texte, std::vector<int>& motsCles) {
     return true;
 }
 
+// « this can't block » : mot-clé interne, sans nom anglais
+static std::shared_ptr<const CapaciteStatique> lireInterdiction(const std::string& texte) {
+    static const std::vector<std::pair<std::string, std::vector<int>>> interdictions = {
+        {" can't attack", {mot_cle_ne_peut_pas_attaquer}},
+        {" can't attack alone", {mot_cle_n_attaque_pas_seul}},
+        {" can't block", {mot_cle_ne_peut_pas_bloquer}},
+        {" can't attack, block, or crew vehicles", {mot_cle_ne_peut_pas_attaquer, mot_cle_ne_peut_pas_bloquer, mot_cle_ne_peut_pas_piloter}},
+        {" can't be blocked by creatures with power 2 or less", {mot_cle_imblocable_par_les_faibles}},
+        {" can block only creatures with flying", {mot_cle_ne_bloque_que_le_vol}},
+        {" doesn't untap during its controller's untap step", {mot_cle_ne_se_degage_pas}},
+    };
+    for (const std::pair<std::string, std::vector<int>>& interdiction : interdictions) {
+        int qui = qui_soi;
+        std::vector<int> types;
+        if (finitPar(texte, interdiction.first) && lireSujet(texte.substr(0, texte.size() - interdiction.first.size()), qui, types)) {
+            return std::make_shared<const CapaciteStatique>(qui, types, condition_toujours, 0, 0, interdiction.second);
+        }
+    }
+    return nullptr;
+}
+
 std::shared_ptr<const CapaciteStatique> lireCapaciteStatique(const std::string& ligne) {
     std::string texte = ligne;
     while (!texte.empty() && (texte.back() == '.' || texte.back() == ' ')) texte.pop_back();
@@ -67,6 +94,14 @@ std::shared_ptr<const CapaciteStatique> lireCapaciteStatique(const std::string& 
     } else if (finitPar(texte, fin)) {
         condition = condition_artefact;
         texte = texte.substr(0, texte.size() - fin.size());
+    }
+    const std::string siCreature = " as long as it's a creature";
+    if (finitPar(texte, siCreature)) {
+        condition = condition_creature;
+        texte = texte.substr(0, texte.size() - siCreature.size());
+    }
+    if (std::shared_ptr<const CapaciteStatique> interdiction = lireInterdiction(texte)) {
+        return interdiction;
     }
     const std::vector<std::string> verbes = {" gets ", " get ", " has ", " have "};
     for (const std::string& verbe : verbes) {

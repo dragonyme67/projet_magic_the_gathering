@@ -1,15 +1,22 @@
 <chr_constraint> demande_jouer_terrain(+int, +int)  // joueur, terrain
 <chr_constraint> jouer_terrain(+int, +int)          // joueur, terrain
+<chr_constraint> terrains_de_plus()
+<chr_constraint> poser_terrain(+int, +int)          // joueur, terrain
 
 terrain_pas_ta_priorite @ attente(A, D) \ demande_jouer_terrain(J, _) <=> A != J || D != decision_priorite | refus(refus_pas_ta_priorite, 0);;
 terrain_pas_ton_tour    @ joueur_actif(A) \ demande_jouer_terrain(J, _) <=> A != J | refus(refus_terrain_pas_ton_tour, 0);;
 terrain_hors_phase      @ etape(E) \ demande_jouer_terrain(_, _) <=> E != etape_principale_1 && E != etape_principale_2
                           | refus(refus_terrain_hors_phase, 0);;
 terrain_pile_non_vide   @ element_pile(_, _, _, _, _, _, _, _) \ demande_jouer_terrain(_, _) <=> refus(refus_terrain_pile_non_vide, 0);;
+terrain_jouable_d_ailleurs @ jouable(O, J, _, 0), type(O, type_terrain) \ demande_jouer_terrain(J, O), objet(O, _, Z) <=> objet(O, J, Z), jouer_terrain(J, O);;
 terrain_pas_en_main     @ objet(O, C, Z) \ demande_jouer_terrain(J, O) <=> C != J || Z != zone_main | refus(refus_terrain_pas_en_main, 0);;
 terrain_valide          @ type(O, type_terrain) \ demande_jouer_terrain(J, O) <=> jouer_terrain(J, O);;
 terrain_pas_un_terrain  @ demande_jouer_terrain(_, _) <=> refus(refus_terrain_pas_un_terrain, 0);;
-terrain_deja_joue       @ terrains_joues(J, N) \ jouer_terrain(J, _) <=> N >= 1 | refus(refus_terrain_deja_joue, 0);;
-terrain_joue            @ jouer_terrain(J, O), terrains_joues(J, N), passes(_)
+compter_les_terrains_permis @ jouer_terrain(J, O) <=> compte(1), terrains_de_plus(), poser_terrain(J, O);;
+terrain_de_plus_permis  @ terrains_de_plus(), regle_permanente(S, regle_terrain_de_plus, N), objet(S, _, zone_champ_de_bataille) ==> ajouter_au_compte(N);;
+terrains_permis_comptes @ terrains_de_plus() <=> true;;
+terrain_deja_joue       @ terrains_joues(J, N) \ poser_terrain(J, _), compte(K) <=> N >= K | refus(refus_terrain_deja_joue, 0);;
+// priorité redonnée après l'arrivée : actions d'état vérifiées, déclencheurs empilés (117.3c)
+terrain_joue            @ poser_terrain(J, O), compte(_), terrains_joues(J, N), passes(_), attente(J, decision_priorite)
                           <=> terrains_joues(J, N + 1), passes(0), journal.ajouter(evenement_terrain_joue, -1, J, O),
-                              deplacer(O, zone_champ_de_bataille);;
+                              deplacer(O, zone_champ_de_bataille), attente(J, decision_priorite);;

@@ -8,9 +8,15 @@
 #include "etat/Etat.hpp"
 
 
+class REGLES;
+
 class Relecture {
 public:
     explicit Relecture(const Etat& avant); 
+    void relier(REGLES& store);             // pour copier : les règles écrivent alors dans ce store
+
+    // appelée par les règles : objet créé avec la carte de l'original, faits de carte ajoutés au store
+    void copier(int copie, int original);
 
     void tour(int numero);
     void joueurActif(int joueur);
@@ -23,6 +29,8 @@ public:
     void vie(int joueur, int points);
     void energie(int joueur, int nombre);
     void terrainsJoues(int joueur, int nombre);
+    void sortsLances(int joueur, int nombre);
+    void marqueurPose(int joueur);
     void mana(int joueur, int couleur, int nombre);
     void aPiocheDansLeVide(int joueur);
     void objet(int id, int controleur, int zone);
@@ -35,11 +43,19 @@ public:
     void compteur(int id, int force, int endurance, int nombre);
     void elementPile(int id, int position, int genre, int source, int controleur, int capacite, int x, int mode);
     void cibleElement(int element, int rang, int estUnJoueur, int id);
+    void retenu(int element, int objet, int role);
+    void nombreRetenu(int element, int nombre);
     void attaque(int attaquant, int joueur);
     void bloque(int bloqueur, int attaquant);
     void repartition(int attaquant, int bloqueur, int degats);
     void bonus(int objet, int force, int endurance, int duree, int source);
     void preventionCombat(int duree, int source);
+    void preventionSource(int joueur, int source, int duree);
+    void controleARendre(int objet, int joueur, int duree);
+    void exilALaFin(int objet);
+    void exileePar(int id, int source, int lien);
+    void jouable(int id, int joueur, int duree, int avecToutMana);
+    void exileeApresResolution(int id);
     void attacheA(int objet, int cible);
     void loyaute(int objet, int loyaute);
     void loyauteActiveeAuTour(int objet, int tour);
@@ -51,13 +67,15 @@ public:
     void option(int rang, int valeur);
     void choixReprise(int element, int rangDEffet);
     void jeton(int id, int carte);
-    void declencheurEnAttente(int source, int capacite, int controleur);
+    void declencheurEnAttente(int source, int capacite, int controleur, int cause);
     void refus(int code, int valeur);
 
     // faits déduits
     void stats(int id, int force, int endurance);
     void aMotCle(int id, int motCle);
     void malDInvocation(int id);
+
+    void finir();                           // pile sans trou, éléments complets
 
     const Etat& etat() const;
     const std::vector<Caracteristiques>& caracteristiques() const;   // indice = id d'objet
@@ -69,10 +87,13 @@ private:
     Attaque& attaqueDe(int attaquant);   // créée si pas encore relue
     Objet& objetRelu(int id);
     Caracteristiques& caracteristiquesRelues(int id);
-    void placerCible(ElementPile& element, int rang, const Cible& cible);
 
-    std::map<int, std::map<int, Cible>> ciblesEnAttente_;   // élément pas encore relu → rang → cible
-    std::map<int, int> positionDeLElement_;                 // élément déjà relu → position
+    REGLES* store_ = nullptr;
+    // élément → ce qui le complète, relu avant ou après lui
+    std::map<int, std::map<int, Cible>> cibles_;
+    std::map<int, std::vector<Retenu>> retenus_;
+    std::map<int, int> nombresRetenus_;
+    std::map<int, ElementPile> elementsParPosition_;
 
     Etat etat_;
     std::vector<Caracteristiques> caracteristiques_;

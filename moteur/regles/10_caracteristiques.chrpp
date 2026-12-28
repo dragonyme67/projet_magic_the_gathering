@@ -1,19 +1,23 @@
 <chr_constraint> deduire(+int)                  // objet
 <chr_constraint> recalculer(+int)               // objet
 <chr_constraint> stats(+int, +int, +int)        // objet, force, endurance
+<chr_constraint> stats_en_calcul(+int, +int, +int)  // objet, force, endurance ; publiées une fois complètes
+<chr_constraint> publier_stats(+int)            // objet
 <chr_constraint> ajout_stats(+int, +int, +int)  // objet, force en plus, endurance en plus
 <chr_constraint> a_mot_cle(+int, +int)          // objet, mot-clé
 <chr_constraint> mal_d_invocation(+int)         // objet
 
-stats_de_base                 @ deduire(O), stats_imprimees(O, F, E) ==> stats(O, F, E);;
+stats_de_base                 @ deduire(O), stats_imprimees(O, F, E) ==> stats_en_calcul(O, F, E);;
 stats_compteurs               @ deduire(O), compteur(O, F, E, N) ==> ajout_stats(O, N * F, N * E);;
 mot_cle_de_base               @ deduire(O), mot_cle_imprime(O, M) ==> a_mot_cle(O, M);;
 arrive_ce_tour                @ deduire(O), arrive_au_tour(O, T), tour(T) ==> mal_d_invocation(O);;
 stats_bonus                   @ deduire(O), bonus(O, F, E, _, _) ==> ajout_stats(O, F, E);;
 mot_cle_donne                 @ deduire(O), effet_mot_cle(O, M, _, _) ==> a_mot_cle(O, M);;
-passer_aux_capacites_passives @ deduire(O) <=> deduire_capacites_passives(O);;
+passer_aux_capacites_passives @ deduire(O) <=> deduire_capacites_passives(O), publier_stats(O);;
 mot_cle_unique                @ a_mot_cle(O, M) \ a_mot_cle(O, M) <=> true;;
-stats_ajoutees                @ ajout_stats(O, DF, DE), stats(O, F, E) <=> stats(O, F + DF, E + DE);;
+stats_ajoutees                @ ajout_stats(O, DF, DE), stats_en_calcul(O, F, E) <=> stats_en_calcul(O, F + DF, E + DE);;
+stats_publiees                @ publier_stats(O), stats_en_calcul(O, F, E) <=> stats(O, F, E);;
+sans_stats                    @ publier_stats(_) <=> true;;
 celerite                      @ a_mot_cle(O, mot_cle_celerite) \ mal_d_invocation(O) <=> true;;
 
 oublier_stats                 @ recalculer(O) \ stats(O, _, _) <=> true;;
