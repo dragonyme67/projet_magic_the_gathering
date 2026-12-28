@@ -120,7 +120,7 @@ function InfoPartieComponent({ partie, voirAdverse, onVoirAdverse, pauseSurLaPil
             </label>
             <label className="flex items-center gap-2">
               <input type="checkbox" checked={pauseSurLaPile} onChange={(e) => onPauseSurLaPile(e.target.checked)} />
-              S'arrêter sur la pile (pour répondre)
+              S'arrêter sur la pile
             </label>
             <button className={bouton} onClick={onPasser} disabled={partie.partieTerminee || partie.declaration !== 'aucune' || partie.choixEnAttente !== null}>
               {partie.joueurs[partie.joueurAttendu].nom} passe la priorité
