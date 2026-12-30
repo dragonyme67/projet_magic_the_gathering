@@ -1,0 +1,306 @@
+\section{Perspectives}
+\label{sec:perspectives}
+
+Le moteur actuel joue une partie entière avec les cartes de Kaladesh, refuse proprement les actions
+illégales et explique ce qui se passe. Cette partie ouvre deux pistes de réflexion, sans les implémenter :
+leur but est de poser les problèmes, d'argumenter les solutions possibles et d'en dire les limites.
+
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Repartir d'un store vide à chaque action.} C'est le choix qui rend le modèle simple et sûr ;
+        il ferme aussi des possibilités, et le retour arrière de CHR++ en rouvre
+        (§\ref{sec:perspective-store}).
+  \item \emph{Noter un coup.} Dire qu'un coup est légal ne dit pas qu'il est bon. Comment évaluer un coup,
+        sur quels critères, avec quels algorithmes (§\ref{sec:perspective-noter}) ?
+\end{enumerate}
+
+Les deux se répondent : évaluer un coup demande d'en essayer beaucoup, donc de savoir essayer sans tout
+reconstruire.
+
+%--------------------------------------------------------------------------------------------------
+\subsection{Repartir d'un store vide : retour arrière et mise à jour incrémentale}
+\label{sec:perspective-store}
+
+\subsubsection{Le choix actuel et ce qu'il implique}
+
+À chaque action, \texttt{Partie::jouer} fabrique un store CHR++ neuf, y projette l'\texttt{Etat}
+complet, ajoute la demande du joueur, laisse les règles s'enchaîner, puis relit l'\texttt{Etat} depuis
+le store et jette celui-ci. Ce choix a des avantages qui ne sont pas à abandonner à la légère :
+
+\begin{itemize}
+  \item une action refusée ne laisse aucune trace, puisque l'\texttt{Etat} n'a jamais été touché ;
+  \item aucun fait déduit n'est périmé : force courante, mots-clés obtenus et autres sont toujours
+        recalculés à partir de leurs causes ;
+  \item l'\texttt{Etat} est la seule vérité entre deux décisions, ce qui rend la sauvegarde
+        (une graine et une liste d'actions) et le test d'aller-retour faciles.
+\end{itemize}
+
+Sa contrepartie est structurelle : \emph{tout} est refait à chaque appel, quelle que soit la petitesse
+de l'action. Deux conséquences se lisent directement dans le code.
+
+\begin{itemize}
+  \item Le travail d'une transaction est proportionnel à la taille de l'\texttt{Etat} (nombre d'objets et de
+        faits projetés), pas à l'importance de l'action : jouer un terrain et lancer un sort complexe
+        reprojettent la même chose.
+  \item Une partie de ce travail est inutile par nature. Ce qui est imprimé sur une carte (types, coût,
+        mots-clés, capacités, effets) ne change jamais pendant la partie, puisque la \texttt{Carte} est
+        \texttt{const}, mais il est reprojeté à chaque transaction, y compris pour les cartes encore dans
+        la bibliothèque.
+\end{itemize}
+
+Cela reste sans importance tant qu'on ne fait qu'une transaction par décision d'un joueur. Cela devient une
+limite dès qu'on veut \emph{essayer} beaucoup d'actions. Un exemple existe déjà : \texttt{ciblesPossibles}
+appelle \texttt{essayer} une fois par candidat et par exigence de cible, soit une transaction complète par
+candidat. Les perspectives sur l'évaluation des coups (§\ref{sec:perspective-noter}) multiplient ce besoin.
+
+\subsubsection{Ce que le retour arrière de CHR++ apporte}
+
+CHR++ n'est pas seulement un moteur à chaînage avant. Il sait aussi \emph{revenir en arrière} : quand une
+règle contient une disjonction (« soit cette branche, soit celle-là »), il essaie une branche, puis, si
+elle échoue ou si l'on veut en explorer une autre, il remet le store dans l'état où il était avant le
+choix. Chaque structure concernée enregistre ses modifications pour pouvoir les défaire.
+
+Aujourd'hui, ce mécanisme ne sert pas : nos règles n'ont aucune disjonction, et le code que génère le
+compilateur n'enregistre alors rien. Il s'activerait pour l'ensemble du programme dès qu'une
+disjonction y apparaît, ce qui a un prix pour tout le moteur.
+
+L'idée est d'inverser la logique actuelle : au lieu de jeter le store après chaque essai, le conserver,
+essayer l'action, lire le résultat, puis \emph{revenir au point de départ} pour l'essai suivant. L'état de
+départ n'est projeté qu'une fois.
+
+Ce mécanisme servirait deux usages, qui ne demandent pas le même travail.
+
+\begin{description}
+  \item[Essayer sans reconstruire.] Remplacer, dans \texttt{essayer} et donc dans \texttt{ciblesPossibles},
+        la reconstruction par un retour arrière. L'état de départ reste projeté une fois ; chaque
+        essai ne fait que son propre enchaînement de règles.
+  \item[Explorer un arbre.] Le retour arrière sert de pile d'états pour une recherche : on pousse un coup,
+        on évalue, on revient, on en essaie un autre (§\ref{sec:perspective-noter}). Ce pourrait aussi être
+        une façon d'écrire en CHR++ certains choix de la partie, par exemple l'ordre de résolution de
+        déclencheurs simultanés, au lieu de les faire poser par le C++.
+\end{description}
+
+\subsubsection{Ne plus tout reprojeter}
+\label{sec:incremental}
+
+Garder le store ne règle que la moitié du problème : après un coup \emph{réellement joué}, l'\texttt{Etat}
+a changé et il faut que le store le reflète.
+
+Trois pistes se présentent, qui ne s'excluent pas.
+
+\begin{description}[leftmargin=0pt, itemsep=0.6em]
+  \item[Conserver le store pour les essais seulement.] On projette l'\texttt{Etat}
+        une fois quand le jeu attend une décision ; tous les essais de cette décision se font par
+        retour arrière ; quand un coup est choisi, on l'applique comme aujourd'hui (store neuf, relecture)
+        puis on repart d'un nouveau store de référence. L'invariant « entre deux décisions, l'\texttt{Etat}
+        est la seule vérité » est conservé tel quel. Un coup joué est rare face aux essais
+        (vérifications, cibles, conseils, recherche), donc cette piste en capterait l'essentiel de l'intérêt
+        pour un risque minimal.
+  \item[Projeter les faits de cartes une seule fois par partie.] Les faits imprimés ne dépendent que de la
+        carte. On les projette une seule fois et on ne reprojette à chaque décision que le reste. Il faut
+        alors un second point de retour arrière (« socle ») sous celui des essais, et un cas particulier
+        pour les objets créés en cours de partie (jetons, via \texttt{prochain\_objet}). Une variante
+        moins invasive consisterait à ne projeter les faits de carte que pour les zones où une règle peut
+        les lire. Les cartes de bibliothèque en sont un candidat, mais c'est une \emph{hypothèse à vérifier} :
+        certains effets lisent ou cherchent dans la bibliothèque.
+  \item[Mettre à jour le store par différence.] On conserve le store d'une décision à l'autre et on
+        n'applique que la différence entre l'\texttt{Etat} avant et après. Le travail devient proportionnel
+        au changement, et c'est la piste qui change la nature du modèle.
+\end{description}
+
+La mise à jour par différence se heurte à une difficulté de fond : CHR est un langage à choix engagé, qui ne \emph{retire pas}
+les conséquences d'un fait qu'on supprime. Repartir d'un store vide garantit gratuitement que rien n'est
+périmé. Dans un store conservé, il faut garantir que chaque fait déduit est recalculé quand une de ses causes
+change. Le moteur en a déjà le germe (\texttt{deduire} et \texttt{recalculer} en CHR++), mais il y a un
+obstacle de principe : les capacités statiques et effets continus (« les autres créatures gagnent
+$+1/+1$ ») font qu'un changement local peut modifier \emph{toutes} les créatures. Le recalcul ne peut donc
+pas toujours être restreint aux objets touchés.
+
+Une propriété rend ce chantier moins risqué qu'il n'en a l'air : \textbf{l'implémentation actuelle sert
+d'oracle.} Pour toute suite d'actions, le store incrémental doit, une fois relu, donner exactement le même
+\texttt{Etat} que le store reconstruit depuis zéro. Les tests existants (un fichier par fichier de règles,
+et le test d'aller-retour) deviennent un banc de comparaison, auquel on ajouterait des parties complètes
+jouées avec les deux modes en parallèle.
+
+\subsubsection{Conditions et risques}
+
+\begin{itemize}
+  \item \textbf{Les effets de bord ne sont pas défaits.} Le retour arrière ne restaure que le store.
+        Pendant l'enchaînement, les règles écrivent dans le journal et tirent au hasard côté C++ : ces effets
+        survivent au retour arrière. Aujourd'hui, un refus fait déjà cette remise en état à la main. Il
+        faudrait la faire pour tout essai, par exemple en traitant le journal et le hasard comme le store, c'est-à-dire
+        comme des éléments qui savent défaire leurs modifications. La relecture, elle, n'a lieu qu'à la fin de l'enchaînement et pose moins de problème, à
+        condition d'être réinitialisée entre deux essais.
+  \item \textbf{Un état global.} Dans la bibliothèque CHR++, le suivi du retour arrière semble partagé par tout
+        le processus : plusieurs explorations indépendantes en parallèle dans des fils séparés seraient
+        alors délicates (à confirmer). Le moteur étant déterministe, on pourrait paralléliser par processus.
+  \item \textbf{Un coût global du retour arrière.} Comme il s'active pour tout le programme CHR++, il
+        n'est rentable que si l'on conserve réellement le store ; si l'on continue à le reconstruire
+        à chaque action, on paie l'enregistrement sans en profiter.
+  \item \textbf{Le hasard.} Une exploration qui rejoue un essai avec le même état du générateur « voit » le
+        prochain tirage de la carte piochée. Ce point se retrouve en §\ref{sec:perspective-noter}.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Approche & Ce qui va & Ce qui ne va pas \\
+\midrule
+Statu quo (store neuf) &
+  simple, atomique, rien de périmé, aucune dépendance au retour arrière &
+  tout est reprojeté quelle que soit l'action ; une transaction complète par essai ou par candidat de cible \\
+Store conservé pour les essais &
+  un seul état projeté par décision ; l'\texttt{Etat} reste la seule vérité entre deux décisions &
+  retour arrière activé pour tout le programme ; journal et hasard à rendre réversibles \\
+Faits de cartes projetés une fois &
+  supprime la reprojection de ce qui est imprimé sur les cartes ; compatible avec la piste précédente &
+  deux niveaux de retour arrière ; cas des objets créés en cours de partie \\
+Mise à jour par différence &
+  le travail suit l'importance du changement &
+  faits périmés possibles ; capacités statiques à portée globale ; à valider contre l'oracle \\
+\bottomrule
+\end{tabularx}
+\caption{Les options pour ne plus repartir d'un store vide.}
+\label{tab:options-store}
+\end{table}
+
+%--------------------------------------------------------------------------------------------------
+\subsection{Noter un coup}
+\label{sec:perspective-noter}
+
+Le moteur sait aujourd'hui répondre à « ce coup est-il légal ? » et « pourquoi pas ? ». Noter un coup,
+c'est répondre à une question différente : « parmi les coups légaux, celui-ci est-il bon ? ».
+
+\subsubsection{Ce qu'il faut avant de choisir un algorithme}
+
+Trois obstacles sont propres à Magic et pèsent sur tout algorithme.
+
+\begin{itemize}
+  \item \textbf{Il n'y a pas de liste de coups.} Le moteur sait \emph{tester} une action (\texttt{essayer}) mais
+        pas \emph{énumérer} les actions légales. Pour jouer un terrain, c'est facile ; pour déclarer des
+        attaquants, c'est un sous-ensemble des créatures (en $2^n$) ; pour un sort, il faut en plus les
+        cibles et le paiement. Une énumération serait nécessaire et sa taille borne la profondeur qu'une
+        recherche peut explorer.
+  \item \textbf{La valeur d'un coup n'est pas visible tout de suite.} Après \texttt{LancerSort}, le sort est
+        sur la pile ; l'effet n'existe qu'après la résolution, qui exige que les deux joueurs passent. Évaluer
+        un état sans l'avoir amené à un point stable (pile vide, au moment d'une décision de
+        priorité) compare des choses incomparables.
+  \item \textbf{Le hasard est rejoué à l'identique.} Comme \texttt{essayer} restaure le hasard, deux essais
+        successifs tireront la \emph{même} carte : une recherche naïve connaît donc l'avenir, ce qui
+        fausse la note.
+\end{itemize}
+
+Un dernier point est le coût d'un essai : toute recherche le multiplie par le nombre de coups légaux et par
+la profondeur explorée, d'où le lien avec le §\ref{sec:perspective-store}. Un facteur de branchement élevé
+limite vite la profondeur, quelle que soit la vitesse du moteur.
+
+\subsubsection{Sur quels critères juger une position}
+
+Évaluer une position revient à la résumer en un nombre à partir de critères. Le moteur en fournit déjà
+beaucoup : les \texttt{Caracteristiques} (force et endurance \emph{courantes}, mots-clés obtenus,
+y compris par les effets continus) viennent des règles CHR++ elles-mêmes, ce qui est un avantage sur un
+évaluateur qui devrait recalculer ces effets.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l Y Y@{}}
+\toprule
+Critère & Pourquoi & Piège \\
+\midrule
+Issue de la partie & seule mesure exacte (gagné, perdu) & presque jamais atteinte à faible profondeur \\
+Points de vie (écart) & mesure directe de l'avancée vers la victoire & pas linéaire : un point vaut bien plus à 3 qu'à 20 \\
+Puissance en jeu (force et endurance courantes) & la menace et la défense réelles & une créature engagée ou fraîchement jouée ne frappe pas ce tour-ci \\
+Mots-clés et évasion (vol, menace, portée\dots) & une même force ne vaut pas la même chose & dépend de la défense adverse, donc du contexte \\
+Avantage en cartes (main, bibliothèque) & ressource à long terme ; pioche à vide = défaite & une carte injouable ne vaut rien ; la bibliothèque ne compte que près de zéro \\
+Mana disponible et dépensé (tempo) & utiliser son mana est le plus sûr moyen d'être efficace & le mana flottant disparaît à la fin de l'étape \\
+Horloge (tours restants avant la défaite de chacun) & compare les deux courses : $\lceil \text{vie adverse} / \text{puissance} \rceil$ & ignore les blocages et les effets de pioche \\
+Qualité des cartes (valeur de mana déjà projetée) & proxy du pouvoir d'une carte & les cartes non lues par le moteur (liste des cartes non gérées) biaisent le calcul \\
+Planeswalkers, énergie & ressources propres à des mécaniques du set & à pondérer par édition \\
+\bottomrule
+\end{tabularx}
+\caption{Critères d'une fonction d'évaluation.}
+\label{tab:criteres}
+\end{table}
+
+Ces critères se combinent le plus simplement en somme pondérée,
+\[
+  V(e, j) = \sum_k w_k \, \bigl(c_k(e, j) - c_k(e, \bar{j})\bigr),
+\]
+où $c_k$ est un critère calculé pour le joueur $j$ puis pour son adversaire $\bar{j}$. Les poids $w_k$
+sont à fixer. On peut les régler à la main, ce qui est rapide mais sans garantie, ou les \emph{apprendre} :
+faire jouer des parties entières au moteur, noter pour chaque position le résultat final, et ajuster les
+poids par régression logistique pour que $V$ prédise la probabilité de victoire. Le moteur est ici sa
+propre source de données.
+
+\subsubsection{Quel algorithme}
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l Y Y Y@{}}
+\toprule
+Algorithme & Principe & Ce qui va & Ce qui ne va pas \\
+\midrule
+Glouton à un coup, au point stable &
+  pour chaque coup légal : \texttt{essayer}, laisser résoudre, évaluer, garder le meilleur &
+  très simple, coût linéaire en nombre de coups, base de tout le reste, donne une note immédiate &
+  aucun regard sur la réponse adverse ; ne voit pas qu'un coup en prépare un autre \\
+Minimax / élagage $\alpha\beta$ &
+  explorer l'arbre sur $p$ plis, supposer que l'adversaire joue au mieux, élaguer &
+  exact sur l'arbre exploré ; s'appuie naturellement sur le retour arrière ; un bon ordre des coups améliore l'élagage &
+  profondeur limitée par le branchement ; la priorité n'alterne pas comme aux échecs \\
+Recherche arborescente Monte-Carlo (MCTS) &
+  jouer des parties complètes au hasard à partir de chaque coup, favoriser les branches qui gagnent &
+  n'exige aucune fonction d'évaluation ; s'adapte aux grands facteurs de branchement &
+  chaque simulation est une partie entière et il en faut beaucoup par décision ; suppose un moteur d'essai très léger ou une coupure par évaluation \\
+Apprentissage par auto-jeu &
+  réseau (ou régression) qui apprend, par parties contre soi-même, à évaluer et à proposer des coups &
+  peut dépasser les critères écrits à la main ; l'état est entièrement entier, donc facile à encoder &
+  demande un très grand nombre de parties ; boîte noire, à l'opposé du but d'explication \\
+\bottomrule
+\end{tabularx}
+\caption{Les algorithmes envisagés pour évaluer un coup.}
+\label{tab:algos}
+\end{table}
+
+Une remarque sur ce tableau : \textbf{les algorithmes qui explorent en profondeur dépendent du
+§\ref{sec:perspective-store}.} Plus l'on veut regarder loin, plus le coût d'un essai
+compte ; la question du store est donc un prérequis, pas un détail technique.
+
+\subsubsection{De l'évaluation à la note d'un coup}
+
+Une évaluation absolue ($V$ vaut 3{,}2) n'a aucun sens pour un joueur. Ce qui parle, c'est la comparaison
+\emph{entre les coups d'une même décision}. Si $V^{*}$ est la valeur du meilleur coup et $V(c)$ celle du coup
+joué $c$, le \emph{regret} est $r(c) = V^{*} - V(c) \geq 0$. On peut le convertir en probabilité de victoire
+par une fonction sigmoïde, $P = 1 / (1 + e^{-\lambda V})$, et le graduer en catégories par seuils sur la
+perte de probabilité (excellent, bon, imprécis, erreur, gaffe), comme le font les programmes d'échecs. Les
+seuils et $\lambda$ se règleraient sur des parties jouées.
+
+Une précaution est nécessaire : une note n'est valable que pour une profondeur et une évaluation
+données. Il faut l'afficher comme telle (« selon l'évaluation à 2 coups »), car la présenter comme une
+vérité serait trompeur.
+
+\subsubsection{Comment savoir si l'évaluateur est bon}
+
+Sans partie de référence, on ne peut pas juger une note. Trois épreuves sont envisageables avec ce que le
+moteur sait déjà faire.
+
+\begin{enumerate}
+  \item \textbf{Prédiction.} Sur un grand nombre de parties auto-jouées, mesurer à quel point $V$ calculé au
+        tour $t$ prédit le gagnant final (taux de bonne prédiction, aire sous la courbe ROC), en fonction de $t$.
+  \item \textbf{Tournoi.} Faire s'affronter des joueurs automatiques qui diffèrent par l'algorithme ou par les
+        poids, contre un joueur aléatoire puis contre le glouton, et comparer les taux de victoire à
+        graines identiques. C'est une mesure directe de l'utilité de chaque ajout.
+  \item \textbf{Cohérence.} Vérifier qu'une position strictement meilleure (une créature de plus, toutes
+        choses égales) donne une valeur plus haute : une série de tests unitaires sur des états fabriqués,
+        comme ceux que le projet écrit déjà pour les règles.
+\end{enumerate}
+
+\subsubsection{Une démarche possible}
+
+Sans entrer dans le détail, un ordre raisonnable irait du plus simple au plus coûteux : d'abord pouvoir
+énumérer les coups légaux ; ensuite une première note par glouton ; puis, si le coût des essais devient la limite, la conservation du store pour les essais
+(§\ref{sec:incremental}) ; enfin seulement une recherche en profondeur et l'apprentissage des poids sur
+des parties auto-jouées.
